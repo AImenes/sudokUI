@@ -17,19 +17,21 @@ function drawn(level: Level, key: string): number[] {
 }
 
 /** Deal without replacement within each level, including the first visit.
- * At the start of a new round, also skip the last board of the previous one. */
-export function takeLogoPuzzle(level: Level, current?: string) {
+ * At the start of a new round, also skip the last board of the previous one.
+ * A board the player has already (`held`: on the board, or kept aside) is
+ * not dealt while there is another. */
+export function takeLogoPuzzle(level: Level, ...held: (string | undefined)[]) {
   const key = logoDrawKey(level);
   const previous = drawn(level, key);
   const used = previous.length === LOGO_COUNT ? [] : previous;
   const choices = indices.filter((i) => !used.includes(i) && i !== previous.at(-1));
   // A shared puzzle can put a board on screen without drawing it here.
-  const pick = Math.floor(Math.random() * choices.length);
-  let index = choices[pick];
-  if (current && choices.length > 1 && logoPuzzle(level, index).puzzle === current) {
+  let pick = Math.floor(Math.random() * choices.length);
+  while (choices.length > 1 && held.includes(logoPuzzle(level, choices[pick]).puzzle)) {
     choices.splice(pick, 1);
-    index = choices[Math.floor(Math.random() * choices.length)];
+    pick = Math.floor(Math.random() * choices.length);
   }
+  const index = choices[pick];
   try {
     localStorage.setItem(key, JSON.stringify([...used, index]));
     inMemory.delete(level);

@@ -928,7 +928,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: 'technique-score',
     term: 'technique score',
-    definition: 'The points assigned to one use of a technique. HoDoKu adds the points for each step on its rating path, from 4 for a naked single to 10,000 for brute force. The guide also lists sudokUI’s own values, and its solver can take a different path.',
+    definition: 'The points assigned to one use of a technique. HoDoKu adds the points for each step on its rating path, from 4 for a naked single to 10000 for brute force. The guide also lists sudokUI’s own values, and its solver can take a different path.',
     aka: ['step score'],
     see: ['technique', 'rating', 'hodoku'],
     group: 'Solving and rating'
@@ -953,7 +953,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: 'rating',
     term: 'rating',
-    definition: "A puzzle's difficulty as a number, called the HoDoKu rating: the sum of the technique scores of every step on HoDoKu's own solve path, worked out by a faithful copy of HoDoKu's solver, so it is HoDoKu's own number. The Steps of sudokUI follow its own solver, which can take another path, so their scores do not always add up to it. A rating of sudokUI's own is to come.",
+    definition: "A puzzle's difficulty as a number, called the HoDoKu rating: the sum of the technique scores of every step on HoDoKu's own solve path, worked out by a faithful copy of HoDoKu's solver, so it is HoDoKu's own number. The Steps of sudokUI follow its own solver, which can take another path, so their scores do not always add up to it. sudokUI's own rating is a preview in Settings.",
     aka: ['HoDoKu rating', 'difficulty rating', 'puzzle score'],
     see: ['solve-path', 'technique-score', 'difficulty-band', 'hodoku'],
     group: 'Solving and rating'

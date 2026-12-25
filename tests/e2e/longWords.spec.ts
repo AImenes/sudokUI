@@ -303,7 +303,7 @@ test.describe('the app, in Norwegian', () => {
     await page.locator('[data-section="playing"]').click();
     const row = page.getByRole('dialog', { name: 'Innstillinger' }).locator('label.setting-row', { hasText: 'Skjul vanskelig' });
     const name = await row.getByRole('switch').getAttribute('aria-label');
-    expect(name).toMatch(/^Skjul vanskelighetsgraden under spillet Verken nivå eller HoDoKu-vanskelighetsgrad før du har løst oppgaven\./);
+    expect(name).toMatch(/^Skjul vanskelighetsgraden under spillet Verken nivå eller vanskelighetsgrad før du har løst oppgaven\./);
     expect(name).not.toContain('\u00AD');
   });
 });

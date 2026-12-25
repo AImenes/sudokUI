@@ -75,6 +75,7 @@ export type WorkerResponse =
   | { id: number; type: 'developerRating'; result: DeveloperRating | null }
   | { id: number; type: 'explained'; answer: Explained };
 
+/** Developer mode's path cost (src/ui/DeveloperTools.tsx): the sum of the step prices of sudokUI's own solution. Not the sudokUI rating (src/sudokuiRating/). */
 export interface DeveloperRating {
   score: number;
   steps: number;

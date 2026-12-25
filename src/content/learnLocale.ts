@@ -26,6 +26,7 @@ import { INTUITION, INTUITION_LEAD, LEARN_SOURCES } from './intuition';
 import { LANDING_PAGES } from './landing';
 import { LEARN_STRINGS, LearnString, fill } from './learnStrings';
 import { FREQUENCY, frequencyLabel, frequencySummary } from './frequency';
+import { points } from './points';
 import { enginesOf, HODOKU_KIND, hodokuPrice } from '../engine/published';
 
 export interface TechDocText {
@@ -236,15 +237,15 @@ export function learnText(lang: Lang, loc: LearnLocale = EN): LearnText {
       const value = TECHS[tech].score;
       const price = hodokuPrice(tech);
       if (price === null) {
-        const own = s('The sudokUI catalogue value is {score} points. This technique is outside HoDoKu’s default rating.', { score: num(value) });
+        const own = s('The sudokUI catalogue value is {score} points. This technique is outside HoDoKu’s default rating.', { score: points(value) });
         return enginesOf(tech) === 'off' ? `${own} ${s('HoDoKu also supports this technique as an option.')}` : own;
       }
       const kind = HODOKU_KIND[tech];
       const rating = kind
-        ? s('HoDoKu groups this technique under “{kind}” and awards {score} points each time it occurs on its rating path.', { kind: text.techName(kind), score: num(price) })
-        : s('HoDoKu awards {score} points each time it uses {name} on its rating path.', { name: text.techName(tech), score: num(price) });
+        ? s('HoDoKu groups this technique under “{kind}” and awards {score} points each time it occurs on its rating path.', { kind: text.techName(kind), score: points(price) })
+        : s('HoDoKu awards {score} points each time it uses {name} on its rating path.', { name: text.techName(tech), score: points(price) });
       // Cell and Unit Forcing Chains are both rated as a Forcing Chain.
-      return price === value ? rating : `${rating} ${s('The same step is worth {score} points in sudokUI’s solver.', { score: num(value) })}`;
+      return price === value ? rating : `${rating} ${s('The same step is worth {score} points in sudokUI’s solver.', { score: points(value) })}`;
     }
   };
   return text;

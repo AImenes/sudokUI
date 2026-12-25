@@ -220,7 +220,7 @@ describe('a daily after today', () => {
     useGame.setState((s) => ({ info: s.info && { ...s.info, dailyNo: no } }));
     useSettings.setState({ autoSendDaily: true });
     const submit = vi.fn(async () => 'accepted' as const);
-    useDailyStats.setState({ played: {}, pending: {}, submitted: {}, tokens: {}, inFlight: {}, stats: {}, submit } as never);
+    useDailyStats.setState({ played: {}, helped: {}, pending: {}, submitted: {}, tokens: {}, inFlight: {}, stats: {}, submit } as never);
     const { puzzle, solution } = g().info!;
     for (const [i, ch] of [...puzzle].entries()) {
       if (ch !== '.') continue;

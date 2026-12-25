@@ -37,7 +37,7 @@ import { useStats } from './stats';
 import type { GameTally } from './stats';
 import { useTelemetry, type PlayKind } from './telemetry';
 import { isTimed } from './timing';
-import { useDailyStats } from './dailyStats';
+import { useDailyStats, keepsHelp, helpedOnDevice } from './dailyStats';
 import type { DailyResult, PlayedDaily } from './dailyStats';
 import { dailyClosed, dailyLocked, localDateKey } from '../content/dailies';
 import { adventNo } from '../content/advent';
@@ -1073,11 +1073,11 @@ interface GameBackup {
 }
 
 /**
- * The game under way that a link (or Import) opened another over, kept so
- * that it is never lost (docs/architecture.md, "A game is never lost"):
- * the board as a custom entry's backup keeps it, with what else it needs
- * to come back whole, and a puzzle being typed in with the game it was
- * opened over. One slot, saved with the game.
+ * The game under way that another opened over (one chosen in New, a daily,
+ * a link, Import), kept so that it is never lost (docs/architecture.md, "A
+ * game is never lost"): the board as a custom entry's backup keeps it, with
+ * what else it needs to come back whole, and a puzzle being typed in with
+ * the game it was opened over. One slot, saved with the game.
  */
 export interface SetAside extends GameBackup {
   /** a puzzle being typed in, and the game Cancel brings back */
@@ -1089,14 +1089,35 @@ export interface SetAside extends GameBackup {
   hidden?: boolean;
 }
 
+/** of two games under way that want the one slot, the one that has it: the game that leaves the board, or the one that waits there already */
+export type Keep = 'board' | 'slot';
+
+/**
+ * The question which of two games to keep (whichToKeep), while it stands:
+ * the two, as they would be kept, and what hears the answer (null: nothing
+ * opens). In memory only: both games are still where they were, on the
+ * board and in the slot, so a reload that takes the question with it loses
+ * nothing.
+ */
+export interface KeepAsk {
+  board: SetAside;
+  slot: SetAside;
+  done: (keep: Keep | null) => void;
+}
+
+/** a game asked for, told among those kept by its info and whether it was solved */
+type Match = (info: GameInfo, won: boolean) => boolean;
+
 interface GameStore {
   info: GameInfo | null;
   cells: CellState[];
   /** true while the user is typing in a custom puzzle */
   custom: boolean;
   customBackup: GameBackup | null;
-  /** the game under way a link opened another over (SetAside), offered back beside the board */
+  /** the game under way another opened over (SetAside), offered back beside the board */
   setAside: SetAside | null;
+  /** the question which of two games to keep, while it stands (whichToKeep): the clock stands still meanwhile. Never saved */
+  keepAsk: KeepAsk | null;
   selection: number[];
   /** number-first entry: a digit pressed with nothing selected arms it;
    *  every cell and pencil mark of that digit lights up (a digit filter)
@@ -1161,7 +1182,8 @@ interface GameStore {
   /** true once any assist was used this game — hint, check, steps, scan,
    *  revert, auto candidates or fill. A solve is "clean" only while this
    *  stays false; swapping corner↔centre marks never sets it. Reset by
-   *  restart/new. */
+   *  restart/new, except on a daily or a door of the advent calendar,
+   *  which keeps its help whatever starts it again (keepHelp). */
   assisted: boolean;
   /** true once the solution itself was handed over during play: the
    *  Steps dialog opened, a Steps jump, or a Check proof that played
@@ -1210,7 +1232,7 @@ interface GameStore {
    *  toast is said, and timed, anew for each, the same words again too
    *  (App.tsx). In memory only */
   noticeId: number;
-  /** the game the one slot let go, named (oneSlot, letGoLine): said in the
+  /** the game the one slot let go, named (fillSlot, letGoLine): said in the
    *  toast with the notice that comes with it, so it reaches a screen
    *  reader too. In memory only */
   letGo: string | null;
@@ -1289,12 +1311,15 @@ interface GameStore {
   /** "Hide difficulty while playing" switched off in Settings: the game's own mark goes with it, so its level and rating show */
   revealRating: () => void;
   /**
-   * Opens a game from outside over the board: `open` puts it there and
-   * says whether it did. A game under way goes aside first, into the one
-   * slot (setAside), unless the game already there holds more of the
-   * player's own work (workOf); returns what `open` returned.
+   * Opens a game over the board: `open` puts it there and says whether it
+   * did. A game under way goes aside first, into the one slot (setAside).
+   * Where the slot holds a game already, one of the two stays: the one the
+   * player chose (`keep`, the answer to whichToKeep), or, where nobody was
+   * asked, the one staying says. Returns what `open` returned.
    */
-  openOver: (open: () => boolean) => boolean;
+  openOver: (open: () => boolean, keep?: Keep) => boolean;
+  /** the answer to the question which game to keep (keepAsk), null for Cancel: the clock runs on, and the way in that asked goes on or opens nothing */
+  answerKeep: (keep: Keep | null) => void;
   /** Back to it: the set-aside game returns, and the game on the board takes its place in the slot if it is under way, its note shown, so either game is one tap away */
   backToSetAside: () => void;
   /**
@@ -1303,10 +1328,11 @@ interface GameStore {
    * puzzle being typed in, on the board or set aside (as Cancel would
    * bring it; the typed puzzle, with a digit on it, goes aside). `match`
    * sees each kept game's info and whether it was solved; true if one
-   * came back. With `keep` (Back and Forward, src/ui/links.ts), a swap
-   * that would make the one slot let a game go is not made: false.
+   * came back. `keep` is the player's answer, as for openOver; with 'both'
+   * (Back and Forward, src/ui/links.ts), a swap that would make the one
+   * slot let a game go is not made: false.
    */
-  resumeSetAside: (match: (info: GameInfo, won: boolean) => boolean, keep?: boolean) => boolean;
+  resumeSetAside: (match: Match, keep?: Keep | 'both') => boolean;
   /** puts away the note that offers the set-aside game back; the game stays kept, and New still offers it */
   hideSetAside: () => void;
   select: (cells: number[], additive: boolean) => void;
@@ -1433,16 +1459,20 @@ export function foundNotice(tech: Tech): string {
  *  game (startGame), and its solve counts again */
 function recordWin(s: GameStore) {
   if (!s.info || s.solved) return;
+  // Without Web Locks a second tab can have helped this daily while we
+  // played. Count it before recording the solve, even with sending off.
+  const counted = countedOf(s.info);
+  const assisted = s.assisted || (!!counted && helpedOnDevice(counted.no));
   const ms = s.elapsedMs();
-  useGame.setState({ solved: true, solvedMs: ms, solvedAssisted: s.assisted, solvedAuto: s.autoCandidates, solvedUntimed: s.untimed });
+  useGame.setState({ assisted, solved: true, solvedMs: ms, solvedAssisted: assisted, solvedAuto: s.autoCandidates, solvedUntimed: s.untimed });
   // timed under the puzzle's level, the one every player sees (shownRating);
   // a completion always, a timed one only when its time counts (timing.ts)
   if (!s.info.practiceTech) {
     const { level, dailyKey, adventDoor, puzzle } = s.info;
-    useStats.getState().recordSolve(level, ms, !s.assisted, dailyKey, isTimed(s.info, s.untimed), adventDoor ? undefined : puzzle);
+    useStats.getState().recordSolve(level, ms, !assisted, dailyKey, isTimed(s.info, s.untimed), adventDoor ? undefined : puzzle);
   }
-  useTelemetry.getState().track('completed', s.info.level, Math.floor(ms / 1000), kindOf(s.info), s.info.adventDoor, s.assisted);
-  recordDaily(s);
+  useTelemetry.getState().track('completed', s.info.level, Math.floor(ms / 1000), kindOf(s.info), s.info.adventDoor, assisted);
+  recordDaily(useGame.getState());
 }
 
 /**
@@ -1538,9 +1568,10 @@ export function keptResultOf(no: number, kept: PlayedDaily, solution: string): D
  * time is never sent, and its win screen says which solve stands
  * (VictoryDialog). If the first one's time never went in, the replay's
  * win screen offers to send it, and the switch sends it by itself after
- * an unassisted replay, as the button would (keptResultOf). Unless the
- * first had help and the replay none: a solve with help never went in,
- * and its win screen says to restart for an unassisted run.
+ * an unassisted replay, as the button would (keptResultOf). A first solve
+ * with help stands too, and nothing is ever sent for its day: a daily
+ * keeps its help (keepHelp, below the store), so a replay of it has help
+ * from its first move.
  */
 function recordDaily(s: GameStore) {
   const result = dailyResultOf(s);
@@ -1548,9 +1579,13 @@ function recordDaily(s: GameStore) {
   if (!result || !counted || !s.info) return;
   const daily = useDailyStats.getState();
   const kept = daily.played[result.no];
-  const stands = !kept || (kept.assisted && result.unassisted);
+  // the day's first solve on this device, whatever came after it
+  const stands = !kept;
   // the win screen says which solve stands by this (VictoryDialog)
   useGame.setState({ dailyKept: stands });
+  // and, of a solve with help, that a daily keeps it: nothing needs to
+  // say so again when the day is next opened (withHelp)
+  if (s.assisted) daily.noteHelp(result.no, true);
   if (stands) daily.recordPlayed(result.no, { date: counted.date, level: s.info.level, score: s.info.score, seconds: result.seconds, assisted: s.assisted, ...(s.untimed ? { untimed: true } : {}) });
   // the switch is the player's word for daily times: a door's goes only
   // when the player taps Send on its win screen
@@ -1633,6 +1668,7 @@ export const useGame = create<GameStore>()(
       custom: false,
       customBackup: null as GameBackup | null,
       setAside: null as SetAside | null,
+      keepAsk: null as KeepAsk | null,
       selection: [],
       armedDigit: null,
       pendingAssist: null,
@@ -1771,7 +1807,9 @@ export const useGame = create<GameStore>()(
           solvedUntimed: null,
           dailyKept: false,
           // fast-forwarded practice switches auto candidates on for you,
-          // which under the house rules already counts as assistance
+          // which under the house rules already counts as assistance. (A
+          // daily helped before has its help again as soon as its number
+          // is on it: keepHelp)
           assisted: !!fastForward,
           // a fresh game's time counts, whatever the last one's did
           untimed: false,
@@ -1781,6 +1819,8 @@ export const useGame = create<GameStore>()(
           // anew the first time assistance meets manual marks
           markContract: 'unknown',
           contractPrompt: false,
+          // nor does a question about the game before wait over this one
+          pendingAssist: null,
           errors: [],
           // the chain trainer belongs to the puzzle it was opened on: its
           // goal and its taps mean nothing on another (or on this one
@@ -1825,9 +1865,9 @@ export const useGame = create<GameStore>()(
         get().startGame(s.info.puzzle, s.info.score, s.info.level, s.info.practiceTech, s.info.dailyKey, s.info.generation);
         const t = translator();
         // a challenger's time (a share link's ?vs=) is still the one to
-        // beat, a published daily is still that daily, and a puzzle from a
-        // shared link is still from it; the same game, so a note put away
-        // stays away
+        // beat, a published daily is still that daily (with the help it
+        // had: keepHelp), and a puzzle from a shared link is still from it;
+        // the same game, so a note put away stays away
         set((g) => ({
           info: g.info
             ? {
@@ -1856,16 +1896,20 @@ export const useGame = create<GameStore>()(
           return { info };
         }),
 
-      openOver: (open) => {
-        const s = get();
-        const kept = underWay(s) ? asideOf(s) : null;
+      openOver: (open, keep) => {
+        const { board } = rivals(get());
         const opened = open();
         if (!opened) return false;
-        // a game the one slot lets go is named (letGoLine)
-        const { slot, dropped } = oneSlot(kept, get().setAside);
-        set({ setAside: slot });
-        if (dropped) tellLetGo([dropped], slot!);
+        fillSlot(board, get().setAside, keep);
         return true;
+      },
+
+      answerKeep: (keep) => {
+        const asked = get().keepAsk;
+        if (!asked) return;
+        // the clock goes on from where the question stopped it
+        set({ keepAsk: null, startedAt: Date.now() });
+        asked.done(keep);
       },
 
       backToSetAside: () => {
@@ -1874,45 +1918,30 @@ export const useGame = create<GameStore>()(
         if (!back) return;
         // the game on the board goes aside in its place, and the note
         // offers it back: either game is one tap away
-        const kept = underWay(s) ? asideOf(s) : null;
+        const kept = leaving(s);
         useStats.getState().setGame(back.tally ?? emptyTally());
         set({ ...boardOf(back), setAside: kept });
       },
 
-      resumeSetAside: (match, keep = false) => {
-        const s = get();
-        // behind the puzzle being typed in on the board: back as Cancel
-        // brings it, and the typed puzzle, once it has a digit, goes aside
-        const behind = s.custom ? s.customBackup : null;
-        if (behind?.info && match(behind.info, behind.won)) {
-          const entry = s.cells.some((c) => c.value) ? { ...asideOf(s), customBackup: null } : null;
-          if (keep && entry && s.setAside) return false;
-          get().cancelCustomEntry();
-          const { slot, dropped } = oneSlot(entry, get().setAside);
-          set({ setAside: slot });
-          if (dropped) tellLetGo([dropped], slot!);
-          return true;
+      resumeSetAside: (match, keep) => {
+        const back = get().setAside;
+        const { held, board, slot } = rivals(get(), match);
+        if (!held) return false;
+        if (keep === 'both') {
+          if (board && slot) return false;
+          keep = undefined;
         }
-        const back = s.setAside;
-        if (back?.info && !back.custom && match(back.info, back.won)) {
+        if (held === 'slot') {
           get().backToSetAside();
           return true;
         }
-        // behind a puzzle being typed in that was set aside: that game
-        // comes back, and the slot keeps the typed puzzle (once it has a
-        // digit) or the game on the board, whichever holds more work
-        const aside = back?.custom ? back.customBackup : null;
-        if (back && aside?.info && match(aside.info, aside.won)) {
-          const kept = underWay(s) ? asideOf(s) : null;
-          const entry = back.cells.some((c) => c.value) ? { ...back, customBackup: null } : null;
-          if (keep && kept && entry) return false;
-          useStats.getState().setGame(back.tally ?? emptyTally());
-          const { slot, dropped } = oneSlot(kept, entry);
-          set({ ...boardOf(aside), setAside: slot });
-          if (dropped) tellLetGo([dropped], slot!);
-          return true;
+        if (held === 'behind') get().cancelCustomEntry();
+        else {
+          useStats.getState().setGame(back!.tally ?? emptyTally());
+          set(boardOf(back!.customBackup!));
         }
-        return false;
+        fillSlot(board, slot, keep);
+        return true;
       },
 
       hideSetAside: () => set((s) => (s.setAside ? { setAside: { ...s.setAside, hidden: true } } : {})),
@@ -1947,7 +1976,8 @@ export const useGame = create<GameStore>()(
           info: null,
           cells: Array.from({ length: 81 }, emptyCell),
           selection: [],
-          history: [],
+          // a photo read over digits already typed takes their place, and Undo brings them back
+          history: s.custom && s.cells.some((c) => c.value) ? [...s.history, snap(s)] : [],
           future: [],
           startedAt: Date.now(),
           elapsedBefore: 0,
@@ -2086,19 +2116,22 @@ export const useGame = create<GameStore>()(
         if (!v.ok) return v.reason;
         if (resumed()) return null;
         const t = translator();
-        const s = get();
-        const behind = s.customBackup;
+        const behind = get().customBackup;
         const kept = behind?.info && underWay({ ...behind, custom: false }) ? { ...behind, tally: useStats.getState().game } : null;
+        // that game and the one in the slot both hold real work: the player
+        // says which stays, and until then, or on Cancel, the entry stands
+        // as it is
+        const question = askWhich(kept, get().setAside);
+        const keep = question && (await question);
+        if (keep === null || (question && (!play.acts() || !get().custom || typed(get()) !== puzzle))) return undefined;
         set({ custom: false, customBackup: null, scanPreview: null, scanDoubts: [] });
         get().startGame(puzzle, v.score, v.level);
-        const { slot, dropped } = oneSlot(kept, get().setAside);
         set({
-          setAside: slot,
           notice: ratingHiddenNow()
             ? t('Puzzle checked. It has a unique solution')
             : t('Puzzle checked: unique solution, HoDoKu rating {score} ({level})', { score: v.score, level: t.level(v.level) })
         });
-        if (dropped) tellLetGo([dropped], slot!);
+        fillSlot(kept, get().setAside, keep);
         return null;
       },
 
@@ -3418,12 +3451,12 @@ export const useGame = create<GameStore>()(
           const s = get();
           if (same(s.info) && !s.custom && !s.won) {
             const t = translator();
-            set({ notice: t('Your game on this puzzle, where you left it') });
+            set({ notice: withHelp(t('Your game on this puzzle, where you left it')) });
             return true;
           }
           // kept, it comes back, named as Back to it names it
           if (get().resumeSetAside((info, won) => same(info) && !won)) {
-            set({ notice: whereLeft() });
+            set({ notice: withHelp(whereLeft()) });
             return true;
           }
           return false;
@@ -3607,7 +3640,8 @@ export const useGame = create<GameStore>()(
       elapsedMs: () => {
         const s = get();
         const before = Math.max(0, s.elapsedBefore);
-        return s.paused || s.away ? before : before + Math.max(0, Date.now() - s.startedAt);
+        // (nor while the question which game to keep stands: whichToKeep)
+        return s.paused || s.away || s.keepAsk ? before : before + Math.max(0, Date.now() - s.startedAt);
       }
       };
     },
@@ -3726,8 +3760,8 @@ export function playedOn(s: Pick<GameStore, 'cells' | 'autoCandidates'>): boolea
 }
 
 /**
- * A game under way, which a link or Import never replaces without putting
- * it aside first (docs/architecture.md, "A game is never lost"): not won,
+ * A game under way, which no other game replaces without putting it aside
+ * first (docs/architecture.md, "A game is never lost"): not won,
  * and played on by the player since it opened (a digit, a mark, a strike
  * or a colour the board did not open with, or auto candidates switched);
  * or a puzzle being typed in, once it has a digit on it or the game it was
@@ -3743,10 +3777,62 @@ export function underWay(s: { info: GameInfo | null; cells: CellState[]; autoCan
   return ownCells(opening, s.cells) > 0 || s.autoCandidates !== (opening?.autoCandidates ?? false);
 }
 
-/** how much of the player's own work a game holds: the cells written in since it opened (ownCells), with those of the game a puzzle being typed in was opened over */
+/** how much of the player's own work a game holds: the cells written in since it opened (ownCells), with those of the game a puzzle being typed in was opened over, when that one is under way (a solved one has nothing left to lose) */
 export function workOf(g: { info: GameInfo | null; cells: CellState[]; custom?: boolean; customBackup?: GameBackup | null }): number {
-  const behind = g.custom && g.customBackup ? ownCells(openingOf(g.customBackup.info), g.customBackup.cells) : 0;
+  const behind = g.custom && g.customBackup && underWay({ ...g.customBackup, custom: false }) ? ownCells(openingOf(g.customBackup.info), g.customBackup.cells) : 0;
   return ownCells(openingOf(g.info), g.cells) + behind;
+}
+
+/** the least that is real work (realWork): a minute of playing time, or five digits of the player's own */
+export const REAL_WORK = { seconds: 60, digits: 5 };
+
+/** a game as its work is weighed (workIn) */
+type Worked = { info: GameInfo | null; cells: CellState[]; elapsedBefore: number; custom?: boolean; customBackup?: GameBackup | null };
+
+/**
+ * What the player has put into a game: its playing time, in whole seconds
+ * as the clock shows it; the digits of their own on the board, not its
+ * givens nor what it opened with, and no candidate or mark (one tap on Fill
+ * once writes some fifty cells of those); and the cells written in, marks
+ * and all (workOf). A puzzle being typed in has its typed digits, and what
+ * the game it was opened over holds, when that one is under way: the time
+ * it took to type is no playing time. (A digit a hint or a Steps jump put
+ * in counts as the player's: a cell does not say who filled it, and to ask
+ * once too often is the smaller fault.)
+ */
+export function workIn(g: Worked): { seconds: number; digits: number; cells: number } {
+  const cells = workOf(g);
+  if (g.custom) {
+    const behind = g.customBackup && underWay({ ...g.customBackup, custom: false }) ? workIn({ ...g.customBackup, custom: false }) : null;
+    return { seconds: behind?.seconds ?? 0, digits: g.cells.filter((c) => c.value).length + (behind?.digits ?? 0), cells };
+  }
+  const opening = openingOf(g.info);
+  return {
+    seconds: Math.floor(Math.max(0, g.elapsedBefore || 0) / 1000),
+    digits: g.cells.filter((c, i) => !c.given && c.value && c.value !== opening?.cells[i].value).length,
+    cells
+  };
+}
+
+/** this game holds real work, which the app never lets go without asking where it can ask (whichToKeep) */
+export function realWork(g: Worked): boolean {
+  const { seconds, digits } = workIn(g);
+  return seconds >= REAL_WORK.seconds || digits >= REAL_WORK.digits;
+}
+
+/**
+ * Which of two games under way has the one slot where nobody is asked: the
+ * one that holds real work when the other does not; of two alike, the one
+ * played longer, then the one with more cells written in, then the one that
+ * leaves the board, the newer. Never by the marks first: until December
+ * 2026 the most cells won, and one tap on Fill once beat an hour's play.
+ */
+export function staying(board: Worked, slot: Worked): Keep {
+  const [a, b] = [workIn(board), workIn(slot)];
+  const [mine, theirs] = [realWork(board), realWork(slot)];
+  if (mine !== theirs) return mine ? 'board' : 'slot';
+  if (a.seconds !== b.seconds) return a.seconds > b.seconds ? 'board' : 'slot';
+  return a.cells >= b.cells ? 'board' : 'slot';
 }
 
 /** the board a game opened with, when that was more than its givens (GameInfo.opening) */
@@ -3771,16 +3857,95 @@ function ownCells(opening: { cells: CellState[] } | null, cells: CellState[]): n
 }
 
 /**
- * One slot: of the game going aside and the one already there, the one
- * with more of the player's own work stays, the newer on a tie. The one
- * that stays has its note shown, so a kept game never stays out of sight
- * while another is dropped.
+ * The game that leaves the board when another opens over it, as the slot
+ * would keep it: the one under way, or none. An entry board with no digit
+ * on it holds nothing itself, so the game it was opened over goes alone,
+ * and Back to it brings that game, not an empty board over it. A board
+ * whose only change is the chain trainer's own auto candidates, which
+ * Close takes off again (doneBoard), is not under way, as in setAway: put
+ * in the slot, it would push out a game the player has played on.
  */
-function oneSlot(kept: SetAside | null, old: SetAside | null): { slot: SetAside | null; dropped: SetAside | null } {
-  if (!kept) return { slot: old, dropped: null };
-  if (!old) return { slot: kept, dropped: null };
-  if (workOf(kept) >= workOf(old)) return { slot: kept, dropped: old };
-  return { slot: old.hidden ? { ...old, hidden: false } : old, dropped: kept };
+function leaving(s: GameStore): SetAside | null {
+  if (!underWay({ ...s, ...doneBoard(s) })) return null;
+  if (s.custom && s.customBackup && !s.cells.some((c) => c.value)) return { ...s.customBackup, tally: useStats.getState().game };
+  return asideOf(s);
+}
+
+/**
+ * The two games that want the one slot when a game opens over the board
+ * (`match` left out), or when the kept game `match` names comes back:
+ * `board`, the one that leaves the board, and `slot`, the one that waits
+ * already, each null when there is none. `held` says where the game asked
+ * for is: behind a puzzle being typed in on the board, in the slot (the two
+ * swap, so nothing else wants it), or behind a puzzle being typed in that
+ * was set aside; null when it is nowhere, and opens afresh. A puzzle being
+ * typed in whose game comes out from behind it stays without it, once it
+ * has a digit.
+ */
+function rivals(s: GameStore, match?: Match): { held: 'behind' | 'slot' | 'behindSlot' | null; board: SetAside | null; slot: SetAside | null } {
+  const back = s.setAside;
+  const alone = (typed: SetAside): SetAside | null => (typed.cells.some((c) => c.value) ? { ...typed, customBackup: null } : null);
+  if (match) {
+    const behind = s.custom ? s.customBackup : null;
+    if (behind?.info && match(behind.info, behind.won)) return { held: 'behind', board: alone(asideOf(s)), slot: back };
+    if (back?.info && !back.custom && match(back.info, back.won)) return { held: 'slot', board: leaving(s), slot: null };
+    const aside = back?.custom ? back.customBackup : null;
+    if (back && aside?.info && match(aside.info, aside.won)) return { held: 'behindSlot', board: leaving(s), slot: alone(back) };
+  }
+  return { held: null, board: leaving(s), slot: back };
+}
+
+/** a game opened now, one held nowhere, would cost the player one: the board's and the slot's are both under way. Back and Forward then open nothing (App.tsx, onPop) */
+export function noRoom(): boolean {
+  const { board, slot } = rivals(useGame.getState());
+  return !!board && !!slot;
+}
+
+/**
+ * One slot: of the game going aside and the one already there, the one the
+ * player chose (`keep`), or the one staying says. The one that stays has
+ * its note shown, so a kept game never stays out of sight while another is
+ * dropped, and the toast names the game let go (letGoLine).
+ */
+function fillSlot(board: SetAside | null, old: SetAside | null, keep?: Keep) {
+  if (!board || !old) return useGame.setState({ setAside: board ?? old });
+  const [slot, dropped] = (keep ?? staying(board, old)) === 'board' ? [board, old] : [old.hidden ? { ...old, hidden: false } : old, board];
+  useGame.setState({ setAside: slot });
+  tellLetGo([dropped], slot);
+}
+
+/**
+ * Before a game the player chose inside the app opens (New, a numbered S,
+ * Aim for a rating, a practice, a Learn example, the daily, a door): when
+ * the board and the slot each hold a game with real work in it (realWork),
+ * one of them has to go, and the player says which. Undefined when there is
+ * nothing to ask, so a way in goes on at once; otherwise the question
+ * stands (keepAsk, KeepGameDialog) and the answer comes: the game to keep,
+ * for openOver or resumeSetAside, or null, when nothing is to open. Nothing
+ * at all has changed until then. `match` names the game asked for where it
+ * may be a kept one that comes back (rivals).
+ *
+ * A link from outside, Import, Back and Forward never ask (staying decides,
+ * and Back and Forward let nothing go at all).
+ */
+export function whichToKeep(match?: Match): Promise<Keep | null> | undefined {
+  const { board, slot } = rivals(useGame.getState(), match);
+  return askWhich(board, slot);
+}
+
+/** the question itself, of these two games, when both hold real work. A page that does not hold the play asks nothing: it opens nothing either (src/state/play.ts) */
+function askWhich(board: SetAside | null, slot: SetAside | null): Promise<Keep | null> | undefined {
+  if (!board || !slot || !realWork(board) || !realWork(slot) || !play.acts()) return undefined;
+  // one question at a time, and the newest way in is the one that asks: one
+  // that stood is answered with nothing, and a load that still waits (the
+  // day's list, a puzzle being rated) opens nothing over this one
+  useGame.getState().answerKeep(null);
+  takeLoadTurn();
+  return new Promise((done) => {
+    const s = useGame.getState();
+    // the clock stands still while the question does, as behind a hidden page
+    useGame.setState({ keepAsk: { board, slot, done }, elapsedBefore: s.elapsedMs() });
+  });
 }
 
 /**
@@ -3842,6 +4007,26 @@ export function whereLeft(): string {
   const t = translator();
   const g = useGame.getState();
   return t('Back to {game}, where you left it', { game: nameAmong(g, [g, ...(g.setAside ? [g.setAside] : [])]) });
+}
+
+/** that the daily or the door on the board keeps the help used on it (keepHelp), so nobody plays it through for a time that cannot go in */
+export const helpLine = () => {
+  const t = translator();
+  return countedOf(useGame.getState().info)?.door
+    ? t('You have used help on this door, so its time stays out of everyone’s times')
+    : t('You have used help on this daily, so its time stays out of everyone’s times');
+};
+
+/**
+ * The notice a game opens with; and, the first time a daily or a door that
+ * was helped opens again unsolved, that it keeps its help, as a sentence
+ * after it (helpLine). Once for each (dailyStats.ts, tellHelp): the
+ * Restart dialog and the win screen say it too, and count.
+ */
+export function withHelp(line: string): string {
+  const s = useGame.getState();
+  const counted = s.solved ? null : countedOf(s.info);
+  return counted && useDailyStats.getState().tellHelp(counted.no) ? `${line}. ${helpLine()}` : line;
 }
 
 /**
@@ -4039,6 +4224,59 @@ export function countFirstMove(s: GameStore, prev: GameStore) {
 }
 useGame.subscribe(countFirstMove);
 
+/** a game as keepHelp looks at it: the one on the board, in the slot, or behind a puzzle being typed in */
+type Helpable = { info: GameInfo | null; assisted?: boolean; won: boolean; solved?: boolean };
+
+/**
+ * A daily, or a door of the advent calendar, keeps its help (the owner's
+ * decision of 24 December 2026: before it, a hint, then Restart, then a
+ * solve without one could go into everyone's times as a time without
+ * help, and the win screen suggested it). The moment help is used on a
+ * counted game (countedOf) that is not solved, its number is noted on the
+ * device (dailyStats.ts, noteHelp); and a counted game that is not solved
+ * takes its help back from that note as soon as it is on the board,
+ * whatever put it there: Restart, a challenge link that restarts it, the
+ * day opened anew after the one slot let it go or the error screen cleared it, the
+ * slot, a reload. So `assisted` says of a daily whether it had help at any
+ * time before it was solved here, in the counts, the level's record and
+ * the share line too. `untimed` is not kept: a restart's time counts in
+ * the player's own record as an ordinary puzzle's does.
+ *
+ * A solved game is past this, whichever way: study after the solve is no
+ * help with it. So is a daily first solved without help: that solve
+ * stands, its time may still go in, and its replays are the player's own
+ * affair (noteHelp refuses them). A daily played as a plain puzzle (its
+ * string pasted, its position shared) is not counted, so nothing is noted.
+ *
+ * Asked at every change of the game, and once as the page takes the play
+ * or starts (src/main.tsx), when the saves may hold a game helped under a
+ * build from before the note. Only the page that plays writes it.
+ */
+export function keepHelp(s: GameStore = useGame.getState()) {
+  if (!play.acts()) return;
+  const held: (Helpable | null | undefined)[] = [s, s.customBackup, s.setAside, s.setAside?.customBackup];
+  for (const g of held) {
+    if (!g?.assisted || g.won || g.solved) continue;
+    const counted = countedOf(g.info);
+    if (counted) useDailyStats.getState().noteHelp(counted.no);
+  }
+  const counted = s.solved || s.assisted ? null : countedOf(s.info);
+  // (or another page of a browser without Web Locks noted it: taking the help
+  // back notes it here too, as the change is heard)
+  if (counted && (keepsHelp(useDailyStats.getState(), counted.no) || helpedOnDevice(counted.no))) useGame.setState({ assisted: true });
+}
+useGame.subscribe((s, prev) => {
+  if (s.info !== prev.info || s.assisted !== prev.assisted || s.solved !== prev.solved || s.setAside !== prev.setAside) keepHelp(s);
+});
+
+// the question which game to keep is of the two games it names: when the
+// board or the slot changes under it (a link followed in the tab, Back, the
+// saves read again as the play comes back) it goes, unanswered, as every
+// question asked of a game goes with that game
+useGame.subscribe((s, prev) => {
+  if (s.keepAsk && s.keepAsk === prev.keepAsk && (s.info !== prev.info || s.custom !== prev.custom || s.setAside !== prev.setAside)) s.answerKeep(null);
+});
+
 /**
  * The game rests behind the pause card (paused, and not won): the controls
  * the pause card dims beside it are inert then (App.tsx), out of the Tab
@@ -4175,6 +4413,46 @@ let loadTurn = 0;
 export function takeLoadTurn(): () => boolean {
   const mine = ++loadTurn;
   return () => mine === loadTurn;
+}
+
+/** the games the player has asked for that are still being fetched, rated or made: whether each is still wanted */
+const onTheirWay = new Set<{ wanted: () => boolean }>();
+
+/**
+ * A game the player asked for, from the press until it is on the board or
+ * is not to come: New, Import, a link, the daily, a door, a Learn example.
+ * What the app opens by itself on a first visit (today's door, the easy
+ * puzzle) gives way to it from its first moment (chosenSettled). Once
+ * `wanted` says no (the dialog closed, Back pressed, a newer wish) it
+ * holds nothing back, however long its file or its rating takes to come.
+ */
+export async function whileChosen<T>(work: Promise<T>, wanted = () => true): Promise<T> {
+  const one = { wanted };
+  onTheirWay.add(one);
+  try {
+    return await work;
+  } finally {
+    onTheirWay.delete(one);
+  }
+}
+
+/** a game the player asked for, and still wants, is on its way (whileChosen) */
+export const chosenComing = () => [...onTheirWay].some((one) => one.wanted());
+
+/** Resolves once no chosen game is on its way: it is on the board, or is not to come. Looked at again and again, as a dialog closed or a Back tells nobody here. */
+export async function chosenSettled(): Promise<void> {
+  while (chosenComing()) await new Promise((done) => setTimeout(done, 50));
+}
+
+/**
+ * Opens a game the app chose by itself under the line that stands over the
+ * empty board: why what the player asked for did not come. A game that
+ * opens takes the toast away, and this one would do it before it is read.
+ */
+export function openUnderNotice(open: () => void): void {
+  const { notice } = useGame.getState();
+  open();
+  if (notice) useGame.setState({ notice });
 }
 
 /**

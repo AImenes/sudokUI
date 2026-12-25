@@ -72,6 +72,18 @@ The [difficulty checker](https://sudokui.app/sudoku-difficulty-rating/) runs in 
 browser. Get the level and HoDoKu score, save a transparent gauge for a video, or
 reveal the **crux**, the step worth the most points. You decide when to see it.
 
+**How much work will it take?** [Try the interactive example](https://sudokui.app/sudoku-difficulty-rating/#sudokui).
+Add one given and the harder steps are no longer needed. To try this on
+your own puzzles, choose **Settings → Playing → Rating → sudokUI (preview)**.
+Open **Import**, paste your grid and choose **Reveal rating**. Choose
+**Load puzzle**, then tap the number above the board to see the work behind it.
+HoDoKu still sets the level.
+
+The [open rating model](docs/sudokui-rating-definition.md) was tuned on solving
+times from two sites. It still needs [testing with new players](docs/sudokui-rating-next.md).
+A high score reflects estimated effort. Your speed and use of hints do not
+affect it.
+
 sudokUI has [two solving engines](docs/engines.md). One reproduces the HoDoKu rating.
 The other draws hints, teaches techniques and can find a different route through the
 same puzzle. That route can have a different crux.
@@ -90,8 +102,11 @@ npm ci
 npm run dev
 ```
 
-Open the local address printed by Vite. For the production build, offline cache
-and browser tests, run the following in the same checkout.
+Open the local address printed by Vite. To try it on a phone on the same network,
+run `npm run dev -- --host` and open the Network address it prints.
+
+For the production build, offline cache and browser tests, run the following
+in the same checkout.
 
 ```sh
 npm test
@@ -127,7 +142,16 @@ GitHub helps other solvers find it.
 Thank you to **Bernhard Hobiger** for [HoDoKu](https://hodoku.sourceforge.net/),
 its techniques and its scoring system. [yoki123/hodoku](https://github.com/yoki123/hodoku)
 brought the source to GitHub and [PseudoFish/Hodoku](https://github.com/PseudoFish/Hodoku)
-continued that work. Some techniques follow definitions documented by
+continued that work.
+
+Thank you to **Nicolas Juillerat** for Sudoku Explainer and its difficulty rating,
+to gsf for `serate`, which prints that rating, and to the contributors of
+[SukakuExplainer](https://github.com/SudokuMonster/SukakuExplainer), who carried
+both on, among them dobrichev, 1to9only, SudokuMonster, sudokuwiki and lkSudoku. Our
+[port of the rating](docs/se-rating.md) is made from their source, LGPL 2.1, and is
+under GPL-3.0 here, as the LGPL allows.
+
+Some techniques follow definitions documented by
 [SudokuWiki](https://www.sudokuwiki.org/). The link importer uses a
 [port of lz-string](src/content/lzString.ts) by pieroxy, © 2013, MIT licence.
 

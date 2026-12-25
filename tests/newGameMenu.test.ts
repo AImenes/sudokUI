@@ -78,7 +78,7 @@ function menu(today: string, { kept = false, secret = false, settings = {} as Re
       onAdvent: nothing,
       onKept: kept ? nothing : undefined,
       onImport: nothing,
-      onFound: nothing,
+      onFound: async () => true,
       secret
     })
   );
@@ -297,7 +297,7 @@ describe('Pick a level', () => {
         name: 'Extreme',
         ...HODOKU,
         range: 'no limit',
-        line: 'Expert and long: forcing chains, forcing nets or a total above 1,800',
+        line: 'Expert and long: forcing chains, forcing nets or a total above 1800',
         under: [{ level: 'Nightmare', name: 'Nightmare', ...OWN, range: 'above 3000', line: 'The hardest there is: no specific technique required' }]
       }
     ]);

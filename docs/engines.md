@@ -14,11 +14,20 @@ frozen copy of HoDoKu 2.2's solver: it gives every puzzle the level and the
 score HoDoKu itself would print, and nothing else. **sudokUI's engine** is
 the app's own, broader solver: it finds, explains and draws every hint, walks
 the Steps, scans, teaches and generates. The number in the header is
-HoDoKu's, the same for every player and checkable in HoDoKu by anyone; the
-help the player gets is sudokUI's, and by default it reasons with HoDoKu's
+HoDoKu's unless the player chooses otherwise, and anyone can check it in
+HoDoKu; the help the player gets is sudokUI's, and by default it reasons with HoDoKu's
 techniques first so that what it shows matches the number. When sudokUI's
 own rating is good enough to take over the header, the default path moves to
 sudokUI's full engine with it (the owner's rule).
+
+Since 24 December 2026 there are two more programs that only rate, and
+neither finds hints, makes puzzles or sets a level. **The sudokUI rating**
+(`src/sudokuiRating`, [sudokui-rating.md](sudokui-rating.md)) is a preview a
+player can choose in Settings; it then stands in the header in place of
+HoDoKu's number. **The SE rating** (`src/explainer`,
+[se-rating.md](se-rating.md)) is worked out in the rating card alone, while
+ours is chosen. Neither runs until then. Their two small files come with the
+app's offline copy, as every part does.
 
 ## The two engines
 
@@ -70,6 +79,8 @@ sudokUI's full engine with it (the owner's rule).
 | What the player sees | Engine | Why |
 | --- | --- | --- |
 | Level and HoDoKu rating in the header, win screen, share pages | HoDoKu rater | One checkable standard, the same for everyone |
+| The number in the header, the tab, the win line and Import for a player who has chosen sudokUI | The sudokUI rating | A preview. The level beside it stays HoDoKu's |
+| The SE rating in the rating card, with sudokUI chosen | The SE rating | For players who know that scale |
 | New game's levels and the search for a rating | HoDoKu rater for the level and score; sudokUI's engine for the filters | Served by the rating shown; fit to be played |
 | Daily puzzles and advent doors | HoDoKu rater for the figure | As above; 2026's doors were built by the engine and show HoDoKu's figures |
 | Import's figure, the rating page | HoDoKu rater, figure and crux | The crux is the step the figure is about |
@@ -186,17 +197,16 @@ stays pinned to HoDoKu's kind, and the number never moves.
    as the engine improves and the user base grows.
 3. **Freedom for the engine.** sudokUI's engine can grow (new techniques,
    better hints, new ideas) without moving a single rating.
-4. **One system per screen.** The number in the header and the default
-   steps come from the same system, so the crux, the Steps and the rating
+4. **One system per screen.** Unless the player chooses otherwise, the
+   number in the header and the default steps come from the same system, so the crux, the Steps and the rating
    tell one story.
 5. **A road to something better.** HoDoKu's score is not a complete view of
    difficulty: it ignores how many useful moves a position offers and where
-   people get stuck. sudokUI's own rating, worked out from real solve times
-   with HoDoKu's score as one input, takes over the header only when it
-   predicts solve times better than HoDoKu's and Sudoku Explainer's on
-   puzzles not used to build it, with the data published. HoDoKu's figure
-   then stays one tap away, and the default path moves to sudokUI's full
-   engine with the header.
+   people get stuck. sudokUI's own rating, tuned on real solve times and
+   worked out without HoDoKu's score, takes over the header only when the
+   seven conditions in [sudokui-rating-next.md](sudokui-rating-next.md),
+   section 4, are met. HoDoKu's figure then stays one tap away, and the
+   default path moves to sudokUI's full engine with the header.
 
 ## Files
 

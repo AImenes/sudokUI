@@ -70,13 +70,13 @@ const HEADING_WORDS = `
   al·ter·nat·ing can·di·dates com·pat·i·ble dif·fi·culty in·ter·sec·tions mis·cel·la·neous rect·an·gle sky·scraper
   squirm·bag tech·niques un·der·neath unique·ness
 
-  be·rø·rings·skjerm del·mengder delings·lenker ekspert·opp·gaver farge·leg·ging gjen·kjen·ning gjen·nom·gått
+  be·rø·rings·skjerm del·mengder delings·lenker ekspert·opp·gaver farge·leg·ging for·hånds·ver·sjon gjen·kjen·ning gjen·nom·gått
   grunn·leg·gende hev·dende inn·stil·lin·ger instal·le·ring jule·kalender jule·kalen·deren kan·di·da·ter
   kom·pa·ti·bel løsnings·stien maskin·kon·trol·lert nett·leseren ny·be·gyn·ner rekke·følgen skrive·moduser
   løse·tek·nik·ke·nes søke·rekke·følgen
   sudoku·løser sudoku·løserne sudoku·løsing tek·nik·kene utklipps·tavlen
 
-  auto·má·ti·ca·mente blo·quea·dos ca·len·da·rio can·di·da·tos com·pa·ti·bles com·pro·barlo di·fi·cul·tad
+  auto·má·ti·ca·mente blo·quea·dos ca·len·da·rio can·di·da·tos com·pa·ti·bles com·pro·barlo con·ser·var di·fi·cul·tad
   ins·ta·la·ción in·ter·sec·cio·nes na·ve·ga·dor porta·pa·peles prin·ci·piante rec·tán·gulo re·cla·mante
   reco·no·ci·miento re·sol·ve·dor sub·con·jun·tos
 
@@ -85,7 +85,7 @@ const HEADING_WORDS = `
   on·line·spie·len such·rei·hen·fol·ge ta·ges·su·do·kus
   ein·ga·be·mo·di ein·stel·lun·gen grund·le·gen·de her·vor·he·bun·gen im·por·tie·ren lö·sungs·stra·te·gi·en
   rück·mel·dun·gen schnitt·men·gen schwie·rig·keit stan·dard·mä·ßig touch·screen un·ter·grup·pen un·ter·men·gen
-  un·ter·schei·den wie·der·er·ken·nen zu·sam·men·hän·gen zwi·schen·ab·la·ge
+  un·ter·schei·den vor·ab·ver·si·on wie·der·er·ken·nen zu·sam·men·hän·gen zwi·schen·ab·la·ge
 
   auf·be·wahrt ein·deu·tig·keit funk·ti·o·niert ge·sperr·ter ge·sperr·tes grund·la·gen hin·ein·pas·sen
   kan·di·da·ten kom·pa·ti·ble lö·sungs·weg rei·hen·fol·ge ver·spre·chen ver·steck·ter ver·steck·tes

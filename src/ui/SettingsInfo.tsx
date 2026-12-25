@@ -9,6 +9,7 @@ import type { HintTechniques } from '../engine/hintOrders';
 import { CORNER_STYLES, type CornerStyle } from '../content/pencilLayout';
 import { eraseHistory } from '../state/eraseHistory';
 import { useGame } from '../state/gameStore';
+import { useShowsOwnRating } from '../state/playerRating';
 import { LANGS, useT, langRoot, msg, rich, type Translator } from '../content/i18n';
 import { Modal } from './Dialogs';
 import { HomeScreenHelp } from './HomeScreenHelp';
@@ -17,6 +18,8 @@ import { Presets, Preview, MarkChoice, ButtonChoice, HeaderSample } from './Appe
 import { ButtonHelp, Chevron, useUntilFound } from './buttonHelp';
 import type { LearnTarget } from './Learn';
 import { BandTable } from './BandTable';
+import { HelpQuestion } from './HelpQuestion';
+import { RatingChoice } from './RatingChoice';
 import { RATING_SUMMARY } from '../content/rating';
 import { useLearnLocale } from './useLearnLocale';
 import { PRIVACY_URL } from '../content/staticRoutes';
@@ -151,20 +154,6 @@ function Group({ title, children }: { section: Section; title: string; children:
 // Family names are the same in every language. Both controls share DM Sans.
 const DM_SANS = 'DM Sans';
 
-function HelpQuestion({ label, expanded, controls, onClick }: {
-  label: string; expanded: boolean; controls: string; onClick: () => void;
-}) {
-  return (
-    <button type="button" className="hint-order-help" aria-label={label}
-      aria-expanded={expanded} aria-controls={controls} onClick={onClick}>
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="12" r="9" />
-        <path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1.1-1.5 2.3M12 16.5v.1" />
-      </svg>
-    </button>
-  );
-}
-
 function EraseHistory() {
   const t = useT();
   const [help, setHelp] = React.useState(false);
@@ -221,6 +210,7 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
   // December, the dialog open): the focus goes to the theme now chosen,
   // inside the dialog, not to the page behind it
   const [showHintOrder, setShowHintOrder] = React.useState(false);
+  const ownNumber = useShowsOwnRating();
   const [advanced, setAdvanced] = React.useState(false);
   const choices = React.useRef<HTMLDivElement>(null);
   const hadChristmas = React.useRef(christmas);
@@ -399,16 +389,22 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
           value={s.showTimer}
           onChange={(v) => s.set({ showTimer: v })}
         />
+        {/* whose number stands beside the level: HoDoKu's by default and
+            sudokUI's own a preview (docs/sudokui-rating-app.md). The gauge
+            is HoDoKu's dial, so its switch waits, as it was, while the
+            other number is shown */}
+        <RatingChoice />
         <Toggle
           label={t('Show rating gauge')}
-          hint={t('Appears after the rating when there is room')}
+          hint={ownNumber ? t('It shows HoDoKu’s rating, so it rests while the sudokUI rating is shown') : t('Appears after the rating when there is room')}
+          disabled={ownNumber}
           value={s.showGauge}
           onChange={(v) => s.set({ showGauge: v })}
         />
         <Toggle
           label={t('Hide difficulty while playing')}
           hint={t(
-            "No badge and no HoDoKu rating until you solve the puzzle. '{surprise}' in {newGame} hides them for that one game: switch this off to see them",
+            "No level and no rating until you solve the puzzle. '{surprise}' in {newGame} hides them for that one game: switch this off to see them",
             { surprise: t('Surprise me'), newGame: t('New game') }
           )}
           // on for a game whose level Surprise me keeps secret too: off
@@ -685,8 +681,8 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
               {s.developerMode && (
                 <Toggle
                   sub
-                  label={t('Show sudokUI rating')}
-                  hint={t('The comparison uses the original givens. HoDoKu remains the official rating.')}
+                  label={t('Show path cost')}
+                  hint={t('Path cost adds up sudokUI’s own points for each step of its solution, from the original givens. HoDoKu’s rating is the app’s default.')}
                   value={s.showDevRating}
                   onChange={v => s.set({ showDevRating: v })}
                 />

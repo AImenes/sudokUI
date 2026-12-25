@@ -151,8 +151,9 @@ has gone up by one.
   applied them before). That is fine; go to step 3.
 - **The win screen has no "Send my time" button**: the solve
   used something from the Assist box (it says "Solved with assistance").
-  Only unassisted solves are sent. Restart the puzzle and solve it
-  without help.
+  Only unassisted solves are sent, and a daily keeps the help used on
+  it on that device, through Restart too. Solve another day's daily (one
+  of the last week's) without help, or this one in a private window.
 - **The stats address still says unavailable after step 2**: wait a
   minute (the answer is cached that long at the edge) and reload. If it
   persists, run `npx wrangler d1 migrations list sudokui-db --remote` to

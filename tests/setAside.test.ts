@@ -3,9 +3,12 @@
  * never lost"; src/ui/links.ts; gameStore.ts, openOver): a link opened at
  * start-up or in the same tab, or Import, puts it aside in one saved slot
  * before another game opens, and Back to it swaps the two, so neither is
- * lost, the note then offering the other. The slot keeps whichever of two
- * games holds more of the player's own work: what a shared position or a
- * fast-forwarded practice opened with is not theirs. A link or the Daily
+ * lost, the note then offering the other. Where nobody is asked (a link,
+ * Import), the slot keeps the one of two games that holds real work, a
+ * minute's play or five digits of the player's own, or the one played
+ * longer: what a shared position or a fast-forwarded practice opened with
+ * is not theirs. (A game chosen in the app asks instead, where both hold
+ * real work: tests/keepGame.test.ts.) A link or the Daily
  * button asking for the game on the board, the one set aside, or the one
  * behind a puzzle being typed in, brings it back where it was left; only
  * Restart starts it again. A second custom entry, or a scan from one,
@@ -48,6 +51,9 @@ const TODAY = localDateKey();
 const OTHER_DAY = '2026-11-01';
 
 beforeEach(() => {
+  // the clock stands still but where a test moves it, so which of two
+  // games was played longer is the test's to say, not the machine's
+  vi.useFakeTimers({ toFake: ['Date'] });
   storage.clear();
   dailiesFile.fails = false;
   useSettings.setState({ dontCount: false, countPlays: false, practiceFastForward: false });
@@ -68,6 +74,8 @@ beforeEach(() => {
     chain: null
   });
 });
+
+afterEach(() => vi.useRealTimers());
 
 const g = () => useGame.getState();
 /** correct digits in the first n empty cells, as the player enters them */
@@ -190,13 +198,13 @@ describe('a link opened over a game under way', () => {
     expect(g().setAside?.hidden).toBeFalsy();
   });
 
-  it('keeps in its one slot the game with more of the player’s work, the newer on a tie', async () => {
+  it('keeps in its one slot the game that holds real work, and of two alike the one with more cells written in, the newer on a tie', async () => {
     g().startGame(HARD, 1348, 'Hard');
     play(5);
     await open(`https://sudokui.app/p/${EASY}/`);
     expect(g().setAside?.info?.puzzle).toBe(HARD);
     expect(g().letGo).toBeNull();
-    // fewer cells written on the link's game: the set-aside one stays, and
+    // two digits in no time on the link's game: the set-aside one stays, and
     // the toast says which game went, with the notice that came with it
     play(2);
     await open('https://sudokui.app/daily/2026-11-01');
@@ -204,14 +212,34 @@ describe('a link opened over a game under way', () => {
     expect(g().setAside?.info?.puzzle).toBe(HARD);
     expect(g().letGo).toBe('Only one game in progress is kept at a time: your game on a shared puzzle is gone, your Hard game is kept');
     expect(g().notice).toBe(`The daily for ${OTHER_DAY}`);
-    // as many: the newer takes the slot
+    // as many, in the same time: the newer takes the slot, and a link asks nothing
     g().clearNotice();
     expect(g().letGo).toBeNull();
     play(5);
     expect(workOf(g())).toBe(workOf(g().setAside!));
     await open(`https://sudokui.app/p/${EASY}/`);
+    expect(g().keepAsk).toBeNull();
     expect(g().setAside?.info?.dailyKey).toBe(OTHER_DAY);
     expect(g().letGo).toBe(`Only one game in progress is kept at a time: your Hard game is gone, the daily for ${OTHER_DAY} is kept`);
+  });
+
+  it('never by the marks: a board filled with candidates in one tap does not push out the game an hour went into', async () => {
+    g().startGame(HARD, 1348, 'Hard');
+    play(3);
+    useGame.setState({ elapsedBefore: 3_600_000, startedAt: Date.now() });
+    await open(`https://sudokui.app/p/${EASY}/`);
+    g().fillCandidates();
+    expect(workOf(g())).toBeGreaterThan(40);
+    expect(workOf(g().setAside!)).toBe(3);
+    await open('https://sudokui.app/daily/2026-11-01');
+    expect(g().setAside?.info?.puzzle).toBe(HARD);
+    expect(g().letGo).toContain('your game on a shared puzzle is gone, your Hard game is kept');
+    // both hold real work, and a link asks nothing: the one played longer stays
+    play(6);
+    useGame.setState({ elapsedBefore: 120_000, startedAt: Date.now() });
+    await open(`https://sudokui.app/p/${EASY}/`, 'import');
+    expect(g().keepAsk).toBeNull();
+    expect(g().setAside?.info?.puzzle).toBe(HARD);
   });
 
   it('names each game as the notes and the toasts do', async () => {
@@ -569,7 +597,7 @@ describe('the Daily button', () => {
     expect(g().notice).toBe('You have solved this daily. Restart plays it again');
   });
 
-  it('starts afresh a daily that has gone from the board: solved, then replaced by a link, or dropped by New', async () => {
+  it('starts afresh a daily that has gone from the board: solved, then replaced by a link, or let go by the one slot', async () => {
     await startDaily();
     play(81);
     // a solved game is not kept
@@ -580,10 +608,16 @@ describe('the Daily button', () => {
     expect(g().won).toBe(false);
     expect(entries()).toBe(0);
     expect(g().notice).toBe(`Daily puzzle for ${TODAY}. Everyone gets this same board today`);
-    // New and a level keeps nothing, under way or not
+    // a level chosen in New puts it aside, as a link does (src/ui/Dialogs.tsx, useNewGame): the button brings it back
     play(3);
-    g().startGame(HARD, 1348, 'Hard');
-    expect(g().setAside).toBeNull();
+    g().openOver(() => (g().startGame(HARD, 1348, 'Hard'), true));
+    expect(g().setAside?.info?.dailyKey).toBe(TODAY);
+    play(6);
+    expect(await startDaily()).toBe('resumed');
+    expect(entries()).toBe(3);
+    // a third game over the two: the slot lets the daily go, and it starts afresh
+    await open(`https://sudokui.app/p/${EASY}/`);
+    expect(g().setAside?.info?.puzzle).toBe(HARD);
     expect(await startDaily()).toBe('started');
     expect(entries()).toBe(0);
   });
@@ -629,7 +663,7 @@ describe('the Daily button', () => {
     expect(await startDaily()).toBe('resumed');
     expect(g().info?.dailyKey).toBe(TODAY);
     expect(entries()).toBe(6);
-    // the slot keeps one of the other two, the one with more work: the
+    // the slot keeps one of the other two: neither holds real work, and the
     // friend's game (1 entry) on a tie with the typed puzzle (1 digit) is the newer
     expect(g().setAside?.info?.puzzle).toBe(EASY);
   });

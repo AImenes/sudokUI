@@ -65,8 +65,10 @@ export interface Translator {
   level(l: LevelPick): string;
   /** a technique family */
   family(c: Category): string;
-  /** a number written the language's way: 12,345 or 12 345 */
+  /** a count written the language's way: 12,345 or 12 345. A rating is written by points.ts */
   num(n: number): string;
+  /** a number with one decimal, the language's way: 4.2 or 4,2 */
+  num1(n: number): string;
 }
 
 /** marks a string to be translated where it is shown; returns it unchanged */
@@ -97,6 +99,7 @@ export function makeTranslator(lang: Lang, loc?: AppLocale): Translator {
   t.level = (level) => L?.levels[level] ?? level;
   t.family = (c) => L?.categoryLabels[c] ?? categoryLabel(c);
   t.num = (n) => n.toLocaleString(t.locale);
+  t.num1 = (n) => n.toLocaleString(t.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   return t;
 }
 
@@ -176,8 +179,14 @@ export function startLocales(): Promise<void> {
       const { pathname, search, hash } = window.location;
       const rest = pathname.replace(/^\/(nb|es|de|fr)(?=\/|$)/, '').replace(/^\//, '');
       window.history.replaceState(window.history.state, '', langRoot(s.lang) + rest + search + hash);
-      // and the tab's title is that address's own (src/content/home.ts, fetched only here)
-      import('./home').then((m) => (document.title = m.HOME[s.lang].title)).catch(() => {});
+      // and the tab's title is that address's own (src/content/home.ts,
+      // fetched only here), unless the app has named the tab by then: with
+      // the board's rating or a technique, "sudokUI | 870" (src/ui/tabTitle.ts)
+      import('./home')
+        .then((m) => {
+          if (!document.title.startsWith('sudokUI')) document.title = m.HOME[s.lang].title;
+        })
+        .catch(() => {});
     }
     sync();
     loadLocale(s.lang).then(sync);

@@ -9,7 +9,7 @@ Done closes Settings from either place. Each choice takes effect immediately.
 | Section | What it controls |
 | --- | --- |
 | Appearance | Presets, theme, button style, board and app typefaces, logo, seasonal door theme, Nutella, celebrations |
-| Playing | Timer, rating gauge, hidden difficulty, scrolling over the board, tracking two sets of cells and their colours |
+| Playing | Timer, which rating is shown, rating gauge, hidden difficulty, scrolling over the board, tracking two sets of cells and their colours |
 | Highlights | Row, column and box, matching digits, pencil mark frames, cells with two candidates, digit tints and conflicts |
 | Pencil marks | Corner mark layout, where candidates go, whether to keep them when Auto is turned off |
 | Engine and Hints | Technique order, uniqueness and confirmation before a first assist |
@@ -72,6 +72,17 @@ use any other theme too. These changes leave play preferences, personal
 touches and saved games alone. The optional rating gauge follows the score where there
 is space and disappears along with a hidden rating.
 
+**Playing → Rating** picks whose number is shown: HoDoKu’s, the default, or
+the sudokUI rating, a preview (`ratingShown`). The two marks are the choice,
+sudokUI’s to the left, and the question mark beside the name says what the
+choice changes and what stays (`RatingChoice.tsx`). It changes the number in the
+header, the tab’s title, the win screen and Import. Levels, records, links,
+pictures, the S puzzles and dailies stay HoDoKu’s. With HoDoKu
+chosen, nothing of ours is shown or worked out. With sudokUI chosen, a tap on the
+number shows the SE rating and HoDoKu’s too, small under ours. The gauge belongs to
+HoDoKu’s score, so its switch rests meanwhile. The
+whole design is in [sudokui-rating-app.md](sudokui-rating-app.md).
+
 The board and interface use separate `font` and `appFont` preferences.
 [Local fonts](../src/ui/fonts/) work offline. Hand uses the device’s original
 cursive fonts for both digits and pencil marks. Kalam is a second,
@@ -103,23 +114,26 @@ all its controls work throughout the animation.
 
 At the bottom of **Data and Privacy**, open **Advanced** and turn on
 **Developer mode**. A code button in the game header shows the original
-given count and any local timing for this puzzle. **Show sudokUI rating**
+given count and any local timing for this puzzle. **Show path cost**
 is a separate switch inside Developer mode. Both switches start off.
-Turning off Developer mode hides the tools and stops comparisons.
+Turning off Developer mode hides the tools and stops the calculation.
 Hidden difficulty, Surprise games and manual entry also hide the button.
 
-The experimental number comes from the full sudokUI solve of the original
-givens, independent of pencil marks, player entries and hint preferences.
-The difference is sudokUI minus HoDoKu. A dash means the worker could
-not return a complete logical solve. HoDoKu still determines difficulty,
-records, shares and exports. No diagnostic data is sent.
+Path cost adds up sudokUI's own points for each step of the full sudokUI
+solve of the original givens, independent of pencil marks, player entries
+and hint preferences. It is not sudokUI's rating, which is another number
+with its own scale, so the two never share a name. The puzzle details show
+it beside HoDoKu's rating and do not subtract one from the other. A dash
+means the worker could not return a complete logical solve. HoDoKu's rating
+is the app's default, and records, shares and exports use it. No diagnostic
+data is sent.
 
 Generation time covers the worker making and rating this one candidate.
 It excludes rejected attempts, waiting in the pool and drawing the board.
 A transformed seed has its own label. The local pool and saved game retain
 this timing when available. An import, a published puzzle or an older
-entry without a measurement shows **Not measured**. The separate sudokUI
-rating time measures a new comparison in its own worker.
+entry without a measurement shows **Not measured**. **Path cost time**
+measures the full solve on its own, in its own worker.
 
 ## Project links
 

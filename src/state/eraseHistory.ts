@@ -1,6 +1,6 @@
 import { langRoot } from '../content/i18n';
 import { LEVELS } from '../engine/ratings';
-import { putPlayMarkerBack, useDailyStats } from './dailyStats';
+import { DAILY_HELP_KEY, putPlayMarkerBack, useDailyStats } from './dailyStats';
 import { logoDrawKey } from './logoPuzzles';
 import { play, SAVES } from './play';
 import { useSettings } from './settings';
@@ -8,7 +8,7 @@ import { STORAGE_KEY, useTelemetry } from './telemetry';
 
 // Only the app's play records. Keep preferences, the lock, the offline app,
 // and the generator's unplayed puzzles. Never clear the whole origin.
-const keys = [...SAVES, ...LEVELS.map(logoDrawKey), STORAGE_KEY];
+const keys = [...SAVES, DAILY_HELP_KEY, ...LEVELS.map(logoDrawKey), STORAGE_KEY];
 const signal = 'sudokui-erase-history';
 
 function startFresh(anotherTab: boolean) {
@@ -41,5 +41,8 @@ export function eraseHistory(): boolean {
 }
 
 export function historyErasedElsewhere(event: StorageEvent) {
-  if (event.key === signal && event.newValue === null && event.storageArea === localStorage) startFresh(true);
+  if (event.key !== signal || event.newValue !== null || event.storageArea !== localStorage) return;
+  // a tab of a build from before the help notes erased only the saves it knows
+  if (!localStorage.getItem('sudokui-daily-v1')) localStorage.removeItem(DAILY_HELP_KEY);
+  startFresh(true);
 }

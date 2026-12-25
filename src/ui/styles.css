@@ -579,6 +579,27 @@ button {
 .game-meta[data-fit='2'] .rating-word {
   display: none;
 }
+/* whose number it is, where the words have no room: a hand-drawn H before
+   HoDoKu's (HodokuMark.tsx). sudokUI's own stands plain, as the bar begins
+   with our logo */
+.hodoku-mark {
+  display: none;
+  flex: none;
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 3.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* a contrast theme of the system's recolours words, and no drawing */
+@media (forced-colors: active) {
+  .hodoku-mark { stroke: CanvasText; }
+}
+.game-meta[data-fit='2'] .hodoku-mark,
+:is(.pref-header-sample, .copy-meta) .hodoku-mark { display: block; }
+.pref-header-sample strong { display: inline-flex; align-items: center; gap: 4px; }
 .gauge-arc {
   fill: none;
   stroke: currentColor;
@@ -3868,7 +3889,7 @@ textarea {
   overflow-wrap: anywhere;
 }
 
-/* the level and the score, a line each */
+/* the level, and HoDoKu's rating under it */
 .advent-rating > span {
   display: block;
 }
@@ -4402,6 +4423,13 @@ textarea {
   line-height: 20px;
   white-space: nowrap;
 }
+/* the narrowest phones in a wide typeface: the range breaks before it runs into the name ("Cauchemar", "au-delà de 3000") */
+@media (min-width: 280px) and (max-width: 359.98px) {
+  .level-row { grid-template-columns: 20px minmax(min-content, 1fr) auto; }
+  .level-range { white-space: normal; text-align: end; }
+}
+/* whose points the ranges are, over their column, while the top bar shows sudokUI's own number */
+.new-note.level-scale { margin: 0 var(--gap-3) 4px; text-align: end; }
 
 .level-line {
   grid-column: 2 / -1;
@@ -4870,7 +4898,8 @@ textarea {
   text-align: center;
 }
 
-.new-note.aim-line {
+.new-note.aim-line,
+.new-note.aim-scale {
   margin: 0;
   text-align: center;
   text-wrap: balance;
@@ -7454,7 +7483,9 @@ kbd {
 /* ---------- responsive ---------- */
 /* the narrowest phones: the longest level name (Urettferdig) and a
    four-figure rating fit beside the timer and the buttons; with a wider
-   font than the system's, the name gives way before the number does */
+   font than the system's, or HoDoKu's H at 320 px, the name gives way
+   before the number does. The H always stands: a number without it is
+   sudokUI's own */
 @media (max-width: 359.98px) {
   .topbar .game-meta {
     gap: 4px;
@@ -7476,8 +7507,25 @@ kbd {
   /* Give long timers and level names priority over decorative gaps. */
   .topbar[data-brand='compact'] .topbar-right { gap: 0; }
   .topbar[data-brand='compact'] .timer { font-size: 13px; }
-  .topbar[data-brand='compact'] .score-btn { font-size: 12px; }
+  .topbar[data-brand='compact'] .score-btn { padding-inline: 1px; gap: 2px; font-size: 12px; }
+  .topbar[data-brand='compact'] .hodoku-mark { width: 12px; height: 12px; }
   .topbar[data-brand='compact'] .game-meta .level-badge { padding-inline: 4px; }
+}
+
+/* a wider phone, with a long name, a long timer and sudokUI's own number:
+   the gaps give way first there too, then the name, never the number,
+   whose digits would be cut off without a sign of it */
+@media (min-width: 360px) and (max-width: 560px) {
+  .topbar[data-brand='compact'] .game-meta { gap: 4px; }
+  .topbar[data-brand='compact'] .game-meta .level-chip { flex: 0 1 auto; min-width: 0; }
+  .topbar[data-brand='compact'] .game-meta .level-badge {
+    padding-inline: 6px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .topbar[data-brand='compact'] .score-btn { padding-inline: 1px; gap: 2px; }
+  .topbar[data-brand='compact'] .hodoku-mark { width: 13px; height: 13px; }
 }
 
 /* On iOS the Home Screen status bar fades into the first few lines of
@@ -7524,6 +7572,8 @@ kbd {
   .score-btn {
     white-space: nowrap;
   }
+
+  .score-btn .hodoku-mark { display: block; }
 
   .timer {
     font-size: 14px;
@@ -8879,7 +8929,7 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   line-height: 16px;
 }
 
-/* Room for a localised +10,000, with the level aligned across cards. */
+/* Room for +10000, with the level aligned across cards. */
 .learn-tech summary > .learn-score {
   grid-column: 4;
   grid-row: 1;

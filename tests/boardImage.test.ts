@@ -387,7 +387,7 @@ describe('a picture of the board', () => {
     expect(svgSize(without)).toEqual({ width: BOARD_SIZE, height: BOARD_SIZE });
     expect(without).not.toContain('class="ft"');
     // the level and the rating held together, as the Share dialog writes them
-    const footer = 'sudokui.app · Hard 1288';
+    const footer = 'sudokui.app · Hard · HoDoKu 1288';
     const svg = positionSvg({ cells, autoCandidates: true, footer });
     expect(svgSize(svg)).toEqual({ width: BOARD_SIZE, height: BOARD_SIZE + FOOTER_SIZE });
     expect(svg).toContain(`class="ft">${footer}</text>`);
@@ -401,11 +401,11 @@ describe('a picture of the board', () => {
   it("never prints a technique's name, in any language", () => {
     for (const [tech, ex] of examples) {
       for (const autoCandidates of [true, false]) {
-        const svg = positionSvg({ cells: autoCandidates ? struckOf(ex) : cellsOf(ex), autoCandidates, step: ex.step, footer: 'sudokui.app · Hard 1288' });
+        const svg = positionSvg({ cells: autoCandidates ? struckOf(ex) : cellsOf(ex), autoCandidates, step: ex.step, footer: 'sudokui.app · Hard · HoDoKu 1288' });
         const words = [...printed(svg), /<title>([^<]*)<\/title>/.exec(svg)![1], /aria-label="([^"]*)"/.exec(svg)![1]].join(' ');
         for (const name of [TECHS[tech].name, nbNames[tech], esNames[tech]]) if (name) expect(words, tech).not.toContain(name);
         // the words printed: digits (a centre line among them), the sets' letters and the footer
-        for (const t of printed(svg)) expect(t, tech).toMatch(/^([1-9]+|[A-Z]|sudokui\.app · Hard 1288)$/);
+        for (const t of printed(svg)) expect(t, tech).toMatch(/^([1-9]+|[A-Z]|sudokui\.app · Hard · HoDoKu 1288)$/);
       }
     }
   });

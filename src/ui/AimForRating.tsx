@@ -28,6 +28,7 @@ import { headingWords, nameIfHeadingBroken } from './headingWords';
 import { AIM_DIAL, AIM_LOW, AIM_TICKS, aimAngle, aimAtAngle, aimPoint, aimRange, angleOfPoint, clampAim, figurePlace, gripPath, figure, spoken } from './aim';
 import { AimChart } from './AimChart';
 import { AimFind } from './AimFind';
+import { useShowsOwnRating } from '../state/playerRating';
 
 /** the aim as the menu was last left, for as long as the page lives: the menu opens on it again */
 let lastAim: Aim = { level: null, rating: 500 };
@@ -248,6 +249,8 @@ export function AimSection({ onPlay }: { onPlay: (entry: PoolEntry) => void }) {
     setAim({ level, rating: to }, typed < lo || (typed > hi && hi < AIM_TOP) ? typed : null);
   };
 
+  // the aim is on HoDoKu's scale; with sudokUI's own number in the top bar the part says so
+  const named = useShowsOwnRating();
   const title = t('Aim for a rating');
   const plain = nameIfHeadingBroken(title);
   const chartTitle = t('Where each level’s ratings lie');
@@ -288,6 +291,7 @@ export function AimSection({ onPlay }: { onPlay: (entry: PoolEntry) => void }) {
       <div className="aim-set">
         <AimDial level={level} rating={rating} onChange={setRating} label={t('Rating to aim for')} valueText={aimWords(t, level, rating)} />
         <div className="aim-side">
+          {named && <span className="new-note aim-scale">{softHyphens(t('HoDoKu rating'))}</span>}
           <div className="aim-stepper">
             <button className="aim-step" aria-label={t('{n} lower', { n: AIM_STEP })} aria-disabled={rating <= lo || undefined} onClick={() => rating > lo && setRating(rating - AIM_STEP)}>
               <span aria-hidden="true">−</span>
@@ -301,7 +305,7 @@ export function AimSection({ onPlay }: { onPlay: (entry: PoolEntry) => void }) {
                 autoComplete="off"
                 enterKeyHint="done"
                 maxLength={5}
-                aria-label={t('Rating||the number field of an aim')}
+                aria-label={named ? t('HoDoKu rating') : t('Rating||the number field of an aim')}
                 value={draft ?? String(rating)}
                 onFocus={(e) => e.currentTarget.select()}
                 onChange={(e) => setDraft(e.target.value.replace(/\D/g, ''))}

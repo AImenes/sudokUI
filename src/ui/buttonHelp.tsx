@@ -11,7 +11,10 @@ import { softHyphens, nameIfBroken } from '../content/softHyphens';
 import { headingWords, nameIfHeadingBroken } from './headingWords';
 import { useGame, useRatingHidden, type EntryMode } from '../state/gameStore';
 import { useSettings } from '../state/settings';
-import { useShownRating } from '../state/playerRating';
+import { useShownRating, useShowsOwnRating } from '../state/playerRating';
+import { useOwnRating } from '../state/ownRating';
+import { ownRatingText } from './ownRatingText';
+import { HodokuMark } from './HodokuMark';
 import { useMedia } from './useMedia';
 
 /**
@@ -345,6 +348,7 @@ export function ButtonHelp({ t }: { t: Translator }) {
   const paused = useGame((s) => s.paused);
   const rating = useShownRating();
   const hideRating = useRatingHidden();
+  const puzzle = useGame((s) => s.info?.puzzle);
   const showTimer = useSettings((s) => s.showTimer);
   // the clock as it stood when the help opened
   const [clock] = React.useState(() => {
@@ -352,6 +356,9 @@ export function ButtonHelp({ t }: { t: Translator }) {
     return `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
   });
   const hidden = hideRating && !won;
+  // the words follow the setting, also while there is no number to show
+  const ownNumber = useShowsOwnRating();
+  const own = useOwnRating(ownNumber && !hidden ? puzzle : undefined);
 
   const top: Drawn[] = [
     // no game, no level in the bar
@@ -367,17 +374,18 @@ export function ButtonHelp({ t }: { t: Translator }) {
                   <>
                     <span className={`level-badge level-${rating.level.toLowerCase()}`}>{t.level(rating.level)}</span>
                     <span className="score-btn">
-                      <strong>{rating.score}</strong> <span className="mini-i">ⓘ</span>
+                      {!own && <HodokuMark />}
+                      <strong>{own ? ownRatingText(own, t).short : rating.score}</strong> <span className="mini-i">ⓘ</span>
                     </span>
                   </>
                 )}
               </span>
             ),
-            line: msg('The puzzle’s level and its HoDoKu rating.'),
+            line: ownNumber ? msg('The puzzle’s level and its sudokUI rating, a preview.') : msg('The puzzle’s level and its HoDoKu rating.'),
             // the badge is a button that opens New game (App.tsx, .level-chip), hidden or told
             more: [
               msg('Tap the level to open New game.'),
-              hidden ? msg('Difficulty is hidden until you solve the puzzle. Change this in Settings') : msg('Tap the number to see how the rating is calculated.')
+              hidden ? msg('Difficulty is hidden until you solve the puzzle. Change this in Settings') : own ? msg('Tap the number to see how the rating works.') : msg('Tap the number to see how the rating is calculated.')
             ]
           }
         ]

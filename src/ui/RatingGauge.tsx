@@ -22,6 +22,20 @@ const point = (deg: number, r = R) => {
 const arc = (i: number) => `M ${point(i * SEG + GAP / 2)} A ${R} ${R} 0 0 1 ${point((i + 1) * SEG - GAP / 2)}`;
 
 /**
+ * Whether a badge shows all its words. scrollWidth and clientWidth are
+ * rounded, and half a pixel too few is already an ellipsis over the last
+ * letters ("Vansk…" at 340 px), so the words are measured as they are.
+ */
+const whole = (badge: HTMLElement) => {
+  if (badge.scrollWidth > badge.clientWidth) return false;
+  const words = document.createRange();
+  words.selectNodeContents(badge);
+  const { paddingLeft, paddingRight, borderLeftWidth, borderRightWidth } = getComputedStyle(badge);
+  const room = [paddingLeft, paddingRight, borderLeftWidth, borderRightWidth].reduce((w, edge) => w - (parseFloat(edge) || 0), badge.getBoundingClientRect().width);
+  return words.getBoundingClientRect().width <= room + 0.02;
+};
+
+/**
  * How much of the rating the top bar has room for, measured rather than
  * guessed from the width, since the room depends on the language, the
  * device's fonts and what else the bar shows: the gauge, the words
@@ -36,9 +50,7 @@ export function useRatingFit(ref: React.RefObject<HTMLElement>, deps: unknown[])
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const fits = () =>
-      el.scrollWidth <= el.clientWidth &&
-      Array.from(el.querySelectorAll<HTMLElement>('.practice-badge, .level-badge')).every((b) => b.scrollWidth <= b.clientWidth);
+    const fits = () => el.scrollWidth <= el.clientWidth && Array.from(el.querySelectorAll<HTMLElement>('.practice-badge, .level-badge')).every(whole);
     // the gauge goes first, then the words; then, where even the level and
     // the number are short of room (a wide system font: DejaVu Sans, which
     // a Linux desktop without the app's faces falls back to, needs 3 px more

@@ -73,6 +73,9 @@ describe('a heading’s long words', () => {
     expect(shy(headingHyphens('Candidatos bloqueados (reclamante): Rectángulo único'))).toBe('Can~di~da~tos blo~quea~dos (re~cla~mante): Rec~tán~gulo único');
     // with the long words every text breaks
     expect(shy(headingHyphens('HoDoKu-vanskelighetsgrad'))).toBe('HoDoKu-vanske~lig~hets~grad');
+    // the rating page's heading for sudokUI's own rating
+    expect(shy(headingHyphens('en forhåndsversjon'))).toBe('en for~hånds~ver~sjon');
+    expect(shy(headingHyphens('eine Vorabversion'))).toBe('eine Vor~ab~ver~si~on');
     // a longer or a shorter word that holds a listed one is another word, and a word no heading has is left whole
     for (const whole of ['Rectangles', 'Skyscrapers and Kites', 'kandidat', 'Candidato', 'The basics', 'HoDoKu rating', 'Cómo jugar a sudokUI', ''])
       expect(headingHyphens(whole), whole).toBe(whole);

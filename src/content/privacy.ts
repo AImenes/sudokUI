@@ -2,7 +2,7 @@
 // /fr/privacy/): what leaves the device, exactly, in every language (docs/online-goals.md,
 // phase 3). Every sentence describes what the code does: the live lines
 // src/state/telemetry.ts sends by default, what the Settings switch adds,
-// the daily's times (src/state/dailyStats.ts), the share links
+// the daily's times and the help a daily keeps (src/state/dailyStats.ts), the share links
 // (src/content/share.ts), the Import dialog's rating checks, shown when
 // Reveal rating is pressed, and its picture of the rating gauge with its
 // sudokui.app tick (src/ui/importRating.ts, Dialogs.tsx RatingStack,
@@ -89,6 +89,7 @@ export const PRIVACY: Record<Lang, PrivacyCopy> = {
         paragraphs: [
           'Settings also has “Leave this device out of the counts”. On, the app sends none of these lines from this device, nor the line for a rating you check in Import or on the rating page, or for a link or a picture you share (below), online or offline, and deletes anything the other switch had kept.',
           'The setting itself is remembered on your device, like your other settings, because you asked for it. It holds in every ordinary window of the browser you turn it on in, not in a private one; an app added to a home screen may keep its own settings, so turn it on there too.',
+          'Turn it off again in the middle of a game, and the app reports that game as started at that moment, and as completed when you solve it, with the same fields as any other. A puzzle you have only opened counts from your first move, as always, and one you have already solved is not reported.',
           'This setting controls messages sent by the app. The server cannot see it when handling an incoming request. A shared link, a daily link, the home page or the advent calendar’s page, opened from outside sudokui.app, can still count as a visit.',
           'Daily times are still sent when you tap the button, or by themselves once you have switched that on. You can also still choose to send an Advent time.'
         ]
@@ -104,7 +105,8 @@ export const PRIVACY: Record<Lang, PrivacyCopy> = {
           'Once you have sent a time, the win screen offers a switch, “Send my daily times automatically”, and Settings has the same switch. It is off until you turn it on. The switch is remembered on your device, like your other settings.',
           'The app then sends the same fields for each later daily you solve without help. It skips assisted solves and shows the submission status on the finish screen. If the switch is off when the app checks the queue, it drops pending automatic submissions. Manual submissions can still be retried.',
           'Your own daily solves, their time and whether you had help, are kept on your device too, at most 31 days of them, so that their share line can be sent again after the win screen has closed; they leave the device only in the ways this page describes.',
-          'A daily you solve again keeps your first solve as its result, and no other time of yours goes in for it, unless the first had help and the new one did not. If that first time was never sent, the new solve’s win screen offers to send it, and with the switch on it goes by itself after an unassisted solve.'
+          'A daily you solve again keeps your first solve as its result, and no other time of yours goes in for it. If you made that first solve without help and its time was never sent, the new solve’s win screen offers to send it, and with the switch on it goes by itself after an unassisted solve.',
+          'A daily also keeps the help used on it. Once you have used help on one before solving it, no time is sent or offered for it, even if you restart it and solve it without help. Advent doors work the same way. To know this, the app remembers which dailies and doors you had help on, for at most 31 dailies and 48 doors. This stays on your device, and erasing play history clears it.'
         ]
       },
       {
@@ -272,6 +274,7 @@ export const PRIVACY: Record<Lang, PrivacyCopy> = {
         paragraphs: [
           'I innstillingene finnes også «Hold denne enheten utenfor tellingen». Når den er på, sender appen ingen av disse linjene fra denne enheten, heller ikke linjen for en vanskelighetsgrad du sjekker i Importer eller på nettsiden «Vanskelighetsgrad i sudoku», eller for en lenke eller et bilde du deler (se under), verken på nett eller uten, og sletter det den andre bryteren hadde beholdt.',
           'Selve innstillingen huskes på enheten din, som de andre innstillingene, fordi du har bedt om det. Den gjelder i alle vanlige vinduer i nettleseren du slår den på i, men ikke i private vinduer; en app lagt til på en hjemskjerm kan ha egne innstillinger, så slå den på der også.',
+          'Slår du den av igjen midt i et spill, melder appen fra om at spillet er påbegynt i det øyeblikket, og om at det er fullført når du løser det, med de samme opplysningene som for andre spill. En oppgave du bare har åpnet, telles som vanlig fra ditt første trekk, og en du alt har løst, meldes det ikke fra om.',
           'Denne innstillingen gjelder meldinger fra appen. Tjeneren kan ikke se den når den mottar en forespørsel. En delingslenke, en lenke til dagens sudoku, forsiden eller julekalenderens side som åpnes fra utsiden av sudokui.app, kan fortsatt telle som et besøk.',
           'Tider for dagens sudoku sendes fortsatt når du trykker på knappen, eller av seg selv når du har slått det på. Du kan også fortsatt sende inn tiden for en kalenderluke.'
         ]
@@ -287,7 +290,8 @@ export const PRIVACY: Record<Lang, PrivacyCopy> = {
           'Når du har sendt inn en tid, tilbyr seiersskjermen en bryter, «Send inn tiden min på dagens oppgave automatisk», og den samme bryteren finnes i innstillingene. Den er av til du slår den på. Bryteren huskes på enheten din, som de andre innstillingene.',
           'Appen sender da de samme opplysningene for hver ny dagsoppgave du løser uten hjelp. Den sender aldri en løsning der du har fått hjelp. Du ser statusen på seiersskjermen. Er bryteren av når appen sjekker køen, fjernes ventende automatiske innsendinger. Resultater du selv har bedt om å sende, kan fortsatt sendes på nytt.',
           'Dine egne løsninger av dagens oppgave, tiden og om du fikk hjelp, beholdes også på enheten, høyst 31 dager av dem, slik at linjen for å dele dem kan sendes igjen etter at seiersskjermen er lukket; de forlater enheten bare på måtene denne siden beskriver.',
-          'Løser du dagens oppgave på nytt, står den første løsningen din som resultatet, og ingen annen tid fra deg sendes inn for den, med mindre du fikk hjelp første gang og ikke denne gangen. Ble den første tiden aldri sendt, tilbyr seiersskjermen for den nye løsningen å sende den, og med bryteren på sendes den av seg selv etter en løsning uten hjelp.'
+          'Løser du dagens oppgave på nytt, står den første løsningen din som resultatet, og ingen annen tid fra deg sendes inn for den. Løste du den uten hjelp første gang, og ble tiden aldri sendt, tilbyr seiersskjermen for den nye løsningen å sende den, og med bryteren på sendes den av seg selv etter en løsning uten hjelp.',
+          'Hjelp du har brukt på dagens oppgave, følger også med den. Har du brukt hjelp før du løste den, sendes eller tilbys ingen tid for den, selv om du starter den på nytt og løser den uten hjelp. Det samme gjelder kalenderlukene. For å vite dette husker appen hvilke oppgaver og luker du har fått hjelp på, høyst 31 dagsoppgaver og 48 luker. Dette blir på enheten din og slettes når du sletter spillhistorikken.'
         ]
       },
       {
@@ -455,6 +459,7 @@ export const PRIVACY: Record<Lang, PrivacyCopy> = {
         paragraphs: [
           'En Ajustes también está «Dejar este dispositivo fuera del recuento». Encendido, la app no envía ninguna de estas líneas desde este dispositivo, ni la de una dificultad que consultas en Importar o en la página de dificultad, ni la de un enlace o una imagen que compartes (más abajo), con o sin conexión, y borra lo que hubiera conservado el otro interruptor.',
           'El ajuste en sí se recuerda en tu dispositivo, como tus demás ajustes, porque lo has pedido. Vale en todas las ventanas normales del navegador en el que lo enciendes, no en las privadas; una app añadida a la pantalla de inicio puede tener sus propios ajustes, así que enciéndelo también allí.',
+          'Si lo apagas de nuevo en mitad de una partida, la app comunica en ese momento que la partida ha empezado, y que ha terminado cuando la resuelves, con los mismos datos que cualquier otra. Un sudoku que solo has abierto cuenta, como siempre, desde tu primer movimiento, y uno que ya has resuelto no se comunica.',
           'Este ajuste controla los mensajes de la app. El servidor no puede verlo al recibir una petición. Un enlace compartido, el del sudoku del día, la página de inicio o la página del calendario de adviento, abiertos desde fuera de sudokui.app, pueden seguir contando como una visita.',
           'Los tiempos del sudoku del día se siguen enviando cuando pulsas el botón, o por sí solos si lo has activado. También puedes seguir enviando los tiempos del calendario de adviento.'
         ]
@@ -470,7 +475,8 @@ export const PRIVACY: Record<Lang, PrivacyCopy> = {
           'Cuando ya has enviado un tiempo, la pantalla de victoria ofrece un interruptor, «Enviar mis tiempos del sudoku del día automáticamente», y Ajustes tiene el mismo. Está apagado hasta que lo enciendes. El interruptor se recuerda en tu dispositivo, como tus demás ajustes.',
           'La aplicación envía los mismos datos de cada nuevo sudoku del día que resuelvas sin ayuda. No envía nunca una partida en la que hayas usado ayuda. La pantalla de victoria muestra el estado del envío. Si la opción está desactivada al revisar la cola, se cancelan los envíos automáticos pendientes. Los envíos manuales se pueden volver a intentar.',
           'Tus propias partidas del sudoku del día, su tiempo y si tuviste ayuda, también se guardan en tu dispositivo, como mucho las de 31 días, para que su línea para compartir pueda enviarse de nuevo después de cerrar la pantalla de victoria; solo salen del dispositivo de las maneras que describe esta página.',
-          'Si vuelves a resolver un sudoku del día, tu primera partida sigue siendo su resultado y no se envía ningún otro tiempo tuyo para él, salvo que en la primera tuvieras ayuda y en la nueva no. Si ese primer tiempo nunca se envió, la pantalla de victoria de la nueva partida ofrece enviarlo, y con el interruptor encendido se envía solo tras una partida sin ayuda.'
+          'Si vuelves a resolver un sudoku del día, tu primera partida sigue siendo su resultado y no se envía ningún otro tiempo tuyo para él. Si la primera vez lo resolviste sin ayuda y ese tiempo nunca se envió, la pantalla de victoria de la nueva partida ofrece enviarlo, y con el interruptor encendido se envía solo tras una partida sin ayuda.',
+          'La ayuda usada en un sudoku del día también se queda con él. Si usas ayuda antes de resolverlo, no se envía ni se ofrece enviar ningún tiempo para él, aunque lo reinicies y lo resuelvas sin ayuda. Con las casillas de adviento ocurre lo mismo. Para saberlo, la aplicación recuerda en cuáles tuviste ayuda, como mucho 31 sudokus del día y 48 casillas. Esto se queda en tu dispositivo y se elimina al borrar el historial.'
         ]
       },
       {
@@ -638,6 +644,7 @@ export const PRIVACY: Record<Lang, PrivacyCopy> = {
         paragraphs: [
           'In den Einstellungen gibt es auch „Dieses Gerät nicht mitzählen“. Ist es an, sendet die App keine dieser Meldungen von diesem Gerät, auch nicht die Meldung für eine Bewertung, die du in „Importieren“ oder auf der Bewertungsseite abfragst, oder für einen Link oder ein Bild, das du teilst (siehe unten), weder online noch offline, und löscht alles, was der andere Schalter aufbewahrt hatte.',
           'Die Einstellung selbst wird auf deinem Gerät gespeichert, wie deine anderen Einstellungen, weil du sie gewählt hast. Sie gilt in jedem normalen Fenster des Browsers, in dem du sie einschaltest, nicht in einem privaten; eine App, die zu einem Startbildschirm hinzugefügt wurde, kann eigene Einstellungen haben, schalte sie also auch dort ein.',
+          'Schaltest du sie mitten in einem Spiel wieder aus, meldet die App dieses Spiel in dem Moment als begonnen und beim Lösen als beendet, mit denselben Angaben wie jedes andere. Ein Sudoku, das du nur geöffnet hast, zählt wie immer ab deinem ersten Zug, und eines, das du schon gelöst hast, wird nicht gemeldet.',
           'Diese Einstellung steuert die Meldungen der App. Der Server kann sie beim Seitenaufruf nicht sehen. Wird ein geteilter Link, ein Link zum Tagessudoku, die Startseite oder die Seite des Adventskalenders von außerhalb von sudokui.app geöffnet, kann das weiterhin als Besuch zählen.',
           'Deine Zeit für das Sudoku des Tages wird weiterhin auf Knopfdruck gesendet oder automatisch, wenn du das eingeschaltet hast. Du kannst auch weiterhin eine Zeit für ein Adventstürchen senden.'
         ]
@@ -653,7 +660,8 @@ export const PRIVACY: Record<Lang, PrivacyCopy> = {
           'Sobald du eine Zeit gesendet hast, bietet der Abschlussbildschirm einen Schalter an, „Meine Zeiten beim Sudoku des Tages automatisch senden“, und die Einstellungen haben denselben Schalter. Er ist aus, bis du ihn einschaltest. Der Schalter wird auf deinem Gerät gespeichert, wie deine anderen Einstellungen.',
           'Die App sendet dann dieselben Angaben für jedes weitere Tagessudoku, das du ohne Hilfe löst. Der Abschlussbildschirm zeigt den Versandstatus an. Ist die Option beim Prüfen der Warteschlange ausgeschaltet, werden ausstehende automatische Übermittlungen verworfen. Die App kann manuell angeforderte Übermittlungen weiterhin wiederholen.',
           'Deine eigenen Lösungen der Sudokus des Tages, ihre Zeit und ob du Hilfe hattest, werden ebenfalls auf deinem Gerät aufbewahrt, höchstens die von 31 Tagen, damit ihr Ergebnistext zum Teilen erneut gesendet werden kann, nachdem der Abschlussbildschirm geschlossen wurde; sie verlassen das Gerät nur auf die Weisen, die diese Seite beschreibt.',
-          'Löst du ein Sudoku des Tages noch einmal, bleibt deine erste Lösung sein Ergebnis, und keine andere Zeit von dir geht dafür ein, es sei denn, bei der ersten hattest du Hilfe und bei der neuen nicht. Wurde diese erste Zeit nie gesendet, bietet der Abschlussbildschirm der neuen Lösung an, sie zu senden, und bei eingeschaltetem Schalter geht sie nach einer Lösung ohne Hilfe von selbst.'
+          'Löst du ein Sudoku des Tages noch einmal, bleibt deine erste Lösung sein Ergebnis, und keine andere Zeit von dir geht dafür ein. Hast du es beim ersten Mal ohne Hilfe gelöst und wurde diese Zeit nie gesendet, bietet der Abschlussbildschirm der neuen Lösung an, sie zu senden, und bei eingeschaltetem Schalter geht sie nach einer Lösung ohne Hilfe von selbst.',
+          'Auch die Hilfe, die du bei einem Sudoku des Tages nutzt, bleibt vermerkt. Hast du vor dem Lösen Hilfe genutzt, wird dafür keine Zeit gesendet oder zum Senden angeboten, auch wenn du neu startest und ohne Hilfe löst. Für Adventstürchen gilt dasselbe. Dafür merkt sich die App, wo du Hilfe hattest, höchstens für 31 Sudokus des Tages und 48 Türchen. Das bleibt auf deinem Gerät und wird mit dem Spielverlauf gelöscht.'
         ]
       },
       {
@@ -821,6 +829,7 @@ export const PRIVACY: Record<Lang, PrivacyCopy> = {
         paragraphs: [
           'Les Paramètres proposent aussi «\u202fExclure cet appareil des comptages\u202f». Activé, l’application n’envoie aucun de ces messages depuis cet appareil, ni celui d’une difficulté que vous consultez dans Importer ou sur la page de difficulté, ni celui d’un lien ou d’une image que vous partagez (voir plus bas), en ligne comme hors ligne, et elle efface tout ce que l’autre interrupteur avait conservé.',
           'Le réglage lui-même est mémorisé sur votre appareil, comme vos autres paramètres, parce que vous l’avez demandé. Il vaut dans toutes les fenêtres ordinaires du navigateur où vous l’activez, pas dans une fenêtre privée\u202f; une application ajoutée à un écran d’accueil peut avoir ses propres paramètres, activez-le donc là aussi.',
+          'Si vous le désactivez en cours de partie, l’application signale à ce moment-là que cette partie est commencée, puis qu’elle est terminée quand vous la résolvez, avec les mêmes données que pour toute autre partie. Une grille seulement ouverte compte, comme toujours, à partir de votre premier coup, et une grille déjà résolue n’est pas signalée.',
           'Ce réglage contrôle les messages de l’application. Le serveur ne peut pas le lire quand il reçoit une requête. Un lien partagé, un lien vers la grille du jour, la page d’accueil ou la page du calendrier de l’Avent, ouverts depuis l’extérieur de sudokui.app, peuvent toujours compter comme une visite.',
           'Votre temps du jour est toujours envoyé si vous touchez le bouton ou si vous avez activé l’envoi automatique. Vous pouvez aussi choisir d’envoyer votre temps pour une porte de l’Avent.'
         ]
@@ -836,7 +845,8 @@ export const PRIVACY: Record<Lang, PrivacyCopy> = {
           'Une fois que vous avez envoyé un temps, l’écran de victoire propose un interrupteur, «\u202fEnvoyer automatiquement mes temps de la grille du jour\u202f», et les Paramètres ont le même. Il est désactivé tant que vous ne l’activez pas. L’interrupteur est mémorisé sur votre appareil, comme vos autres paramètres.',
           'L’application envoie ensuite les mêmes données pour chaque nouvelle grille du jour résolue sans aide. L’écran de victoire indique l’état de l’envoi. Si cette option est désactivée quand l’application vérifie la file d’attente, elle annule les envois automatiques en attente. Les envois demandés manuellement peuvent toujours être retentés.',
           'Vos propres résolutions des grilles du jour, leur temps et si vous avez eu de l’aide, sont aussi conservées sur votre appareil, au plus celles de 31\u00a0jours, pour que leur texte de partage puisse être envoyé à nouveau après la fermeture de l’écran de victoire\u202f; elles ne quittent l’appareil que des façons que décrit cette page.',
-          'Si vous résolvez à nouveau une grille du jour, votre première résolution reste son résultat, et aucun autre de vos temps n’est envoyé pour elle, sauf si vous avez eu de l’aide pour la première et pas pour la nouvelle. Si ce premier temps n’a jamais été envoyé, l’écran de victoire de la nouvelle résolution propose de l’envoyer, et avec l’interrupteur activé il part tout seul après une résolution sans aide.'
+          'Si vous résolvez à nouveau une grille du jour, votre première résolution reste son résultat, et aucun autre de vos temps n’est envoyé pour elle. Si vous l’aviez résolue sans aide et que ce premier temps n’a jamais été envoyé, l’écran de victoire de la nouvelle résolution propose de l’envoyer, et avec l’interrupteur activé il part tout seul après une résolution sans aide.',
+          'L’aide utilisée sur une grille du jour lui reste aussi attachée. Si vous utilisez de l’aide avant de la résoudre, aucun temps n’est envoyé ni proposé pour elle, même si vous la recommencez et la résolvez sans aide. Il en va de même pour les portes de l’Avent. Pour cela, l’application retient où vous avez eu de l’aide, pour 31\u00a0grilles du jour et 48\u00a0portes au plus. Cela reste sur votre appareil et disparaît quand vous effacez l’historique des parties.'
         ]
       },
       {

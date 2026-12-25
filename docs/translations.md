@@ -14,7 +14,8 @@ the English, never a blank.
 - `/nb/`, `/es/`, `/de/` and `/fr/` are the app itself in Norwegian,
   Spanish, German and French: arriving there chooses the language
   (`src/main.tsx`), and while the player is on
-  one of them the address and the tab's title follow a change of language.
+  one of them the address follows a change of language, and so does the
+  tab's title until the app has named the tab ("sudokUI | 870").
   `/` keeps whatever was chosen. Share and challenge links open in the
   sender's language (`langRoot(t.lang)`: `/`, `/nb/`, `/es/`, `/de/` or `/fr/`).
 - A player whose device prefers German or French but who plays in
@@ -161,6 +162,12 @@ emoji and button symbols.
 | solver (the engine) | løseren | el resolvedor |
 | technique | teknikk | técnica |
 | rating (a puzzle's HoDoKu figure, such as 1348) | HoDoKu-vanskelighetsgrad, vanskelighetsgraden (never poengsum, which is a score: the owner, 9 December 2026) | dificultad HoDoKu, la dificultad (never puntuación or puntuar) |
+| a level and its rating in a shared line or a title: "Hard (HoDoKu 1148)", since sudokUI has a rating of its own too (24 December 2026) | Vanskelig (HoDoKu 1148) | Difícil (HoDoKu 1148) |
+| sudokUI's own rating | sudokUIs egen vanskelighetsgrad | la dificultad propia de sudokUI |
+| sudokUI rating (as a name, beside its number) | sudokUI-vanskelighetsgrad | dificultad sudokUI |
+| SE rating | SE-vanskelighetsgrad | dificultad SE |
+| preview (of sudokUI's own rating) | forhåndsversjon | versión preliminar |
+| path cost (the developer figure, never called a rating) | stikostnad | coste de la ruta |
 | score (a technique's or a step's) | poeng | puntos, puntuación |
 | difficulty band (the level) | nivå (vanskelighetsnivå where it stands alone); never vanskelighetsgrad beside the HoDoKu figure | nivel (nivel de dificultad where it stands alone); never dificultad beside the HoDoKu figure |
 | assisted / unassisted | med hjelp / uten hjelp | con ayuda / sin ayuda |
@@ -307,6 +314,12 @@ reads as a complaint, not a level).
 | solver (the engine) | der Löser | le solveur |
 | technique | Technik | technique |
 | rating (a puzzle's HoDoKu figure, such as 1348) | HoDoKu-Bewertung, die Bewertung (never Schwierigkeitsgrad or Stufe beside the figure) | difficulté HoDoKu, la difficulté (never note alone: a note is a pencil mark) |
+| a level and its rating in a shared line or a title: "Hard (HoDoKu 1148)", since sudokUI has a rating of its own too (24 December 2026) | Schwer (HoDoKu 1148) | Difficile (HoDoKu 1148) |
+| sudokUI's own rating | die eigene Bewertung von sudokUI | la difficulté propre à sudokUI |
+| sudokUI rating (as a name, beside its number) | sudokUI-Bewertung | difficulté sudokUI |
+| SE rating | SE-Bewertung | difficulté SE |
+| preview (of sudokUI's own rating) | Vorabversion | version préliminaire |
+| path cost (the developer figure, never called a rating) | Wegkosten | coût du chemin |
 | score (a technique's or a step's) | Punkte | points |
 | difficulty band (the level) | Stufe (Schwierigkeitsstufe where it stands alone) | niveau (niveau de difficulté where it stands alone) |
 | assisted / unassisted | mit Hilfe / ohne Hilfe | avec aide / sans aide |
@@ -354,7 +367,7 @@ das Unique Rectangle, das Empty Rectangle, das Full House, das BUG+1; die
 X-Chain, die AIC, die Nice Loop, die Forcing Chain, die Death Blossom.
 Compounds with an English name take hyphens (X-Wing-Muster), or rephrase
 ("das Muster des X-Wings"). Quotation marks „…“; decimal comma; thousands
-with a dot (1.600).
+with a dot (1.600), but not in a rating or points (below).
 
 **French**: address the player as "vous"; buttons in the infinitive
 ("Vérifier"); sentence case; a technique name is lower case in running
@@ -363,7 +376,13 @@ X-Wing", never "l’X-Wing"; English names are invariable in the plural).
 Typography of France: a narrow no-break space (U+202F) before ; ! ? and
 inside « », a no-break space (U+00A0) before : and between a number and
 its noun where a break would hurt; the apostrophe is ’. Decimal comma;
-thousands with a narrow no-break space (1 600).
+thousands with a narrow no-break space (1 600), but not in a rating or
+points.
+
+**Ratings and points**: the digits alone, in every language, English too:
+1730, 3000+, 10000 points. No comma, dot or space (the owner's decision of
+24 December 2026; `src/content/points.ts`). Counts, such as 12,472 puzzles,
+keep the language's own way.
 
 **Search**: German "Sudoku", "kostenlos", "online spielen", "Sudoku
 lösen", "Sudoku Löser", "Sudoku des Tages", "Schwierigkeit",

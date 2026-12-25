@@ -394,11 +394,11 @@ describe('the advent calendar’s pages', () => {
     // across the month, if not at every door: each week's last door above the week before's
     for (const [a, b] of [[7, 14], [14, 21], [21, 24]]) expect(doors[b - 1].score, `door ${b}`).toBeGreaterThan(doors[a - 1].score);
     const climb: Record<Lang, RegExp[]> = {
-      en: [/generally rise from about 100 at door 1 to about 1,000 at door 24/, /Doors 1 to 18 are Easy and can be solved with singles alone\. For doors 19 to 24, try locked candidates/],
-      nb: [/stiger stort sett fra rundt 100 bak luke 1 til rundt 1\s000 bak luke 24/, /Oppgavene bak luke 1 til 18 har nivået Lett\. De kan løses med singler alene\. Bak luke 19 til 24 kan du også prøve låste kandidater/],
+      en: [/generally rise from about 100 at door 1 to about 1000 at door 24/, /Doors 1 to 18 are Easy and can be solved with singles alone\. For doors 19 to 24, try locked candidates/],
+      nb: [/stiger stort sett fra rundt 100 bak luke 1 til rundt 1000 bak luke 24/, /Oppgavene bak luke 1 til 18 har nivået Lett\. De kan løses med singler alene\. Bak luke 19 til 24 kan du også prøve låste kandidater/],
       es: [/suele subir desde unos 100 puntos en la casilla 1 hasta unos 1000 en la casilla 24/, /casillas 1 a 18 son de nivel Fácil y se pueden resolver solo con únicos\. En las casillas 19 a 24 prueba también con candidatos bloqueados, pares o tríos/],
-      de: [/steigt im Laufe des Monats von etwa 100 Punkten bei Türchen 1 auf etwa 1\.000 bei Türchen 24/, /Türchen 1 bis 18 haben die Stufe Leicht und lassen sich allein mit Singles lösen\. Probiere bei den Türchen 19 bis 24 auch Locked Candidates/],
-      fr: [/tend à augmenter au fil du mois\. Il est d’environ 100 points pour la porte 1 et de 1\s000 environ pour la porte 24/, /portes 1 à 18 sont de niveau Facile et se résolvent avec des singletons seuls\. Pour les portes 19 à 24, essayez aussi les candidats verrouillés/]
+      de: [/steigt im Laufe des Monats von etwa 100 Punkten bei Türchen 1 auf etwa 1000 bei Türchen 24/, /Türchen 1 bis 18 haben die Stufe Leicht und lassen sich allein mit Singles lösen\. Probiere bei den Türchen 19 bis 24 auch Locked Candidates/],
+      fr: [/tend à augmenter au fil du mois\. Il est d’environ 100 points pour la porte 1 et de 1000 environ pour la porte 24/, /portes 1 à 18 sont de niveau Facile et se résolvent avec des singletons seuls\. Pour les portes 19 à 24, essayez aussi les candidats verrouillés/]
     };
     for (const lang of LEARN_LANGS) {
       const { html } = PAGE[lang];

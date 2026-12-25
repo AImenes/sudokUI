@@ -199,7 +199,15 @@ and the dot stay on the name's line (`align-self: start`), so a crowded
 row is a row with one line more and nothing in it moves sideways. A
 wider typeface than the phone's own can crowd Beginner's and Nightmare's
 rows at 360 px too (the test runner's is 10% wider): they fall back the
-same way.
+same way. Under 360 px the range breaks in two before it runs into the
+name.
+
+**With sudokUI's own rating in the top bar** (Settings, Playing, Puzzle rating)
+one quiet line, "HoDoKu rating", stands over the ranges, and a screen
+reader hears it in Beginner's and Nightmare's rows. The limits are
+HoDoKu's points there too, and the tag "sudokUI" beside "above 3000"
+would otherwise read as a promise about the other number: such a puzzle
+shows about 2500 of ours.
 
 ### Surprise me keeps the level secret
 
@@ -246,6 +254,53 @@ is told where the secret is met:
 
 A marked game is counted as any new game is: `kindOf` reads nothing of
 the mark, and nothing new is sent.
+
+## The game you were in
+
+The owner's decision of December 2026: a new game keeps the puzzle you are
+in. Whatever is chosen here (a level, Surprise me, the daily, a door, a
+sudokUI puzzle, a rating aimed for), and Practice and Learn's examples
+beside it, a game under way goes aside first, and the note beside the
+board, and the top of this menu, offer it back. Before, New replaced the
+board without a word. The rule is the app's one rule for every way in, and
+is told whole in [architecture.md](architecture.md), "A game is never
+lost"; what the menu adds to it:
+
+- **One practice after another.** Next puzzle, and another practice chosen
+  while a practice puzzle is on the board, takes its place as before and
+  leaves the kept game alone.
+- **Two games already.** One game can wait. When one waits, another is on
+  the board, and both hold real work (a minute's play, or five digits of
+  the player's own), the menu does not choose for the player: it asks,
+  "Which game do you want to keep?" (`KeepGameDialog`), before anything
+  else happens. The two answers are two equal buttons, as neither is the
+  app's to recommend: "Keep your Medium game", under it "On the board now
+  · 12:40 played"; "Keep your Hard game", "Set aside earlier · 3:05
+  played". Under them Cancel, a button of its own, and the line that says
+  what it does.
+- **The menu waits under it.** The question stands over the menu, and the
+  menu closes only once it is answered. Cancel, Escape, the ✕ and a press
+  beside the dialog come back to the menu as it was, with the focus on the
+  button that was pressed, nothing drawn, generated or taken from a pool.
+  A puzzle a search for a rating found meanwhile goes back to the pools,
+  and the closest so far stays on offer, so the same press finds it again.
+- **When at most one holds real work** nothing is asked: that one stays,
+  and the toast says which game went.
+- **A hidden difficulty stays hidden.** The question names a game as every
+  note does: with "Hide difficulty while playing" on, and for Surprise
+  me's game, no level and no rating, in its words or its toast. Two such
+  games are told apart by the cells filled, where they are and the time.
+- **The second half of a double press** on a level lands on the question
+  as it comes up, and does nothing, wherever it lands: it answers nothing,
+  and beside the dialog or on Cancel it does not take the question away
+  before it was seen.
+
+Why a minute and five digits, and why not the marks: one tap on Fill once
+writes candidates in some fifty cells, and a game somebody opened, looked
+at and left should not raise a question. Either sign alone is enough: two
+digits found in ten minutes on a hard board count, and so does a quick
+start on an easy one. A board nothing has been written on is not under way,
+however long it was open, and is replaced as it always was.
 
 ## Aim for a rating
 
@@ -593,7 +648,7 @@ name over a line of words, 115 to 150 px high on a phone (133 px at
 
 | Tile | What it does |
 | --- | --- |
-| Type it in | What "Custom" was: an empty board to type the digits on, checked for exactly one solution and rated before play |
+| Type it in | What "Custom" was: an empty board to type the digits on, checked for exactly one solution and rated before play. A puzzle being typed in already goes on where it was |
 | Paste | Opens the Import dialog and reads the clipboard into its box on that press ([import.md](import.md)): a puzzle string, a pencil-mark grid or a link |
 | Photo or file | The scan, from a file: the tile is the file box's button |
 | Camera | The scan, from the camera: its picture opens under the tiles, with Snap and Cancel |
@@ -753,6 +808,21 @@ a Safari before 14.1 does not know.
   the hidden level opens saying how to see it; the level in the bar; the
   four tiles, the camera's picture, its two buttons a finger's size, and
   its refusal, and three tiles without a camera.
+- `tests/keepGame.test.ts`: what real work is, and which game stays where
+  nobody is asked; every way in the app putting the game under way aside,
+  one practice after another leaving the slot alone, an S that waits
+  brought back; the question from each way in, Cancel changing nothing
+  (the games, the clock, the pools, the draw), each answer, a reload while
+  it stands, another game coming in under it, a page that does not hold
+  the play, a puzzle still being made; a puzzle typed in, with and without
+  a game behind it; links, Import, Back and Forward asking nothing; its
+  words, in five languages and with the difficulty hidden.
+- `tests/e2e/keepGame.spec.ts`: the same in the browser from the menu: the
+  focus, the keys, Escape, Cancel and the ✕ back to the menu, the clock
+  standing still, the reload, both answers and their toast; the question
+  in front of whatever it was asked in, the calendar and Learn among them;
+  a double press doing nothing wherever it lands; 320 px in five languages
+  and both button styles, nothing cut off or out of sight.
 - `tests/ratingSpread.test.ts`: the measured file; the percentile
   stretches; what a minute's search reaches (the answers off the
   histogram, the chance, on made-up spreads and the measured one); the
@@ -816,7 +886,9 @@ Numbers 1–50 follow the original HoDoKu scores from low to high, with ties
 in source order. The fixed order in `src/content/logoPuzzles.ts` keeps
 each number attached to its givens. Random uses the original draw history.
 Picking a number or Next unsolved leaves that history alone. Picking the
-current puzzle resumes it.
+current puzzle resumes it, and so does picking one that waits as the game
+kept aside: it comes back where it was left, and the two change places. A
+random draw passes over both while the round has another.
 
 The local stats save keeps one record per eligible solve under
 `logoRecords`, keyed by edition, level and number (for example

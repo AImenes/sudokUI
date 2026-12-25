@@ -167,7 +167,8 @@ slower runner now wait for what the app does.
   answer.
 - **New > Daily resumes today's daily**; Restart plays it again.
 - **Check & play on a custom entry, and New > a level, start a new game** and put nothing aside: a deliberate
-  new game, not a link.
+  new game, not a link. (No longer so: Check & play has kept it since later that month, and every game chosen in the
+  app since December 2026; [new-game.md](new-game.md), "The game you were in".)
 - **One page plays at a time** (above): the tab the player is using plays, every other open tab of the app
   shows the game and writes nothing, and two windows side by side offer Play here. This replaces "a hidden window
   keeps its own game", which three rounds of checks could not make safe.

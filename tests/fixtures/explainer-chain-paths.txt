@@ -1,0 +1,381 @@
+PUZZLE 39..7...8..2.6.....6.1...24.47..9..6.........2..4..73.57...1.6.....4.9..9...3..8198
+1.2|Hidden Single: r1c7: 6 in block98
+1.5|Hidden Single: r2c1: 4 in column98
+1.2|Hidden Single: r3c1: 7 in block98
+1.2|Hidden Single: r1c6: 4 in block98
+1.2|Hidden Single: r1c4: 2 in block98
+1.5|Hidden Single: r5c8: 4 in column98
+1.5|Hidden Single: r2c8: 9 in column98
+1.2|Hidden Single: r3c5: 9 in block98
+1.2|Hidden Single: r2c9: 7 in block98
+1.2|Hidden Single: r7c4: 9 in block98
+1.2|Hidden Single: r8c8: 7 in block98
+1.5|Hidden Single: r4c4: 3 in row98
+2.3|Naked Single: r9c2: 298
+2.6|Pointing: Cells r2c7,r3c7: 3 in block and column98
+2.8|Claiming: Cells r4c5,r5c5,r6c5: 5 in column and block98
+6.6|Turbot Fish: r8c6.6 off98
+6.6|Turbot Fish: r8c6.8 off98
+7.1|Forcing Chain: r5c5.8 off98
+7.1|Forcing Chain: r5c7.5 off98
+7.2|Forcing Chain: r5c3.1 off98
+7.2|Forcing Chain: r5c3.8 off98
+7.2|Forcing Chain: r6c3.8 off98
+7.3|Forcing Chain: r4c5.8 off98
+7.3|Forcing Chain: r5c2.8 off98
+7.8|Nishio Forcing Chain: r8c3.8 on ==> r6c6.8 both on & off98
+8.2|Region Forcing Chains: 1 in block ==> r4c5.1 off98
+8.3|Region Forcing Chains: 1 in block ==> r5c7.2 off98
+7.3|Forcing Chain: r5c1.8 off98
+8.3|Cell Forcing Chains: r6c2 ==> r5c2.1 off98
+8.4|Cell Forcing Chains: r6c2 ==> r5c3.6 off98
+8.4|Region Forcing Chains: 8 in row ==> r6c3.1 off98
+8.3|Cell Forcing Chains: r6c3 ==> r6c5.5 off98
+8.3|Region Forcing Chains: 5 in row ==> r4c1.1 off98
+2.0|Direct Hidden Pair: Cells r5c1,r8c1: 1,6 in column98
+1.2|Hidden Single: r5c7: 8 in block98
+3.2|X-Wing: Cells r2c2,r2c4,r8c2,r8c4: 8 in 2 columns and 2 rows98
+7.1|Forcing Chain: r6c3.5 off98
+7.1|Forcing Chain: r8c2.1 off98
+7.1|Bidirectional Cycle: r1c8,r2c7,r2c2,r6c2,r6c9,r4c898
+6.9|Bidirectional Y-Cycle: r4c8,r4c7,r5c9,r6c9,r6c2,r6c5,r7c5,r4c598
+2.3|Naked Single: r7c9: 398
+3.0|Naked Pair: Cells r8c6,r8c9: 2,5 in row98
+6.7|Forcing X-Chain: r2c2.5 off98
+2.6|Pointing: Cells r1c3,r3c3: 5 in block and column98
+7.1|Forcing Chain: r1c3.1 on98
+1.0|Hidden Single: r1c8: 5 in row98
+1.0|Hidden Single: r4c8: 1 in column98
+1.2|Hidden Single: r3c3: 5 in block98
+1.0|Hidden Single: r2c2: 8 in block98
+1.2|Hidden Single: r3c6: 8 in block98
+1.0|Hidden Single: r3c7: 3 in row98
+1.0|Hidden Single: r2c7: 1 in block98
+1.2|Hidden Single: r2c6: 3 in block98
+1.0|Hidden Single: r2c4: 5 in block98
+1.2|Hidden Single: r6c5: 8 in block98
+1.2|Hidden Single: r5c5: 1 in block98
+1.2|Hidden Single: r6c2: 1 in block98
+1.2|Hidden Single: r5c2: 5 in block98
+1.0|Hidden Single: r8c2: 3 in column98
+1.2|Hidden Single: r5c3: 3 in block98
+1.2|Hidden Single: r6c3: 9 in block98
+1.0|Hidden Single: r5c1: 6 in block98
+1.0|Hidden Single: r8c1: 1 in column98
+1.2|Hidden Single: r4c5: 5 in block98
+1.0|Hidden Single: r7c5: 2 in column98
+1.0|Hidden Single: r4c7: 2 in row98
+1.2|Hidden Single: r5c6: 2 in block98
+1.2|Hidden Single: r6c6: 6 in block98
+1.0|Hidden Single: r5c4: 7 in block98
+1.0|Hidden Single: r5c9: 9 in row98
+1.0|Hidden Single: r6c9: 5 in block98
+1.0|Hidden Single: r8c9: 2 in column98
+1.2|Hidden Single: r7c3: 8 in block98
+1.0|Hidden Single: r7c7: 4 in row98
+1.0|Hidden Single: r9c7: 5 in block98
+1.2|Hidden Single: r9c3: 4 in block98
+1.0|Hidden Single: r8c3: 6 in block98
+1.2|Hidden Single: r8c6: 5 in block98
+1.0|Hidden Single: r9c6: 7 in column98
+1.0|Hidden Single: r8c4: 8 in row98
+1.0|Hidden Single: r9c4: 6 in block98
+FINAL 8.4 1.2 1.2
+PUZZLE .2.5.6....81.4....6.91.......8....79...6.7...57....2.......45.1....6.39....2.1.4.82
+1.2|Hidden Single: r3c2: 5 in block82
+2.6|Pointing: Cells r1c1,r1c3: 4 in block and row82
+2.6|Pointing: Cells r5c8,r5c9: 5 in block and row82
+2.6|Pointing: Cells r5c1,r5c2: 9 in block and row82
+7.1|Forcing Chain: r6c5.9 off82
+8.3|Region Forcing Chains: 7 in block ==> r9c3.7 off82
+8.9|Cell Forcing Chains: r7c2 ==> r9c3.6 off82
+9.0|Contradiction Forcing Chain: r6c5.3 on ==> r6c6.9 both on & off82
+8.3|Region Forcing Chains: 8 in block ==> r4c5.1 off82
+8.9|Region Forcing Chains: 4 in column ==> r5c1.1 off82
+9.2|Contradiction Forcing Chain: r9c5.7 on ==> r2c8.6 both on & off82
+9.2|Contradiction Forcing Chain: r1c8.3 on ==> r3c5.8 both on & off82
+9.2|Contradiction Forcing Chain: r6c9.8 on ==> r3c9.7 both on & off82
+9.2|Contradiction Forcing Chain: r2c8.3 on ==> r6c4.8 both on & off82
+9.2|Contradiction Forcing Chain: r4c2.4 on ==> r2c7.9 both on & off82
+9.2|Contradiction Forcing Chain: r7c1.9 on ==> r9c7.7 both on & off82
+9.2|Contradiction Forcing Chain: r8c1.8 on ==> r4c7.6 both on & off82
+9.1|Contradiction Forcing Chain: r1c7.7 on ==> r8c4.8 both on & off82
+9.1|Contradiction Forcing Chain: r9c5.8 on ==> r6c8.6 both on & off82
+9.0|Contradiction Forcing Chain: r9c1.3 on ==> r2c7.6 both on & off82
+9.2|Contradiction Forcing Chain: r7c5.8 on ==> r7c3.6 both on & off82
+9.2|Contradiction Forcing Chain: r2c9.3 on ==> r6c4.8 both on & off82
+9.2|Contradiction Forcing Chain: r5c8.1 on ==> r8c4.7 both on & off82
+9.2|Contradiction Forcing Chain: r1c7.1 on ==> r2c6.3 both on & off82
+1.2|Hidden Single: r1c8: 1 in block82
+1.5|Hidden Single: r6c5: 1 in row82
+9.2|Contradiction Forcing Chain: r4c7.4 on ==> r2c9.2 both on & off82
+9.1|Contradiction Forcing Chain: r8c1.2 on ==> r3c9.2 both on & off82
+9.2|Contradiction Forcing Chain: r3c9.2 on ==> r5c5.8 both on & off82
+9.0|Double Forcing Chain: r8c9.2 on & off ==> r8c9.8 off82
+2.8|Claiming: Cells r8c4,r8c6: 8 in row and block82
+9.2|Cell Forcing Chains: r7c8 ==> r3c8.8 off82
+8.9|Cell Forcing Chains: r3c6 ==> r3c5.3 off82
+9.0|Cell Forcing Chains: r3c6 ==> r3c9.3 off82
+9.0|Contradiction Forcing Chain: r7c1.3 on ==> r6c8.6 both on & off82
+9.0|Cell Forcing Chains: r2c6 ==> r1c5.9 off82
+1.5|Hidden Single: r1c7: 9 in row82
+2.8|Claiming: Cells r7c5,r9c5: 9 in column and block82
+7.3|Forcing Chain: r5c1.3 off82
+8.9|Region Forcing Chains: 4 in column ==> r8c1.7 off82
+3.0|Naked Pair: Cells r8c1,r8c2: 1,4 in block82
+9.0|Region Forcing Chains: 2 in row ==> r7c1.7 off82
+9.0|Cell Forcing Chains: r8c6 ==> r4c5.3 off82
+8.9|Cell Forcing Chains: r5c5 ==> r5c8.3 off82
+8.4|Cell Forcing Chains: r7c8 ==> r2c9.7 off82
+9.0|Region Forcing Chains: 7 in block ==> r9c9.8 off82
+9.0|Contradiction Forcing Chain: r5c2.4 on ==> r7c1.2 both on & off82
+1.5|Hidden Single: r8c2: 4 in column82
+1.2|Hidden Single: r8c1: 1 in block82
+3.4|Hidden Pair: Cells r4c2,r4c7: 1,6 in row82
+8.9|Region Forcing Chains: 3 in row ==> r8c6.5 on82
+1.2|Hidden Single: r4c5: 5 in block82
+1.2|Hidden Single: r9c3: 5 in block82
+1.2|Hidden Single: r8c4: 8 in block82
+2.6|Pointing: Cells r7c4,r7c5: 7 in block and row82
+7.1|Forcing Chain: r2c6.2 off82
+2.0|Direct Hidden Pair: Cells r2c8,r2c9: 2,5 in row82
+1.5|Hidden Single: r4c2: 6 in row82
+1.2|Hidden Single: r5c2: 1 in block82
+1.2|Hidden Single: r5c1: 9 in block82
+1.2|Hidden Single: r4c7: 1 in block82
+1.2|Hidden Single: r7c3: 6 in block82
+1.2|Hidden Single: r9c9: 6 in block82
+1.2|Hidden Single: r6c8: 6 in block82
+1.5|Hidden Single: r3c8: 3 in column82
+1.5|Hidden Single: r6c6: 8 in row82
+1.2|Hidden Single: r6c4: 9 in block82
+1.2|Hidden Single: r2c6: 9 in block82
+1.2|Hidden Single: r4c4: 4 in block82
+1.5|Hidden Single: r1c1: 4 in column82
+1.5|Hidden Single: r4c6: 3 in column82
+1.0|Hidden Single: r5c5: 2 in block82
+1.0|Hidden Single: r3c6: 2 in column82
+1.0|Hidden Single: r4c1: 2 in row82
+1.2|Hidden Single: r8c3: 2 in block82
+1.0|Hidden Single: r8c9: 7 in row82
+1.2|Hidden Single: r3c7: 7 in block82
+1.2|Hidden Single: r3c9: 4 in block82
+1.0|Hidden Single: r3c5: 8 in row82
+1.2|Hidden Single: r1c9: 8 in block82
+1.2|Hidden Single: r5c7: 4 in block82
+1.0|Hidden Single: r9c7: 8 in column82
+1.0|Hidden Single: r7c8: 2 in block82
+1.2|Hidden Single: r2c9: 2 in block82
+1.0|Hidden Single: r2c8: 5 in block82
+1.0|Hidden Single: r5c8: 8 in column82
+1.2|Hidden Single: r6c3: 4 in block82
+1.0|Hidden Single: r5c3: 3 in block82
+1.0|Hidden Single: r1c3: 7 in column82
+1.0|Hidden Single: r2c1: 3 in block82
+1.0|Hidden Single: r1c5: 3 in row82
+1.0|Hidden Single: r2c4: 7 in block82
+1.0|Hidden Single: r7c4: 3 in column82
+1.0|Hidden Single: r5c9: 5 in row82
+1.0|Hidden Single: r6c9: 3 in block82
+1.2|Hidden Single: r9c2: 3 in block82
+1.0|Hidden Single: r7c2: 9 in column82
+1.2|Hidden Single: r9c1: 7 in block82
+1.0|Hidden Single: r7c1: 8 in block82
+1.0|Hidden Single: r7c5: 7 in row82
+1.0|Hidden Single: r9c5: 9 in block82
+FINAL 9.2 1.2 1.2
+PUZZLE .6.13............1391..7..47.4...2..28.....47..9...6.56..7..4399............14.7.197
+1.2|Hidden Single: r2c7: 3 in block197
+1.2|Hidden Single: r1c7: 7 in block197
+1.2|Hidden Single: r5c3: 6 in block197
+1.2|Hidden Single: r4c2: 5 in block197
+1.2|Hidden Single: r6c2: 3 in block197
+1.0|Hidden Single: r6c1: 1 in block197
+1.2|Hidden Single: r6c5: 7 in block197
+1.2|Hidden Single: r6c4: 4 in block197
+1.2|Hidden Single: r2c5: 4 in block197
+1.2|Hidden Single: r1c1: 4 in block197
+1.2|Hidden Single: r6c6: 2 in block197
+1.0|Hidden Single: r6c8: 8 in row197
+1.2|Hidden Single: r4c9: 3 in block197
+1.2|Hidden Single: r8c2: 4 in block197
+1.2|Hidden Single: r7c2: 1 in block197
+1.2|Hidden Single: r8c3: 7 in block197
+1.2|Hidden Single: r2c2: 7 in block197
+1.0|Hidden Single: r9c2: 2 in column197
+1.2|Hidden Single: r9c3: 3 in block197
+1.2|Hidden Single: r9c4: 9 in block197
+1.5|Hidden Single: r5c7: 9 in column197
+1.0|Hidden Single: r4c8: 1 in block197
+1.2|Hidden Single: r5c6: 1 in block197
+1.2|Hidden Single: r5c4: 3 in block197
+1.0|Hidden Single: r5c5: 5 in row197
+1.2|Hidden Single: r8c6: 3 in block197
+1.2|Hidden Single: r8c7: 1 in block197
+1.5|Hidden Single: r4c5: 9 in column197
+1.5|Hidden Single: r7c5: 2 in row197
+1.5|Hidden Single: r9c9: 6 in row197
+6.6|Turbot Fish: r1c6.8 off197
+6.5|Bidirectional X-Cycle: r3c7,r9c7,r9c1,r7c3,r1c3,r1c9197
+6.6|Turbot Fish: r1c9.8 on197
+1.0|Hidden Single: r8c9: 2 in column197
+1.2|Hidden Single: r2c1: 8 in block197
+1.0|Hidden Single: r9c1: 5 in column197
+1.0|Hidden Single: r7c3: 8 in block197
+1.0|Hidden Single: r7c6: 5 in row197
+1.0|Hidden Single: r9c7: 8 in row197
+1.0|Hidden Single: r8c8: 5 in block197
+1.0|Hidden Single: r3c7: 5 in column197
+1.2|Hidden Single: r2c4: 5 in block197
+1.2|Hidden Single: r1c3: 5 in block197
+1.0|Hidden Single: r2c3: 2 in block197
+1.2|Hidden Single: r3c4: 2 in block197
+1.2|Hidden Single: r3c5: 8 in block197
+1.0|Hidden Single: r8c5: 6 in column197
+1.0|Hidden Single: r8c4: 8 in block197
+1.0|Hidden Single: r4c4: 6 in column197
+1.0|Hidden Single: r4c6: 8 in block197
+1.0|Hidden Single: r3c8: 6 in row197
+1.2|Hidden Single: r2c6: 6 in block197
+1.0|Hidden Single: r1c6: 9 in block197
+1.0|Hidden Single: r1c8: 2 in row197
+1.0|Hidden Single: r2c8: 9 in block197
+FINAL 6.6 1.2 1.2
+PUZZLE .5..2.1...96..4......7.5..2.35.72.91.2.....3.16.34.52.6..2.7......4..78...4.8..5.48
+1.2|Hidden Single: r2c1: 2 in block48
+1.2|Hidden Single: r2c9: 5 in block48
+1.2|Hidden Single: r8c3: 2 in block48
+1.2|Hidden Single: r8c1: 5 in block48
+1.2|Hidden Single: r7c5: 5 in block48
+1.2|Hidden Single: r5c4: 5 in block48
+1.2|Hidden Single: r7c8: 1 in block48
+1.2|Hidden Single: r9c7: 2 in block48
+1.5|Hidden Single: r3c2: 4 in column48
+1.2|Hidden Single: r3c3: 1 in block48
+1.5|Hidden Single: r9c2: 7 in column48
+1.2|Hidden Single: r8c2: 1 in block48
+1.0|Hidden Single: r7c2: 8 in column48
+1.5|Hidden Single: r1c8: 4 in column48
+1.5|Hidden Single: r3c8: 6 in column48
+1.0|Hidden Single: r2c8: 7 in column48
+2.6|Pointing: Cells r8c9,r9c9: 6 in block and column48
+3.8|Swordfish: Cells r1c3,r1c6,r1c9,r5c3,r5c6,r5c9,r6c3,r6c6,r6c9: 8 in 3 columns and 3 rows48
+4.2|XY-Wing: Cells r4c4,r1c4,r6c6 on value 948
+6.6|Turbot Fish: r9c6.9 off48
+6.7|Forcing X-Chain: r1c4.9 on48
+1.2|Hidden Single: r1c6: 6 in block48
+1.2|Hidden Single: r2c4: 8 in block48
+1.2|Hidden Single: r2c5: 1 in block48
+1.0|Hidden Single: r3c5: 3 in block48
+1.0|Hidden Single: r2c7: 3 in row48
+1.2|Hidden Single: r3c7: 9 in block48
+1.0|Hidden Single: r1c9: 8 in block48
+1.0|Hidden Single: r3c1: 8 in row48
+1.2|Hidden Single: r5c6: 1 in block48
+1.2|Hidden Single: r6c6: 8 in block48
+1.2|Hidden Single: r5c3: 8 in block48
+1.2|Hidden Single: r5c5: 9 in block48
+1.0|Hidden Single: r4c4: 6 in block48
+1.0|Hidden Single: r9c4: 1 in column48
+1.0|Hidden Single: r8c5: 6 in column48
+1.2|Hidden Single: r6c3: 9 in block48
+1.0|Hidden Single: r6c9: 7 in row48
+1.2|Hidden Single: r5c1: 7 in block48
+1.0|Hidden Single: r4c1: 4 in block48
+1.0|Hidden Single: r4c7: 8 in row48
+1.2|Hidden Single: r1c3: 7 in block48
+1.0|Hidden Single: r1c1: 3 in block48
+1.0|Hidden Single: r9c1: 9 in column48
+1.0|Hidden Single: r7c3: 3 in block48
+1.2|Hidden Single: r5c7: 6 in block48
+1.0|Hidden Single: r5c9: 4 in block48
+1.0|Hidden Single: r7c7: 4 in column48
+1.0|Hidden Single: r7c9: 9 in row48
+1.2|Hidden Single: r8c6: 9 in block48
+1.0|Hidden Single: r9c6: 3 in block48
+1.0|Hidden Single: r8c9: 3 in row48
+1.0|Hidden Single: r9c9: 6 in block48
+FINAL 6.7 1.2 1.2
+PUZZLE ..19..2....2.4...886.5.2...4...97...............86...9...1.8.757...2.1....8..49..97
+1.2|Hidden Single: r1c5: 8 in block97
+1.2|Hidden Single: r5c4: 4 in block97
+1.2|Hidden Single: r4c4: 2 in block97
+1.2|Hidden Single: r8c6: 9 in block97
+1.2|Hidden Single: r9c5: 5 in block97
+1.2|Hidden Single: r9c4: 7 in block97
+1.2|Hidden Single: r3c5: 7 in block97
+1.2|Hidden Single: r2c6: 1 in block97
+1.2|Hidden Single: r5c5: 1 in block97
+1.0|Hidden Single: r7c5: 3 in column97
+1.0|Hidden Single: r8c4: 6 in block97
+1.0|Hidden Single: r2c4: 3 in column97
+1.0|Hidden Single: r1c6: 6 in block97
+1.2|Hidden Single: r8c8: 8 in block97
+2.6|Pointing: Cells r1c2,r2c2: 7 in block and column97
+2.6|Pointing: Cells r9c8,r9c9: 2 in block and row97
+4.4|XYZ-Wing: Cells r1c8,r1c1,r3c7 on value 397
+7.2|Forcing Chain: r3c8.3 off97
+7.2|Forcing Chain: r3c8.4 off97
+7.3|Forcing Chain: r3c9.3 off97
+8.4|Cell Forcing Chains: r9c8 ==> r1c9.7 on97
+1.2|Hidden Single: r2c2: 7 in block97
+6.6|Turbot Fish: r8c2.4 off97
+7.2|Bidirectional Cycle: r7c7,r8c9,r3c9,r3c8,r2c8,r2c797
+7.3|Forcing Chain: r1c2.4 on97
+1.5|Hidden Single: r6c8: 4 in column97
+2.6|Pointing: Cells r1c1,r2c1: 5 in block and column97
+2.6|Pointing: Cells r4c8,r4c9: 1 in block and row97
+2.6|Pointing: Cells r5c8,r5c9: 2 in block and row97
+3.4|Hidden Pair: Cells r6c1,r6c2: 1,2 in block97
+6.6|Bidirectional Y-Cycle: r3c7,r7c7,r2c7,r1c897
+7.1|Forcing Chain: r7c3.9 off97
+3.0|Naked Pair: Cells r7c3,r7c7: 4,6 in row97
+6.7|Forcing X-Chain: r5c8.6 off97
+7.1|Forcing Chain: r5c7.3 off97
+7.1|Forcing Chain: r8c3.3 off97
+7.1|Forcing Chain: r9c8.3 off97
+2.6|Pointing: Cells r8c9,r9c9: 3 in block and column97
+7.1|Forcing Chain: r5c8.2 off97
+1.2|Hidden Single: r5c9: 2 in block97
+1.2|Hidden Single: r9c8: 2 in block97
+2.6|Pointing: Cells r4c8,r4c9: 6 in block and row97
+3.0|Naked Pair: Cells r1c8,r5c8: 3,5 in column97
+3.0|Naked Pair: Cells r5c6,r5c8: 3,5 in row97
+6.7|Forcing X-Chain: r6c3.3 off97
+2.6|Pointing: Cells r4c2,r4c3: 3 in block and row97
+7.2|Forcing Chain: r1c1.3 on97
+1.0|Hidden Single: r1c8: 5 in row97
+1.2|Hidden Single: r2c1: 5 in block97
+1.0|Hidden Single: r3c3: 9 in block97
+1.2|Hidden Single: r3c7: 3 in block97
+1.2|Hidden Single: r3c9: 4 in block97
+1.0|Hidden Single: r3c8: 1 in row97
+1.2|Hidden Single: r2c8: 9 in block97
+1.0|Hidden Single: r2c7: 6 in block97
+1.2|Hidden Single: r4c9: 1 in block97
+1.2|Hidden Single: r5c8: 3 in block97
+1.0|Hidden Single: r4c8: 6 in column97
+1.2|Hidden Single: r6c6: 3 in block97
+1.0|Hidden Single: r5c6: 5 in block97
+1.2|Hidden Single: r7c7: 4 in block97
+1.2|Hidden Single: r8c3: 4 in block97
+1.2|Hidden Single: r8c2: 5 in block97
+1.0|Hidden Single: r8c9: 3 in row97
+1.0|Hidden Single: r9c9: 6 in block97
+1.2|Hidden Single: r9c2: 3 in block97
+1.0|Hidden Single: r9c1: 1 in row97
+1.2|Hidden Single: r6c2: 1 in block97
+1.2|Hidden Single: r6c1: 2 in block97
+1.2|Hidden Single: r4c3: 3 in block97
+1.2|Hidden Single: r6c3: 5 in block97
+1.0|Hidden Single: r6c7: 7 in row97
+1.2|Hidden Single: r5c3: 7 in block97
+1.0|Hidden Single: r7c3: 6 in column97
+1.2|Hidden Single: r5c1: 6 in block97
+1.0|Hidden Single: r7c1: 9 in column97
+1.0|Hidden Single: r7c2: 2 in block97
+1.2|Hidden Single: r5c2: 9 in block97
+1.0|Hidden Single: r4c2: 8 in block97
+1.0|Hidden Single: r4c7: 5 in row97
+1.0|Hidden Single: r5c7: 8 in block97
+FINAL 8.4 1.2 1.2

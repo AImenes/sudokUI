@@ -25,7 +25,10 @@ import { share, worth } from '../content/frequency';
 import { useStats, learnNextScore } from '../state/stats';
 import { LearnText, langPrefix, exampleStep, creditLine, exampleSource } from '../content/learnLocale';
 import { softHyphens, nameIfBroken } from '../content/softHyphens';
+import { useShowsOwnRating } from '../state/playerRating';
+import { nameTopic } from './tabTitle';
 import { useT, msg } from '../content/i18n';
+import { points } from '../content/points';
 import { HubTabs } from './HubTabs';
 import { useTabRow } from './tabRow';
 import { headingWords } from './headingWords';
@@ -389,9 +392,13 @@ export function glossaryId(term: string | undefined): string | undefined {
 export function RatingExplainer() {
   const lt = useLearnText();
   const { rating } = lt.loc;
+  const t = useT();
+  const own = useShowsOwnRating();
   return (
     <>
       <CurrentRating />
+      {/* under a tab named for sudokUI's own rating, what follows needs its name */}
+      {own && <h4>{softHyphens(t('HoDoKu rating'))}</h4>}
       <p className="learn-lead">{softHyphens(rating.summary)}</p>
       <dl className="learn-points">
         {rating.points.map((p) => (
@@ -626,7 +633,7 @@ function TechniqueList({
                   </span>
                   <span className={`level-badge level-${info.level.toLowerCase()}`}>{lt.level(info.level)}</span>
                   <span className="learn-score" title={rating}>
-                    {price === null ? lt.num(info.score) : `+${lt.num(price)}`}
+                    {price === null ? points(info.score) : `+${points(price)}`}
                   </span>
                   <EngineChips tech={tech} />
                   <span className="learn-what">
@@ -857,6 +864,8 @@ function IntuitionGuide({ onTerm, onTech, lt }: { onTerm: (id: string) => void; 
   );
 }
 
+/** the last tab holds both ratings, and is named for the one the player has chosen to see (Settings, Rating) */
+const RATING_TAB = msg('sudokUI rating');
 const TAB_LABELS: Record<LearnTab, string> = {
   techniques: msg('Techniques'),
   intuition: msg('Intuition'),
@@ -973,6 +982,8 @@ export function LearnDialog({
   const t = useT();
   const lt = useLearnText();
   const [tab, setTab] = useState<LearnTab>(target.tab);
+  const own = useShowsOwnRating();
+  const tabName = (value: LearnTab) => (value === 'rating' && own ? RATING_TAB : TAB_LABELS[value]);
   const [term, setTerm] = useState(() => glossaryId(target.term));
   const [focusTech, setFocusTech] = useState(target.tech);
   // the tab a glossary term or a technique was looked up from, for the way back
@@ -988,10 +999,7 @@ export function LearnDialog({
   useEffect(() => {
     const tech = tab === 'techniques' ? Array.from(open)[open.size - 1] : undefined;
     if (!tech) return;
-    const prior = document.title;
-    const title = `sudokUI | ${t.tech(tech)}`;
-    document.title = title;
-    return () => { if (document.title === title) document.title = prior; };
+    return nameTopic(`sudokUI | ${t.tech(tech)}`);
   }, [open, tab, t]);
   // ...and how far down each tab was scrolled (the dialog is the scroller)
   const body = useRef<HTMLDivElement>(null);
@@ -1113,16 +1121,16 @@ export function LearnDialog({
         <div className="learn-tabs-rule" ref={tabsRule}>
           <div className="learn-tabs" {...tabRow.row}>
             {tabs.map((value) => (
-              <button key={value} {...tabRow.tab(value)} aria-label={nameIfBroken(t(TAB_LABELS[value]))} onClick={() => switchTab(value)}>
-                {softHyphens(t(TAB_LABELS[value]))}
+              <button key={value} {...tabRow.tab(value)} aria-label={nameIfBroken(t(tabName(value)))} onClick={() => switchTab(value)}>
+                {softHyphens(t(tabName(value)))}
               </button>
             ))}
           </div>
         </div>
         <div className="learn-panel" {...tabRow.panel}>
         {from && from !== tab && (
-          <button className="learn-link learn-back" aria-label={nameIfBroken(t(TAB_LABELS[from]))} onClick={() => switchTab(from)}>
-            ← {softHyphens(t(TAB_LABELS[from]))}
+          <button className="learn-link learn-back" aria-label={nameIfBroken(t(tabName(from)))} onClick={() => switchTab(from)}>
+            ← {softHyphens(t(tabName(from)))}
           </button>
         )}
         {tab === 'techniques' && (

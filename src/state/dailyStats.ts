@@ -12,10 +12,12 @@
 // each later unassisted daily solve sends the same result by itself
 // (gameStore.ts, recordWin). The day's own solve is kept here too, on the
 // device only, so its share line can be built again after the win screen
-// has closed. A door of the advent calendar (src/content/advent.ts) is kept
-// the same way under its own number (adventNo), its time sent only when
-// the player taps Send, and its solve kept so the calendar can mark the
-// doors solved on this device.
+// has closed. And so is the help used on a day before it was solved: a
+// daily keeps its help on this device (noteHelp), whatever starts it
+// again, and nothing of it is ever sent. A door of the advent calendar
+// (src/content/advent.ts) is kept the same way under its own number
+// (adventNo), its time sent only when the player taps Send, and its solve
+// kept so the calendar can mark the doors solved on this device.
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { play } from './play';
@@ -56,10 +58,61 @@ export interface PlayedDaily {
   untimed?: boolean;
 }
 
-/** how many days of solves the device keeps for their share line */
+/** how many days of solves the device keeps for their share line, and of the help used on them */
 const PLAYED_KEPT = 31;
 /** and how many doors of the advent calendar: two calendars' */
 const DOORS_KEPT = 48;
+
+/**
+ * The PLAYED_KEPT dailies with the highest numbers, whatever order they
+ * were played in: never more than that many days; and the DOORS_KEPT doors
+ * with the highest (a door's number is above every daily's, so the doors
+ * are kept apart and never push a day out). A day still open for times is
+ * among them always, as only the days after it are higher.
+ */
+function newest<T>(record: Record<string, T>): Record<string, T> {
+  const all = Object.entries(record).sort((a, b) => Number(b[0]) - Number(a[0]));
+  const doors = all.filter(([k]) => Number(k) > ADVENT_BASE).slice(0, DOORS_KEPT);
+  const days = all.filter(([k]) => Number(k) <= ADVENT_BASE).slice(0, PLAYED_KEPT);
+  return Object.fromEntries([...doors, ...days]);
+}
+
+/** a daily keeps its help, and the player has been told so (`told`) or not yet (`used`) */
+export type Helped = 'used' | 'told';
+
+// An older tab rewrites the daily save without `helped`. Taking the play
+// back can reload this page, losing even its in-memory copy. Keep just
+// the same bounded notes separately, cleared with the rest of play history.
+export const DAILY_HELP_KEY = 'sudokui-daily-help-v1';
+const DAILY_KEY = 'sudokui-daily-v1';
+
+function savedHelp(): Record<string, Helped> {
+  try {
+    const raw = localStorage.getItem(DAILY_HELP_KEY);
+    if (!raw) return {};
+    // A history erase in an old build removed the daily save alone.
+    if (!localStorage.getItem(DAILY_KEY)) {
+      if (play.mayWrite()) localStorage.removeItem(DAILY_HELP_KEY);
+      return {};
+    }
+    const notes = JSON.parse(raw);
+    return Object.fromEntries(Object.entries(notes).filter((entry): entry is [string, Helped] =>
+      /^\d+$/.test(entry[0]) && (entry[1] === 'used' || entry[1] === 'told')
+    ));
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * A second page may still play independently in a browser without Web Locks.
+ * A first solve this page made without help stands, as it does in noteHelp:
+ * help another page used after it takes nothing from it.
+ */
+export const helpedOnDevice = (no: number): boolean => {
+  const first = useDailyStats.getState().played[no];
+  return (!first || first.assisted) && !!savedHelp()[no];
+};
 
 interface DailyStatsState {
   /** the random value that stands for this device in a day's results, by number */
@@ -70,12 +123,25 @@ interface DailyStatsState {
   pending: Record<string, DailyResult>;
   /** the latest statistics seen, by number; a fetch never replaces a fuller answer with an emptier one */
   stats: Record<string, PublicStats>;
-  /** the dailies solved on this device, by number: the first solve of each, or a later unassisted one in place of one with help (gameStore.ts, recordDaily); never sent */
+  /** the dailies solved on this device, by number: the first solve of each, which always stands (gameStore.ts, recordDaily); never sent */
   played: Record<string, PlayedDaily>;
+  /** the dailies helped before they were solved on this device, by number (noteHelp); never sent */
+  helped: Record<string, Helped>;
   /** the numbers whose result is on its way right now; not kept */
   inFlight: Record<string, boolean>;
   /** keeps a daily's solve for its share line */
   recordPlayed(no: number, played: PlayedDaily): void;
+  /**
+   * Help was used on a daily that is not solved yet (gameStore.ts,
+   * keepHelp): it keeps that help from now on, on this device, whatever
+   * starts it again (keepsHelp). `told`: the player has been told, by the
+   * win screen or the Restart dialog. One whose first solve was made
+   * without help is past this: that solve stands, and help on a replay
+   * takes nothing from it.
+   */
+  noteHelp(no: number, told?: boolean): void;
+  /** whether the player is still to be told that this daily keeps its help, and marks it told: true once at most */
+  tellHelp(no: number): boolean;
   /** the day's statistics, fresh from the server; null when they cannot be had right now */
   fetchStats(no: number): Promise<PublicStats | null>;
   /** sends the player's result; what came of it */
@@ -157,6 +223,14 @@ export function putPlayMarkerBack(): void {
 export const playedFrom = (): PlayedFrom =>
   fromPlay ? 'play' : typeof window !== 'undefined' && window.matchMedia?.('(display-mode: standalone)').matches ? 'pwa' : 'tab';
 
+/**
+ * A daily that keeps its help: used on it before it was solved here
+ * (noteHelp), or its first solve was made with help, which is all an
+ * earlier version kept of it. Such a daily starts with its help whatever
+ * starts it (gameStore.ts, keepHelp), and nothing of it is sent.
+ */
+export const keepsHelp = (s: Pick<DailyStatsState, 'helped' | 'played'>, no: number): boolean => !!s.helped[no] || !!s.played[no]?.assisted;
+
 /** the server's count only grows: an answer from a cache a minute old never wins over a newer one */
 const fuller = (prev: PublicStats | undefined, next: PublicStats) => (prev && prev.count > next.count ? prev : next);
 
@@ -173,7 +247,7 @@ const without = <T>(record: Record<string, T>, key: string): Record<string, T> =
  * with a histogram, and its win screen would place a time by a histogram
  * that is not there. Finding no `stats`, it keeps the ones it had.
  */
-type Kept = Pick<DailyStatsState, 'tokens' | 'submitted' | 'pending' | 'played'> & { summaries?: DailyStatsState['stats'] };
+type Kept = Pick<DailyStatsState, 'tokens' | 'submitted' | 'pending' | 'played' | 'helped'> & { summaries?: DailyStatsState['stats'] };
 
 /**
  * What the device kept, brought up to version 2. Version 1 came when the
@@ -190,10 +264,15 @@ export function migrateKept(persisted: unknown, version: number): Kept {
   return version < 2 || !summaries ? s : { ...s, summaries };
 }
 
-/** a save read back: the day's numbers from `summaries`; a save without them leaves the ones in memory */
+/**
+ * A save read back: the day's numbers from `summaries`; a save without them
+ * leaves the ones in memory. The help this page knows of stays beside the
+ * save's: a build from before it was kept, still open in another tab,
+ * writes the save without it, and a daily helped once stays helped.
+ */
 export function mergeKept(persisted: unknown, current: DailyStatsState): DailyStatsState {
-  const { stats: _old, summaries, ...s } = (persisted ?? {}) as Partial<Kept> & { stats?: unknown };
-  return { ...current, ...s, stats: summaries ?? current.stats };
+  const { stats: _old, summaries, helped, ...s } = (persisted ?? {}) as Partial<Kept> & { stats?: unknown };
+  return { ...current, ...s, stats: summaries ?? current.stats, helped: newest({ ...current.helped, ...helped, ...savedHelp() }) };
 }
 
 export const useDailyStats = create<DailyStatsState>()(
@@ -204,19 +283,35 @@ export const useDailyStats = create<DailyStatsState>()(
       pending: {},
       stats: {},
       played: {},
+      helped: {},
       inFlight: {},
 
-      // the PLAYED_KEPT dailies with the highest numbers, whatever order
-      // they were solved in: never more than that many days of solves; and
-      // the DOORS_KEPT doors with the highest (a door's number is above
-      // every daily's, so the doors are kept apart and never push a day out)
-      recordPlayed: (no, played) =>
-        set((s) => {
-          const all = [...Object.entries(s.played).filter(([k]) => Number(k) !== no), [String(no), played] as const].sort((a, b) => Number(b[0]) - Number(a[0]));
-          const doors = all.filter(([k]) => Number(k) > ADVENT_BASE).slice(0, DOORS_KEPT);
-          const days = all.filter(([k]) => Number(k) <= ADVENT_BASE).slice(0, PLAYED_KEPT);
-          return { played: Object.fromEntries([...doors, ...days]) };
-        }),
+      recordPlayed: (no, played) => set((s) => ({ played: newest({ ...s.played, [no]: played }) })),
+
+      // (asked at every change of a helped game, so it writes only what is
+      // new: nothing for a day already noted, nor for one so old that the
+      // days kept have no room for it)
+      noteHelp: (no, told = false) => {
+        const { helped, played } = get();
+        const was = helped[no];
+        if (was === 'told' || (was && !told)) return;
+        if (!was && played[no] && !played[no].assisted) return;
+        const saved = savedHelp();
+        const kept = newest<Helped>({ ...helped, ...saved, [no]: told || saved[no] === 'told' ? 'told' : 'used' });
+        if (!kept[no]) return;
+        set({ helped: kept });
+        try {
+          play.storage().setItem(DAILY_HELP_KEY, JSON.stringify(kept));
+        } catch {
+          // Storage full or blocked: the normal save and memory still apply.
+        }
+      },
+
+      tellHelp: (no) => {
+        if (!keepsHelp(get(), no) || get().helped[no] === 'told') return false;
+        get().noteHelp(no, true);
+        return true;
+      },
 
       fetchStats: async (no) => {
         try {
@@ -233,6 +328,14 @@ export const useDailyStats = create<DailyStatsState>()(
 
       submit: async (result) => {
         const key = String(result.no);
+        // a daily that keeps its help sends nothing, whatever asks: the
+        // button and the switch never do (gameStore.ts, recordDaily), and
+        // a time that waited (an older build in another tab let a restart
+        // clear the help) goes from the queue unsent
+        if (keepsHelp(get(), result.no) || helpedOnDevice(result.no)) {
+          if (get().pending[key]) set((s) => ({ pending: without(s.pending, key) }));
+          return 'refused';
+        }
         const token = get().tokens[key] ?? makeToken();
         set((s) => ({ tokens: { ...s.tokens, [key]: token } }));
         if (typeof navigator !== 'undefined' && navigator.onLine === false) {
@@ -319,13 +422,13 @@ export const useDailyStats = create<DailyStatsState>()(
       }
     }),
     {
-      name: 'sudokui-daily-v1',
+      name: DAILY_KEY,
       version: 2,
       // written only by the page that holds the play (src/state/play.ts)
       storage: createJSONStorage(() => play.storage()),
       migrate: migrateKept,
       merge: mergeKept,
-      partialize: (s): Kept => ({ tokens: s.tokens, submitted: s.submitted, pending: s.pending, summaries: s.stats, played: s.played })
+      partialize: (s): Kept => ({ tokens: s.tokens, submitted: s.submitted, pending: s.pending, summaries: s.stats, played: s.played, helped: s.helped })
     }
   )
 );

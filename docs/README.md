@@ -81,10 +81,10 @@ not from a chat. Where two disagree, the newer one wins, and should be fixed.
 - [architecture.md](architecture.md): how the app is put together; the
   rule that one page of the app plays at a time (every other open tab or
   window is a view behind a cover with Play here, writing nothing); and
-  the rule that a game under way is never lost (links, Import, the daily,
-  Back and Forward, custom entry, the set-aside slot and the error
-  screen), with what happens when the one slot must let a game go: the
-  toast says which.
+  the rule that a game under way is never lost (New and practice, links,
+  Import, the daily, Back and Forward, custom entry, the set-aside slot
+  and the error screen), with what happens when the one slot must let a
+  game go: the player is asked, or the toast says which.
 - [candidates-2026-11.md](candidates-2026-11.md): auto candidates and the
   two mark layers: the owner's report and the hunt of November 2026, what
   was fixed (undo, strikes, erase, Check, the chain trainer), Gather and the
@@ -124,7 +124,8 @@ not from a chat. Where two disagree, the newer one wins, and should be fixed.
   device has a share sheet, what is counted, and where each line it
   dropped is still told.
 - [New game](new-game.md) covers the daily and seasonal doors, generated
-  levels, the numbered S collection, aiming for a rating and importing a puzzle.
+  levels, the numbered S collection, aiming for a rating, importing a
+  puzzle, and what becomes of the game you were in.
 - [app-hunt-2026-11.md](app-hunt-2026-11.md): the app-wide hunt of 11 and 12
   November 2026: games kept when a link, Import, the Daily button or custom
   entry opens another; the win screen and the clock; the keyboard and screen
@@ -144,6 +145,24 @@ not from a chat. Where two disagree, the newer one wins, and should be fixed.
   two technique sets compared (HoDoKu's default Finned Franken X-Wing and
   Swordfish are missing here); what a true "HoDoKu mode" would take; and
   scripts/compare-hodoku.ts to run it again.
+- [se-rating.md](se-rating.md): the SE rating, Sudoku Explainer's, ported
+  in December 2026 for those who choose our own rating and want to see the
+  others beside it. What it is, what the port was checked against, how fast
+  it is, how the LGPL lets us have it under the GPL, and how to run the
+  comparison again. The port is in
+  [src/explainer](../src/explainer/README.md).
+- [sudokui-rating.md](sudokui-rating.md): our own rating, version 1.0
+  (December 2026). One number for how much work a puzzle is for a person.
+  A preview that a player can choose in Settings. HoDoKu stays the default.
+  The engine is in [src/sudokuiRating](../src/sudokuiRating/README.md), for
+  others to use too. Its parts:
+  [the exact recipe](sudokui-rating-definition.md),
+  [the evidence](sudokui-rating-evidence.md),
+  [the app side](sudokui-rating-app.md) (what is built, and the best five
+  lists and history file that are not), [how it will be
+  tested](sudokui-rating-next.md), and
+  [the review with Astra](sudokui-rating-review.md), with the owner’s
+  decisions.
 - [advent-calendar.md](advent-calendar.md): the advent calendar of
   December 2026 (the owner's decisions of 12 and 15 November): 24 doors,
   door n opening on n December, a gentle climb from about 100 to about

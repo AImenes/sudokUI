@@ -896,7 +896,9 @@ default path moves to sudokUI's full engine with it.
 **Decided.**
 
 1. One number in the header: HoDoKu's, the same for every player. No
-   second sudokUI figure next to it.
+   second sudokUI figure next to it. (The owner's decision of 24 December
+   2026 allows a setting that puts sudokUI's own rating there instead, as a
+   preview; HoDoKu's stays the default.)
 2. The 2026 advent doors show HoDoKu's figures. The sentence "every door
    is rated higher than the one before" is corrected in all five
    languages.

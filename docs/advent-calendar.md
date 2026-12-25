@@ -73,7 +73,7 @@ no date rule: the doors' numbers, their addresses and the published list.
 | Date (local) | What the calendar does |
 |---|---|
 | 1 to 30 November | New has Advent calendar (`calendarOpen`), "Its doors open on 1 December": the 24 doors, every one locked, each with the day it opens. No door opens. |
-| 1 to 24 December | Door n opens on n December (`doorState` is `open`); a door still to come is `locked`. A first visit (nothing saved on the device, an address that names no game) opens today's door with its toast instead of a random easy puzzle (`startTodaysDoor`, src/ui/links.ts; since 25 November 2026, docs/reach-plan-2026-11.md "A newcomer's first minute"). |
+| 1 to 24 December | Door n opens on n December (`doorState` is `open`); a door still to come is `locked`. A first visit (nothing saved on the device, an address that names no game) opens today's door with its toast instead of a random easy puzzle (`startTodaysDoor`, src/ui/links.ts; since 25 November 2026, docs/reach-plan-2026-11.md "A newcomer's first minute"). It gives way to anything the player asks for first, and to the easy puzzle when the list takes more than three seconds (docs/architecture.md, "What opens by itself gives way"). |
 | 25 to 31 December | Every door is open (an earlier door is always allowed until 31 December). |
 | From 1 January | Nothing of the calendar shows, no door opens, and no door's time is sent, until November (`closed`). A door game in progress stays where it is, on the board or in the slot, and can be finished; asked for again (its address, a reload), it comes back, since it is the player's own game. Finished then, it still counts as a play, with its door, as every play is counted (the owner's decision 4: the started and completed lines), and its line can still be shared; its win screen says "This door is closed for new times". Any other door says "The advent calendar is closed until November". |
 
@@ -118,13 +118,16 @@ Worker still refuses a time for a door whose day has not come anywhere
 ## A door as a game
 
 - **Its kind.** `GameInfo.adventYear` and `adventDoor` (as a daily has
-  `dailyKey` and `dailyNo`), set by `startDoor`; Restart keeps them. The
+  `dailyKey` and `dailyNo`), set by `startDoor`; Restart keeps them, and
+  the help used on the door, as it keeps a daily's (`keepHelp`,
+  `src/state/gameStore.ts`). The
   notes and toasts name it "door 5 of the advent calendar" ("luke 5 i
   julekalenderen", "la casilla 5 del calendario de adviento"), in
   `gameName`. Its kind for the counts is `advent` (`kindOf`).
 - **Never lost.** A door opens over a game under way through `openOver`
-  and the one slot, as links do ("A game is never lost",
-  [architecture.md](architecture.md)). Asked for again (the calendar, its
+  and the one slot, as every game does ("A game is never lost",
+  [architecture.md](architecture.md)); chosen in the calendar where two
+  games already hold real work, it asks first which to keep. Asked for again (the calendar, its
   address, a link to it), the door on the board, in the slot or behind a
   puzzle being typed in comes back where it was left, never a second copy,
   as New > Daily resumes today's daily; `holds` and `backTo` know a door by
@@ -159,25 +162,28 @@ Worker still refuses a time for a door whose day has not come anywhere
   the player taps Send (the owner may change this; it is one line in
   `recordDaily`).
 - **Its share line.** "I opened door 5 of the sudokUI advent calendar in
-  4:12 · Easy (258) · unassisted · {link}" (`doorLine`,
+  4:12 · Easy (HoDoKu 258) · unassisted · {link}" (`doorLine`,
   src/content/dailyLine.ts), with where the time stands once it is in, and
   the door's address with the time to beat. The win screen's Challenge a
   friend shares it; the Share dialog gives the door's address as the
   puzzle link, a picture whose line names the door ("sudokui.app · Advent
-  door 5 · Easy 258"), and, once the door is solved on the device, "Your
-  result in door 5". A door's line is counted as a `door` share, with
-  its door, 1 to 24, in the seventh blob, as a door's play line has it;
-  a puzzle link, a position link or a picture shared from a door game
-  says its door too (`DOOR_SHARES`, worker/telemetry.ts; the owner's
-  asking of 25 November 2026). An app from before counted a door's line
-  as a `challenge` with no door, and its lines are still taken.
+  door 5 · Easy · HoDoKu 258"), and, once the door is solved on the
+  device, "Your result in door 5". A door's line is counted as a `door`
+  share, with its door, 1 to 24, in the seventh blob, as a door's play
+  line has it; a puzzle link, a position link or a picture shared from a
+  door game says its door too (`DOOR_SHARES`, worker/telemetry.ts; the
+  owner's asking of 25 November 2026). An app from before counted a
+  door's line as a `challenge` with no door, and its lines are still
+  taken.
 - **The calendar** (src/ui/Advent.tsx): New, then Advent calendar, from 1
   November to 31 December, every door locked in November. The 24 doors: an open one with its day and its band and
   rating, marked ✓ when it was solved on this device and "in progress" when
   it is on the board or in the slot; a locked one with its day and a lock.
-  Each door's level and score sit on a line each, on every door alike, and
-  every row is as tall as the tallest, so the doors line up. A locked door
-  is `aria-disabled`, not `disabled`: Tab reaches every door in its order
+  Each door's level, HoDoKu's name and its number sit on a line each, on
+  every door alike, and every row is as tall as the tallest, so the doors
+  line up. With "Hide difficulty while playing" on, a door shows its level
+  and number only once it is solved, to the eye and to a screen reader. A
+  locked door is `aria-disabled`, not `disabled`: Tab reaches every door in its order
   and a screen reader reads when it opens; pressing it does nothing.
   Today's door wears the daily's ring. A December whose doors this build
   does not have (`advent.json` holds only earlier years) says "The doors of

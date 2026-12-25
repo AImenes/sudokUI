@@ -327,19 +327,20 @@ test.describe('one page plays at a time', () => {
     await shown(a, false);
     const b = await context.newPage();
     await open(b, `/p/${HARD}/`);
-    await enter(b, 2);
+    // five digits are real work, two are not (gameStore.ts, realWork): this one stays, whichever was played a second longer
+    await enter(b, 5);
     await b.evaluate(() => (location.hash = 'daily'));
     await expect.poll(async () => (await saved(b)).dailyKey).toBe(today);
     await enter(b, 2);
     const then = await saved(b);
-    expect(then).toMatchObject({ dailyKey: today, aside: { puzzle: HARD, entries: 2 } });
+    expect(then).toMatchObject({ dailyKey: today, aside: { puzzle: HARD, entries: 5 } });
     // a, the view, no longer names its old game
     expect(new URL(a.url()).pathname).toBe('/');
     await shown(b, false);
     await a.reload();
     await expect(a.locator('svg.board')).toBeVisible();
     await a.waitForTimeout(800);
-    expect(await saved(a)).toMatchObject({ dailyKey: today, entries: 2, aside: { puzzle: HARD, entries: 2 } });
+    expect(await saved(a)).toMatchObject({ dailyKey: today, entries: 2, aside: { puzzle: HARD, entries: 5 } });
     await expect(a.locator('.toast', { hasText: 'is gone' })).toHaveCount(0);
   });
 
@@ -385,8 +386,9 @@ test.describe('one page plays at a time', () => {
     await enter(first, 2);
     await first.evaluate((h) => (location.hash = '#p=' + h), HARD);
     await expect.poll(async () => (await saved(first)).puzzle).toBe(HARD);
-    await enter(first, 2);
-    await expect.poll(() => saved(first)).toMatchObject({ puzzle: HARD, entries: 2, aside: { puzzle: EASY, entries: 2 } });
+    // five digits are real work, two are not (gameStore.ts, realWork): which one stays hangs on no second played longer
+    await enter(first, 5);
+    await expect.poll(() => saved(first)).toMatchObject({ puzzle: HARD, entries: 5, aside: { puzzle: EASY, entries: 2 } });
     await first.close();
     // two links opened in background tabs, hidden from their first moment until looked at
     const background = async (path: string) => {
@@ -416,14 +418,14 @@ test.describe('one page plays at a time', () => {
     await look(c);
     await expect(c.locator('.practice-bar')).toBeVisible();
     await expect(c.locator('.toast')).toContainText('Only one game in progress is kept at a time: your Easy game is gone, your Unfair game is kept');
-    await expect.poll(() => saved(c)).toMatchObject({ aside: { puzzle: HARD, entries: 2 } });
+    await expect.poll(() => saved(c)).toMatchObject({ aside: { puzzle: HARD, entries: 5 } });
     // then at the first: it takes the play back with no reload and opens its daily, told in its own toast
     await shown(c, false);
     await look(b);
     await expect.poll(async () => (await saved(b)).dailyKey).toBe(today);
     await expect(b.locator('.toast')).toContainText('Daily puzzle for');
     expect(await same(b)).toBe(true);
-    expect(await saved(b)).toMatchObject({ aside: { puzzle: HARD, entries: 2 } });
+    expect(await saved(b)).toMatchObject({ aside: { puzzle: HARD, entries: 5 } });
   });
 
   test('a link opened in a background tab and never looked at, loaded again as Back and Forward load a page (as the browser restores a tab, or reopens a closed one): looked at, it opens its link, the game under way kept', async ({ context }) => {

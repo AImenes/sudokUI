@@ -2,8 +2,10 @@
 // Learn dialog and the static /learn/rating/ page. The rating is HoDoKu's,
 // from the rater in src/rater/ (src/engine/published.ts; docs/hodoku-rater.md):
 // every claim here mirrors it and the tables in engine/ratings.ts. The
-// owner, 19 December 2026: say that the rating is HoDoKu's, that it does not
-// always match sudokUI's own steps, and that sudokUI's own rating will come.
+// owner, 19 December 2026: say that the rating is HoDoKu's and that it does
+// not always match sudokUI's own steps. Since 24 December 2026 sudokUI has a
+// rating of its own too (src/sudokuiRating/), a preview the player can choose
+// in Settings: HoDoKu's stays the default, and the levels are always HoDoKu's.
 import { LEVELS, LEVEL_MAX_SCORE, Level, LevelPick, BEGINNER_MAX_SCORE, NIGHTMARE_MIN_SCORE } from '../engine/ratings';
 
 export const RATING_SUMMARY =
@@ -23,8 +25,8 @@ export const RATING_POINTS: { title: string; text: string }[] = [
     text: 'By default, Hint and Steps try HoDoKu’s techniques first. If none works, they try additional techniques. They may spot the same pattern elsewhere on the board, so your path can differ from the rated one. In Settings you can choose sudokUI’s full search order, which Practice and Scan already use. If you switch off uniqueness, Hint and Steps skip techniques that depend on it. Your rating stays the same.'
   },
   {
-    title: 'A rating of our own, later',
-    text: 'sudokUI will get a rating of its own, worked out from how long players take to solve its puzzles, with HoDoKu’s score as one of its inputs. Until then the HoDoKu rating is the standard, one you can check in HoDoKu itself.'
+    title: 'sudokUI’s own rating, a preview',
+    text: 'The sudokUI rating estimates the work a puzzle takes. It combines the effort of finding digits with the effort of ruling out candidates. The first time the simple steps are not enough, the model adds an extra cost for finding a way forward. Your time and hints never change the score. It was tuned on solving times from two other sites, and stays a preview until it has been tested on new players. Choose the preview under Rating in Settings. HoDoKu remains the default and sets the level.'
   },
   {
     title: 'HoDoKu’s five levels',
@@ -58,7 +60,7 @@ export const BAND_NOTES: Record<LevelPick, string> = {
   Medium: 'locked candidates and subsets',
   Hard: 'fish, wings, kites and unique rectangles',
   Unfair: 'chains, ALS and finned fish',
-  Extreme: 'forcing chains, forcing nets or a total above 1,800',
+  Extreme: 'forcing chains, forcing nets or a total above 1800',
   Nightmare: 'no specific technique required'
 };
 

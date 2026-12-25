@@ -2525,6 +2525,21 @@ test.describe('the app in Norwegian and Spanish', () => {
       await expect(page.getByText(l.caption)).toBeVisible();
     });
   }
+
+  test('a change of language leaves the board’s rating in the tab’s title', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
+    await page.goto(`/nb/#p=${EASY}`);
+    await gameOnBoard(page, EASY);
+    await expect(page).toHaveTitle('sudokUI | 196');
+    await page.getByRole('button', { name: 'Innstillinger' }).first().click();
+    // (twice: the home pages' titles come late the first time, and at once the second)
+    for (const lang of ['es', 'en']) {
+      await page.locator('.settings-dialog select').first().selectOption(lang);
+      await expect(page.locator('html')).toHaveAttribute('lang', lang);
+      await page.waitForLoadState('networkidle');
+      await expect(page).toHaveTitle('sudokUI | 196');
+    }
+  });
 });
 
 test.describe('a share link', () => {
@@ -2721,7 +2736,7 @@ test.describe('the daily', () => {
     await dialog.getByRole('button', { name: /Challenge a friend/ }).click();
     const text = await copied(page);
     const no = dailies.indexOf(daily) + 1;
-    expect(text.startsWith(`sudokUI Daily #${no} · ${daily.level} (${daily.score}) · `)).toBe(true);
+    expect(text.startsWith(`sudokUI Daily #${no} · ${daily.level} (HoDoKu ${daily.score}) · `)).toBe(true);
     expect(text).toContain(' · unassisted · ');
     const [, time, link] = /· (\d+:\d\d) · unassisted · \d+ unassisted solves? so far(?:, typical time about \d+ min)? · (https:\S+)$/.exec(text) ?? [];
     expect(time).toMatch(/^\d+:\d\d$/);
@@ -2847,7 +2862,7 @@ test.describe('the daily', () => {
     const dialog = page.getByRole('dialog', { name: 'Puzzle solved' });
     await expect(dialog).toBeVisible();
     await expect(dialog).toContainText(/Solved unassisted by \d+ so far(?:, typical time about \d+ min)?|Nobody has sent in a time for this daily yet/);
-    await expect(dialog).toContainText('Only unassisted solves are counted in everyone’s times');
+    await expect(dialog).toContainText('A daily keeps the help used on it, so this time stays out of everyone’s times');
     await expect(dialog.getByRole('button', { name: /^Send my time$/ })).toHaveCount(0);
     await dialog.getByRole('button', { name: /Challenge a friend/ }).click();
     const text = await copied(page);
@@ -3039,10 +3054,10 @@ test.describe('a picture of the board', () => {
     await expect(dialog.getByRole('img', { name: 'The picture as it will be shared' })).toHaveCount(0);
     await expect(dialog.getByRole('checkbox', { name: 'Footer' })).toHaveCount(0);
     await dialog.getByRole('radio', { name: 'Picture' }).check();
-    // the preview, with the line under it shown beside its tick, the level
-    // and the rating held together by a no-break space
+    // the preview, with the line under it shown beside its tick, HoDoKu's
+    // name and its rating held together by a no-break space
     await expect(dialog.getByRole('img', { name: 'The picture as it will be shared' })).toBeVisible();
-    await expect(dialog).toContainText(/sudokui\.app · (Easy|Medium|Hard|Unfair|Extreme)\u00a0\d+/);
+    await expect(dialog).toContainText(/sudokui\.app · (Easy|Medium|Hard|Unfair|Extreme) · HoDoKu\u00a0\d+/);
     const [download] = await Promise.all([page.waitForEvent('download'), dialog.getByRole('button', { name: 'Save image' }).click()]);
     expect(download.suggestedFilename()).toBe('sudokui-board.png');
     // 570 units wide at 2 pixels a unit, with 40 more for the footer

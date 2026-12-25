@@ -96,8 +96,10 @@
   scroll-padding-block: calc(36px + 2 * var(--calendar-pad)) 12px;
 }
 /* A notice from the board fades behind the calendar. Keep the exit
-   available even when the last week is several screens down. */
-.modal-backdrop:has(> .advent-dialog) { z-index: 61; }
+   available even when the last week is several screens down. The question
+   which game to keep comes up over the calendar too, when a door is
+   chosen there: as high, and later in the page, it stands on top. */
+.modal-backdrop:has(> .advent-dialog, > .keep-dialog) { z-index: 61; }
 .advent-dialog .modal-head {
   position: sticky;
   top: 0;
@@ -137,13 +139,22 @@
 }
 .advent-dialog .advent-door {
   min-width: 0;
-  padding: 7px 2px;
+  padding: 5px 2px;
   gap: 2px;
   font-variant-numeric: tabular-nums;
 }
 .advent-dialog .advent-door strong { font-size: 21px; letter-spacing: -.03em; }
 .advent-dialog .advent-door.locked svg { color: var(--muted); margin-top: 3px; }
-.advent-dialog .advent-rating span:last-child { color: var(--text); font-weight: 650; font-size: 12px; }
+/* HoDoKu's name over its number, on every door and at every width: beside
+   it, a four-figure number would not fit a door of a 320 px phone's three
+   a row, nor of the six a row on a desk, in a wide font. The lines stand
+   close, and the doors' padding is small, so on a 768 px high screen the
+   whole calendar still shows in every language */
+.advent-dialog .advent-rating { line-height: 1.15; }
+.advent-dialog .advent-rating small,
+.advent-dialog .advent-rating b { display: block; }
+.advent-dialog .advent-rating small { font-size: inherit; }
+.advent-dialog .advent-rating b { color: var(--text); font-weight: 650; font-size: 12px; }
 .advent-dialog .advent-door.today {
   border: 2px solid var(--accent-text);
   background: var(--bg);
@@ -169,5 +180,7 @@
 }
 @media (max-width: 279px) {
   .advent-dialog .advent-doors { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* the name whole, on a door 51 px wide, today's thicker border too */
+  .advent-dialog .advent-rating small { font-size: 10px; }
   .advent-dialog .advent-year { background-image: none; }
 }
