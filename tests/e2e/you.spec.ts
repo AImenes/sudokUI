@@ -889,5 +889,17 @@ for (const zero of [false, true])
     expect(await gains(page)).toContain('Puzzles in rating history 5 0 5');
     await expect(dialog).toContainText(zero ? 'fewer than five qualifying puzzles' : 'about 1750');
     await expect(dialog).toContainText('about 1850');
+    // Text-only zoom leaves the viewport at 320px. Check the nested
+    // scroll area too, otherwise the last column can be out of sight.
+    await page.setViewportSize({ width: 320, height: 640 });
+    const content = dialog.locator('.you-panel');
+    await content.evaluate(panel => {
+      const sizes = [panel as HTMLElement, ...panel.querySelectorAll<HTMLElement>('*')].map(
+        e => [e, parseFloat(getComputedStyle(e).fontSize)] as const
+      );
+      for (const [e, size] of sizes) e.style.fontSize = size * 2 + 'px';
+    });
+    expect(await content.evaluate(e => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(1);
+    await expect(content.getByRole('columnheader', { name: 'Together' })).toHaveCount(1);
     await expect(dialog.getByRole('button', { name: 'Bring it in' })).toBeVisible();
   });
