@@ -9199,7 +9199,8 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   max-width: 34em;
   margin: 0;
   font-size: var(--size-name);
-  line-height: 24px;
+  line-height: max(24px, 1.4em);
+  overflow-wrap: anywhere;
   text-wrap: pretty;
 }
 
@@ -9924,7 +9925,7 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   .learn-points dd,
   .intuition-eli12 p {
     font-size: var(--size-line);
-    line-height: 20px;
+    line-height: max(20px, 1.4em);
   }
 
   .learn-panel .band-table,

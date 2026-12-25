@@ -501,7 +501,7 @@
 /* One chart for the work. The two reference scales have no shared axis. */
 .own-rating-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; }
 .own-rating-value { font-size: 20px; line-height: 1.3; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); }
-.own-rating-preview { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; color: var(--accent); border: 1px solid var(--menu-rule); }
+.own-rating-preview { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 12px; color: var(--accent); border: 1px solid var(--menu-rule); }
 .current-rating .own-rating-note { margin-top: 4px; color: var(--muted); }
 .own-rating .learn-link, .other-ratings .learn-link { min-height: 40px; text-align: start; }
 .own-rating-work { display: grid; gap: 10px; margin: 16px 0 0; }
@@ -902,10 +902,21 @@
    Keep the normal row heights as minima and let long labels reflow. */
 :is(.learn-dialog, .new-dialog) .modal-head h3 { line-height: max(24px, 1.15em); }
 .learn-dialog .hub-tabs { grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.6em), 1fr)); }
+/* A long tab can fill the row at large text sizes. Its full name must
+   also fit inside the button, including the Norwegian compound. */
+.learn-dialog .learn-tabs button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: max(18px, 1.25em);
+}
+.learn-dialog .learn-tabs button,
+.own-rating-preview {
+  text-wrap: balance;
+  -webkit-hyphens: manual;
+  hyphens: manual;
+}
 .learn-dialog .hub-tabs button,
-.learn-dialog .learn-points dt,
-.learn-dialog .learn-points dd,
-.learn-dialog .learn-lead { line-height: max(1.33em, 20px); overflow-wrap: anywhere; }
+.learn-dialog .learn-points dt { line-height: max(1.33em, 20px); overflow-wrap: anywhere; }
 .learn-dialog .learn-label,
 .new-dialog :is(.new-heading, .level-tag) { line-height: max(1.25em, 16px); }
 .learn-panel .band-table { overflow-wrap: anywhere; }
@@ -914,6 +925,6 @@
 .new-dialog :is(.today-text strong, .level-name, .level-range, .aim-find, .own-tile strong) { line-height: max(20px, 1.3em); }
 .new-dialog :is(.today-text span, .new-note, .surprise-face, .level-line, .aim-chip-name) { line-height: max(18px, 1.28em); }
 .new-dialog :is(.own-tile strong, .level-name strong, .level-line, .new-note, .today-text span, .surprise-face) { overflow-wrap: anywhere; }
-@media (min-width: 280px) {
+@media (min-width: 280px) and (max-width: 599.98px) {
   .new-dialog .own-tiles { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(7em, 50% - var(--gap-2))), 1fr)); }
 }

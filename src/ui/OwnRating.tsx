@@ -98,7 +98,7 @@ export function OwnRatingCard({ puzzle, won }: { puzzle: string; won: boolean })
           </span>
           {capped && <span className="sr-only">{t('sudokUI {score}', { score: text.words })}</span>}
         </span>
-        <span className="own-rating-preview">{t('Preview||the rating is still being tested')}</span>
+        <span className="own-rating-preview">{softHyphens(t('Preview||the rating is still being tested'))}</span>
       </p>
       {rating?.state === 'failed' && (
         <p className="own-rating-note">

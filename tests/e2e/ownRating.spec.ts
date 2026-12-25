@@ -427,3 +427,28 @@ test('New and the rating guide reflow when text doubles without a wider viewport
     return Math.min(row.right, box.right) - Math.max(row.left, box.left);
   })).toBeGreaterThan(100);
 });
+
+test('Norwegian rating tab and preview badge fit their own boxes at doubled text size', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await open(page, WORKED, { ratingShown: 'sudokui', lang: 'nb', langNewsSeen: true });
+  await button(page).click();
+  const dialog = page.locator('.learn-dialog');
+  await expect(dialog.locator('.own-rating-preview')).toBeVisible();
+  await dialog.evaluate(async root => {
+    await document.fonts.ready;
+    const elements = [root, ...root.querySelectorAll<HTMLElement>('*')];
+    const sizes = elements.map(e => parseFloat(getComputedStyle(e).fontSize));
+    elements.forEach((e, i) => { e.style.fontSize = 2 * sizes[i] + 'px'; });
+  });
+  const tab = dialog.locator('.learn-tabs [aria-selected="true"]');
+  await expect(tab).toHaveAccessibleName('sudokUI-vanskelighetsgrad');
+  // The scroller itself fits even when its last button cuts off the end of a word.
+  expect(await tab.evaluate(e => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(1);
+  const badge = dialog.locator('.own-rating-preview');
+  await expect(badge).toHaveText(/For.*hånds.*ver.*sjon/);
+  expect(await badge.evaluate(e => {
+    e.style.overflowWrap = 'normal';
+    const line = e.parentElement!;
+    return Math.max(line.scrollWidth - line.clientWidth, e.scrollWidth - e.clientWidth);
+  })).toBeLessThanOrEqual(1);
+});
