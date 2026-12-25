@@ -167,7 +167,8 @@ not from a chat. Where two disagree, the newer one wins, and should be fixed.
   [the evidence](sudokui-rating-evidence.md),
   [the app side](sudokui-rating-app.md) (what is built,
   the player's own rating, the file with the player's history, and what is
-  not built yet), [how it will be tested](sudokui-rating-next.md), and
+  not built yet), [how it will be tested](sudokui-rating-next.md),
+  [the title rule to be settled](title-rule-options.md), and
   [the review with Astra](sudokui-rating-review.md), with the owner’s
   decisions.
 - [advent-calendar.md](advent-calendar.md): the advent calendar of

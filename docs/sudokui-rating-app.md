@@ -157,7 +157,7 @@ There is no clock in it. Nothing falls while you are away, and a puzzle you leav
 
 ### Nine titles
 
-One for each digit. They were proposed and drawn by Astra, and the owner asked for them on 25 December 2026.
+One for each digit. They were proposed and drawn by Astra, and the owner asked for them on 25 December 2026. How they are earned is still to be settled: [title-rule-options.md](title-rule-options.md) compares five rules. What stands here is what the app does now.
 
 | | Title | Your rating | Its drawing |
 |---|---|---|---|
