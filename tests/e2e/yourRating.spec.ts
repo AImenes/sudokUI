@@ -344,8 +344,7 @@ test.describe('on a phone', () => {
         await expect(mine(page).locator('.help-prices')).toBeVisible();
         await page.setViewportSize({ width, height: 640 });
         const over = (selector: string) => page.locator(selector).first().evaluate((e) => e.scrollWidth - e.clientWidth);
-        // (at 160 px two headings of the page below are wider than Learn, in Norwegian and German: they were before)
-        for (const selector of [...(width === 160 ? [] : ['.learn-dialog']), '.your-rating', '.your-rating-open', '.help-prices']) expect(await over(selector), selector).toBeLessThanOrEqual(1);
+        for (const selector of ['.learn-dialog', '.your-rating', '.your-rating-open', '.help-prices']) expect(await over(selector), selector).toBeLessThanOrEqual(1);
         expect(await cut(page, '.your-rating-open, .your-rating summary, .help-prices')).toEqual([]);
       });
 });

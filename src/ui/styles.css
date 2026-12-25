@@ -9680,10 +9680,6 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   font-weight: 600;
 }
 
-.new-note.practice-none {
-  margin-top: 0;
-}
-
 /* the record by level (Records.tsx, a page of You): its table the hand's box */
 .practice-record {
   width: 100%;

@@ -141,6 +141,7 @@ const ui: Dictionary = {
   "{n} of the solves in the copy are already here.": "{n} de los sudokus resueltos de la copia ya están aquí.",
   "Everything in this copy is already here.": "Todo lo que hay en esta copia ya está aquí.",
   "Your rating is worked out again from all the puzzles together, and may change.": "Tu puntuación se vuelve a calcular con todos los sudokus juntos y puede cambiar.",
+  "Your rating, worked out from all the puzzles together: {then}.": "Tu puntuación, calculada con todos los sudokus juntos: {then}.",
   "Your rating, worked out from all the puzzles together: {then}. So far: {here}. A title you have reached stays.": "Tu puntuación, calculada con todos los sudokus juntos: {then}. Hasta ahora: {here}. Conservas los títulos que has alcanzado.",
   "Nothing shows that this copy is from one of your own devices. Make sure it is yours.": "Nada indica que esta copia venga de uno de tus dispositivos. Asegúrate de que es tuya.",
   "If you set up one of these devices from the other, some solves may be counted twice.": "Si uno de los dos dispositivos se configuró en su día como copia del otro, algunos sudokus resueltos pueden contarse dos veces.",

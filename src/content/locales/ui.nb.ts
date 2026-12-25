@@ -144,6 +144,7 @@ const ui: Dictionary = {
   "{n} of the solves in the copy are already here.": "{n} av de løste oppgavene i kopien er her allerede.",
   "Everything in this copy is already here.": "Alt i denne kopien er her allerede.",
   "Your rating is worked out again from all the puzzles together, and may change.": "Ratingen din regnes ut på nytt med alle oppgavene samlet, og kan endre seg.",
+  "Your rating, worked out from all the puzzles together: {then}.": "Ratingen din, regnet ut med alle oppgavene samlet: {then}.",
   "Your rating, worked out from all the puzzles together: {then}. So far: {here}. A title you have reached stays.": "Ratingen din, regnet ut med alle oppgavene samlet: {then}. Hittil: {here}. En tittel du har nådd, beholder du.",
   "Nothing shows that this copy is from one of your own devices. Make sure it is yours.": "Ingenting viser at denne kopien kommer fra en av dine egne enheter. Sjekk at den er din.",
   "If you set up one of these devices from the other, some solves may be counted twice.": "Hvis den ene enheten en gang ble satt opp som en kopi av den andre, kan noen løste oppgaver bli telt to ganger.",

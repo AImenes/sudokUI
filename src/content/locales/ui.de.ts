@@ -176,6 +176,7 @@ const ui: Dictionary = {
   "{n} of the solves in the copy is already here.": "{n} gelöstes Sudoku aus der Kopie ist schon hier.",
   "{n} of the solves in the copy are already here.": "{n} gelöste Sudokus aus der Kopie sind schon hier.",
   "Your rating is worked out again from all the puzzles together, and may change.": "Deine Wertung wird aus allen Sudokus zusammen neu berechnet und kann sich ändern.",
+  "Your rating, worked out from all the puzzles together: {then}.": "Deine Wertung, aus allen Sudokus zusammen berechnet: {then}.",
   "Your rating, worked out from all the puzzles together: {then}. So far: {here}. A title you have reached stays.": "Deine Wertung, aus allen Sudokus zusammen berechnet: {then}. Bisher: {here}. Einen erreichten Titel behältst du.",
   "Nothing shows that this copy is from one of your own devices. Make sure it is yours.": "Nichts zeigt, dass diese Kopie von einem deiner Geräte stammt. Prüfe, ob sie wirklich deine ist.",
   "If you set up one of these devices from the other, some solves may be counted twice.": "Hast du eines dieser Geräte mit den Daten des anderen eingerichtet, zählen manche gelösten Sudokus vielleicht doppelt.",

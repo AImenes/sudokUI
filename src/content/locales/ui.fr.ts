@@ -176,6 +176,7 @@ const ui: Dictionary = {
   "{n} of the solves in the copy is already here.": "{n} grille résolue de la copie est déjà ici.",
   "{n} of the solves in the copy are already here.": "{n} grilles résolues de la copie sont déjà ici.",
   "Your rating is worked out again from all the puzzles together, and may change.": "Votre cote est recalculée à partir de toutes les grilles réunies, et peut changer.",
+  "Your rating, worked out from all the puzzles together: {then}.": "Votre cote, calculée à partir de toutes les grilles réunies : {then}.",
   "Your rating, worked out from all the puzzles together: {then}. So far: {here}. A title you have reached stays.": "Votre cote, calculée à partir de toutes les grilles réunies : {then}. Jusqu’ici : {here}. Un titre atteint reste acquis.",
   "Nothing shows that this copy is from one of your own devices. Make sure it is yours.": "Rien n’indique que cette copie vienne de l’un de vos appareils. Vérifiez que c’est bien la vôtre.",
   "If you set up one of these devices from the other, some solves may be counted twice.": "Si vous avez configuré l’un de ces appareils à partir de l’autre, certaines grilles résolues peuvent être comptées deux fois.",

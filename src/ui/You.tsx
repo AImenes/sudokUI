@@ -567,10 +567,12 @@ function Found({ found, cancel }: { found: FoundCopy; cancel: () => void }) {
       )}
       {news && !more && <p>{t('No new solves, but something else in the copy is not here yet: times, techniques, help or a title.')}</p>}
       {already > 0 && news && <p>{t(already === 1 ? '{n} of the solves in the copy is already here.' : '{n} of the solves in the copy are already here.', { n: t.num(already) })}</p>}
-      {number && rated.added > 0 && (
+      {number && rated.added > 0 && (number.waiting || number.then !== null) && (
         <p>
           {number.waiting
             ? t('Your rating is worked out again from all the puzzles together, and may change.')
+            : number.here === null
+            ? t('Your rating, worked out from all the puzzles together: {then}.', { then: told(number.then) })
             : t('Your rating, worked out from all the puzzles together: {then}. So far: {here}. A title you have reached stays.', { then: told(number.then), here: told(number.here) })}
         </p>
       )}
