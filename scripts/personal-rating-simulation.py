@@ -115,8 +115,8 @@ def credit_for(parts, help):
 
 
 def steps_took(parts, help):
-    """the part of what the help took that went to simple and harder steps"""
-    return credit_for(parts, help._replace(simple=0, hard=0)) - credit_for(parts, help)
+    """what the simple and harder steps take from the whole puzzle, as if there had been no other help"""
+    return credit_for(parts, NO_HELP) - credit_for(parts, NO_HELP._replace(simple=help.simple, hard=help.hard))
 
 
 class Games(NamedTuple):
