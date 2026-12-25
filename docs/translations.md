@@ -14,7 +14,8 @@ the English, never a blank.
 - `/nb/`, `/es/`, `/de/` and `/fr/` are the app itself in Norwegian,
   Spanish, German and French: arriving there chooses the language
   (`src/main.tsx`), and while the player is on
-  one of them the address and the tab's title follow a change of language.
+  one of them the address follows a change of language, and so does the
+  tab's title until the app has named the tab ("sudokUI | 870").
   `/` keeps whatever was chosen. Share and challenge links open in the
   sender's language (`langRoot(t.lang)`: `/`, `/nb/`, `/es/`, `/de/` or `/fr/`).
 - A player whose device prefers German or French but who plays in

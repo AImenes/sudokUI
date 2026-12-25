@@ -179,8 +179,14 @@ export function startLocales(): Promise<void> {
       const { pathname, search, hash } = window.location;
       const rest = pathname.replace(/^\/(nb|es|de|fr)(?=\/|$)/, '').replace(/^\//, '');
       window.history.replaceState(window.history.state, '', langRoot(s.lang) + rest + search + hash);
-      // and the tab's title is that address's own (src/content/home.ts, fetched only here)
-      import('./home').then((m) => (document.title = m.HOME[s.lang].title)).catch(() => {});
+      // and the tab's title is that address's own (src/content/home.ts,
+      // fetched only here), unless the app has named the tab by then: with
+      // the board's rating or a technique, "sudokUI | 870" (src/ui/tabTitle.ts)
+      import('./home')
+        .then((m) => {
+          if (!document.title.startsWith('sudokUI')) document.title = m.HOME[s.lang].title;
+        })
+        .catch(() => {});
     }
     sync();
     loadLocale(s.lang).then(sync);

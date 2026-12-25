@@ -2525,6 +2525,21 @@ test.describe('the app in Norwegian and Spanish', () => {
       await expect(page.getByText(l.caption)).toBeVisible();
     });
   }
+
+  test('a change of language leaves the board’s rating in the tab’s title', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
+    await page.goto(`/nb/#p=${EASY}`);
+    await gameOnBoard(page, EASY);
+    await expect(page).toHaveTitle('sudokUI | 196');
+    await page.getByRole('button', { name: 'Innstillinger' }).first().click();
+    // (twice: the home pages' titles come late the first time, and at once the second)
+    for (const lang of ['es', 'en']) {
+      await page.locator('.settings-dialog select').first().selectOption(lang);
+      await expect(page.locator('html')).toHaveAttribute('lang', lang);
+      await page.waitForLoadState('networkidle');
+      await expect(page).toHaveTitle('sudokUI | 196');
+    }
+  });
 });
 
 test.describe('a share link', () => {
