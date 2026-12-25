@@ -207,6 +207,8 @@ not from a chat. Where two disagree, the newer one wins, and should be fixed.
 ## Running it
 
 - [deployment.md](deployment.md): Cloudflare, deploys from main.
+- [rollback/](rollback/README.md): the patch 2.1.1 needs if the release with
+  the personal rating has to be taken back, and what it still gets wrong.
 - [connect-the-analytics.md](connect-the-analytics.md),
   [connect-the-database.md](connect-the-database.md),
   [connect-the-feedback.md](connect-the-feedback.md): the owner's one-time

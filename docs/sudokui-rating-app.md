@@ -654,6 +654,8 @@ If the daily had help on the other device, it has had help here as well (section
 
 **Test before a release:** bring in a copy, then replay its dailies, press every button, go offline and online, and reload. No time may be sent for a daily or a door that is in the copy and was not solved on this device before. A time that was already waiting must go out exactly once. Then the same with the version before this one in between: bring the copy in, open the older version on the same browser, solve the daily there with the network off, and come back.
 
+`scripts/saves-lab/run.mjs` plays this through by itself, and the rest that Astra's review asked for: 22 cases in real Chromium profiles that go from one build to the other and back. A copy that finds too little room, a phone that dies after each single write, a browser that keeps nothing, an erase in the older version, and help on more puzzles than the app remembers. Every case must say PASS. On the build from before these repairs 14 of the 22 failed.
+
 ### What it can't do
 
 - **A phone or a browser profile copied whole.** Until the name changes, both count under the same one, and the larger figures win. So what the less used of the two did under that name is lost from the sum. That is a week of solves at most. The finished puzzles, the dates and the S results are never lost this way.
