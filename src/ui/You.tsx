@@ -402,16 +402,14 @@ const sentLine = (t: Translator, sent: Sent, sending: boolean): string =>
     ? t('The copy could not be sent')
     : t('The copy could not be saved');
 
-/** the way to take the last copy out again, for as long as there is one */
-function TakeOut({ done }: { done: () => void }) {
+/** the way to take the last copy out again, for as long as there is one. `stuck`: the browser would not write it, so the copy stays, and so does the button */
+function TakeOut({ done, stuck }: { done: () => void; stuck: () => void }) {
   const t = useT();
-  // (the browser would not write it: the copy stays, and so does the button)
-  const [stuck, setStuck] = useState(false);
   return (
     useCanTakeOut() && (
       <>
-        <button type="button" className="learn-link" onClick={() => (takeOut() ? done() : setStuck(true))}>{t('Take it out again')}</button>
-        <p role="status">{stuck ? t('It could not be taken out. Nothing has changed.') : t('You can do that until you close You.')}</p>
+        <button type="button" className="learn-link" onClick={() => (takeOut() ? done() : stuck())}>{t('Take it out again')}</button>
+        <p>{t('You can do that until you close You.')}</p>
       </>
     )
   );
@@ -504,6 +502,7 @@ function Copies({ found }: { found: (copy: FoundCopy) => void }) {
               setSaid(t('It is out again, and all is as it was.'));
               says.current?.focus();
             }}
+            stuck={() => setSaid(t('It could not be taken out. Nothing has changed.'))}
           />
         </div>
       )}
@@ -518,7 +517,7 @@ function Copies({ found }: { found: (copy: FoundCopy) => void }) {
 /** what a copy would bring, before anything changes; then that it is in, and the way to take it out again */
 function Found({ found, cancel }: { found: FoundCopy; cancel: () => void }) {
   const t = useT();
-  const [is, setIs] = useState<'asked' | 'out' | Written>('asked');
+  const [is, setIs] = useState<'asked' | 'out' | 'stuck' | Written>('asked');
   const said = useRef<HTMLParagraphElement>(null);
   useLayoutEffect(() => {
     if (is !== 'asked') said.current?.focus();
@@ -547,11 +546,13 @@ function Found({ found, cancel }: { found: FoundCopy; cancel: () => void }) {
             ? t('It is in, beside what was already here.')
             : is === 'out'
             ? t('It is out again, and all is as it was.')
+            : is === 'stuck'
+            ? t('It could not be taken out. Nothing has changed.')
             : is === 'closed'
             ? notKept
             : t('The browser has no room for it, so nothing was brought in.')}
         </p>
-        {is === 'in' && <TakeOut done={() => setIs('out')} />}
+        {(is === 'in' || is === 'stuck') && <TakeOut done={() => setIs('out')} stuck={() => setIs('stuck')} />}
       </>
     );
   return (

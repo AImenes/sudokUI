@@ -677,6 +677,19 @@ test.describe('a copy', () => {
     await choose(other, copy);
     await dialog.getByRole('button', { name: 'Bring it in' }).click();
     await expect(dialog.getByRole('status')).toHaveText('It is in, beside what was already here.');
+    // and none again as it is to go out: it stays, the page says so, and the button is still there, on either page
+    const all = await allSaves(other);
+    const out = dialog.getByRole('button', { name: 'Take it out again' });
+    await other.evaluate((full) => Object.assign(window, { full }), `${HISTORY} ${RATING}`);
+    for (const onward of [true, false]) {
+      await out.click();
+      await expect(dialog.getByRole('status')).toHaveText('It could not be taken out. Nothing has changed.');
+      expect(await allSaves(other)).toEqual(all);
+      if (onward) await dialog.getByRole('button', { name: 'Back up and restore' }).click();
+    }
+    await other.evaluate(() => Object.assign(window, { full: '' }));
+    await out.click();
+    await expect(dialog.getByRole('status')).toHaveText('It is out again, and all is as it was.');
     await second.close();
   });
 
