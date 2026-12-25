@@ -32,7 +32,7 @@ let deaf = false;
 
 const { useGame } = await import('../src/state/gameStore');
 const { useSettings, keepsRating } = await import('../src/state/settings');
-const { useRatingHistory, ratingFrom, freshCredit, eraseRating, RATING_KEY } = await import('../src/state/ratingHistory');
+const { useRatingHistory, ratingFrom, freshCredit, eraseRating, helpOf, unmetLast, boardWord, RATING_KEY } = await import('../src/state/ratingHistory');
 const { lineText } = await import('../src/personalRating/history');
 
 const WORKED = '..6.....3.5.4...7..7.2...61.3.81.6..5.......7..8.59.4.12...4.8..4...8.3.6.....1..';
@@ -73,11 +73,13 @@ describe('what counts', () => {
     start();
     await finish();
     expect(kept().lines).toHaveLength(1);
-    expect(freshCredit(kept(), WORKED)).toBeNull();
+    expect(freshCredit(kept(), WORKED)).toBe('again');
     // turned round it is the same puzzle
-    start([...WORKED].reverse().join(''));
+    const turned = [...WORKED].reverse().join('');
+    start(turned);
     await finish();
     expect(kept().lines).toHaveLength(1);
+    expect(freshCredit(kept(), turned)).toBe('again');
   });
 
   it('a player with HoDoKu’s rating has no trace of it in the browser', async () => {
@@ -223,6 +225,17 @@ describe('the account of the help', () => {
     expect(notes()).toHaveLength(0);
   });
 
+  it('a chain the player builds in the trainer is their own, also when they read it back', () => {
+    g().startChain();
+    const chain = [[1, 2], [2, 3], [2, 6], [1, 6]].map(([r, c]) => (r - 1) * 9 + c - 1);
+    for (const cell of chain) g().chainTap(cell, 1);
+    expect(g().hint?.eliminations.length).toBeGreaterThan(0);
+    g().walkHint();
+    g().walkHint(1);
+    g().revealHint();
+    expect(account()).toMatchObject({ marks: true, simple: 0, hard: 0, shown: false });
+  });
+
   it('a Check, or a hint that only says something is wrong: one each time the board has changed', () => {
     g().check();
     g().check();
@@ -272,6 +285,39 @@ describe('the account of the help', () => {
     g().restart();
     await finish();
     expect(kept().lines).toHaveLength(0);
+  });
+
+  it('what is told before the end agrees with it: a puzzle that can no longer count has no prices', async () => {
+    const now = () => helpOf(kept(), { info: g().info!, assisted: g().assisted });
+    expect(now()).toMatchObject({ digits: 0 });
+    g().check();
+    expect(now()).toMatchObject({ checks: 1 });
+    useSettings.getState().set({ ratingShown: 'hodoku' });
+    g().check();
+    g().requestHint();
+    useSettings.getState().set({ ratingShown: 'sudokui' });
+    expect(now()).toBeNull();
+    start(EASY);
+    useGame.setState({ assisted: true });
+    expect(now()).toBeNull();
+  });
+
+  it('New game deals stored puzzles the player has not met first', async () => {
+    const stored = [EASY, HARD, WORKED, [...EASY].reverse().join(''), [...WORKED].reverse().join('')];
+    expect(unmetLast(stored)).toBe(stored);
+    await finish();
+    start(EASY);
+    g().check();
+    const dealt = unmetLast(stored);
+    expect(dealt.at(-1)).toBe(HARD);
+    expect([...dealt].sort()).toEqual([...stored].sort());
+    useSettings.getState().set({ ratingShown: 'hodoku' });
+    expect(unmetLast(stored)).toBe(stored);
+  });
+
+  it('a Check costs again when a digit has taken the place of its marks', () => {
+    // (corner marks 1 and 6, then the digit 1: the same word, when it was multiplied by 33)
+    expect(boardWord([{ value: 0, corner: 33, center: 0, excluded: 0 }] as never)).not.toBe(boardWord([{ value: 1, corner: 0, center: 0, excluded: 0 }] as never));
   });
 
   it('help on a puzzle that has been finished is study and is not kept', async () => {

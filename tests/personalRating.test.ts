@@ -222,7 +222,8 @@ describe('what help a puzzle has had', () => {
     expect(once).toMatchObject({ hard: 2, shown: true });
     expect(afterHelp(afterHelp(once, named(part)), shown(part))).toBe(once);
     const small = acts(shown(part));
-    expect(afterHelp(small, shown(wing))).toBe(small);
+    const { seen, ...costs } = small;
+    expect(afterHelp(small, shown(wing))).toMatchObject(costs);
   });
 
   it('a name told is half, however much of the step is left when it is shown', () => {
@@ -236,6 +237,21 @@ describe('what help a puzzle has had', () => {
     expect(afterHelp(once, shown(step('SKYSCRAPER', [[1, 2], [7, 2]])))).toMatchObject({ hard: 4 });
     // its name alone gave none of it away
     expect(acts(named(wing), shown(step('SKYSCRAPER', [[1, 2]])))).toMatchObject({ hard: 3 });
+  });
+
+  it('what a step has grown by is known from then on', () => {
+    // a part of it, the whole of it after Undo, then the other part
+    const [left, right] = [step('LOCKED_CANDIDATES_1', [[1, 9]]), step('LOCKED_CANDIDATES_1', [[2, 9]])];
+    const both = step('LOCKED_CANDIDATES_1', [[1, 9], [2, 9]]);
+    expect(acts(shown(left), shown(both), shown(right))).toMatchObject({ simple: 2 });
+    expect(acts(named(left), named(both), named(right))).toMatchObject({ simple: 1 });
+    // but a name that grew showed nothing new: the new part is still to be paid for when it is shown
+    expect(acts(shown(left), named(both), shown(right))).toMatchObject({ simple: 3 });
+  });
+
+  it('a step that puts down many digits gives only those the player had not', () => {
+    const [few, more] = [step('CELL_FORCING_CHAIN', [], [[1, 2], [3, 4]]), step('UNIT_FORCING_CHAIN', [], [[1, 2], [3, 4], [5, 6]])];
+    expect(acts(shown(few), shown(more))).toMatchObject({ digits: 3 });
   });
 
   it('a digit given is one digit, whatever single it is called when it comes back', () => {

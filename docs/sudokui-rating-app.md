@@ -140,7 +140,7 @@ One hard puzzle doesn't make you a player at that level. So the number works lik
 1. **Every puzzle you finish counts once,** the first time you finish it. Solved alone it counts as its sudokUI rating, 3000 at most. With help it counts as the part you did yourself (*What help takes*, below). We call that its credit.
 2. **The first ten puzzles set the number.** It is the third best credit so far, and it is shown from the fifth puzzle on.
 3. **After that, a puzzle worth more than the number pulls it up by a tenth of the gap,** at most 50 points.
-4. **A puzzle worth less changes nothing,** with one exception. If a simple or harder step was *shown* to you on a puzzle rated under your number, but by less than 300 points, the number goes down by a tenth of the points that step took. At most 20 points, and never below the rating of that puzzle. The name of a step alone, a digit, a Check or Auto candidates never lowers it.
+4. **A puzzle worth less changes nothing,** with one exception. If a simple or harder step was *shown* to you on a puzzle rated under your number, but by less than 300 points, the number goes down by a tenth of the points that the steps took, those only named too. At most 20 points, and never below the rating of that puzzle. A puzzle where you only had the name of a step, a digit, a Check or Auto candidates never lowers it.
 5. **It is told to the nearest 50,** as "about 1850". It is no more exact than that.
 
 There is no clock in it. Nothing falls while you are away, and a puzzle you leave costs nothing.
@@ -170,7 +170,7 @@ Help isn't simply on or off. Colouring the cells that share a row is not the sam
 | A hint on a simple step: locked candidates or a pair | One share of the simple steps |
 | A hint on a harder step | One share of the hard steps |
 | Only the technique's name, from a hint or a Scan | Half a share. If you then ask to see the step, only the other half |
-| Auto candidates, Fill once, or the chain trainer, which switches them on | 100 points, once per puzzle |
+| Auto candidates, Fill once, or the chain trainer, which switches them on | 100 points, once per puzzle. A chain you build there is your own work, also when you read it back |
 | Steps, a jump ahead, or the full solution | Everything. The puzzle doesn't count |
 
 **Where the shares come from.** A puzzle's work can be split into digits, simple steps and hard steps, with the first wall among the hard ones. The recipe also counts the rounds of each kind. One hint takes one round's share of its own kind. When a kind is used up, more hints of it cost nothing. A hint for every digit leaves exactly 0, and then the puzzle doesn't count: it is the solution shown one digit at a time.
@@ -196,9 +196,9 @@ The code is in `src/personalRating`, without anything of the app in it, and read
 1. **Parts.** From [the definition](sudokui-rating-definition.md), sections 5 to 7, in milliseconds: D = digits. S = the rounds on rung 0. H = the rounds on rung 1 and up, plus the wall. nD = open cells at the start. nS and nH = the number of rounds in S and in H. The engine's `report` gives them with the rating.
 2. **Kinds,** by the app's name for the step. *Digit:* Full House, Naked Single, Hidden Single. *Simple:* Locked Candidates (Pointing and Claiming), Locked Pair, Naked Pair, Hidden Pair. *Hard:* everything else.
 3. **Counts,** kept for each puzzle. d = digits the app gave. s and h = half shares of simple and hard steps: a step's name is 1, and a step shown is 2 in all. m = 1 if Auto candidates, Fill once or the chain trainer was used. c = Checks, and hints that only answer that something is wrong. Also whether any simple or harder step was shown.
-   - *Name:* Hint's first press. A Scan counts as one name too, the one Hint would tell on that board. If it only answers that a pencil mark is wrong, it is a Check. The name of a digit step is free.
+   - *Name:* Hint's first press. A Scan counts as one name too: of the steps it lists, the one that comes first in Hint's order. If it only answers that a pencil mark is wrong, it is a Check. The name of a digit step is free.
    - *Shown:* a hint in full, a row opened in Scan, "Show me" under Check, and each easier step it plays. If these also give digits, they go into d.
-   - A step you have been shown is free to see again on that puzzle, however much the board has changed. It is the same step if it has the same technique, and everything one of the two removes or places is also in the other. A step is free under any name if it only removes and places what you have been shown before. Asking again after its name was told costs only the other half. So a digit is paid for once, whether it comes back as a Hidden Single or a Full House. So is a Check of a board that hasn't changed since the last one. A question you cancel, or a hint that finds nothing, costs nothing.
+   - A step you have been shown is free to see again on that puzzle, however much the board has changed. It is the same step if it has the same technique, and everything one of the two removes or places is also in the other. A step is free under any name if it only removes and places what you have been shown before. Asking again after its name was told costs only the other half. So a digit is paid for once, whether it comes back as a Hidden Single, a Full House or a part of a longer step. Now and then two different patterns fall together this way, and then the second is free. So is a Check of a board that hasn't changed since the last one. A question you cancel, or a hint that finds nothing, costs nothing.
 4. **No hard part?** If nH = 0, add h to s. A part the puzzle doesn't have costs nothing.
 5. **What is left.** S' = floor(S x (2nS - min(s, 2nS)) / 2nS), and H' in the same way. A part without rounds is 0. W = floor((D + S' + H') x (nD - min(d, nD)) / nD).
 6. **Credit (Astra's rule).** Let r(x) = 500 x log2(1 + x / 100). B is the work of the whole puzzle and W' = floor((W + 500) / 1000), both in seconds. If B is 0, the credit is 0. Otherwise credit = r(W') x min(1, 3000 / r(B)) - 100m - 10c, never below 0, rounded to the nearest 10, a half upwards. The middle factor brings a puzzle above 3000 down to 3000 *before* help is taken off. If the limit came last, help on the hardest puzzles would be free. Three examples: a 3900 with Auto candidates and five Checks gives 2850. The same puzzle with half its work left gives 2620. A 1730 with Auto candidates and five Checks gives 1580. A puzzle "beyond this rating" has no credit, so it doesn't count. Nor does one whose credit is 0.
@@ -218,7 +218,7 @@ More help never raises the credit. The order of the counts doesn't matter either
 | Finished, however slowly, over several evenings if you like | Counts |
 | Left, and finished another day | Counts then. Leaving never costs anything |
 | New game, a daily, a door, an S puzzle, a link, or a puzzle you typed, pasted or scanned | Counts |
-| Finished before | Doesn't count again |
+| Finished before, as it is or turned round | Doesn't count again, and the win screen says so. New game has 48 stored puzzles for each of the three hardest levels, and turns them before it deals them. It passes over those you have finished or had help with, as long as it has others |
 | Opened with more on the board than its givens, pencil marks included | Doesn't count |
 | Practice, or less than 0.4 seconds per empty cell | Doesn't count |
 | Help from a time when the rating was off | Doesn't count, as far as the app knows. Nothing is stored while it is off, so a reload can make it forget |
@@ -365,10 +365,10 @@ k3v9x0q2m7ab 1b45a7d6d3b8b32b4a159b6d7e1a6a8b3c7c48b5f1b4c895a 2026-12-25 4 0.0.
 
 - **A random name,** and the puzzle in its fixed form. A letter stands for a run of open cells: `a` is one, `b` is two, up to `z` for 26.
 - **The day,** and the place in the order.
-- **The help:** `alone`, or d, s, h, m, c and whether a step was shown (rule 3), with dots between them. `help` alone means there was help and it cost nothing.
+- **The help:** `alone`, or d, s, h, m, c and whether a step was shown (rule 3), with dots between them. The app writes `0.0.0.0.0.0` for help that cost nothing. `help` alone is read as the same.
 - **The parts:** nD, D, S, nS, H and nH (rule 1), with dots between them. Empty if they are not worked out yet, and `-` if the puzzle is beyond the rating.
 
-`helped` is a list too, one text for each unfinished puzzle that had help: its fixed form in 81 digits, the same six figures for the help, and 1 if it can no longer count. The app always writes fixed forms. It doesn't work them out again for a file.
+`helped` is a list too, one text for each unfinished puzzle that had help: its fixed form in 81 digits, the same six figures for the help, and 1 if it can no longer count, else 0, all with one space between them. The app always writes fixed forms. It doesn't work them out again for a file.
 
 ### Not built
 

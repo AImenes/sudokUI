@@ -55,7 +55,8 @@ export function RatingChoice() {
           <dd>
             {t(
               'The number beside the level, in the browser tab and when you win. On a small screen H means HoDoKu, and sudokUI’s number has no H. The gauge at the top belongs to HoDoKu, so it shows only beside HoDoKu’s number. In Import, sudokUI’s number is added and HoDoKu’s stays.'
-            )}
+            )}{' '}
+            {t('Puzzles you finish while HoDoKu is chosen do not count for your personal rating.')}
           </dd>
           <dt>{t('What stays the same')}</dt>
           <dd>{t('Levels, records, links and pictures follow HoDoKu whatever you choose, and a hidden difficulty stays hidden while you play. You can switch back at any time, and nothing is lost.')}</dd>

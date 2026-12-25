@@ -50,6 +50,18 @@ const keyOf = ({ tech, placements, eliminations }: Step): string => {
   return [tech, ...words('+', placements), ...words('-', eliminations)].join(' ');
 };
 
+/** the steps an account has, each with its technique and what it takes away and puts down */
+const stepsOf = (seen: Account['seen']) =>
+  Object.entries(seen).flatMap(([key, level]) => {
+    const [tech, ...does] = key.split(' ');
+    return key === 'check' ? [] : [{ tech, does, level: Number(level) }];
+  });
+
+/** every cross and digit the player has been shown on this puzzle */
+const shownOf = (seen: Account['seen']) => new Set(stepsOf(seen).flatMap(({ does, level }) => (level === 2 ? does : [])));
+
+const within = (a: string[], b: string[]) => a.every((one) => b.includes(one));
+
 /**
  * How much of a step the player has had: 2 it was shown, 1 its name was
  * told, 0 neither. A step that tells nothing new has been shown, whatever it
@@ -60,14 +72,18 @@ const keyOf = ({ tech, placements, eliminations }: Step): string => {
  */
 function hadOf(seen: Account['seen'], step: Step): number {
   const [tech, ...does] = keyOf(step).split(' ');
-  const steps = Object.entries(seen).flatMap(([key, level]) => {
-    const [of, ...did] = key.split(' ');
-    return key === 'check' ? [] : [{ of, did, level: Number(level) }];
-  });
-  const shown = new Set(steps.flatMap(({ did, level }) => (level === 2 ? did : [])));
+  const shown = shownOf(seen);
   if (does.every((one) => shown.has(one))) return 2;
-  const within = (a: string[], b: string[]) => a.every((one) => b.includes(one));
-  return Math.max(0, ...steps.filter(({ of, did }) => of === tech && (within(does, did) || within(did, does))).map(({ level }) => level));
+  return Math.max(0, ...stepsOf(seen).filter((s) => s.tech === tech && (within(does, s.does) || within(s.does, does))).map(({ level }) => level));
+}
+
+/** a step the player had had, as it stands now: what it has grown by is known from here on, and not paid for later */
+function grown(account: Account, step: Step, now: 1 | 2): Account {
+  const { seen } = account;
+  const [tech, ...does] = keyOf(step).split(' ');
+  const shown = shownOf(seen);
+  const known = does.every((one) => shown.has(one)) || stepsOf(seen).some((s) => s.tech === tech && s.level >= now && within(does, s.does));
+  return known ? account : { ...account, seen: { ...seen, [keyOf(step)]: now } };
 }
 
 /** the account after an act; the same object when it had been paid for already */
@@ -85,7 +101,7 @@ export function afterHelp(account: Account, help: Act): Account {
     default: {
       const had = hadOf(account.seen, help.step);
       const now = help.act === 'named' ? 1 : 2;
-      if (had >= now) return account;
+      if (had >= now) return grown(account, help.step, now);
       const next = { ...account, seen: { ...account.seen, [keyOf(help.step)]: now as 1 | 2 } };
       const kind = kindOfStep(help.step.tech);
       // the name of a digit step is free; it still counts as having had help
@@ -93,8 +109,11 @@ export function afterHelp(account: Account, help: Act): Account {
         next[kind] += now - had;
         if (now === 2) next.shown = true;
       }
-      // a step that puts digits down gives those too, once it is shown
-      if (now === 2) next.digits += help.step.placements.length;
+      // a step that puts digits down gives those too, once it is shown, and each of them once
+      if (now === 2) {
+        const shown = shownOf(account.seen);
+        next.digits += keyOf(help.step).split(' ').filter((one) => one[0] === '+' && !shown.has(one)).length;
+      }
       return next;
     }
   }

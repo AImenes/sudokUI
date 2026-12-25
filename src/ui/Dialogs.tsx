@@ -81,7 +81,7 @@ import { AimSection } from './AimForRating';
 import { useSettings } from '../state/settings';
 import { useShownRating, useShowsOwnRating } from '../state/playerRating';
 import { useOwnRating } from '../state/ownRating';
-import { freshCredit, useKeepsRating, useRatingHistory } from '../state/ratingHistory';
+import { freshCredit, unmetLast, useKeepsRating, useRatingHistory } from '../state/ratingHistory';
 import { ownRatingText } from './ownRatingText';
 import { OwnRatingCard, OtherRatings } from './OwnRating';
 import { headingHyphens, softHyphens } from '../content/softHyphens';
@@ -118,7 +118,7 @@ export async function warmSeededPools() {
   for (const level of SEEDED_LEVELS) {
     const req = { kind: 'level' as const, level };
     if (poolSize(poolKeyOf(req)) > 0) continue;
-    const seeds = await seedPuzzles(level);
+    const seeds = unmetLast(await seedPuzzles(level));
     requestPuzzle({ ...req, seeds }).promise.then((entry) => entry && filePoolEntries([entry]));
   }
 }
@@ -283,7 +283,7 @@ export function useNewGame() {
         const seeds = await Promise.race([req.kind === 'level' ? seedPuzzles(req.level) : practiceSeeds(req.tech), stopped]);
         if (cancelled) return null;
         const made = requestPuzzle(
-          { ...req, seeds: seeds ?? undefined },
+          { ...req, seeds: seeds ? (req.kind === 'level' ? unmetLast(seeds) : seeds) : undefined },
           { urgent: true, onProgress: auto ? undefined : (attempts) => setGenState((g) => (g ? { ...g, attempts } : g)) }
         );
         handle = made.handle;
@@ -2563,7 +2563,11 @@ export function VictoryDialog({
   const came = keeps && info ? freshCredit(history, info.puzzle) : null;
   const cameLine =
     came === 'none'
-      ? t('It does not count for your rating, because of the help it had.')
+      ? assisted
+        ? t('It does not count for your rating, because of the help it had.')
+        : t('You had help with this puzzle earlier, so it does not count for your rating.')
+      : came === 'again'
+      ? t('You have finished this puzzle before, as it is or turned round, so it does not count for your rating again.')
       : came &&
         t(
           came.alone
@@ -2803,10 +2807,15 @@ export function VictoryDialog({
         <span id={summaryId} hidden>
           {summaryLine}
         </span>
-        {(ownText || keeps) && (
+        {/* what comes after that, each in a place of its own, so that neither is said twice */}
+        {ownText && (
           <span className="sr-only" role="status">
-            {ownText && waited.current && !ownDue && t('sudokUI {score}', { score: ownText.words })}
-            {cameLine && !cameFirst.current && ` ${cameLine}`}
+            {waited.current && !ownDue && t('sudokUI {score}', { score: ownText.words })}
+          </span>
+        )}
+        {keeps && (
+          <span className="sr-only" role="status">
+            {!cameFirst.current && cameLine}
           </span>
         )}
         <p className={assisted || why === 'partWay' ? 'solve-assisted' : 'solve-clean'}>

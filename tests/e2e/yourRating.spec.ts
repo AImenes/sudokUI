@@ -186,6 +186,53 @@ test.describe('without a service worker', () => {
     expect(await kept(page)).toBe(0);
   });
 
+  test('Steps asks also where the time counts no more but the puzzle still does', async ({ page }) => {
+    await open(page, { ratingShown: 'sudokui', confirmAssist: false });
+    // a wrong digit, and the proof that it is wrong plays a digit on the way: the time is gone, not the rating
+    const box = (await page.locator('svg.board').boundingBox())!;
+    await page.mouse.click(box.x + box.width / 18, box.y + (3.5 * box.width) / 9);
+    await page.keyboard.press('Digit7');
+    await page.getByRole('button', { name: 'Check', exact: true }).first().click();
+    await page.getByRole('button', { name: 'Show me', exact: true }).click();
+    await page.getByRole('button', { name: 'Steps', exact: true }).first().click();
+    const question = page.getByRole('dialog', { name: 'View the solution?' });
+    await expect(question).toContainText('Then the puzzle will not count for your rating.');
+    await expect(question).not.toContainText('records and challenges');
+  });
+
+  test('a puzzle whose solution was opened, restarted and solved alone: the win screen tells the two times apart', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-25T10:00:00') });
+    await open(page, { ratingShown: 'sudokui', confirmAssist: false });
+    await page.getByRole('button', { name: 'Steps', exact: true }).first().click();
+    await page.getByRole('button', { name: 'View steps' }).click();
+    await page.keyboard.press('Escape');
+    await page.locator('.menu-row').getByRole('button', { name: 'Restart' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Restart' }).click();
+    const won = await solveIt(page);
+    await expect(won).toContainText('Unassisted solve');
+    await expect(won).toContainText('You had help with this puzzle earlier, so it does not count for your rating.');
+  });
+
+  test('what is known only after the win screen opened is said once', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-25T10:00:00') });
+    await open(page, { ratingShown: 'sudokui', hideRating: true });
+    await page.evaluate(() => {
+      const said = ((window as unknown as { said: string[] }).said = []) as string[];
+      const last = new Map<Element, string>();
+      new MutationObserver(() =>
+        document.querySelectorAll('[role=dialog] [role=status]').forEach((e) => {
+          const text = e.textContent!.trim();
+          if (text && last.get(e) !== text) said.push(text);
+          last.set(e, text);
+        })
+      ).observe(document.body, { subtree: true, childList: true, characterData: true });
+    });
+    const won = await solveIt(page);
+    await expect(won).toContainText('It counts as 1730 for your rating.');
+    const said = await page.evaluate(() => (window as unknown as { said: string[] }).said);
+    for (const what of [/counts as 1730/, /sudokUI 1730/]) expect(said.filter((text) => what.test(text))).toHaveLength(1);
+  });
+
   test('each question takes the focus and gives it back', async ({ page }) => {
     await open(page, { ratingShown: 'sudokui' }, finished([1500, 1600, 1550, 1200, 1400]));
     await guide(page);

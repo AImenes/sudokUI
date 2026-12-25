@@ -15,6 +15,8 @@ import { fixedForm } from '../sudokuiRating/fixedForm';
 import { VERSION } from '../sudokuiRating/parameters';
 import type { Parts } from '../sudokuiRating';
 import { localDateKey } from '../content/dailies';
+import { gridToString, parseGrid } from '../engine/board';
+import { solve } from '../engine/bruteForce';
 import type { CellState, GameInfo } from './gameStore';
 import { ownRatingRequests } from './ownRating';
 import { play, usePlay } from './play';
@@ -32,8 +34,12 @@ export interface RatingHistory {
   lines: Line[];
   /** the help of puzzles that are not finished yet, by their fixed form; the latest last */
   notes: Record<string, Account>;
-  /** the line the last solve on this page wrote, for its win screen, or no `id` where help it had keeps the puzzle from counting; not kept */
-  fresh: { puzzle: string; id?: string } | null;
+  /**
+   * What the last solve on this page came to, for its win screen; not kept.
+   * `id`: the line it wrote. `again`: it has one from before. Neither: help
+   * it had keeps the puzzle from counting
+   */
+  fresh: { puzzle: string; id?: string; again?: true } | null;
 }
 
 export const RATING_KEY = 'sudokui-rating-v1';
@@ -96,7 +102,7 @@ function formOf({ puzzle, solution }: GameInfo): string {
 /** a board in a word, which changes when anything on it does */
 export function boardWord(cells: readonly CellState[]): string {
   let word = 5381;
-  for (const c of cells) for (const n of [c.value, c.corner, c.center, c.excluded]) word = (Math.imul(word, 33) + n) | 0;
+  for (const c of cells) for (const n of [c.value, c.corner, c.center, c.excluded]) word = (Math.imul(word, 1000003) + n) | 0;
   return (word >>> 0).toString(36);
 }
 
@@ -136,7 +142,7 @@ export function noteSolved({ info, assisted, autoCandidates, ms }: { info: GameI
   if (ms < FASTEST_MS * info.puzzle.replace(/[1-9]/g, '').length) return;
   const form = formOf(info);
   const { lines, notes } = useRatingHistory.getState();
-  if (lines.some((line) => line.puzzle === form)) return;
+  if (lines.some((line) => line.puzzle === form)) return keep(() => ({ fresh: { puzzle: info.puzzle, again: true } }));
   let help = notes[form];
   // the solution was shown, or there was help nobody noted (the rating was off then): no line
   if (help?.noCredit || (assisted && !help) || unnoted.has(info.puzzle)) return keep(() => ({ fresh: { puzzle: info.puzzle } }));
@@ -243,8 +249,9 @@ export function workOut(): void {
     working = null;
     queueMicrotask(workOut);
   };
+  let done = () => {};
   const stop = ownRatingRequests.subscribe(look);
-  const done = ownRatingRequests.want(next);
+  done = ownRatingRequests.want(next);
   look();
 }
 // this page has the play (at its start too: the saves are read before it
@@ -285,32 +292,62 @@ export function ratingFrom(lines: readonly Line[]): YourRating {
   return { number: number === null ? null : told(number), finished: games.length, missing: Math.max(0, TOLD_FROM - games.length - waiting), waiting, ...bestFive(games) };
 }
 
+/** a game on the board: what is asked of it below */
+export type HelpedGame = { info: GameInfo; assisted: boolean };
+
 /** the puzzle on the board can still count, so Steps' question says that its solution would end that */
-export function useStillCounts(info: GameInfo | null): boolean {
+export function useStillCounts(game: HelpedGame | null): boolean {
   const on = useKeepsRating();
-  return useRatingHistory((s) => on && !!info && countsForRating(info) && !!helpOf(s, info));
+  return useRatingHistory((s) => on && !!game && countsForRating(game.info) && !!helpOf(s, game));
 }
 
 /** the puzzle on the board has had help that stays with it, whatever is started over (Restart's question) */
 export function useKeptHelp(info: GameInfo | null): boolean {
   const on = useKeepsRating();
-  return useRatingHistory((s) => on && !!info && countsForRating(info) && !!Object.keys(s.notes).length && !!s.notes[formOf(info)]);
+  return useRatingHistory((s) => on && !!info && countsForRating(info) && (unnoted.has(info.puzzle) || (!!Object.keys(s.notes).length && !!s.notes[formOf(info)])));
 }
 
 /** the help the puzzle on the board has had until now; null where it counts no more, so more help takes nothing */
-export function helpOf({ lines, notes }: Pick<RatingHistory, 'lines' | 'notes'>, info: GameInfo): Help | null {
+export function helpOf({ lines, notes }: Pick<RatingHistory, 'lines' | 'notes'>, { info, assisted }: HelpedGame): Help | null {
   const form = formOf(info);
-  return notes[form]?.noCredit || lines.some((line) => line.puzzle === form) ? null : notes[form] ?? NO_HELP;
+  const had = notes[form];
+  if (had?.noCredit || (assisted && !had) || unnoted.has(info.puzzle) || lines.some((line) => line.puzzle === form)) return null;
+  return had ?? NO_HELP;
+}
+
+/** how many of the stored puzzles to look up: the generator now and then passes one over */
+const UNMET = 4;
+
+/**
+ * Stored puzzles to deal from, the next one last, with some this player has
+ * not met moved there. The app has a few dozen for each of the hardest
+ * levels and turns one round before it deals it (src/content/seeds.ts). A
+ * second copy of one the player has finished would count for nothing, and
+ * one they have had help with would cost them for a board they never saw.
+ */
+export function unmetLast(puzzles: string[]): string[] {
+  if (!keeping()) return puzzles;
+  const { lines, notes } = useRatingHistory.getState();
+  const met = new Set([...lines.map((line) => line.puzzle), ...Object.keys(notes)]);
+  if (!met.size) return puzzles;
+  const last: string[] = [];
+  for (let i = puzzles.length - 1; i >= 0 && last.length < UNMET; i--) {
+    const solution = solve(parseGrid(puzzles[i])!);
+    if (!solution || !met.has(fixedForm(puzzles[i], gridToString(solution)))) last.unshift(puzzles[i]);
+  }
+  return [...puzzles.filter((puzzle) => !last.includes(puzzle)), ...last];
 }
 
 /**
  * What the last solve came to, for its win screen: the points it counts as,
  * and the number when this puzzle was the one that brought the first.
- * 'none' when help it had keeps it from counting. Null when there is nothing
- * to say of it, or it is still being worked out.
+ * 'none' when help it had keeps it from counting, 'again' when it had been
+ * finished before. Null when there is nothing to say of it, or it is still
+ * being worked out.
  */
-export function freshCredit({ lines, fresh }: Pick<RatingHistory, 'lines' | 'fresh'>, puzzle: string): { credit: number; alone: boolean; first: number | null } | 'none' | null {
+export function freshCredit({ lines, fresh }: Pick<RatingHistory, 'lines' | 'fresh'>, puzzle: string): { credit: number; alone: boolean; first: number | null } | 'none' | 'again' | null {
   if (fresh?.puzzle !== puzzle) return null;
+  if (fresh.again) return 'again';
   if (!fresh.id) return 'none';
   const line = lines.find(({ id }) => id === fresh.id);
   if (!line?.parts) return null;

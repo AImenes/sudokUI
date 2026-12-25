@@ -82,7 +82,8 @@ export function YourRatingHere() {
   const on = useKeepsRating();
   const asked = on && info && !custom && !secret && countsForRating(info) ? info : null;
   const rating = useOwnRating(asked?.puzzle);
-  const had = useRatingHistory((s) => asked && helpOf(s, asked));
+  const assisted = useGame((s) => s.assisted);
+  const had = useRatingHistory((s) => asked && helpOf(s, { info: asked, assisted }));
   const parts = rating?.state === 'answered' ? rating.report.parts : null;
   return <YourRating here={parts && had && { parts, had }} />;
 }

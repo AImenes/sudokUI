@@ -124,8 +124,9 @@ worked out from, how they are joined, the number, and the file of a copy. It
 takes only the scale and the steps' types from the rest of the app.
 [ratingHistory.ts](../src/state/ratingHistory.ts) keeps the lines
 (`sudokui-rating-v1`): the game store tells it of every act of help
-(`noteHelp`) and of a solve (`noteSolved`), and it does nothing while
-`keepsRating` (settings.ts) says no. The number is never stored: `ratingFrom`
+(`noteHelp`) and of a solve (`noteSolved`). While `keepsRating` (settings.ts)
+says no it stores nothing, and only remembers, until a reload, which puzzles
+had help. The number is never stored: `ratingFrom`
 works it out from the lines. [YourRating.tsx](../src/ui/YourRating.tsx) shows
 it.
 

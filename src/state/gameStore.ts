@@ -3011,13 +3011,14 @@ export const useGame = create<GameStore>()(
       revealHint: () => {
         const s = get();
         set({ hintStage: 'full' });
-        if (s.hint) noteHelp(s, { act: 'shown', step: s.hint });
+        // (a chain of the player's own, read back in the trainer, is no help)
+        if (s.hint && !s.chain) noteHelp(s, { act: 'shown', step: s.hint });
       },
 
       walkHint: (delta) => {
         const s = get();
         if (!s.hint) return;
-        noteHelp(s, { act: 'shown', step: s.hint });
+        if (!s.chain) noteHelp(s, { act: 'shown', step: s.hint });
         const frames = walkFrames(s.hint).length;
         if (s.hintStage !== 'walk') {
           set({ hintStage: 'walk', walkIndex: 0 });
