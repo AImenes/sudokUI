@@ -37,6 +37,7 @@ let asked: string[] = [];
 const { useGame } = await import('../src/state/gameStore');
 const { useSettings, showsYourRating } = await import('../src/state/settings');
 const { useRatingHistory, ratingFrom, freshCredit, eraseRating, startOver, helpOf, unmetLast, boardWord, highestOf, joinCopy, workOut, RATING_KEY } = await import('../src/state/ratingHistory');
+const { useTelemetry } = await import('../src/state/telemetry');
 const { lineText } = await import('../src/personalRating/history');
 const { newAccount } = await import('../src/personalRating/help');
 const { VERSION } = await import('../src/sudokuiRating/parameters');
@@ -672,11 +673,32 @@ describe('storage and the engine’s work', () => {
     expect(g().solved).toBe(true);
   });
 
-  it('nothing goes over the network', async () => {
+  it('nothing of it goes over the network: a game sends the two lines it always sent, which say nothing of the rating, and a device left out sends none', async () => {
+    // (the counts wait a second for company: what earlier tests left goes first)
+    const send = useTelemetry.getState().flush;
+    await send();
     const fetched = vi.spyOn(globalThis, 'fetch');
-    useSettings.getState().set({ countPlays: false });
     g().check();
     await finish();
+    expect(kept().lines).toHaveLength(1);
+    await send();
+    expect(fetched.mock.calls.map(([to]) => to)).toEqual(['/api/t']);
+    const lines: Record<string, unknown>[] = JSON.parse(String(fetched.mock.calls[0][1]!.body));
+    expect(lines.map((line) => line.event)).toEqual(['started', 'completed']);
+    const says = ['event', 'band', 'bucket', 'standalone', 'version', 'source', 'kind', 'lang'];
+    expect(Object.keys(lines[0]).sort()).toEqual([...says].sort());
+    expect(Object.keys(lines[1]).sort()).toEqual([...says, 'assisted'].sort());
+
+    fetched.mockClear();
+    useSettings.getState().set({ dontCount: true });
+    eraseRating();
+    start();
+    g().check();
+    await finish();
+    expect(kept().lines).toHaveLength(1);
+    await send();
     expect(fetched).not.toHaveBeenCalled();
+    useSettings.getState().set({ dontCount: false });
+    fetched.mockRestore();
   });
 });
