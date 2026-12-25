@@ -240,10 +240,18 @@ export function foldBands(bands: Record<string, BandStat | undefined>): Partial<
   return out;
 }
 
+// (functions, not constants: the store above reads its save, and folds it,
+// before a constant down here has its value. As constants these two threw,
+// the store took that for an unreadable save, and the next write put an
+// empty record over the player's)
 /** the faster of two bests, where 0 is none */
-const minMs = (a: number, b: number) => (a && b ? Math.min(a, b) : a || b);
+function minMs(a: number, b: number): number {
+  return a && b ? Math.min(a, b) : a || b;
+}
 
-const foldTimed = (a: TimedStat, b: TimedStat): TimedStat => ({ solves: a.solves + b.solves, bestMs: minMs(a.bestMs, b.bestMs), totalMs: a.totalMs + b.totalMs });
+function foldTimed(a: TimedStat, b: TimedStat): TimedStat {
+  return { solves: a.solves + b.solves, bestMs: minMs(a.bestMs, b.bestMs), totalMs: a.totalMs + b.totalMs };
+}
 
 /**
  * Days in a row ending today or yesterday on which the daily was solved.
