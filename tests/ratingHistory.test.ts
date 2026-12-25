@@ -32,7 +32,7 @@ let deaf = false;
 
 const { useGame } = await import('../src/state/gameStore');
 const { useSettings, keepsRating } = await import('../src/state/settings');
-const { useRatingHistory, ratingFrom, freshCredit, eraseRating, helpOf, unmetLast, boardWord, RATING_KEY } = await import('../src/state/ratingHistory');
+const { useRatingHistory, ratingFrom, freshCredit, eraseRating, helpOf, unmetLast, boardWord, bringIn, RATING_KEY } = await import('../src/state/ratingHistory');
 const { lineText } = await import('../src/personalRating/history');
 
 const WORKED = '..6.....3.5.4...7..7.2...61.3.81.6..5.......7..8.59.4.12...4.8..4...8.3.6.....1..';
@@ -69,7 +69,7 @@ describe('what counts', () => {
     await finish();
     expect(kept().lines).toHaveLength(1);
     expect(kept().lines[0]).toMatchObject({ alone: true, no: 1 });
-    expect(freshCredit(kept(), WORKED)).toEqual({ credit: 1730, alone: true, first: null });
+    expect(freshCredit(kept(), WORKED)).toEqual({ credit: 1730, alone: true, first: null, title: null });
     start();
     await finish();
     expect(kept().lines).toHaveLength(1);
@@ -270,7 +270,7 @@ describe('the account of the help', () => {
     start();
     await finish();
     expect(kept().lines).toHaveLength(2);
-    expect(freshCredit(kept(), WORKED)).toEqual({ credit: 1720, alone: false, first: null });
+    expect(freshCredit(kept(), WORKED)).toEqual({ credit: 1720, alone: false, first: null, title: null });
     expect(notes()).toHaveLength(0);
   });
 
@@ -352,7 +352,7 @@ describe('the account of the help', () => {
     g().markAssisted();
     g().scanned(undefined);
     await finish();
-    expect(freshCredit(kept(), WORKED)).toEqual({ credit: 1730, alone: false, first: null });
+    expect(freshCredit(kept(), WORKED)).toEqual({ credit: 1730, alone: false, first: null, title: null });
   });
 
   it('the solution one digit at a time counts as nothing, and the win screen says so', async () => {
@@ -380,6 +380,47 @@ describe('the account of the help', () => {
     expect(notes().filter((n) => Object.keys(n.seen).length)).toHaveLength(20);
     expect(notes()[0].checks).toBe(1);
     expect(form).toHaveLength(81);
+  });
+});
+
+describe('a title', () => {
+  /** lines of other puzzles that count as these ratings, solved alone */
+  const had = (...ratings: number[]) =>
+    ratings.map((rating, i) => ({ id: `${i}`.repeat(8), puzzle: `${i + 11}`.padEnd(81, '0'), day: '2026-12-01', no: i + 1, alone: true, parts: { ...report(WORKED).parts!, digits: Math.round(100_000 * (2 ** (rating / 500) - 1)), simple: 0, hard: 0, simpleRounds: 0, hardRounds: 0 } }));
+
+  it('comes with the first number, and with the solve that reaches a higher one', async () => {
+    useRatingHistory.setState({ lines: had(1500, 1500, 1300, 1200) });
+    await finish();
+    expect(freshCredit(kept(), WORKED)).toMatchObject({ first: 1500, title: 3 });
+    eraseRating();
+    useRatingHistory.setState({ lines: had(...Array(10).fill(1390)) });
+    expect(ratingFrom(kept().lines)).toMatchObject({ number: 1400, title: 3 });
+    eraseRating();
+    useRatingHistory.setState({ lines: had(...Array(10).fill(1370)) });
+    expect(ratingFrom(kept().lines)).toMatchObject({ number: 1350, title: 2 });
+    start();
+    await finish();
+    expect(freshCredit(kept(), WORKED)).toMatchObject({ first: null, title: 3 });
+    // the next solve doesn't reach it again
+    start(EASY);
+    await finish();
+    expect(freshCredit(kept(), EASY)).toMatchObject({ title: null });
+    expect(ratingFrom(kept().lines).title).toBe(3);
+  });
+
+  it('is not celebrated again after a reload, nor for a copy brought in', async () => {
+    useRatingHistory.setState({ lines: had(...Array(10).fill(1370)) });
+    await finish();
+    expect(freshCredit(kept(), WORKED)).toMatchObject({ title: 3 });
+    const { lines, notes } = kept();
+    await useRatingHistory.persist.rehydrate();
+    useRatingHistory.setState({ fresh: null });
+    expect(freshCredit(kept(), WORKED)).toBeNull();
+    eraseRating();
+    expect(bringIn({ engine: JSON.parse(storage.get(RATING_KEY)!).state.engine, lines, notes })).toBe(true);
+    await settle();
+    expect(ratingFrom(kept().lines).title).toBe(3);
+    expect(freshCredit(kept(), WORKED)).toBeNull();
   });
 });
 

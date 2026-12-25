@@ -34,8 +34,8 @@ export const FAR_UNDER = 300;
 export const TOLD_TO = 50;
 
 /**
- * The number after some finished puzzles, in the order they were finished.
- * Null until TOLD_FROM of them. Not rounded (told).
+ * The number after each finished puzzle from TOLD_FROM on, in the order they
+ * were finished. Not rounded (told).
  *
  * Up to the tenth it is the third best so far. After that a puzzle worth
  * more than the number pulls it up by a tenth of the gap. A puzzle worth
@@ -44,15 +44,22 @@ export const TOLD_TO = 50;
  * number, the number goes down by a tenth of what those steps took, and
  * never past that puzzle's own rating.
  */
-export function numberAfter(games: readonly Game[]): number | null {
-  if (games.length < TOLD_FROM) return null;
-  const first = games.slice(0, FINDING).map((g) => g.credit).sort((a, b) => b - a);
-  let number = first[2];
-  for (const { rating, credit, shown, stepsTook } of games.slice(FINDING)) {
-    if (credit > number) number += Math.min((credit - number) / SHARE, MOST_UP);
+export function numbersAfter(games: readonly Game[]): number[] {
+  const numbers: number[] = [];
+  let number = 0;
+  games.forEach(({ rating, credit, shown, stepsTook }, i) => {
+    if (i < FINDING) number = games.slice(0, i + 1).map((g) => g.credit).sort((a, b) => b - a)[2];
+    else if (credit > number) number += Math.min((credit - number) / SHARE, MOST_UP);
     else if (shown && rating < number && rating > number - FAR_UNDER) number = Math.max(rating, number - Math.min(stepsTook / SHARE, MOST_DOWN));
-  }
-  return number;
+    if (i + 1 >= TOLD_FROM) numbers.push(number);
+  });
+  return numbers;
+}
+
+/** the number as it stands after all of them; null while there is none */
+export function numberAfter(games: readonly Game[]): number | null {
+  const numbers = numbersAfter(games);
+  return numbers.length ? numbers[numbers.length - 1] : null;
 }
 
 /** the number as it is told: "about 1850" */

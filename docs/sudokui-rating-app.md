@@ -120,8 +120,16 @@ This also rules out two faults in our older lab programs. They give a finished g
 **In the app.** It is called *Your rating*. It belongs to sudokUI's rating, and it is inspired by chess and climbing: a number that follows what you do, and lists of your best.
 
 ```
-Your rating   about 1850
+Your rating
+Strategist                          about 1850
+=======------------------------
+150 points to Expert
 Roughly how hard a puzzle you can manage.
+
+The nine titles
+1 Novice      2 Apprentice   3 Scout
+4 Knight      5 Tactician    6 STRATEGIST
+7 Expert      8 Master       9 Grandmaster
 
 Your best five
 Without help   Average 2156    3000 · 2400 · 2030 · 1720 · 1630
@@ -130,7 +138,7 @@ With help      3 of 5          1880 · 1800 · 1250
 
 - **One setting, Personal rating,** in Settings, Playing, right under Puzzle rating. It is on by default. With HoDoKu's rating chosen it rests, greyed out, because it is made of our numbers. The owner decided both on 25 December 2026: a player must also be free to do without it, if it starts to feel like a contest.
 - **Off means off.** Nothing is shown and nothing new is kept. What was kept before stays, and is there again when it is switched on. Only *Start over* and *Erase play history* delete it.
-- **It is shown in two places,** under the puzzle's card in Learn and at the top of Your record, and as one quiet line when you win: "It counts as 1730 for your rating." It is never in the header, never beside another player's, and never with an arrow up or down.
+- **It is shown in two places,** under the puzzle's card in Learn and at the top of Your record, and as one quiet line when you win: "It counts as 1730 for your rating." If that solve reached a title, the win screen says so too, once. It is never in the header, never beside another player's, and never with an arrow up or down.
 - **It is never sent.** There is no account, no ranking and no prize, and there may never be one that rests on it.
 
 ### The number
@@ -146,6 +154,31 @@ One hard puzzle doesn't make you a player at that level. So the number works lik
 There is no clock in it. Nothing falls while you are away, and a puzzle you leave costs nothing.
 
 **What it means.** Roughly how hard a puzzle you can manage. It promises nothing about your next puzzle. It also says little about this week: for someone who is never shown a step it can only rise, and slowly.
+
+### Nine titles
+
+One for each digit. They were proposed and drawn by Astra, and the owner asked for them on 25 December 2026.
+
+| | Title | Your rating | Its drawing |
+|---|---|---|---|
+| 1 | Novice | under 1000 | a sprout |
+| 2 | Apprentice | from 1000 | a pencil |
+| 3 | Scout | from 1200 | a compass |
+| 4 | Knight | from 1400 | the chess knight |
+| 5 | Tactician | from 1600 | a target |
+| 6 | Strategist | from 1800 | a branching plan |
+| 7 | Expert | from 2000 | a cut gem |
+| 8 | Master | from 2250 | a star |
+| 9 | Grandmaster | from 2500 | a crown |
+
+- **A title goes by your rating as it is told,** so "about 1800" and Strategist always come together. No puzzle, time or list gives one by itself.
+- **It comes with the first number,** at the fifth puzzle.
+- **You keep it.** If your rating goes down a little, the title stays, and the way to the next one is counted from where you stand.
+- **It is celebrated once,** on the win screen of the puzzle that reached it, with the highest title if there were two. The drawing draws itself. It is still with *Celebrate a solved puzzle* off, or when your device asks for less motion. A reload, or a copy brought in, celebrates nothing.
+- **It marks how far you have come in sudokUI,** and says nothing about anyone else. There is no list of who has which.
+- **It goes with the rating.** With *Personal rating* off, or with HoDoKu's rating chosen, there are no titles either.
+
+It is worked out from the finished puzzles each time, so nothing more is stored and the copy has no title in it. Only joining a copy, or a new version of the scale, can take one away.
 
 ### Your best five
 
@@ -191,7 +224,7 @@ What that means in points on the 250 S puzzles: the middle value, and the range 
 
 ### The exact rule
 
-The code is in `src/personalRating`, without anything of the app in it, and reads in this order: `credit.ts`, `help.ts`, `history.ts`, `number.ts`, `copy.ts`.
+The code is in `src/personalRating`, without anything of the app in it, and reads in this order: `credit.ts`, `help.ts`, `history.ts`, `number.ts`, `titles.ts`, `copy.ts`.
 
 1. **Parts.** From [the definition](sudokui-rating-definition.md), sections 5 to 7, in milliseconds: D = digits. S = the rounds on rung 0. H = the rounds on rung 1 and up, plus the wall. nD = open cells at the start. nS and nH = the number of rounds in S and in H. The engine's `report` gives them with the rating.
 2. **Kinds,** by the app's name for the step. *Digit:* Full House, Naked Single, Hidden Single. *Simple:* Locked Candidates (Pointing and Claiming), Locked Pair, Naked Pair, Hidden Pair. *Hard:* everything else.
@@ -208,6 +241,8 @@ The code is in `src/personalRating`, without anything of the app in it, and read
 10. **Joining** two lists of lines: put them in this order and keep the first line of each puzzle. The result is the same whichever list comes first. If you finished one puzzle on two devices on the same day, the app can't know which came first, and keeps the one with the smaller place. The number and both lists are always worked out afresh from the lines.
 11. **What the steps took** in point 4 of the number is the credit with s and h left out, minus the credit.
 12. **A new version of the scale** works the parts of every line out again on the device, and the number with them. A line whose parts are not worked out yet waits, and the number stays as it was before the first line that waits.
+
+13. **The title** is the highest one the number has reached after any of the finished puzzles from the fifth on, each time rounded to the nearest 50, a half upwards. The code is in `titles.ts`.
 
 More help never raises the credit. The order of the counts doesn't matter either. What is free to see again can depend on what you saw first.
 
@@ -310,6 +345,27 @@ The first row says that the number creeps up a little for someone who plays a lo
 | A fall for every hint | Asking is allowed. On a puzzle above your number, or far below it, a hint says nothing about your level |
 | A rise without a limit | One puzzle then moved the number by up to 126 points |
 | A chance in percent of solving the next puzzle | We don't know it. No real player has been measured |
+
+**The titles.** Astra asked for their limits to be tried against the final rule. These are 1,620 simulated players over 1,000 puzzles each. The table says which titles they have, in percent, by the level they can reach.
+
+| Level | After 10 puzzles | After 100 | After 1000 |
+|---|---|---|---|
+| 1000 | Novice 13, Apprentice 36, Scout 29, Knight 12, Tactician 7 | Apprentice 25, Scout 40, Knight 20, Tactician 14 | Apprentice 11, Scout 26, Knight 42, Tactician 19, Strategist 2 |
+| 1400 | Apprentice 11, Scout 35, Knight 33, Tactician 20, Strategist 1 | Scout 17, Knight 44, Tactician 36, Strategist 3 | Knight 40, Tactician 47, Strategist 11, Expert 2 |
+| 1800 | Scout 10, Knight 10, Tactician 49, Strategist 24, Expert 7 | Knight 8, Tactician 26, Strategist 52, Expert 14 | Tactician 6, Strategist 63, Expert 30, Master 1 |
+| 2200 | Apprentice 2, Scout 9, Knight 3, Tactician 4, Strategist 15, Expert 44, Master 21, Grandmaster 2 | Knight 1, Tactician 9, Strategist 8, Expert 41, Master 37, Grandmaster 3 | Expert 35, Master 58, Grandmaster 7 |
+| 2600 | Apprentice 2, Scout 8, Knight 6, Tactician 3, Strategist 8, Expert 13, Master 14, Grandmaster 47 | Knight 2, Tactician 2, Strategist 7, Expert 22, Master 7, Grandmaster 61 | Master 20, Grandmaster 80 |
+
+| Title changes a player | A title follows the number down | **A title is kept** |
+|---|---|---|
+| Titles reached after the first number | 4.8 | 1.8 |
+| Of these, reached once before | 3.0 | none |
+| Times a title is lost | 3.2 | none |
+| Players who ever lose one | 46% | none |
+
+So the limits stay as Astra set them, and only one thing changed: a title is kept. Following the number down, it would be lost and won again just at a limit, and most of the celebrations would be for a title the player had already had. The price is that the title is above the number in 13% of the games, most often by 50 points.
+
+After the tenth puzzle a new title comes about 0.3 times in the next 20 puzzles, 0.4 in the 70 after that and 0.3 in the 200 after those. New game has puzzles for all nine: of 206 Extreme puzzles from it, 117 are rated 2500 or more.
 
 **Is weighing help a good idea?** The owner asked, and I looked for a reason to say no. There is one, and it is why there are two lists. These figures are for a best five with both kinds of solve in one list:
 

@@ -11,6 +11,7 @@ import { NO_HELP, type Help } from '../personalRating/credit';
 import { afterHelp, joinAccounts, newAccount, readAccount, type Account, type Act } from '../personalRating/help';
 import { gameOf, joinLines, lineText, nextPlace, readLine, type Line } from '../personalRating/history';
 import { bestFive, numberAfter, told, TOLD_FROM, type Best, type Game } from '../personalRating/number';
+import { titleAfter } from '../personalRating/titles';
 import { fixedForm } from '../sudokuiRating/fixedForm';
 import { VERSION } from '../sudokuiRating/parameters';
 import type { Parts } from '../sudokuiRating';
@@ -274,6 +275,8 @@ if (typeof window !== 'undefined')
 export interface YourRating {
   /** the number to the nearest 50, or null */
   number: number | null;
+  /** the highest title it has reached: a place in TITLE_FROM (src/personalRating/titles.ts) */
+  title: number | null;
   /** the puzzles that count, and how many more it takes for a number */
   finished: number;
   missing: number;
@@ -288,8 +291,9 @@ const gamesOf = (lines: readonly Line[]): Game[] => lines.map(gameOf).filter((ga
 export function ratingFrom(lines: readonly Line[]): YourRating {
   const games = gamesOf(lines);
   const waiting = lines.filter((line) => line.parts === undefined).length;
-  const number = numberAfter(waiting ? gamesOf(lines.slice(0, lines.findIndex((line) => line.parts === undefined))) : games);
-  return { number: number === null ? null : told(number), finished: games.length, missing: Math.max(0, TOLD_FROM - games.length - waiting), waiting, ...bestFive(games) };
+  const known = waiting ? gamesOf(lines.slice(0, lines.findIndex((line) => line.parts === undefined))) : games;
+  const number = numberAfter(known);
+  return { number: number === null ? null : told(number), title: titleAfter(known), finished: games.length, missing: Math.max(0, TOLD_FROM - games.length - waiting), waiting, ...bestFive(games) };
 }
 
 /** a game on the board: what is asked of it below */
@@ -340,12 +344,13 @@ export function unmetLast(puzzles: string[]): string[] {
 
 /**
  * What the last solve came to, for its win screen: the points it counts as,
- * and the number when this puzzle was the one that brought the first.
+ * the number when this puzzle was the one that brought the first, and the
+ * title when it was the one that reached it.
  * 'none' when help it had keeps it from counting, 'again' when it had been
  * finished before. Null when there is nothing to say of it, or it is still
  * being worked out.
  */
-export function freshCredit({ lines, fresh }: Pick<RatingHistory, 'lines' | 'fresh'>, puzzle: string): { credit: number; alone: boolean; first: number | null } | 'none' | 'again' | null {
+export function freshCredit({ lines, fresh }: Pick<RatingHistory, 'lines' | 'fresh'>, puzzle: string): { credit: number; alone: boolean; first: number | null; title: number | null } | 'none' | 'again' | null {
   if (fresh?.puzzle !== puzzle) return null;
   if (fresh.again) return 'again';
   if (!fresh.id) return 'none';
@@ -353,6 +358,7 @@ export function freshCredit({ lines, fresh }: Pick<RatingHistory, 'lines' | 'fre
   if (!line?.parts) return null;
   const game = gameOf(line);
   if (!game) return 'none';
-  const { number, finished } = ratingFrom(lines);
-  return { credit: game.credit, alone: game.alone, first: finished === TOLD_FROM ? number : null };
+  const { number, finished, title } = ratingFrom(lines);
+  const reached = title !== null && title > (ratingFrom(lines.filter((other) => other !== line)).title ?? -1);
+  return { credit: game.credit, alone: game.alone, first: finished === TOLD_FROM ? number : null, title: reached ? title : null };
 }

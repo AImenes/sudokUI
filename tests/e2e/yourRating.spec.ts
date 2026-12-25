@@ -121,6 +121,7 @@ test.describe('without a service worker', () => {
     await page.keyboard.press('Escape');
     const won = await solveIt(page);
     await expect(won).toContainText('It counts as 1730 for your rating. Your rating is here: about 1550.');
+    await expect(won).toContainText('Your first title: Knight');
     expect(await kept(page)).toBe(5);
     await page.reload();
     await won.getByRole('button', { name: 'Close' }).first().click();
@@ -135,6 +136,48 @@ test.describe('without a service worker', () => {
     await expect(page.locator('.practice-record')).toBeVisible();
     await expect(mine(page).locator('.own-rating-value')).toHaveText('about 1550');
   });
+
+  test('a title stands with the number, all nine are a tap away, and the solve that reaches a new one says so once', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-25T10:00:00') });
+    await open(page, { ratingShown: 'sudokui' }, finished([1300, 1560, 1570, 1570, 1400, 1500, 1520, 1100, 1450, 1570]));
+    await guide(page);
+    await expect(mine(page).locator('.own-rating-line')).toHaveText('Knightabout 1550');
+    await expect(mine(page)).toContainText('50 points to Tactician');
+    await mine(page).getByText('The nine titles').click();
+    const nine = mine(page).getByRole('listitem');
+    await expect(nine).toHaveCount(9);
+    await expect(mine(page).locator('[aria-current]')).toHaveText('4 Knightfrom 1400');
+    await expect(nine.last()).toHaveText('9 Grandmasterfrom 2500');
+    // three by three, as a sudoku box is, where there is room for it
+    const at = await nine.evaluateAll((all) => all.map((e) => e.getBoundingClientRect()).map(({ x, y }) => [Math.round(x), Math.round(y)]));
+    expect(new Set(at.map(([x]) => x)).size).toBe(3);
+    await page.setViewportSize({ width: 360, height: 740 });
+    await expect.poll(() => nine.evaluateAll((all) => new Set(all.map((e) => Math.round(e.getBoundingClientRect().x))).size)).toBe(1);
+    await page.keyboard.press('Escape');
+    const won = await solveIt(page);
+    await expect(won.locator('.new-title')).toHaveText('New title: Tactician');
+    await expect(won).toHaveAccessibleDescription(/It counts as 1730 for your rating\. New title: Tactician$/);
+    await page.reload();
+    await expect(won).toBeVisible();
+    await expect(won.locator('.new-title')).toHaveCount(0);
+    await won.getByRole('button', { name: 'Close' }).first().click();
+    await guide(page);
+    await expect(mine(page).locator('.own-rating-line')).toHaveText('Tacticianabout 1600');
+  });
+
+  for (const [name, reducedMotion, celebrate, moves] of [
+    ['draws itself', 'no-preference', true, true],
+    ['stands still where less motion is asked for', 'reduce', true, false],
+    ['stands still where nothing is to be celebrated', 'no-preference', false, false]
+  ] as const)
+    test(`a new title ${name}`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion });
+      await page.clock.install({ time: new Date('2026-12-25T10:00:00') });
+      await open(page, { ratingShown: 'sudokui', celebrate }, finished([1500, 1600, 1550, 1200]));
+      const won = await solveIt(page);
+      await expect(won.locator('.new-title')).toBeVisible();
+      expect(await won.locator('.new-title').evaluate((e) => getComputedStyle(e).animationName !== 'none')).toBe(moves);
+    });
 
   test('help lowers what the puzzle counts as, and the win screen says so', async ({ page }) => {
     await page.clock.install({ time: new Date('2026-12-25T10:00:00') });
@@ -313,10 +356,10 @@ for (const lang of ['en', 'nb', 'es', 'de', 'fr'])
     await page.setViewportSize({ width: 320, height: 640 });
     await open(page, { ratingShown: 'sudokui', lang, langNewsSeen: true }, finished([1500, 1600, 1550, 1200, 1400, 1000, 1650, 1700], [4, 6]));
     await guide(page);
-    await expect(mine(page).locator('summary')).toHaveCount(2);
+    await expect(mine(page).locator('summary')).toHaveCount(3);
     for (const more of await mine(page).locator('summary').all()) await more.click();
     await mine(page).locator('.rating-copy button').last().click();
     await expect(mine(page).locator('.rating-copy-ask')).toBeVisible();
     const over = (selector: string) => page.locator(selector).first().evaluate((e) => e.scrollWidth - e.clientWidth);
-    for (const selector of ['.learn-dialog', '.your-rating', '.best-five', '.help-prices', '.rating-copy']) expect(await over(selector), selector).toBeLessThanOrEqual(1);
+    for (const selector of ['.learn-dialog', '.your-rating', '.titles', '.best-five', '.help-prices', '.rating-copy']) expect(await over(selector), selector).toBeLessThanOrEqual(1);
   });

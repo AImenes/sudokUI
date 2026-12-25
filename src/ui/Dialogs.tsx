@@ -83,6 +83,7 @@ import { useShownRating, useShowsOwnRating } from '../state/playerRating';
 import { useOwnRating } from '../state/ownRating';
 import { freshCredit, unmetLast, useKeepsRating, useRatingHistory } from '../state/ratingHistory';
 import { ownRatingText } from './ownRatingText';
+import { TitleIcon, titleNames } from './titles';
 import { OwnRatingCard, OtherRatings } from './OwnRating';
 import { headingHyphens, softHyphens } from '../content/softHyphens';
 import { headingWords } from './headingWords';
@@ -2578,8 +2579,16 @@ export function VictoryDialog({
               'You had help with this puzzle earlier, so it counts as {n} for your rating.',
           { n: points(came.credit) }
         ) + (came.first === null ? '' : ` ${t('Your rating is here: about {n}.', { n: points(came.first) })}`);
+  // the title this puzzle reached, if it did: one line, for the highest of them
+  const reached = came && typeof came === 'object' ? came.title : null;
+  const titleLine =
+    reached !== null &&
+    came &&
+    typeof came === 'object' &&
+    (came.first === null ? t('New title: {title}', { title: titleNames(t)[reached] }) : t('Your first title: {title}', { title: titleNames(t)[reached] }));
   /** known as the dialog opened: read out with it, else said when it comes */
   const cameFirst = useRef(!!cameLine);
+  const titleFirst = useRef(!!titleLine);
   // the player's local date, kept current: a day still to come opens Send at its midnight
   const today = useToday();
   // a published daily's global statistics (src/state/dailyStats.ts):
@@ -2785,7 +2794,7 @@ export function VictoryDialog({
         role="dialog"
         aria-modal="true"
         aria-label={t('Puzzle solved')}
-        aria-describedby={cameFirst.current ? `${summaryId} ${summaryId}you` : summaryId}
+        aria-describedby={[summaryId, cameFirst.current && `${summaryId}you`, titleFirst.current && `${summaryId}title`].filter(Boolean).join(' ')}
         onKeyDown={onTab}
       >
         <button className="close-btn" type="button" onClick={onClose} aria-label={t('Close dialog')}>✕</button>
@@ -2814,9 +2823,14 @@ export function VictoryDialog({
           </span>
         )}
         {keeps && (
-          <span className="sr-only" role="status">
-            {!cameFirst.current && cameLine}
-          </span>
+          <>
+            <span className="sr-only" role="status">
+              {!cameFirst.current && cameLine}
+            </span>
+            <span className="sr-only" role="status">
+              {!titleFirst.current && titleLine}
+            </span>
+          </>
         )}
         <p className={assisted || why === 'partWay' ? 'solve-assisted' : 'solve-clean'}>
           {/* a restart is suggested for a puzzle of the player's own alone: a
@@ -2840,6 +2854,12 @@ export function VictoryDialog({
             : t('Unassisted solve: no help, every mark your own')}
         </p>
         {cameLine && <p className="solve-record" id={`${summaryId}you`}>{cameLine}</p>}
+        {titleLine && reached !== null && (
+          <p className={celebrate ? 'new-title party' : 'new-title'} id={`${summaryId}title`}>
+            <TitleIcon title={reached} />
+            <span>{titleLine}</span>
+          </p>
+        )}
         {practiceLine && <p className={practiceFound ? 'solve-clean' : 'solve-assisted'}>{practiceLine}</p>}
         {challengeLine && <p className={challengeBeaten ? 'solve-clean' : 'solve-assisted'}>{challengeLine}</p>}
         {(summary || creditsDue) && (
