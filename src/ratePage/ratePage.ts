@@ -272,18 +272,17 @@ const ratePress: Press = { at: -Infinity, count: 0 };
 let slide: { at: number; under: Element; top: number; y: number } | null = null;
 /** a tap just then, aimed at one thing and meeting another that slid in under the finger. One on what stands there now, or where nothing stood, is meant */
 function slidUnder(e: MouseEvent): boolean {
-  if (!slide || !e.detail || e.timeStamp - slide.at >= SETTLE_MS || !(e.target instanceof Element)) return false;
+  if (!slide?.under.isConnected || !e.detail || e.timeStamp - slide.at >= SETTLE_MS || !(e.target instanceof Element)) return false;
   // scrolled since, by the visitor, who has then seen where things stand, or by the browser to make up for the move
   if (scrollY !== slide.y) return false;
   // a press on a tick's words is one on the tick, and the browser makes both of it
   const control = (at: Element | null | undefined) => (at instanceof HTMLLabelElement ? at.control : at) ?? null;
   const top = slide.under.getBoundingClientRect().top;
   const y = e.clientY + top - slide.top;
-  // by where each stands, since what was aimed at may have gone below the window's edge
-  const aimed = [...slide.under.parentElement!.querySelectorAll('a, button, label, input')].find((one) => {
-    const at = one.getBoundingClientRect();
-    return at.top >= top && at.top <= y && y <= at.bottom && at.left <= e.clientX && e.clientX <= at.right;
-  });
+  // by where each stands, since what was aimed at may have gone below the window's edge, and in the whole page, since the links under the result move too. A link's lines each by itself: the words beside it are no part of it
+  const aimed = [...document.querySelectorAll('a, button, label, input')].find((one) =>
+    [...one.getClientRects()].some((at) => at.top >= top && at.top <= y && y <= at.bottom && at.left <= e.clientX && e.clientX <= at.right)
+  );
   return !!aimed && control(aimed) !== control(e.target.closest('a, button, label, input'));
 }
 /** how far, in px, around where Reveal the crux was a press still counts as on it: a second tap lands a little off the first; the picture's link and the tick above it have gone up with the page */

@@ -656,6 +656,47 @@ for (const height of [1500, 844]) test(`an answer that needs more room than was 
   expect(taps).toMatchObject({ met: true, slidIn: false, key: true, meant: true, later: true });
 });
 
+test('a link under the result moves too: a tap aimed at it does not press Play, which slid in there; and a press after the result is gone fails at nothing', async ({ page }) => {
+  await watchApi(page);
+  await holdWorkers(page, { own: 700, se: 'never' });
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await open(page);
+  await rateFirst(page, WAPO);
+  const tap = await page.evaluate(() => new Promise<{ aimed: string; met: string; reached: boolean }>((done) => {
+    const own = document.querySelector('.rated-own')!;
+    const play = document.querySelector<HTMLElement>('.rated-play')!;
+    const foot = play.getBoundingClientRect().bottom;
+    // the first link under the result, and the screen scrolled so that it is on it
+    const link = [...document.querySelectorAll<HTMLElement>('main a')].find((a) => a.getBoundingClientRect().top >= foot)!;
+    scrollBy(0, Math.max(0, link.getBoundingClientRect().bottom - innerHeight + 10));
+    const at = link.getClientRects()[0];
+    const [x, y] = [Math.min(at.right, play.getBoundingClientRect().right) - 4, at.top + 4];
+    const watch = new MutationObserver(() => {
+      if (own.querySelector('.waits')) return;
+      watch.disconnect();
+      setTimeout(() => {
+        const there = document.elementFromPoint(x, y)!;
+        let reached = false;
+        // (stopped here, so that the page stays)
+        there.addEventListener('click', (e) => (e.preventDefault(), (reached = true)), { once: true });
+        there.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, clientX: x, clientY: y }));
+        done({ aimed: link.textContent!, met: there.closest('a, button')?.className ?? '', reached });
+        // the result is emptied, and the page pressed at once
+        const box = document.querySelector<HTMLTextAreaElement>('#puzzle')!;
+        box.value = '';
+        box.dispatchEvent(new Event('input', { bubbles: true }));
+        document.querySelector('h1')!.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1, clientX: x, clientY: y }));
+      }, 60);
+    });
+    watch.observe(own, { childList: true, subtree: true, attributes: true, characterData: true });
+  }));
+  expect(tap.met, tap.aimed).toContain('rated-play');
+  expect(tap.reached).toBe(false);
+  expect(errors).toEqual([]);
+});
+
 test('just after an answer moved the buttons, whoever has scrolled since presses what they see, however they scrolled', async ({ page }) => {
   await watchApi(page);
   await holdWorkers(page, { own: 700, se: 'never' });
