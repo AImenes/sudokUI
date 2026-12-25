@@ -273,10 +273,16 @@ let slide: { at: number; under: Element; top: number } | null = null;
 /** a tap just then, aimed at one thing and meeting another that slid in under the finger. One on what stands there now, or where nothing stood, is meant */
 function slidUnder(e: MouseEvent): boolean {
   if (!slide || !e.detail || e.timeStamp - slide.at >= SETTLE_MS || !(e.target instanceof Element)) return false;
-  const pressed = (at: Element | null) => at?.closest('a, button, label, input') ?? null;
+  // a press on a tick's words is one on the tick, and the browser makes both of it
+  const control = (at: Element | null | undefined) => (at instanceof HTMLLabelElement ? at.control : at) ?? null;
   const top = slide.under.getBoundingClientRect().top;
-  const aimed = pressed(document.elementFromPoint(e.clientX, e.clientY + top - slide.top));
-  return !!aimed && aimed.getBoundingClientRect().top >= top && aimed !== pressed(e.target);
+  const y = e.clientY + top - slide.top;
+  // by where each stands, since what was aimed at may have gone below the window's edge
+  const aimed = [...slide.under.parentElement!.querySelectorAll('a, button, label, input')].find((one) => {
+    const at = one.getBoundingClientRect();
+    return at.top >= top && at.top <= y && y <= at.bottom && at.left <= e.clientX && e.clientX <= at.right;
+  });
+  return !!aimed && control(aimed) !== control(e.target.closest('a, button, label, input'));
 }
 /** how far, in px, around where Reveal the crux was a press still counts as on it: a second tap lands a little off the first; the picture's link and the tick above it have gone up with the page */
 const NEAR = 16;
@@ -404,6 +410,8 @@ export function rate(form: HTMLFormElement, words: PageWords, submittedAt: numbe
         clear(p);
       }
     });
+    // whoever scrolls has seen that things moved, and where they stand now
+    for (const scrolled of ['wheel', 'touchmove']) window.addEventListener(scrolled, () => (slide = null), { passive: true });
     // a turned phone or a new window width needs other room than was kept (laterPart)
     let wide = innerWidth;
     window.addEventListener('resize', () => {
@@ -508,6 +516,9 @@ interface Pictures {
   stands: () => boolean;
 }
 
+/** what the link to a rating's picture says: the room kept for it needs its words too, as they take several lines in a narrow window */
+const pictureWords = (t: PageTranslator): string => (canSharePicture() ? t('Share rating as PNG') : t('Save rating as PNG'));
+
 /**
  * The link that saves a rating's picture, or hands it to a phone's sheet:
  * made at once, so a tap hands it on before anything is awaited (as the
@@ -515,7 +526,7 @@ interface Pictures {
  */
 function pictureLink({ t, level, tick, stands }: Pictures, part: Part, name: string, svg: (site: boolean) => string): HTMLElement {
   const sheet = canSharePicture();
-  const label = sheet ? t('Share rating as PNG') : t('Save rating as PNG');
+  const label = pictureWords(t);
   const save = el('button', 'rated-save');
   save.type = 'button';
   save.id = `${part.id}-save`;
@@ -738,7 +749,7 @@ function ownPart(t: PageTranslator, pictures: Pictures, puzzle: string, told: (l
       return `${line} (v${VERSION})`;
     },
     told,
-    `<div class="rated-scale">${scaleSvg(SCALES.sudokui, 0)}</div><dl class="rated-work">${kinds.map((name) => `<div><dt>${name}</dt><dd>0</dd></div>`).join('')}</dl><div class="rated-links"><p class="rated-save">0</p></div>`,
+    `<div class="rated-scale">${scaleSvg(SCALES.sudokui, 0)}</div><dl class="rated-work">${kinds.map((name) => `<div><dt>${name}</dt><dd>0</dd></div>`).join('')}</dl><div class="rated-links"><p class="rated-save">${softHyphens(pictureWords(t))}</p></div>`,
     (score) => t('sudokUI {score}', { score })
   );
   return part.root;
@@ -764,7 +775,7 @@ function sePart(t: PageTranslator, pictures: Pictures, puzzle: string, told: (li
       return line;
     },
     told,
-    `<div class="rated-scale">${scaleSvg(SCALES.se, 1)}</div><p class="rated-note">${t('Rates the hardest step alone, from {low} to about {high}.', { low: t.num1(1), high: '12' })}</p><div class="rated-links"><p class="rated-save">0</p></div>`,
+    `<div class="rated-scale">${scaleSvg(SCALES.se, 1)}</div><p class="rated-note">${t('Rates the hardest step alone, from {low} to about {high}.', { low: t.num1(1), high: '12' })}</p><div class="rated-links"><p class="rated-save">${softHyphens(pictureWords(t))}</p></div>`,
     (score) => t('SE {score}', { score })
   );
   return part.root;

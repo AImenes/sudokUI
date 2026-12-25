@@ -22,7 +22,7 @@ export const RATING_POINTS: { title: string; text: string }[] = [
   },
   {
     title: 'How Hint and Steps choose a move',
-    text: 'By default, Hint and Steps try HoDoKu’s techniques first. If none works, they try additional techniques. They may spot the same pattern elsewhere on the board, so your path can differ from the rated one. In Settings you can choose sudokUI’s full search order, which Practice and Scan already use. If you switch off uniqueness, Hint and Steps skip techniques that depend on it. Your rating stays the same.'
+    text: 'By default, Hint and Steps try HoDoKu’s techniques first. If none works, they try additional techniques. They may spot the same pattern elsewhere on the board, so your path can differ from the rated one. In Settings you can choose sudokUI’s full search order, which Practice and Scan already use. If you switch off uniqueness, Hint and Steps skip techniques that depend on it. The puzzle’s rating stays the same.'
   },
   {
     title: 'sudokUI’s own rating, a preview',

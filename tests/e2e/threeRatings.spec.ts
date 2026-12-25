@@ -32,6 +32,9 @@ const shownOf = async (page: Page) => ({
   hodoku: await figure(page).textContent()
 });
 
+/** our rating has come */
+const settledOwn = (page: Page) => expect(part(page, 'own').locator('.waits')).toHaveCount(0, { timeout: 25_000 });
+
 /** a browser whose canvas gives no picture */
 const noPictures = (page: Page) =>
   page.addInitScript(() => {
@@ -587,11 +590,11 @@ for (const { width, height } of [{ width: 320, height: 568 }, { width: 390, heig
   });
 }
 
-test('in every language the room kept is the room needed, where a name takes two lines too', async ({ page }) => {
+for (const width of [390, 240, 160]) test(`in every language the room kept is the room needed, where a name takes two lines too, ${width} px wide`, async ({ page }) => {
   test.setTimeout(60_000);
   await watchApi(page);
   await holdWorkers(page, { own: 700, se: 700 });
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width, height: 844 });
   for (const lang of LANGS) {
     await open(page, lang);
     await rateFirst(page, HARD, lang);
@@ -602,11 +605,11 @@ test('in every language the room kept is the room needed, where a name takes two
   }
 });
 
-test('an answer that needs more room than was kept moves the buttons: a tap aimed at Copy does not press Play, which slid in under it; one on a button where it now stands works at once', async ({ page }) => {
+// (all of it on the screen, and Copy at the screen's foot, from where it is pushed out of sight)
+for (const height of [1500, 844]) test(`an answer that needs more room than was kept moves the buttons: a tap aimed at Copy does not press Play, which slid in under it; one on a button where it now stands works at once (${height} px high)`, async ({ page }) => {
   await watchApi(page);
   await holdWorkers(page, { own: 700, se: 'never' });
-  // all of it on the screen, so that the browser does not scroll to make up for the change
-  await page.setViewportSize({ width: 390, height: 1500 });
+  await page.setViewportSize({ width: 390, height });
   await open(page, 'nb');
   await box(page).fill(WAPO);
   // from Rate on it all happens in the page, so that no answer comes before it is waited for.
@@ -629,6 +632,7 @@ test('an answer that needs more room than was kept moves the buttons: a tap aime
     };
     const at = (e: Element) => e.getBoundingClientRect().top;
     const copy = [...document.querySelectorAll('#rate-result button')].find((b) => b.textContent!.replace(/\u00ad/g, '') === words)!;
+    if (copy.getBoundingClientRect().bottom > innerHeight - 6) scrollBy(0, copy.getBoundingClientRect().bottom - innerHeight + 6);
     const aimed = middle(copy);
     const before = at(play);
     await until(() => !own.querySelector('.waits'));
@@ -650,6 +654,19 @@ test('an answer that needs more room than was kept moves the buttons: a tap aime
   }, say('nb', 'Copy the ratings as text'));
   expect(taps.moved).toBeGreaterThan(10);
   expect(taps).toMatchObject({ met: true, slidIn: false, key: true, meant: true, later: true });
+});
+
+test('just after an answer moved the buttons, a press on the tick’s words turns the tick', async ({ page }) => {
+  await watchApi(page);
+  await holdWorkers(page, { own: 700, se: 'never' });
+  await page.setViewportSize({ width: 1280, height: 1500 });
+  await open(page);
+  await rateFirst(page, WAPO);
+  // (a real press, whose second click, on the tick itself, the browser makes)
+  await settledOwn(page);
+  const words = (await result(page).locator('.rated-site span').boundingBox())!;
+  await page.mouse.click(words.x + words.width / 2, words.y + 4);
+  await expect(tick(page)).not.toBeChecked({ timeout: 300 });
 });
 
 // Until 25 December 2026 a rating that needed less room than an ordinary one

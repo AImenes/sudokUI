@@ -351,6 +351,8 @@ ${noscript(lt)}
             var turn = ++request;
             clearTimeout(waiting);
             waiting = setTimeout(function () {
+              // said once, however often Rate is pressed
+              if (result.querySelector('.rated-wait')) return;
               var wait = document.createElement('p');
               wait.className = 'rated-wait';
               wait.textContent = ${shownWord(appWord(lt.lang, 'Rating…'))};
