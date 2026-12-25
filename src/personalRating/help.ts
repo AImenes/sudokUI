@@ -129,8 +129,8 @@ export function joinAccounts(a: Account, b: Account): Account {
     checks: Math.max(a.checks, b.checks),
     shown: a.shown || b.shown,
     ...(a.noCredit || b.noCredit ? { noCredit: true as const } : {}),
-    // what was seen is this device's own, and never in a copy
-    seen: { ...b.seen, ...a.seen }
+    // (the last Check is one board's own, and never in a copy)
+    seen: Object.fromEntries(Object.entries({ ...b.seen, ...a.seen }).map(([key, level]) => [key, level === 1 && b.seen[key] === 2 ? 2 : level]))
   };
 }
 

@@ -16,6 +16,8 @@ import { useOwnRating } from '../state/ownRating';
 import { ownRatingText } from './ownRatingText';
 import { HodokuMark } from './HodokuMark';
 import { useMedia } from './useMedia';
+import { TitleIcon } from './titles';
+import { useYouChip } from './youChip';
 
 /**
  * Swap's icon, on its button and in the list: a cell with marks in its
@@ -359,6 +361,7 @@ export function ButtonHelp({ t }: { t: Translator }) {
   // the words follow the setting, also while there is no number to show
   const ownNumber = useShowsOwnRating();
   const own = useOwnRating(ownNumber && !hidden ? puzzle : undefined);
+  const chip = useYouChip();
 
   const top: Drawn[] = [
     // no game, no level in the bar
@@ -387,6 +390,23 @@ export function ButtonHelp({ t }: { t: Translator }) {
               msg('Tap the level to open New game.'),
               hidden ? msg('Difficulty is hidden until you solve the puzzle. Change this in Settings') : own ? msg('Tap the number to see how the rating works.') : msg('Tap the number to see how the rating is calculated.')
             ]
+          }
+        ]
+      : []),
+    // (only a wide screen has room for it)
+    ...(chip && !oneColumn
+      ? [
+          {
+            name: msg('You||the page with your own progress'),
+            // (without the title's name: the help's column of pictures has no room for it)
+            copy: (
+              <span className="you-chip">
+                <TitleIcon title={chip.title} />
+                <strong>{chip.number}</strong>
+              </span>
+            ),
+            line: msg('Your title and your rating. Opens your records, your progress and backups.'),
+            more: [msg('It steps aside when the bar is short of room. Settings has the same page, under You.')]
           }
         ]
       : []),

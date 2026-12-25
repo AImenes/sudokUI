@@ -114,21 +114,33 @@ formula's version and the givens, so a late one can never be shown for
 another puzzle. An attempt that failed is not an answer and is not kept.
 The setting that chooses it, `ratingShown`, changes the number in the
 header, the tab's title, the win line and Import, what the rating card
-shows, and whether the player's own rating below is kept. Nothing else:
+shows, and whether the player's own rating below is shown. Nothing else:
 tests/ownRatingShown.test.ts lists the files that may know of it.
 
 **The player's own rating** ([src/personalRating/](../src/personalRating/)).
 The rule is in [sudokui-rating-app.md](sudokui-rating-app.md), section 3,
 and the folder holds that rule alone: what help takes, the lines a rating is
-worked out from, how they are joined, the number, and the file of a copy. It
+worked out from, how they are joined, the number and the titles. It
 takes only the scale and the steps' types from the rest of the app.
 [ratingHistory.ts](../src/state/ratingHistory.ts) keeps the lines
 (`sudokui-rating-v1`): the game store tells it of every act of help
-(`noteHelp`) and of a solve (`noteSolved`). While `keepsRating` (settings.ts)
-says no it stores nothing, and only remembers, until a reload, which puzzles
-had help. The number is never stored: `ratingFrom`
-works it out from the lines. [YourRating.tsx](../src/ui/YourRating.tsx) shows
-it.
+(`noteHelp`) and of a solve (`noteSolved`). Both are kept whichever rating
+is chosen and whether the player's own is shown or not. The number is never
+stored: `ratingFrom` works it out from the lines. The highest title is
+stored only when the lines alone may no longer tell of it: when a copy came
+in, or the scale has a new version. `showsYourRating` (settings.ts) says
+whether any of it is shown. While it says no, the engine works nothing out
+for it (`workOut`). [YourRating.tsx](../src/ui/YourRating.tsx) draws it, in
+You.
+
+**The player's history** ([src/progress/](../src/progress/)). Two files
+without state: [counts.ts](../src/progress/counts.ts), the figures under
+random names and how two sets are joined, and
+[copy.ts](../src/progress/copy.ts), the file a player saves and brings in.
+The store is [history.ts](../src/state/history.ts) (below). The rules, the
+file's format and the known limits are in
+[sudokui-rating-app.md](sudokui-rating-app.md), section 5, and the page
+that shows it all is in [you.md](you.md).
 
 ## State (`src/state/`) — zustand stores
 
@@ -218,14 +230,17 @@ daily's own solve from an earlier one by the game's `dailyKept`, not by
 its time. A game put back in play and set aside keeps these with it.
 
 **One page plays at a time** ([play.ts](../src/state/play.ts)). The
-game, the record (`stats.ts`) and the dailies (`dailyStats.ts`) are each
+game, the record (`stats.ts`), the dailies (`dailyStats.ts`), the
+finished puzzles for the player's own rating (`ratingHistory.ts`) and the
+history with what copies brought in (`history.ts`) are each
 one save shared by every tab and window of the app, and one page plays
 at a time (the rule of 12 November 2026, after three review rounds of
 two windows that both wrote one save and took in each other's games).
 The page that holds the play, a Web Lock
 (`navigator.locks`, `sudokui-play`), is the only one that writes them,
-and every write goes through it: the persist storages of the three
-stores, `setAway`'s save on hide and on `pagehide`, the update bar's
+and every write goes through it: the persist storages of the five
+stores (`SAVES` in play.ts, `STORES` in main.tsx), `setAway`'s save on
+hide and on `pagehide`, the update bar's
 Reload and the error screen's Clear. A page that closes or crashes lets
 go of the lock by itself. The holder keeps a random name for itself in
 the browser's storage (`sudokui-play`; never sent, and the privacy page
@@ -388,6 +403,15 @@ board ([tests/e2e/ready.ts](../tests/e2e/ready.ts)).
   play: the page that plays finds a save it did not write when it is
   shown again, and reloads into it (or reads it again, before its start),
   but a write of its own while hidden can still go over that tab's.
+  A tab from before the history store (25 December 2026) also erases less
+  than it should: Erase play history there takes away the game, the record
+  and the dailies, and leaves the rating and the history. Another open page
+  of this version hears of the erasing and removes the two as well
+  (`historyErasedElsewhere`). With no such page open, the next one does as
+  it starts (`erasedByOlder` in history.ts): the counts are gone, or most
+  of them, and there is no save of the dailies. If the older tab has saved
+  a daily again by then, the two stay, and *Erase play history* in this
+  version removes them.
 
 A game read from storage comes without the page's undo steps, hint,
 chain trainer and Check marks, which belonged to the board it had
@@ -545,7 +569,21 @@ with null and is replaced on the next request.
 **Stats** ([stats.ts](../src/state/stats.ts)). The player's record, on the
 device: unaided and hinted uses per technique (every unaided move credited
 by `src/engine/justify.ts`), the running game's tally, band records and
-the daily days ([technique-stats.md](technique-stats.md)).
+the daily days ([technique-stats.md](technique-stats.md)). It holds what
+was done on this device, and nothing that came in with a copy.
+
+**History** ([history.ts](../src/state/history.ts), `sudokui-history-v1`).
+What makes several devices' records one: the random name this device counts
+under now, the figures under its earlier names, what copies brought in, and
+the dailies and doors whose times may not go from here because a copy says
+they were solved elsewhere. `countHere` gives this device's figures a name
+as a page takes the play and around each solve. `useProgress` joins it all
+with the record above, and is what every screen that tells of the past
+reads. `historyCopy`, `openCopy`, `bringIn` and `takeOut` are the copy's
+four steps.
+
+**You** ([you.ts](../src/state/you.ts)). Which page of You is open, or
+none. In memory only.
 
 **App status** ([appStatus.ts](../src/state/appStatus.ts)). The app's own
 health: a new build waiting (the service worker registers in `prompt` mode
@@ -1067,8 +1105,15 @@ out of it.
   focused button's (the player reached it with Tab) or the board's mode
   cycle (a button the mouse pressed, even after Escape gives focus back
   to it).
-- [Progress.tsx](../src/ui/Progress.tsx): the path and the record
-  ([technique-stats.md](technique-stats.md)).
+- [You.tsx](../src/ui/You.tsx): the player's own progress, a dialog that
+  opens over any of the others, with a first page and one for each part
+  ([you.md](you.md)). [YourRating.tsx](../src/ui/YourRating.tsx) draws the
+  rating's parts and the line about it in Theory,
+  [Records.tsx](../src/ui/Records.tsx) the record by level,
+  [titles.tsx](../src/ui/titles.tsx) the nine titles, and
+  [youChip.ts](../src/ui/youChip.ts) says what the title in the top bar
+  reads. `useRatingFit` in [RatingGauge.tsx](../src/ui/RatingGauge.tsx)
+  decides whether there is room for it.
 - [ErrorBoundary.tsx](../src/ui/ErrorBoundary.tsx): the recovery panel.
 - [Grid.tsx](../src/ui/Grid.tsx): the SVG board. Layered per cell:
   background → user colours → peer/same-digit tints → hint tint → selection →

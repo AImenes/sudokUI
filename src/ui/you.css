@@ -1,0 +1,159 @@
+/* You (You.tsx): the player's own progress. The dialog and its header are
+   Settings' (appearance.css), narrower; its panel scrolls under them, and
+   the way to a copy stays at its foot. */
+.modal.you-dialog { --menu-rule: var(--rule); width: min(560px, calc(100vw - 40px)); }
+.you-dialog .modal-head { gap: 8px; padding-inline: 20px 16px; }
+.you-dialog .pref-back { flex: none; justify-content: center; width: 38px; border-radius: 8px; }
+.you-panel {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 18px 20px 24px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--muted) transparent;
+}
+.you-panel:focus { outline: none; }
+.you-panel:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+.you-panel .learn-link, .you-dialog .modal-head .pref-done { min-height: 44px; }
+.you-panel .learn-link { text-align: start; }
+.you-panel p { margin: 0 0 12px; font-size: 14px; line-height: 1.45; color: var(--muted); }
+.you-panel h4 { margin: 22px 0 8px; font-size: 16px; }
+.you-panel .setting-row { padding-block: 14px; gap: 10px; }
+.you-panel .setting-text > span { font-size: 15px; font-weight: 500; }
+.you-panel .setting-text small { display: block; margin-top: 4px; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.you-panel svg, .you-foot svg, .row-next, .pref-you svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.you-panel .title-icon svg { width: 100%; height: 100%; }
+
+/* what is pressed: the whole row, its name beside its drawing, its figure and the arrow at the end */
+.you-dialog :where(.you-row, .you-foot, button.you-rating), .pref-you, .your-rating-open {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  margin: 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.you-rows { list-style: none; margin: 0 0 14px; padding: 0; }
+.you-rows li + li { border-top: 1px solid var(--rule); }
+.you-dialog .you-row { gap: 13px; min-height: 54px; padding: 9px 2px; }
+.you-row > span { flex: 1; min-width: 0; font-weight: 500; }
+.you-row small { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.you-row > span > small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; }
+.you-panel .row-next, .pref-you .row-next, .your-rating-open .row-next { width: 16px; height: 16px; margin-inline-start: auto; color: var(--muted); }
+.you-panel .split-s { fill: currentColor; stroke: none; }
+.you-dialog .you-foot { flex: none; gap: 13px; min-height: 54px; padding: 10px 20px; border-top: 1px solid var(--rule); background: var(--bg-soft); font-weight: 600; }
+
+/* the title, the number and the way on */
+.you-dialog .you-panel .you-rating { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; box-sizing: border-box; width: 100%; padding: 14px 16px; margin: 0 0 14px; border: 1px solid var(--rule); border-radius: 12px; background: var(--bg-soft); }
+.you-rating .own-rating-track { grid-area: auto; }
+.rating-named { display: grid; justify-items: start; gap: 1px; }
+.rating-named + .rating-named { justify-items: end; text-align: end; }
+.own-rating-line:has(.rating-named) { align-items: flex-end; }
+.rating-named small { font-size: 12px; line-height: 1.3; font-weight: 500; color: var(--muted); }
+.you-panel .rating-moved { display: flex; gap: 7px; margin: 0; color: var(--muted); }
+.rating-moved svg { flex: none; width: 12px; height: 12px; margin-top: 0.3em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.you-rating .your-title { font-size: 21px; gap: 10px; }
+.you-rating .title-icon { width: 30px; height: 30px; }
+.you-rating .own-rating-note { font-size: 13px; color: var(--muted); }
+
+/* the figures of the first page: three side by side, or fewer where their names need the room */
+.you-figures { display: flex; flex-wrap: wrap; margin: 0 0 12px; padding: 12px 4px; border: 1px solid var(--rule); border-radius: 12px; }
+.you-figures div { flex: 1 1 auto; min-width: 5.6em; box-sizing: border-box; display: flex; flex-direction: column-reverse; justify-content: flex-end; padding: 2px 6px; text-align: center; }
+.you-figures dt { font-size: 13px; color: var(--muted); }
+.you-figures dd { margin: 0; font-size: 21px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.you-list { margin: 0 0 14px; }
+.you-list div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 14px; padding: 10px 2px; }
+.you-list div + div { border-top: 1px solid var(--rule); }
+.you-list dt { font-weight: 500; }
+.you-list dd { margin: 0; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.you-list .level-dot { display: inline-block; margin-inline-end: 9px; }
+.you-panel .practice-record { margin-bottom: 14px; }
+@media (min-width: 481px) {
+  .you-panel .practice-record th, .you-panel .practice-record td { padding-inline: 8px; }
+  .you-panel .practice-record th { letter-spacing: 0.04em; }
+  .you-panel .practice-record td:first-child { white-space: nowrap; }
+}
+
+.you-box { padding: 13px 15px; margin: 16px 0 14px; border-radius: 12px; background: var(--bg-soft); border: 1px solid var(--rule); }
+.you-box strong { font-size: 15px; }
+.you-panel .you-box p { margin: 4px 0 0; }
+.you-box .learn-link { display: block; }
+.you-panel .you-said:empty { margin: 0; }
+.you-panel .you-said { color: var(--text); font-weight: 600; }
+.you-gains { width: 100%; margin-bottom: 14px; border-spacing: 0; font-size: 14px; font-variant-numeric: tabular-nums; }
+/* (th and td by themselves: the build turns an :is() of two bare elements into a rule that wins over the ones below. And a figure or
+   a word is never broken: the names give way) */
+.you-gains th, .you-gains td { padding: 9px 4px; text-align: end; vertical-align: baseline; overflow-wrap: break-word; }
+.you-gains thead th { font-size: 13px; font-weight: 500; color: var(--muted); }
+.you-gains tbody th { text-align: start; font-weight: 500; }
+.you-gains tbody th, .you-gains tbody td { border-top: 1px solid var(--rule); }
+.you-gains td:last-child { font-weight: 650; }
+.you-ask { display: flex; flex-wrap: wrap; gap: 8px; }
+.you-ask .aim-find { flex: 1 1 9em; width: auto; }
+
+/* its ways in: Settings (above the pages, and among Data and Privacy), Theory's rating page */
+.pref-you { gap: 13px; min-height: 48px; padding: 9px 12px; border-radius: 8px; font-size: 15px; }
+.pref-index > .pref-you { margin-bottom: 8px; }
+.pref-you > span { flex: 1; min-width: 0; font-weight: 600; }
+.pref-you small { display: block; margin-top: 3px; font-size: 13px; line-height: 1.4; font-weight: 400; color: var(--muted); }
+.pref-panel .pref-you { padding: 14px 0; border-radius: 0; border-top: 1px solid var(--rule); }
+.pref-panel .pref-you > span { font-weight: 500; }
+.your-rating-open { gap: 10px; min-height: 44px; font-size: 16px; font-weight: 650; }
+
+/* and the top bar's, on a wide screen: gone at once when the bar is short of room (RatingGauge.tsx) */
+.you-chip { display: flex; align-items: center; gap: 7px; min-height: 36px; margin-inline-end: 4px; padding: 0 11px; border: 0; border-radius: 10px; background: var(--bg-soft); color: var(--text); font: inherit; font-size: 15px; white-space: nowrap; cursor: pointer; }
+.you-chip .title-icon { width: 19px; height: 19px; }
+.you-chip strong { font-weight: 680; font-variant-numeric: tabular-nums; }
+.topbar[data-you='out'] .you-chip { display: none; }
+
+@media (hover: hover) {
+  .you-dialog .you-panel :is(.you-row, button.you-rating):hover, .you-dialog .you-foot:hover, .pref-you:hover, .your-rating-open:hover, .you-chip:hover { background-color: var(--panel); }
+}
+@media (max-width: 860.98px) {
+  .you-chip { display: none; }
+}
+@media (max-width: 730px) {
+  .modal.you-dialog { width: 100%; }
+  .you-dialog .modal-head { padding-inline: 12px; }
+  .you-panel { padding: 14px 16px 20px; }
+  .you-dialog .you-foot { padding-inline: 16px; }
+  .pref-index > .pref-you { margin: 0; padding-inline: 0; min-height: 56px; border-radius: 0; border-bottom: 1px solid var(--rule); font-size: 16px; }
+}
+@media (max-width: 318px) {
+  .you-panel { padding-inline: 8px; }
+  /* a row's figure stands under its name */
+  .you-dialog .you-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 2px 10px; }
+  .you-row > small { grid-area: 2 / 2; }
+  .rating-named + .rating-named { justify-items: start; text-align: start; }
+  /* the guide's own line and its prices: each part under the one before */
+  .your-rating-open { flex-wrap: wrap; padding-block: 8px; }
+  .your-rating-open > span { flex-basis: 100%; }
+  .your-rating-open > .row-next { display: none; }
+  .your-rating .help-prices div { display: block; }
+  .you-row > .row-next { grid-area: 1 / 3 / span 2; }
+  .you-dialog .you-foot { padding-inline: 10px; gap: 8px; }
+  .you-gains, .you-gains tbody { display: block; }
+  .you-gains thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .you-gains tr { display: block; padding: 6px 0; border-top: 1px solid var(--rule); }
+  .you-gains tbody th { display: block; }
+  .you-gains td { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; }
+  .you-gains td::before { content: attr(data-label); font-weight: 400; color: var(--muted); }
+  .you-gains tbody th, .you-gains tbody td { padding: 2px 0; border-top: 0; }
+}
+@media (forced-colors: active) {
+  .you-chip { border: 1px solid ButtonText; }
+}

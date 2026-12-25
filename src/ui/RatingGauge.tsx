@@ -51,7 +51,8 @@ export function useRatingFit(ref: React.RefObject<HTMLElement>, deps: unknown[])
     const el = ref.current;
     if (!el) return;
     const fits = () => el.scrollWidth <= el.clientWidth && Array.from(el.querySelectorAll<HTMLElement>('.practice-badge, .level-badge')).every(whole);
-    // the gauge goes first, then the words; then, where even the level and
+    // the player's own title goes first (App.tsx, .you-chip), then the
+    // gauge, then the words; then, where even the level and
     // the number are short of room (a wide system font: DejaVu Sans, which
     // a Linux desktop without the app's faces falls back to, needs 3 px more
     // at 580 px than the bar has), the brand's name beside its mark steps
@@ -59,13 +60,15 @@ export function useRatingFit(ref: React.RefObject<HTMLElement>, deps: unknown[])
     // back to the score before shortening any words.
     const bar = el.closest<HTMLElement>('.topbar');
     const step = (f: number) => {
-      el.dataset.fit = String(Math.min(f, 2));
+      el.dataset.fit = String(Math.min(Math.max(f, 0), 2));
       if (!bar) return;
+      if (f < 0) delete bar.dataset.you;
+      else bar.dataset.you = 'out';
       if (f > 2) bar.dataset.brand = f === 3 ? 'mark' : 'compact';
       else delete bar.dataset.brand;
     };
     const fit = () => {
-      let f = 0;
+      let f = bar?.querySelector('.you-chip') ? -1 : 0;
       for (; f < 4; f++) {
         step(f);
         if (fits()) break;
@@ -82,10 +85,12 @@ export function useRatingFit(ref: React.RefObject<HTMLElement>, deps: unknown[])
     });
     watch.observe(el);
     for (const child of Array.from(el.children)) watch.observe(child);
+    if (bar) watch.observe(bar);
     return () => {
       watch.disconnect();
       cancelAnimationFrame(frame);
-      if (bar) delete bar.dataset.brand;
+      delete bar?.dataset.brand;
+      delete bar?.dataset.you;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);

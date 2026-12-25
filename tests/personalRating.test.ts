@@ -2,11 +2,11 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { report, type Parts } from '../src/sudokuiRating';
 import { creditFor, NO_HELP, prices, type Help } from '../src/personalRating/credit';
-import { copyText, readCopy } from '../src/personalRating/copy';
-import { afterHelp, newAccount, type Act } from '../src/personalRating/help';
+import { afterHelp, joinAccounts, newAccount, type Account, type Act } from '../src/personalRating/help';
 import type { Step } from '../src/engine/steps';
 import { gameOf, joinLines, lineText, nextPlace, readLine, type Line } from '../src/personalRating/history';
-import { bestFive, numberAfter, told, type Game } from '../src/personalRating/number';
+import { bestFive, lastMove, numberAfter, told, type Game } from '../src/personalRating/number';
+import { copyText, readCopy, type Copy } from '../src/progress/copy';
 import { titleAfter, titleOf, wayToNext, TITLE_FROM } from '../src/personalRating/titles';
 
 /** the puzzle worked by hand in docs/sudokui-rating.md, rated 1730 */
@@ -107,6 +107,14 @@ describe('the number (docs/sudokui-rating-app.md, section 3, "The number")', () 
     expect(numberAfter([...TEN, shown(1300, 100)])).toBe(1490);
     expect(numberAfter([...TEN, shown(1300, 600)])).toBe(1480);
     expect(numberAfter([...TEN, shown(1490, 600)])).toBe(1490);
+  });
+
+  it('tells which way the last puzzle moved it, and nothing where it did not move or had not been told yet', () => {
+    expect(lastMove([])).toBeNull();
+    expect(lastMove(TEN.slice(0, 5))).toBeNull();
+    expect(lastMove([...TEN, alone(1501)])).toBe('up');
+    expect(lastMove([...TEN, shown(1300, 100)])).toBe('down');
+    for (const game of [alone(1500), alone(900), shown(2200, 900)]) expect(lastMove([...TEN, alone(2200), game])).toBeNull();
   });
 
   it('never moves by more than 50 up or 20 down from the eleventh puzzle on, and stays on the scale', () => {
@@ -331,22 +339,46 @@ describe('what help a puzzle has had', () => {
   });
 });
 
-describe('the copy a player keeps', () => {
-  const line = readFileSync('docs/sudokui-rating-app.md', 'utf8').match(/^```\n(\w+ [\da-z]+ 2026-12-25 .*)\n```$/m)![1];
-  const copy = { engine: '1.0', lines: [readLine(line)!], notes: { [report(WORKED).fixedForm!]: { ...newAccount(), hard: 2, shown: true, noCredit: true as const } } };
+describe('two accounts of one puzzle, from two devices', () => {
+  const account = (more: Partial<Account>): Account => ({ ...newAccount(), ...more });
 
-  it('is what the document says it is', () => {
-    expect(copy.lines[0]).toMatchObject({ puzzle: report(WORKED).fixedForm, parts: report(WORKED).parts, help: help({ hard: 2, shown: true }) });
-    expect(JSON.parse(copyText(copy))).toEqual({ kind: 'sudokUI rating history', format: 1, engine: '1.0', finished: [line], helped: [`${report(WORKED).fixedForm} 0 0 2 0 0 1 1`] });
-    expect(readCopy(copyText(copy))).toEqual(copy);
+  it('make one with the larger of each count, the same in any order and twice over', () => {
+    const [a, b] = [account({ digits: 3, hard: 1, marks: true, seen: { X_WING: 1 } }), account({ digits: 1, simple: 2, checks: 4, shown: true, noCredit: true, seen: { NAKED_PAIR: 2 } })];
+    const both = { digits: 3, simple: 2, hard: 1, marks: true, checks: 4, shown: true, noCredit: true, seen: { X_WING: 1, NAKED_PAIR: 2 } };
+    expect(joinAccounts(a, b)).toEqual(both);
+    expect(joinAccounts(b, a)).toEqual(both);
+    expect(joinAccounts(joinAccounts(a, b), b)).toEqual(both);
+    expect(joinAccounts(a, newAccount())).toEqual(a);
   });
 
-  it('says why a file is not taken: cut off, newer, or something else', () => {
-    const text = copyText(copy);
-    expect(readCopy(text.slice(0, 150))).toBe('damaged');
-    expect(readCopy(text.replace('"format": 1', '"format": 2'))).toBe('newer');
-    expect(readCopy(text.replace('2026-12-25', '2026-13-25'))).toBe('damaged');
-    for (const other of ['', '{', '[]', 'null', '{"kind": "a shopping list"}']) expect(readCopy(other), other).toBe('other');
+  it('a step whose name one had heard and the other had seen has been seen, whichever is asked', () => {
+    const [named, seen] = [account({ hard: 1, seen: { 'X_WING -12': 1 } }), account({ hard: 2, shown: true, seen: { 'X_WING -12': 2 } })];
+    for (const joined of [joinAccounts(named, seen), joinAccounts(seen, named)]) expect(joined).toEqual(seen);
+  });
+
+  it('the last Check stays this device’s own', () => {
+    const [here, there] = [account({ checks: 1, seen: { check: 'here' } }), account({ checks: 2, seen: { check: 'there' } })];
+    expect(joinAccounts(here, there)).toMatchObject({ checks: 2, seen: { check: 'here' } });
+  });
+});
+
+// (what a copy may hold and what is refused: tests/progressCopy.test.ts)
+describe('what is kept, as the document shows it (docs/sudokui-rating-app.md)', () => {
+  const doc = readFileSync('docs/sudokui-rating-app.md', 'utf8');
+
+  it('a finished puzzle’s line is the worked puzzle after one hint on a hard step', () => {
+    const line = doc.match(/^```\n(\w+ [\da-z]+ 2026-12-25 .*)\n```$/m)![1];
+    const read = readLine(line)!;
+    expect(read).toMatchObject({ puzzle: report(WORKED).fixedForm, parts: report(WORKED).parts, alone: false, help: help({ hard: 2, shown: true }) });
+    expect(lineText(read)).toBe(line);
+  });
+
+  it('the copy a player keeps is, to the letter, what the app writes, and reads back', () => {
+    const file = doc.match(/^```json\n(\{\n "kind": "sudokUI history",\n[^]*?\n\}\n)```$/m)![1];
+    const { made } = JSON.parse(file);
+    const copy = readCopy(file, made) as Copy;
+    expect(copy).toMatchObject({ engine: '1.0', lines: [{ alone: true }, { alone: false, help: help({ hard: 2, shown: true }) }] });
+    expect(copyText(copy, made)).toBe(file);
   });
 });
 

@@ -447,14 +447,29 @@ Built, October 2026, with these decisions:
   through for a time that cannot go in, and by the win screen. A jump in
   Steps still leaves a time out of the player's own record only until
   Restart, and an ordinary puzzle's Restart clears its help as before.
-  This holds on one device: the server knows no player, so another
-  device, or erased play history, starts the day anew, and a daily's
-  string pasted into Import is a plain puzzle that sends nothing. A tab
+  This holds on one device, and on those the player brings a copy of
+  their history to ([sudokui-rating-app.md](sudokui-rating-app.md),
+  section 5). The server knows no player, so any other device, or erased
+  play history, starts the day anew, and a daily's string pasted into
+  Import is a plain puzzle that sends nothing. A copy made before the
+  help or the solve cannot know of it. A tab
   still open on a build from before this follows the old rule until it
   is reloaded. In a browser without Web Locks two tabs can play the same
   daily. Help noted in one is told as the daily opens in the other, and a
   day this tab first solved without help keeps its right to be sent until
   the page is loaded anew.
+- **A copy can stop a time. It can never start one** (25 December 2026).
+  A copy of the player's history holds the dates of the dailies and doors
+  they solved, and the numbers of those that had help, but no result and
+  no time of one. A daily that a copy says was solved, and that this
+  device had not solved itself, is a second solve here. Its time is
+  neither sent nor offered (`stops` in `src/state/history.ts`,
+  `recordDaily` in `src/state/gameStore.ts`). The notice says so as the
+  daily opens, and the win screen after it. One that had help elsewhere
+  has had help here too. A daily this device had solved itself keeps its
+  result and its right to be sent, and a time that was already waiting
+  goes out once, as before. A tab still open on an older build knows
+  nothing of the copy and follows the old rule until it is reloaded.
 - **The share line** is the one above, without the emoji row for now, with
   the place in place of the percentile below twenty times.
 - **The daily's preview names no technique** (2 November 2026), in line

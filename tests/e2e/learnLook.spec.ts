@@ -33,7 +33,7 @@ const LEARN: Record<Lang, string> = { en: 'Learn', nb: 'Lær', es: 'Aprender', d
 const SEARCH: Record<Lang, string> = { en: 'Search 82 techniques', nb: 'Søk blant 82 teknikker', es: 'Buscar entre 82 técnicas', de: '82 Techniken durchsuchen', fr: 'Rechercher parmi 82 techniques' };
 const PAGES = ['techniques', 'intuition', 'method', 'glossary', 'rating'] as const;
 
-/** a player with a record: a tag on some rows (`big`: one with counts of four and three figures), the way down to the record, a table of three levels */
+/** a player with a record: a tag on some rows (`big`: one with counts of four and three figures), the way to the record at the top */
 const withRecord = (page: Page, big = false) =>
   page.addInitScript((big) => {
     if (localStorage.getItem('sudokui-stats-v1')) return;
@@ -238,10 +238,8 @@ for (const width of [412, 1280]) {
       expect(await look(dialog, HAND)).toEqual(theirs.hand);
       const section = dialog.locator('.practice-section').first();
       expect(await look(section.locator('h4'), HEADING)).toEqual(theirs.heading);
-      expect(await look(dialog.locator('.practice-record-head'), HEADING)).toEqual(theirs.heading);
       expect(await look(section.locator('.practice-rows'), BOX)).toEqual(theirs.box);
       expect(await look(dialog.locator('.practice-unlisted'), BOX)).toEqual(theirs.box);
-      expect(await look(dialog.locator('.practice-record'), BOX)).toEqual(theirs.box);
       expect(await look(dialog.locator('.hub-tabs'), BOX)).toEqual(theirs.box);
       const row = section.locator('.practice-row').nth(1);
       expect(await look(row, ['padding-top', 'padding-bottom', 'padding-left', 'padding-right'])).toEqual(theirs.row);
@@ -264,30 +262,28 @@ for (const width of [412, 1280]) {
         const jump = m.querySelector('.practice-jump');
         const fold = r(m.querySelector('.practice-unlisted')!);
         const foot = r([...m.querySelectorAll('.practice-section ~ .new-foot')][0]);
-        const record = r(m.querySelector('.practice-record-head')!);
-        const table = r(m.querySelector('.practice-record')!);
         const last = r(sections[sections.length - 1].querySelector('.practice-rows')!);
         const pad = parseFloat(getComputedStyle(m).paddingLeft);
         const left = r(m).left + m.clientLeft + pad;
         return {
           underHub: round(h0.top - (jump ? r(jump).bottom : hub.bottom)),
           heading: round(h0.height),
-          underHeading: [round(b0.top - h0.bottom), round(b1.top - h1.bottom), round(table.top - record.bottom)],
-          parts: [round(h1.top - b0.bottom), round(fold.top - foot.bottom), round(record.top - fold.bottom)],
+          underHeading: [round(b0.top - h0.bottom), round(b1.top - h1.bottom)],
+          parts: [round(h1.top - b0.bottom), round(fold.top - foot.bottom)],
           note: round(foot.top - last.bottom),
           rows: [...new Set(rows.map((q) => round(q.height)))],
-          lefts: [...new Set([hub.left, h0.left, b0.left, fold.left, record.left, table.left, foot.left].map((x) => round(x - left)))],
-          rights: [...new Set([hub.right, b0.right, fold.right, table.right].map((x) => round(x - hub.right)))],
+          lefts: [...new Set([hub.left, h0.left, b0.left, fold.left, foot.left].map((x) => round(x - left)))],
+          rights: [...new Set([hub.right, b0.right, fold.right].map((x) => round(x - hub.right)))],
           dot: `${getComputedStyle(dot).width} ${getComputedStyle(dot).borderRadius}`,
           dotInk: getComputedStyle(dot).backgroundColor
         };
       });
       expect(spaces).toEqual({
-        // (with a record: the way down to it stands under the switch, 8 px over the first heading's row)
+        // (with a record: the way to it stands under the switch, 8 px over the first heading's row)
         underHub: 8,
         heading: 32,
-        underHeading: [8, 8, 8],
-        parts: [24, 24, 24],
+        underHeading: [8, 8],
+        parts: [24, 24],
         note: 8,
         rows: [58],
         lefts: [0],
@@ -295,6 +291,13 @@ for (const width of [412, 1280]) {
         dot: '10px 50%',
         dotInk: 'rgb(60, 154, 70)'
       });
+
+      // the record's table, in You over it
+      await dialog.locator('.practice-jump button').click();
+      const you = page.locator('.you-dialog');
+      expect(await look(you, HAND)).toEqual(theirs.hand);
+      expect(await look(you.locator('.practice-record'), BOX)).toEqual(theirs.box);
+      await you.locator('.close-btn').click();
 
       // Theory: the cards
       await theory(page, dialog);
@@ -715,14 +718,19 @@ for (const theme of ['light', 'charcoal', 'dark', 'rose', 'forest', 'christmas',
       await game(page, 'en', theme);
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
       const dialog = await practice(page);
-      const words = async (selectors: string[]) => {
-        for (const { sel, samples } of await inks(dialog, selectors)) {
+      const words = async (selectors: string[], root = dialog) => {
+        for (const { sel, samples } of await inks(root, selectors)) {
           expect(samples.length, sel).toBeGreaterThan(0);
           for (const c of samples)
             expect(ratio(c.ink, c.behind), `${sel} "${c.words}": ${c.ink} on ${c.behind}`).toBeGreaterThanOrEqual(4.5);
         }
       };
-      await words(['.hub-tabs button', '.practice-jump', '.practice-level-name', '.practice-lead', '.practice-name .learn-link', '.practice-freq', '.practice-rare', '.practice-play', '.practice-mark', '.practice-go-face', '.new-note', '.practice-unlisted summary', '.practice-record td']);
+      await words(['.hub-tabs button', '.practice-jump', '.practice-level-name', '.practice-lead', '.practice-name .learn-link', '.practice-freq', '.practice-rare', '.practice-play', '.practice-mark', '.practice-go-face', '.new-note', '.practice-unlisted summary']);
+      // the record, in You over it
+      await dialog.locator('.practice-jump button').click();
+      const you = page.locator('.you-dialog');
+      await words(['.practice-record td', '.you-panel p', '.modal-head h3'], you);
+      await you.locator('.close-btn').click();
       await theory(page, dialog);
       await dialog.locator('.learn-tech .learn-name').first().click();
       await words(['.learn-tabs button', '.learn-chips button span', '.learn-group h4', '.learn-cat-note', '.learn-name', '.learn-kin', '.learn-what', '.learn-score', '.learn-label', '.learn-body p', '.learn-act']);

@@ -113,6 +113,13 @@ not from a chat. Where two disagree, the newer one wins, and should be fixed.
   it fits a phone (the owner's decision of December 2026).
 - [Settings](settings.md) covers the seven sections, presets, accessibility,
   privacy choices and erasing local play history.
+- [you.md](you.md): You, the one home of the player's own progress (25
+  December 2026): what it is for, the ways in, the pages, the shortcut in
+  the top bar, what "Show my progress" hides and what is kept all the
+  same, and the decisions with their reasons. The file that takes the
+  history to another device, with its exact format, the rules for joining
+  two and the known limits, is in
+  [sudokui-rating-app.md](sudokui-rating-app.md), section 5.
 - [import.md](import.md): the Import dialog, drawn by the New game menu's
   hand: the doors it shares with the menu, Paste and the clipboard, the
   chips for what its box reads, the board it draws before Load, where the
@@ -159,8 +166,8 @@ not from a chat. Where two disagree, the newer one wins, and should be fixed.
   [the exact recipe](sudokui-rating-definition.md),
   [the evidence](sudokui-rating-evidence.md),
   [the app side](sudokui-rating-app.md) (what is built,
-  the player's own rating, and what is not built yet), [how it will be
-  tested](sudokui-rating-next.md), and
+  the player's own rating, the file with the player's history, and what is
+  not built yet), [how it will be tested](sudokui-rating-next.md), and
   [the review with Astra](sudokui-rating-review.md), with the owner’s
   decisions.
 - [advent-calendar.md](advent-calendar.md): the advent calendar of
@@ -177,9 +184,10 @@ not from a chat. Where two disagree, the newer one wins, and should be fixed.
   how to make next year's doors or redraw a door's picture.
 - [technique-stats.md](technique-stats.md): what the player has done,
   technique by technique, from their own play, and where it shows: the
-  win screen, Why not?, and Learn's practice list (the owner's decision
+  win screen, Why not?, Learn's practice list (the owner's decision
   of 1 December 2026: one list of every technique that can be practised,
-  no course, the record at the bottom).
+  no course) and You, where the record moved on 25 December 2026 from the
+  bottom of that list.
 - [learn.md](learn.md): Learn as it is drawn, Practice and Theory, by
   the New game menu's hand: the top's two rows, a level's box of rows, the
   techniques' cards, the reading pages' rhythm, and what was cut or moved.

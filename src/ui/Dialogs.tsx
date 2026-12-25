@@ -81,7 +81,8 @@ import { AimSection } from './AimForRating';
 import { useSettings } from '../state/settings';
 import { useShownRating, useShowsOwnRating } from '../state/playerRating';
 import { useOwnRating } from '../state/ownRating';
-import { freshCredit, unmetLast, useKeepsRating, useRatingHistory } from '../state/ratingHistory';
+import { useProgress, useStopped } from '../state/history';
+import { freshCredit, unmetLast, useRatingHistory, useShowsYourRating } from '../state/ratingHistory';
 import { ownRatingText } from './ownRatingText';
 import { TitleIcon, titleNames } from './titles';
 import { OwnRatingCard, OtherRatings } from './OwnRating';
@@ -2548,8 +2549,9 @@ export function VictoryDialog({
   const game = useStats((s) => s.game);
   // moves of the solve still being credited in the worker (stats.ts)
   const creditsDue = useStats((s) => s.pending > 0);
-  const bands = useStats((s) => s.bands);
-  const dailyDays = useStats((s) => s.dailyDays);
+  // the player's record, of every device it was brought in from, where they want to see it (You, Show my progress)
+  const { bands, dailyDays } = useProgress();
+  const shows = useSettings((s) => s.showProgress);
   // the rating as the player saw it: their own without uniqueness when they do not use it
   const shown = useShownRating();
   const own = useOwnRating(useShowsOwnRating() ? info?.puzzle : undefined);
@@ -2560,7 +2562,7 @@ export function VictoryDialog({
   const ownText = own && ownRatingText(own, t);
   // what this solve came to for the player's own rating, where they keep one
   const history = useRatingHistory();
-  const keeps = useKeepsRating();
+  const keeps = useShowsYourRating();
   const came = keeps && info ? freshCredit(history, info.puzzle) : null;
   const cameLine =
     came === 'none'
@@ -2617,7 +2619,9 @@ export function VictoryDialog({
   // 2026): after any other game but a practice one, while today's has not
   // been solved on this device
   const todayNo = dailyNumber(today);
-  const todaySolved = useDailyStats((s) => (todayNo ? !!s.played[todayNo] : true));
+  const todaySolved = useDailyStats((s) => (todayNo ? !!s.played[todayNo] : true)) || dailyDays.includes(today);
+  // solved elsewhere before, says a copy brought in: no time goes in from here
+  const stopped = useStopped(dailyNo);
   const [sent, setSent] = useState<SubmitOutcome | 'sending' | null>(null);
   const [statsFailed, setStatsFailed] = useState(false);
   useEffect(() => {
@@ -2664,12 +2668,12 @@ export function VictoryDialog({
   // once every move of the solve is credited: the line is then the
   // solve's whole tally, the same on every win screen of that solve
   const summary = creditsDue ? '' : gameSummary(game);
-  const band = info.practiceTech ? null : bands[shown.level];
+  const band = info.practiceTech || !shows ? null : bands[shown.level];
   // the timed record alone (stats.ts): a best kept before it, which may be
   // a walkthrough's, is never beaten or matched here
   const timedBand = timedOf(band ?? undefined);
   const newBest = timedSolve && timedBand.solves > 1 && timedBand.bestMs === elapsedMs();
-  const streak = info.dailyKey ? dailyStreak(dailyDays) : 0;
+  const streak = info.dailyKey && shows ? dailyStreak(dailyDays) : 0;
   const practiceName = info.practiceTech ? t.tech(info.practiceTech) : '';
   // found, hinted or passed by. While a move of the solve is still being
   // credited the line waits, as the summary does: the credit may be the
@@ -2722,7 +2726,7 @@ export function VictoryDialog({
   // solve undone and solved again is still the day's own; a save from
   // before the game said so tells it by its time
   const before = kept && !(dailyKept ?? (kept.seconds === secs && kept.assisted === assisted)) ? kept : null;
-  const keptResult = before && counted && !closed && !helped && submittedSecs === undefined ? keptResultOf(counted.no, before, info.solution) : null;
+  const keptResult = before && counted && !closed && !helped && !stopped && submittedSecs === undefined ? keptResultOf(counted.no, before, info.solution) : null;
 
   // the player's time for the daily, sent when asked (src/state/dailyStats.ts):
   // the same result the switch sends by itself (gameStore.ts, dailyResultOf),
@@ -2966,12 +2970,20 @@ export function VictoryDialog({
               <p className="solve-assisted">
                 {door
                   ? t('A door keeps the help used on it, so this time stays out of everyone’s times. Your calendar still marks it as solved')
-                  : t('A daily keeps the help used on it, so this time stays out of everyone’s times. Your solve still counts for the day and your streak')}
+                  : shows
+                  ? t('A daily keeps the help used on it, so this time stays out of everyone’s times. Your solve still counts for the day and your streak')
+                  : t('A daily keeps the help used on it, so this time stays out of everyone’s times. Your solve still counts for the day')}
               </p>
             ) : when === 'closed' ? (
               <p className="solve-assisted">{door ? t('This door is closed for new times') : t('This daily is closed for new times')}</p>
             ) : when === 'soon' && counted ? (
               <p className="solve-assisted">{t('{opens}. Its time can be sent then.', { opens: lockedLine(counted.date, today, door?.door) })}</p>
+            ) : stopped ? (
+              <p className="solve-assisted">
+                {door
+                  ? t('This door was already solved in the copy you brought in, so this time stays out of everyone’s times.')
+                  : t('This daily was already solved in the copy you brought in, so this time stays out of everyone’s times.')}
+              </p>
             ) : sendTimeButton}
           </div>
         )}
@@ -2992,7 +3004,7 @@ export function VictoryDialog({
           {onDaily && !info.practiceTech && info.dailyKey !== today && !todaySolved && (
             <button onClick={onDaily}>{t('Today’s daily')}</button>
           )}
-          {onRecord && <button onClick={onRecord}>{t('Your record')}</button>}
+          {onRecord && shows && <button onClick={onRecord}>{t('Your record')}</button>}
           {celebrate && <button onClick={() => setReplay(n => n + 1)}>{t('Replay fireworks')}</button>}
           {onWhy && <button onClick={onWhy}>{WHY[t.lang].name}</button>}
         </div>
@@ -3058,8 +3070,13 @@ function useDialog(onClose: () => void, onEscape?: () => boolean) {
     return () => {
       // (a dialog that opened with nothing focused, the win screen after a
       // reload among them, found the page itself: the board is the place)
-      const back = opener && opener !== document.body && opener.isConnected ? opener : document.querySelector<SVGElement>('svg.board');
-      back?.focus?.({ preventScroll: true });
+      // An opener that has gone meanwhile, or is out of sight since the
+      // window or the phone was turned, leaves the dialog it stood in
+      const behind = Array.from(document.querySelectorAll<HTMLElement>('.modal[role="dialog"]')).pop();
+      for (const back of [opener === document.body ? null : opener, behind, document.querySelector<SVGElement>('svg.board')]) {
+        back?.focus?.({ preventScroll: true });
+        if (back && document.activeElement === back) break;
+      }
     };
   }, []);
   const onTab = (e: React.KeyboardEvent) => {

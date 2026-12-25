@@ -50,12 +50,13 @@ For both mobile guides, open **Settings → Install app** in your browser.
 or open **New → sudokUI puzzles** for 250 different boards, 50 per level from
 Easy to Extreme. Pick a number, continue with **Next unsolved** or draw one at
 random. Your progress and best unaided time for each board stay in this browser.
+You can save a copy as a file and bring it in on another device.
 
 **Learn to see an X-Wing.** [Try the worked example](https://sudokui.app/learn/x-wing/#try-it),
 then [practise on a fresh board](https://sudokui.app/#practice=X_WING). Look for the
 pattern yourself or tap **Show me**. The guide covers **82 techniques** and
 **62** have dedicated practice puzzles. Your record of unaided and hinted moves
-stays on your device.
+stays on your device, and in the copy you save.
 
 **Bring a puzzle.** Paste an 81-character grid, a supported puzzle link or a
 position with pencil marks. You can also photograph a printed puzzle and check

@@ -3,7 +3,8 @@
 The place the menu row's Learn opens: two parts, each a dialog of its
 own, joined by a switch (`HubTabs` in `src/ui/HubTabs.tsx`). **Practice**
 (`src/ui/Practice.tsx`) is every technique that can be practised, by
-level, then the ones that cannot and why, then the player's record.
+level, then the ones that cannot and why. The player's record stood last
+in it until 25 December 2026, and is now a page of [You](you.md).
 **Theory** (`LearnDialog` in `src/ui/Learn.tsx`) is the guide: Techniques,
 Intuition, How to solve, Glossary and HoDoKu rating. What the list holds
 and what its figures mean is [technique-stats.md](technique-stats.md); the
@@ -70,7 +71,8 @@ Practice and Theory share one frame 88% of the window high
 (`.modal.learn-dialog`). It grows to 656 px wide in English and Norwegian
 and 736 px in French, Spanish and German. The switch stays in place when the
 player changes tabs or a translation arrives. The extra desktop width
-leaves room for the record and both engine labels beside a technique.
+leaves room for the player's figures and both engine labels beside a
+technique.
 
 ## Practice
 
@@ -79,7 +81,9 @@ for techniques that cannot be practised. A localized name or its English
 equivalent works, ignoring accents, spaces and punctuation. Escape clears a
 query first. A second Escape closes the dialog. Opening Theory from a
 result and going back to Practice restores the query and the position in
-the list. The unfiltered view keeps the player's record.
+the list. The unfiltered view has one line above the first level, once
+there is a record: "Your record", which opens it in You, with the daily
+streak before it from two days on.
 
 A level is a part as the menu's are: one of its headings (a row 32 px
 high: the level's dot in the level's colour as the menu's levels have
@@ -102,18 +106,22 @@ A row, by the menu's measures (10 px over and under, 12 at the sides,
   (`LEARNED_AT`). At 584 px and above the tag reads “3 unaided · 1 hinted”.
   On narrower screens it shows “3 · 1” with the full text available to
   screen readers. Very long counts can move below the name. No tag
-  appears until the player has a record for this technique.
+  appears until the player has a record for this technique, or while
+  "Show my progress" is off (in You).
 - the **act** at the right, over both lines: the menu's quiet pill
   (Surprise me's), 32 px high in a target of 44 px, the same in every
   row, since the list has no single main act. Its green dot still says
   that a puzzle is ready.
 
 The techniques that cannot be practised are one box that opens, its name
-a row of the list's height with a small arrow at its end. The record is
-a part of its own under the menu's heading: a table in the hand's box on
-a wide window, and on a phone a row of the box per level, its dot and
-name on a line and the four figures under it, two by two, each with its
-column's name. Its notes stand under it, as one foot.
+a row of the list's height with a small arrow at its end.
+
+The record was the last part here, where the owner had placed it on 1
+December 2026. On 25 December it moved to You, where all the player's
+progress is ([you.md](you.md)), with the look it had: a table on a wide
+window, and on a phone a block per level, its dot and name on a line and
+the four figures under it, two by two, each with its column's name. The
+list is still no course.
 
 On the first screen of a small phone (360 by 640) Practice showed four
 whole rows; it shows five.
@@ -140,6 +148,8 @@ whole rows; it shows five.
   score (the menu's tag, 40 px wide, so the level's tag ends at one edge
   too); under the name, from its left edge, the kin line, what the
   technique is, and the player's play with it, all in the line's size.
+  The play is left out while "Show my progress" is off (in You), and the
+  order "Learn next first", which is made of it, is then not in the list.
 - **A card**, open: under the row, from the name's left edge, the labels
   in the label's capitals ("Why it works", "How to spot it", "Worked
   example"), the words in the line's size, the worked example a picture
@@ -171,7 +181,7 @@ Intuition, How to solve, Glossary and HoDoKu rating keep one rhythm:
 | --- | --- |
 | Spaces | 4, 8, 12, 16 and 24 px: 24 between parts, 8 under a heading and between cards, 12 between paragraphs and inside a box, 16 from the top to the page |
 | Text | The label, 11 px (a heading, a label in a card, a tag, a level's badge); the line, 13 px (a row's and a card's line, a tab, a chip, an act, a note, a definition); the name, 15 px (a half of the switch, a technique, a glossary word, a section's heading, and the prose at the regular weight) |
-| Boxes | One radius, 12 px, and one edge, 1 px: the switch, a level's rows, the fold, the record, the field, the order, a card, an act, a group of the glossary, the tables, the term's popover. A pill (the act of a row, a chip, a tag) is round |
+| Boxes | One radius, 12 px, and one edge, 1 px: the switch, a level's rows, the fold, the record (now in You), the field, the order, a card, an act, a group of the glossary, the tables, the term's popover. A pill (the act of a row, a chip, a tag) is round |
 | Edges | Every part starts at one left edge and ends at one right edge; the rows that scroll sideways end at it too, fading |
 | Chosen | The chosen half of the switch: the chip's heavier edge in the text's ink, drawn inside. The chosen tab: the text's ink over 2 px of it. Neither changes its size |
 | Colour | For meaning only: a level's dot and badge, the quiet ✓, the green dot of a puzzle that is ready, the look's accent under a pointer, on the card or the entry a link asked for, and under a term |
@@ -194,7 +204,7 @@ tab is at most as wide as its row, and the tables' cells wrap.
 | "not yet", on each of the rows of a technique never met (61 for a new player) | A row without a tag |
 | "unaided" and "hinted" in a row's tag, on a phone | The note under the list; a screen reader hears the words in the tag itself; a wide window shows them |
 | The emoji of the two halves, 🎯 and 📖 | Nothing: the halves are named |
-| The rule over the record | The record is a part under a heading, 24 px from the fold |
+| The rule over the record | The record was a part under a heading, 24 px from the fold. Since 25 December 2026 it is a page of [You](you.md) |
 | The order's words in the closed select, on a phone | The heading of the list |
 
 Nothing of the learning content was cut: every technique's texts, the
@@ -214,7 +224,7 @@ guides, the glossary and the rating read as before.
   page in the three languages; the reading pages' rhythm and measure at
   1280 px; the inks in the five looks.
 - `tests/e2e/practiceList.spec.ts`: what the list holds, its ways in, the
-  record, and that every row is whole at 320, 390 and 1280 px.
+  way to the record, and that every row is whole at 320, 390 and 1280 px.
 - `tests/e2e/tabRows.spec.ts`: the keys of the two rows.
 - `tests/e2e/glossaryPeek.spec.ts`, `headings.spec.ts`,
   `longWords.spec.ts`, `help.spec.ts`, `smoke.spec.ts`: the popover, the

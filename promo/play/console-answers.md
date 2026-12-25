@@ -110,12 +110,16 @@ Everything below is **collected, not shared, not processed ephemerally** (it is 
 - **The user agent:** read to leave robots out of the counts and never written, except in a report where the player ticks it (Diagnostics, above).
 - **Photos and videos:** Scan reads a picture or a camera frame on the phone and never sends it.
 - **Name, contacts, files, messages, audio, calendar, health, purchases, web browsing, crash logs, precise location:** none. The app sends no crash reports.
-- **Games, marks, statistics, technique record, the player's own rating, streak, which dailies and advent doors help was used on, settings, the tab's name for itself:** kept on the phone only.
+- **Games, marks, statistics, technique record, the player's own rating and title, the list of finished puzzles with day and help, results brought in from a copy, streak, which dailies and advent doors were solved and which had help, settings, the tab's name for itself:** kept on the phone only, and in the copy the player saves (below).
 - **Each day's totals in the database** (`worker/gameDays.ts`): how many games were begun and solved that day, everyone's together. Totals of everyone are not any user's data.
 
 ### The Play marker
 
 The app from Google Play starts at `/?from=play` (`PLAY_START` in `src/content/googlePlay.ts`, the `startUrl` of `android/twa-manifest.json`), puts the same marker on a sudokui.app link it opens from another app (`android/app/src/main/java/app/sudokui/LauncherActivity.java`), and its lines say `play` where a browser's say installed or tab (the owner's decision of 8 December 2026). That is one more value in a field already declared under App interactions: nothing new to declare. The marker is the same on every phone, so it is no ID. The page keeps it in memory only and puts it back in the address for a reload it makes itself; nothing is stored for it on the phone beyond the word `play` on a line that "Help count plays, including offline ones" keeps while offline, which is that same declared line waiting to be sent. The server reads it only to leave the app's openings out of the landings and writes it down nowhere (the privacy page's section "The app from Google Play"). The same goes for the app's name, `android-app://app.sudokui`, when the browser sends it as the referrer: read for that only, and never written down.
+
+### The copy the player saves
+
+In You, under *Back up and restore*, the player can save their history as a file, or hand it on through the phone's own share menu, and bring such a file in on another device (`src/progress/copy.ts`, `src/state/history.ts`). The player saves the copy and decides where it goes. sudokUI never receives it: the file is made on the phone, no request is made for it, and nothing is counted. It holds solves, times, techniques, S puzzles, the dates of dailies and doors, and every finished puzzle with its day and the help on it. It has no name, no settings and no game in progress. A file brought in is read on the phone and not sent either, and the results in it send nothing. **Nothing new to declare,** as far as we can tell: nothing leaves the phone to us or to anyone we chose. **Uncertain:** check Google's own text on actions the user starts, in the Data safety section's help, before the release. If a file handed to the share menu should count as sharing, this answer has to change.
 
 ### The rating checks and the rating gauge's picture
 

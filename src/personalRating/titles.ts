@@ -18,7 +18,7 @@ export const titleOf = (number: number): number => TITLE_FROM.filter((from) => n
  */
 export function titleAfter(games: readonly Game[]): number | null {
   const numbers = numbersAfter(games);
-  return numbers.length ? titleOf(told(Math.max(...numbers))) : null;
+  return numbers.length ? titleOf(told(numbers.reduce((a, b) => Math.max(a, b)))) : null;
 }
 
 /** where a number stands on its way to the next title: the points to go, and how much of the way is done, 0 to 1. Null at the top. */

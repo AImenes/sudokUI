@@ -33,11 +33,16 @@ const storage = new Map<string, string>();
 };
 const { useGame } = await import('../src/state/gameStore');
 const { useSettings } = await import('../src/state/settings');
+const { useRatingHistory } = await import('../src/state/ratingHistory');
 const { InfoDialog } = await import('../src/ui/SettingsInfo');
 const { BUTTONS, MENU, MODES, textOf, pauseIcon } = await import('../src/ui/buttonHelp');
 const { makeTranslator } = await import('../src/content/i18n');
 const DEFAULTS = { ...useSettings.getState(), lang: 'en' as const, theme: 'dark' as const };
 const NO_GAME = { ...useGame.getState() };
+const NO_HISTORY = { ...useRatingHistory.getState() };
+/** puzzles this player has finished, each rated 1730 */
+const finished = (n: number) =>
+  Array.from({ length: n }, (_, i) => ({ id: `${i}`.repeat(8), puzzle: `${i + 1}`.padEnd(81, '0'), day: '2026-12-01', no: i + 1, alone: true, parts: { open: 53, digits: 1_000_000, simple: 0, simpleRounds: 0, hard: 0, hardRounds: 0 } }));
 /** a game on the board: a Hard puzzle rated 1348, played in Corner mode */
 const GAME = { info: { puzzle: '.'.repeat(81), score: 1348, level: 'Hard' } as never, mode: 'corner' as const };
 
@@ -80,6 +85,7 @@ function help(settings: Record<string, unknown> = {}, game: Record<string, unkno
   Object.assign(useSettings.getInitialState() as unknown as Record<string, unknown>, useSettings.getState());
   useGame.setState({ ...NO_GAME, ...game });
   Object.assign(useGame.getInitialState() as unknown as Record<string, unknown>, useGame.getState());
+  Object.assign(useRatingHistory.getInitialState(), useRatingHistory.getState());
   const html = renderToStaticMarkup(createElement(InfoDialog, { onClose: () => {}, onLearn: () => {}, onFeedback: () => {} }));
   const [head, ...groupParts] = html.split('<div class="legend-group"');
   const legendEnd = groupParts[groupParts.length - 1].indexOf('<div class="help-parts">');
@@ -91,7 +97,7 @@ function help(settings: Record<string, unknown> = {}, game: Record<string, unkno
       .split('<div class="legend-entry')
       .slice(1)
       .map((e): Entry => {
-        const m = /^([^"]*)" data-entry="[^"]+"><dt><span class="key-copy( bar-copy)?" aria-hidden="true">(.*?)<\/span>(<button class="legend-name" aria-expanded="false" aria-controls="([^"]+)">|<span class="legend-name">)(.*?)<\/(?:button|span)>(?:<span class="zone-note">(.*?)<\/span>)?(?:<svg class="help-chevron".*?<\/svg>)?<\/dt><dd id="([^"]+)"><p class="legend-line">(.*?)<\/p>(?:<div class="legend-more" hidden="">(.*?)<\/div>)?<\/dd><\/div>/.exec(e);
+        const m = /^([^"]*)" data-entry="[^"]+"><dt><span class="key-copy( bar-copy)?" aria-hidden="true">([^]*?)<\/span>(<button class="legend-name" aria-expanded="false" aria-controls="([^"]+)">|<span class="legend-name">)(.*?)<\/(?:button|span)>(?:<span class="zone-note">(.*?)<\/span>)?(?:<svg class="help-chevron".*?<\/svg>)?<\/dt><dd id="([^"]+)"><p class="legend-line">(.*?)<\/p>(?:<div class="legend-more" hidden="">(.*?)<\/div>)?<\/dd><\/div>/.exec(e);
         if (!m) throw new Error(`an entry not drawn as expected: ${e.slice(0, 200)}`);
         const opens = m[4].startsWith('<button');
         // the button says which box it opens: the entry's own
@@ -137,6 +143,7 @@ afterEach(() => {
   vi.useRealTimers();
   useSettings.setState(DEFAULTS);
   useGame.setState(NO_GAME);
+  useRatingHistory.setState(NO_HISTORY);
 });
 
 describe('the help opens on the controls', () => {
@@ -307,6 +314,37 @@ describe('the help opens on the controls', () => {
     // the help text is stable through December
     const season = help({ theme: 'forest' }, GAME, [2026, 12, 2]).groups[0].entries[2];
     expect([season.copy, season.line]).toEqual(['<span class="icon-btn">🎨</span>', 'Cycle through appearance presets, including your saved custom settings.']);
+  });
+});
+
+describe('the way to You in the top bar', () => {
+  const names = (settings: Record<string, unknown> = {}) => help({ ratingShown: 'sudokui', ...settings }).groups[0].entries.map((e) => e.name);
+  const WITHOUT = ['Level and rating', 'Timer and pause', 'Presets', 'How to play', 'Settings'];
+
+  it('is explained where the bar has it, beside the timer, and drawn with the icon of the player’s own title and their number', () => {
+    useRatingHistory.setState({ lines: finished(5) });
+    const { groups, text } = help({ ratingShown: 'sudokui' });
+    expect(groups[0].entries.map((e) => e.name)).toEqual(['Level and rating', 'You', 'Timer and pause', 'Presets', 'How to play', 'Settings']);
+    const you = groups[0].entries[1];
+    expect([you.line, ...you.more]).toEqual([
+      'Your title and your rating. Opens your records, your progress and backups.',
+      'It steps aside when the bar is short of room. Settings has the same page, under You.'
+    ]);
+    expect(you.line.length).toBeLessThanOrEqual(80);
+    expect(you.copy.replace(/<svg[^]*?<\/svg>\s*/, '[icon]')).toBe('<span class="you-chip"><span class="title-icon" aria-hidden="true">[icon]</span><strong>1750</strong></span>');
+    // a picture as the others are: nothing in it can be pressed
+    expect(you.copy).not.toMatch(/<(button|a|input|select)\b|tabindex|role=|onclick/i);
+    expect([you.bar, you.opens, you.note]).toEqual([true, true, null]);
+    // the context after the bars is for translators, and never shown
+    expect(text).not.toContain('||');
+  });
+
+  it('is not spoken of while the bar has none: no number yet, HoDoKu’s rating chosen, or something of it switched off', () => {
+    useRatingHistory.setState({ lines: finished(4) });
+    expect(names()).toEqual(WITHOUT);
+    useRatingHistory.setState({ lines: finished(5) });
+    expect(names()).toContain('You');
+    for (const off of [{ ratingShown: 'hodoku' }, { personalRating: false }, { showProgress: false }, { titleInBar: false }]) expect(names(off), JSON.stringify(off)).toEqual(WITHOUT);
   });
 });
 

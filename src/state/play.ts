@@ -22,7 +22,7 @@ export const PLAY_NAME = 'sudokui-play';
 /** where the holder keeps its page name, in this browser's storage */
 export const HOLDER_KEY = 'sudokui-play';
 /** the saves only the page that plays writes */
-export const SAVES = ['sudokui-game-v1', 'sudokui-stats-v1', 'sudokui-daily-v1', 'sudokui-rating-v1'] as const;
+export const SAVES = ['sudokui-game-v1', 'sudokui-stats-v1', 'sudokui-daily-v1', 'sudokui-rating-v1', 'sudokui-history-v1'] as const;
 /** how long the holder is given to answer before the play is taken from it */
 export const WAIT_MS = 1500;
 /** how long a page in view waits, once the holder said it closes, before it takes the play: a page reloading takes it back itself within it (twice as long when the view would reload into the saves, Play.heard) */

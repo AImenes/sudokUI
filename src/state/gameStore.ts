@@ -39,6 +39,7 @@ import { useTelemetry, type PlayKind } from './telemetry';
 import { isTimed } from './timing';
 import { boardWord, noteHelp, noteSolved } from './ratingHistory';
 import { useDailyStats, keepsHelp, helpedOnDevice } from './dailyStats';
+import { countHere, isStopped } from './history';
 import type { DailyResult, PlayedDaily } from './dailyStats';
 import { dailyClosed, dailyLocked, localDateKey } from '../content/dailies';
 import { adventNo } from '../content/advent';
@@ -1467,17 +1468,31 @@ function recordWin(s: GameStore) {
   const counted = countedOf(s.info);
   const assisted = s.assisted || (!!counted && helpedOnDevice(counted.no));
   const ms = s.elapsedMs();
+  // (a page left open overnight counts this solve under a name of today: history.ts)
+  countHere();
   useGame.setState({ assisted, solved: true, solvedMs: ms, solvedAssisted: assisted, solvedAuto: s.autoCandidates, solvedUntimed: s.untimed });
-  // timed under the puzzle's level, the one every player sees (shownRating);
-  // a completion always, a timed one only when its time counts (timing.ts)
-  if (!s.info.practiceTech) {
-    const { level, dailyKey, adventDoor, puzzle } = s.info;
-    useStats.getState().recordSolve(level, ms, !assisted, dailyKey, isTimed(s.info, s.untimed), adventDoor ? undefined : puzzle);
+  const { info } = s;
+  const records = [
+    // timed under the puzzle's level, the one every player sees (shownRating);
+    // a completion always, a timed one only when its time counts (timing.ts)
+    () => {
+      const { level, dailyKey, adventDoor, puzzle } = info;
+      if (!info.practiceTech) useStats.getState().recordSolve(level, ms, !assisted, dailyKey, isTimed(info, s.untimed), adventDoor ? undefined : puzzle);
+    },
+    () => useTelemetry.getState().track('completed', info.level, Math.floor(ms / 1000), kindOf(info), info.adventDoor, assisted),
+    () => recordDaily(useGame.getState()),
+    // and for the player's own rating (ratingHistory.ts), and the whole of their history (history.ts)
+    () => noteSolved({ info, assisted, autoCandidates: s.autoCandidates, ms }),
+    countHere
+  ];
+  // one that the browser has no room for stands on this page until it closes, and takes none of the others with it
+  for (const record of records) {
+    try {
+      record();
+    } catch {
+      /* (the store has it: only its save did not fit) */
+    }
   }
-  useTelemetry.getState().track('completed', s.info.level, Math.floor(ms / 1000), kindOf(s.info), s.info.adventDoor, assisted);
-  recordDaily(useGame.getState());
-  // and for the player's own rating, where they keep one (ratingHistory.ts)
-  noteSolved({ info: s.info, assisted, autoCandidates: s.autoCandidates, ms });
 }
 
 /**
@@ -1577,6 +1592,10 @@ export function keptResultOf(no: number, kept: PlayedDaily, solution: string): D
  * with help stands too, and nothing is ever sent for its day: a daily
  * keeps its help (keepHelp, below the store), so a replay of it has help
  * from its first move.
+ *
+ * One that came solved with a copy the player brought in (history.ts,
+ * stops) is a second solve of theirs, though the first here: no time of it
+ * goes in, and its share line is the puzzle's, without a result.
  */
 function recordDaily(s: GameStore) {
   const result = dailyResultOf(s);
@@ -1586,17 +1605,18 @@ function recordDaily(s: GameStore) {
   const kept = daily.played[result.no];
   // the day's first solve on this device, whatever came after it
   const stands = !kept;
+  const stopped = isStopped(result.no);
   // the win screen says which solve stands by this (VictoryDialog)
   useGame.setState({ dailyKept: stands });
   // and, of a solve with help, that a daily keeps it: nothing needs to
   // say so again when the day is next opened (withHelp)
   if (s.assisted) daily.noteHelp(result.no, true);
-  if (stands) daily.recordPlayed(result.no, { date: counted.date, level: s.info.level, score: s.info.score, seconds: result.seconds, assisted: s.assisted, ...(s.untimed ? { untimed: true } : {}) });
+  if (stands) daily.recordPlayed(result.no, { date: counted.date, level: s.info.level, score: s.info.score, seconds: result.seconds, assisted: s.assisted, ...(s.untimed || stopped ? { untimed: true } : {}) });
   // the switch is the player's word for daily times: a door's goes only
   // when the player taps Send on its win screen
   if (counted.door) return;
   // (nor a day still to come: its time waits for its day, countedWhen)
-  if (!useSettings.getState().autoSendDaily || !result.unassisted || countedClosed(counted)) return;
+  if (!useSettings.getState().autoSendDaily || !result.unassisted || stopped || countedClosed(counted)) return;
   if (daily.submitted[result.no] !== undefined || daily.pending[result.no] || daily.inFlight[result.no]) return;
   const send = stands ? result : keptResultOf(result.no, kept, s.info.solution);
   if (send) void daily.submit({ ...send, auto: true });
@@ -4066,16 +4086,33 @@ export const helpLine = () => {
     : t('You have used help on this daily, so its time stays out of everyone’s times');
 };
 
+/** that the daily or the door on the board came with a copy the player brought in (history.ts), for the same reason */
+const copyLine = () => {
+  const t = translator();
+  return countedOf(useGame.getState().info)?.door
+    ? t('This door was already solved in the copy you brought in, so its time stays out of everyone’s times')
+    : t('This daily was already solved in the copy you brought in, so its time stays out of everyone’s times');
+};
+
+/** the dailies and doors from a copy that the player has been told of (withHelp) */
+const toldOfCopy = new Set<number>();
+
 /**
  * The notice a game opens with; and, the first time a daily or a door that
  * was helped opens again unsolved, that it keeps its help, as a sentence
  * after it (helpLine). Once for each (dailyStats.ts, tellHelp): the
- * Restart dialog and the win screen say it too, and count.
+ * Restart dialog and the win screen say it too, and count. Of one solved
+ * elsewhere it says that, while its time would have counted, and once for
+ * each while the page is open.
  */
 export function withHelp(line: string): string {
   const s = useGame.getState();
   const counted = s.solved ? null : countedOf(s.info);
-  return counted && useDailyStats.getState().tellHelp(counted.no) ? `${line}. ${helpLine()}` : line;
+  if (!counted) return line;
+  if (useDailyStats.getState().tellHelp(counted.no)) return `${line}. ${helpLine()}`;
+  if (s.assisted || !isStopped(counted.no) || countedClosed(counted) || toldOfCopy.has(counted.no)) return line;
+  toldOfCopy.add(counted.no);
+  return `${line}. ${copyLine()}`;
 }
 
 /**

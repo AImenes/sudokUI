@@ -168,6 +168,11 @@ emoji and button symbols.
 | SE rating | SE-vanskelighetsgrad | dificultad SE |
 | the player's own rating (Your rating, Personal rating), never the word used for a puzzle's (25 December 2026) | rating, ratingen (Din rating, Personlig rating) | puntuación (Tu puntuación, Puntuación personal) |
 | the nine titles, names of a rank and not of the player, so in the one form chess uses for its titles | Novise, Lærling, Speider, Ridder, Taktiker, Strateg, Ekspert, Mester, Stormester | Principiante, Aprendiz, Explorador, Caballero, Táctico, Estratega, Experto, Maestro, Gran maestro |
+| You, the page with the player's own progress; its name stands in every sentence that names it, and it is never the word for the player (25 December 2026) | Min side (til du lukker Min side) | Mi espacio, in «» in a sentence (hasta que cierres «Mi espacio») |
+| progress (the player's own) | fremgang | progreso |
+| copy (the file with the player's progress), and its page Back up and restore | kopi; Sikkerhetskopi | copia; Copia de seguridad |
+| bring in (a copy) / take it out again | hente inn / ta ut igjen | importar / quitar |
+| S collection / S puzzles | S-samlingen / S-oppgaver | Colección S / sudokus con forma de S |
 | preview (of sudokUI's own rating) | forhåndsversjon | versión preliminar |
 | path cost (the developer figure, never called a rating) | stikostnad | coste de la ruta |
 | score (a technique's or a step's) | poeng | puntos, puntuación |
@@ -181,7 +186,7 @@ emoji and button symbols.
 | deadly pattern | dødelig mønster | patrón mortal |
 | fish, fin | fisk, finne | pez, aleta |
 | colouring | fargelegging | coloreado |
-| daily puzzle | dagens oppgave | el sudoku del día |
+| daily puzzle | dagens oppgave (several, or one of any day: dagsoppgaver, en dagsoppgave) | el sudoku del día (several: los sudokus del día) |
 | streak | dager på rad | racha |
 | settings | innstillinger | ajustes |
 | tap / hold / drag / click / press | trykk på / hold inne / dra / klikk / trykk | toca / mantén pulsado / arrastra / haz clic / pulsa |
@@ -322,6 +327,12 @@ reads as a complaint, not a level).
 | SE rating | SE-Bewertung | difficulté SE |
 | the player's own rating (Your rating, Personal rating), never the word used for a puzzle's (25 December 2026) | Wertung (Deine Wertung, Persönliche Wertung) | cote (Votre cote, Cote personnelle) |
 | the nine titles, names of a rank and not of the player, so in the one form chess uses for its titles | Neuling, Lehrling, Späher, Ritter, Taktiker, Stratege, Experte, Meister, Großmeister | Novice, Apprenti, Éclaireur, Chevalier, Tacticien, Stratège, Expert, Maître, Grand maître |
+| You (the page with the player's own progress; a page is named as it speaks to the player, and stands in quotation marks inside a sentence) | Du (unter „Du“) | Vous (dans « Vous ») |
+| progress (all that You shows, also where a line about a copy says history) | Fortschritt | progression |
+| records (solves, times and counts together; a best time is still a record) | Statistik (a best time: Bestzeit, Rekord) | statistiques (a best time: meilleur temps, record) |
+| copy (the file with the progress); back up and restore | Kopie; sichern und wiederherstellen (as a noun: Sicherung) | copie; sauvegarder et restaurer (as a noun: sauvegarde) |
+| bring in / take out again (a copy) | einlesen / rückgängig machen (never importieren: that is a puzzle) | importer / annuler l’importation |
+| S collection, S puzzles | S-Sammlung, S-Rätsel | Collection S, grilles en S |
 | preview (of sudokUI's own rating) | Vorabversion | version préliminaire |
 | path cost (the developer figure, never called a rating) | Wegkosten | coût du chemin |
 | score (a technique's or a step's) | Punkte | points |

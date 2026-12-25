@@ -1,109 +1,122 @@
-// The player's own rating (docs/sudokui-rating-app.md, section 3): in the
-// rating's own page of the guide, under the card of the puzzle on the
-// board, and at the top of the player's record. It is told here and
-// nowhere else: not in the top bar, not beside other players, and never
-// with an arrow up or down. With it stands the title it has reached.
-import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
+// The player's own rating (docs/sudokui-rating-app.md, section 3), as You
+// tells it (You.tsx): the number and the title it has reached, both lists of
+// best five, how it works, and starting over. In the rating's own page of
+// the guide, under the card of the puzzle on the board, stand one line of it
+// and what help would take off that puzzle. Which way the last puzzle moved
+// the number is told on its page in You alone, and it is never beside other
+// players.
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { useT, type Translator } from '../content/i18n';
-import { localDateKey } from '../content/dailies';
 import { points } from '../content/points';
-import { softHyphens } from '../content/softHyphens';
-import { COPY_BYTES, type Copy, type CopyFault } from '../personalRating/copy';
+import { nameIfBroken, softHyphens } from '../content/softHyphens';
 import { prices, type Help } from '../personalRating/credit';
 import type { Best } from '../personalRating/number';
 import { wayToNext } from '../personalRating/titles';
 import type { Parts } from '../sudokuiRating';
-import { bringIn, countsForRating, eraseRating, helpOf, openCopy, ratingCopy, ratingFrom, useKeepsRating, useRatingHistory } from '../state/ratingHistory';
+import { countsForRating, helpOf, startOver, useRatingHistory, useYourRating, type YourRating } from '../state/ratingHistory';
 import { useGame, useRatingHidden } from '../state/gameStore';
 import { useOwnRating } from '../state/ownRating';
-import { titleNames, TitleIcon, Titles } from './titles';
-import { sendFile } from './send';
+import { openYou } from '../state/you';
+import { titleNames, TitleIcon } from './titles';
 
-/** `here`: the puzzle on the board, where its rating is told and it can still count: what help would take from it */
-export function YourRating({ here }: { here?: { parts: Parts; had: Help } | null }) {
+/** "about 1750", or where the number stands while there is none */
+export const ratingWord = (t: Translator, { number, waiting, finished }: YourRating): string =>
+  number !== null ? t('about {n}', { n: points(number) }) : waiting ? t('Working it out…') : t('{n} of 5', { n: finished });
+
+/**
+ * The title, the number, and the way to the next title. `full`: on the page
+ * of its own, where a title that is kept and a number that moves are told
+ * apart by name.
+ */
+export function RatingHead({ you, full = false }: { you: YourRating; full?: boolean }) {
   const t = useT();
-  const id = React.useId();
-  const on = useKeepsRating();
-  const lines = useRatingHistory((s) => s.lines);
-  const you = useMemo(() => ratingFrom(lines), [lines]);
-  if (!on) return null;
-  const { number, title, finished, missing, waiting, alone, helped } = you;
+  const { number, title } = you;
   const next = number !== null && title !== null ? wayToNext(number, title) : null;
+  const named = (name: string, what: React.ReactElement) =>
+    full && title !== null ? (
+      <span className="rating-named">
+        <small>{softHyphens(name)}</small> {what}
+      </span>
+    ) : (
+      what
+    );
   return (
-    <section className="your-rating" aria-labelledby={id}>
-      <h4 className="learn-label" id={id}>{t('Your rating')}</h4>
-      <div className="your-rating-body">
-        <p className="own-rating-line" aria-live="polite">
-          {title !== null && (
+    <>
+      <span className="own-rating-line" aria-live="polite">
+        {title === null ? (
+          <span className="your-title">{t('Your rating')}</span>
+        ) : (
+          named(
+            t('Highest title'),
             <span className="your-title">
               <TitleIcon title={title} />
               {softHyphens(titleNames(t)[title])}
             </span>
-          )}
-          <span className="own-rating-value">
-            {number !== null
-              ? t('about {n}', { n: points(number) })
-              : waiting
-              ? t('Working it out…')
-              : t(missing === 1 ? '{n} puzzle to go' : '{n} puzzles to go', { n: missing })}
+          )
+        )}
+        {named(t('Rating now'), <span className="own-rating-value">{ratingWord(t, you)}</span>)}
+      </span>
+      {next && title !== null && (
+        <>
+          <span className="own-rating-track" aria-hidden="true">
+            <span className="own-rating-bar" style={{ width: `${next.done * 100}%` }} />
           </span>
-        </p>
-        {next && title !== null && (
-          <>
-            <span className="own-rating-track" aria-hidden="true">
-              <span className="own-rating-bar" style={{ width: `${next.done * 100}%` }} />
-            </span>
-            <p className="own-rating-note">{t('{n} points to {title}', { n: points(next.points), title: titleNames(t)[title + 1] })}</p>
-          </>
-        )}
-        <p className="own-rating-note">
-          {number !== null
-            ? t('Roughly how hard a puzzle you can manage. It moves slowly, it hardly ever falls, and a puzzle you leave costs nothing.')
-            : waiting
-            ? t('Puzzles still to be worked out: {n}', { n: waiting })
-            : t('It appears once you have finished five puzzles, at any speed and with help if you like.')}
-        </p>
-        {number !== null && waiting > 0 && <p className="own-rating-note">{t('Puzzles still to be worked out: {n}', { n: waiting })}</p>}
-        <Titles reached={title} />
-        {finished > 0 && (
-          <details className="own-rating-about">
-            <summary>{softHyphens(t('Your best five'))}</summary>
-            <dl className="best-five">
-              <BestFive name={t('Without help')} best={alone} />
-              <BestFive name={t('With help')} best={helped} />
-            </dl>
-            <p>{t('With help, a puzzle counts as the part you did yourself.')}</p>
-          </details>
-        )}
-        <details className="own-rating-about">
-          <summary>{softHyphens(t('How your rating works'))}</summary>
-          <p>{t('Every puzzle you finish counts once, the first time. Without help, it counts as its sudokUI rating. Practice does not count, and neither does a puzzle whose solution you opened with Steps.')}</p>
-          <p>{t('Your first ten puzzles set the number. After that, a puzzle worth more pulls it up a tenth of the way, 50 points at most. An easier one changes nothing.')}</p>
-          <p>{t('It can go down a little, 20 points at most, and only when you were shown a step on a puzzle a little under your number. It is shown to the nearest 50.')}</p>
-          <Prices here={here} />
-          <p>{t('Help stays with a puzzle until you finish it, also when you restart it.')}</p>
-          <p>{t('Your rating is kept in this browser and never sent. There is no ranking, and you can switch it off in Settings.')}</p>
-          <History finished={lines.length} />
-        </details>
-      </div>
-    </section>
+          <span className="own-rating-note">{t('{n} points to {title}', { n: points(next.points), title: titleNames(t)[title + 1] })}</span>
+        </>
+      )}
+    </>
   );
 }
 
-/** under the card of the puzzle on the board, with what help would take from that puzzle */
-export function YourRatingHere() {
-  const info = useGame((s) => s.info);
-  const custom = useGame((s) => s.custom);
-  const won = useGame((s) => s.won);
-  // the prices tell which kinds of work a puzzle has: not while its difficulty is kept secret
-  const secret = useRatingHidden() && !won;
-  const on = useKeepsRating();
-  const asked = on && info && !custom && !secret && countsForRating(info) ? info : null;
-  const rating = useOwnRating(asked?.puzzle);
-  const assisted = useGame((s) => s.assisted);
-  const had = useRatingHistory((s) => asked && helpOf(s, { info: asked, assisted }));
-  const parts = rating?.state === 'answered' ? rating.report.parts : null;
-  return <YourRating here={parts && had && { parts, had }} />;
+/**
+ * Which way the last puzzle moved the number, in words beside a small arrow.
+ * The number is told to the nearest 50 and most moves are smaller, so
+ * without it a player who gets better sees nothing happen for weeks, and one
+ * who sees it fall does not learn why. How many points it was is not told.
+ */
+export function RatingMoved({ you: { moved } }: { you: YourRating }) {
+  const t = useT();
+  return (
+    moved && (
+      <p className="rating-moved">
+        <svg viewBox="0 0 12 12" aria-hidden="true">
+          <path d={moved === 'up' ? 'M6 10V2M2.5 5.5 6 2l3.5 3.5' : 'M6 2v8M2.5 6.5 6 10l3.5-3.5'} />
+        </svg>
+        <span>{moved === 'up' ? t('Your last puzzle moved your rating up.') : t('Your last puzzle moved your rating down a little, because you were shown a step.')}</span>
+      </p>
+    )
+  );
+}
+
+/** what the number is, or what it waits for. `before`: puzzles were finished before the app noted them, and stand in the records alone */
+export function RatingNote({ you: { number, waiting }, before }: { you: YourRating; before: boolean }) {
+  const t = useT();
+  return (
+    <>
+      <p>
+        {number !== null
+          ? t('Roughly how hard a puzzle you can manage. It moves slowly, it hardly ever falls, and a puzzle you leave costs nothing.')
+          : waiting
+          ? t('Puzzles still to be worked out: {n}', { n: waiting })
+          : t('It appears once you have finished five puzzles, at any speed and with help if you like.')}
+      </p>
+      {number !== null && waiting > 0 && <p>{t('Puzzles still to be worked out: {n}', { n: waiting })}</p>}
+      {number === null && !waiting && before && <p>{t('It starts with the puzzles you finish from now on. Your earlier solves are in your records.')}</p>}
+    </>
+  );
+}
+
+export function BestFives({ you: { alone, helped } }: { you: YourRating }) {
+  const t = useT();
+  return (
+    <>
+      <dl className="best-five">
+        <BestFive name={t('Without help')} best={alone} />
+        <BestFive name={t('With help')} best={helped} />
+      </dl>
+      <p>{t('The five puzzles that counted for most, and their average. With help, a puzzle counts as the part you did yourself.')}</p>
+    </>
+  );
 }
 
 function BestFive({ name, best: { credits, average } }: { name: string; best: Best }) {
@@ -119,11 +132,66 @@ function BestFive({ name, best: { credits, average } }: { name: string; best: Be
   );
 }
 
-/** what help takes: from the puzzle on the board where it is known, else in words. Always all of it at once, so that nothing hints at the next step */
-function Prices({ here }: { here?: { parts: Parts; had: Help } | null }) {
+export function HowItWorks() {
   const t = useT();
-  if (!here) return <p>{t('Help takes the work it saved you off that one puzzle: a digit very little, a hard step the most.')}</p>;
-  const { digit, simple, hard, marks, check } = prices(here.parts, here.had);
+  return (
+    <>
+      <p>{t('Every puzzle you finish counts once, the first time. Without help, it counts as its sudokUI rating. Practice does not count, and neither does a puzzle whose solution you opened with Steps.')}</p>
+      <p>{t('Your first ten puzzles set the number. After that, a puzzle worth more pulls it up a tenth of the way, 50 points at most. An easier one changes nothing.')}</p>
+      <p>{t('It can go down a little, 20 points at most, and only when you were shown a step on a puzzle a little under your number. It is shown to the nearest 50.')}</p>
+      <p>{t('Help takes the work it saved you off that one puzzle: a digit very little, a hard step the most.')} {t('Help stays with a puzzle until you finish it, also when you restart it.')}</p>
+      <p>{t('Your rating is worked out on this device and never sent. You can hide it in Settings, and there is no ranking.')}</p>
+    </>
+  );
+}
+
+/**
+ * Under the card of the puzzle on the board: one line with the player's own
+ * title and number, which opens the rest in You, and what help would take
+ * off this very puzzle, where it can still count.
+ */
+export function YourRatingHere() {
+  const t = useT();
+  const id = React.useId();
+  const you = useYourRating();
+  const info = useGame((s) => s.info);
+  const custom = useGame((s) => s.custom);
+  const won = useGame((s) => s.won);
+  // the prices tell which kinds of work a puzzle has: not while its difficulty is kept secret
+  const secret = useRatingHidden() && !won;
+  const asked = you && info && !custom && !secret && countsForRating(info) ? info : null;
+  const rating = useOwnRating(asked?.puzzle);
+  const assisted = useGame((s) => s.assisted);
+  const had = useRatingHistory((s) => asked && helpOf(s, { info: asked, assisted }));
+  if (!you) return null;
+  const parts = rating?.state === 'answered' ? rating.report.parts : null;
+  const line = you.title === null ? ratingWord(t, you) : `${titleNames(t)[you.title]} · ${ratingWord(t, you)}`;
+  return (
+    <section className="your-rating" aria-labelledby={id}>
+      <h4 className="learn-label" id={id}>{t('Your rating')}</h4>
+      <div className="your-rating-body">
+        <button type="button" className="your-rating-open" aria-label={nameIfBroken(line)} onClick={() => openYou('rating')}>
+          {you.title !== null && <TitleIcon title={you.title} />}
+          <span>{softHyphens(line)}</span>
+          <Next />
+        </button>
+        {parts && had && <Prices parts={parts} had={had} />}
+      </div>
+    </section>
+  );
+}
+
+/** the arrow of a row that opens something */
+export const Next = () => (
+  <svg className="row-next" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M9 5l7 7-7 7" />
+  </svg>
+);
+
+/** what help would take off the puzzle on the board: always all of it at once, so that nothing hints at the next step */
+function Prices({ parts, had }: { parts: Parts; had: Help }) {
+  const t = useT();
+  const { digit, simple, hard, marks, check } = prices(parts, had);
   const rows: [string, number | null][] = [
     [t('A digit'), digit],
     [t('A locked candidate or pair'), simple],
@@ -132,7 +200,8 @@ function Prices({ here }: { here?: { parts: Parts; had: Help } | null }) {
     [t('Check'), check]
   ];
   return (
-    <>
+    <details className="own-rating-about">
+      <summary>{softHyphens(t('What help takes from this puzzle'))}</summary>
       <p>{t('What the next help would take off this puzzle, in points. The name of a step takes about half, and of a digit nothing:')}</p>
       <dl className="help-prices">
         {rows.map(([name, price]) => price !== null && (
@@ -142,108 +211,43 @@ function Prices({ here }: { here?: { parts: Parts; had: Help } | null }) {
           </div>
         ))}
       </dl>
-    </>
+    </details>
   );
 }
 
-const faultLine = (t: Translator, fault: CopyFault | 'full'): string =>
-  fault === 'newer'
-    ? t('This copy is from a newer version of sudokUI. Update the app, then bring it in again.')
-    : fault === 'damaged'
-    ? t('This copy is damaged, so nothing was brought in.')
-    : fault === 'full'
-    ? t('The browser has no room for it, so nothing was brought in.')
-    : t('This file is not a copy of a rating history.');
-
-/** save a copy, bring one in, start over: quiet, at the very end */
-function History({ finished }: { finished: number }) {
+/** quiet, at the very end: the rating thrown away, with the question first */
+export function StartOver() {
   const t = useT();
-  const file = useRef<HTMLInputElement>(null);
-  const [found, setFound] = useState<{ copy: Copy; finished: number; added: number } | null>(null);
-  const [erase, setErase] = useState(false);
+  const [ask, setAsk] = useState(false);
   const [said, setSaid] = useState('');
-  // each question takes the focus to its Cancel, whose description it is,
-  // and gives it back to the button that asked; where that one has gone
-  // with the history, to the one that always stands
-  const bring = useRef<HTMLButtonElement>(null);
-  const over = useRef<HTMLButtonElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
   const cancel = useRef<HTMLButtonElement>(null);
-  const askId = React.useId();
-  const asking = !!found || erase;
+  const line = useRef<HTMLParagraphElement>(null);
+  const id = React.useId();
+  const some = useRatingHistory((s) => s.lines.length > 0 || s.title !== null);
+  // the question takes the focus to its Cancel, whose description it is, and gives it back
   useLayoutEffect(() => {
-    if (asking) cancel.current?.focus();
-  }, [asking, found]);
-  const close = (back: React.RefObject<HTMLButtonElement | null>) => {
-    back.current?.focus();
-    setFound(null);
-    setErase(false);
-  };
-  const open = async (chosen: File | undefined) => {
-    setFound(null);
-    setErase(false);
-    if (!chosen) return;
-    const copy = chosen.size > COPY_BYTES ? 'large' : openCopy(await chosen.text().catch(() => ''));
-    if (typeof copy === 'string') setSaid(faultLine(t, copy === 'large' ? 'other' : copy));
-    else {
-      setSaid('');
-      setFound(copy);
-    }
-  };
+    if (ask) cancel.current?.focus();
+  }, [ask]);
   return (
     <div className="rating-copy">
-      <div className="rating-copy-row">
-        {finished > 0 && (
-          <button type="button" className="learn-link" onClick={() => void sendFile(new File([ratingCopy()], `sudokui-rating-${localDateKey()}.json`, { type: 'application/json' }))}>
-            {t('Save a copy')}
-          </button>
-        )}
-        <button ref={bring} type="button" className="learn-link" onClick={() => file.current?.click()}>
-          {t('Bring in a copy')}
+      {some && (
+        <button ref={button} type="button" className="learn-link" aria-expanded={ask} onClick={() => { setAsk(!ask); setSaid(''); }}>
+          {t('Start over')}
         </button>
-        {finished > 0 && (
-          <button ref={over} type="button" className="learn-link" aria-expanded={erase} onClick={() => { setErase(!erase); setFound(null); setSaid(''); }}>
-            {t('Start over')}
-          </button>
-        )}
-        <input
-          ref={file}
-          type="file"
-          accept=".json,application/json"
-          hidden
-          aria-label={t('Bring in a copy')}
-          onChange={(e) => {
-            void open(e.target.files?.[0]);
-            // the same file may be chosen again
-            e.target.value = '';
-          }}
-        />
-      </div>
-      {found && (
-        <div className="rating-copy-ask">
-          <p id={askId}>{t('Finished puzzles in the copy: {n}. New here: {m}.', { n: found.finished, m: found.added })}</p>
-          <div className="rating-copy-row">
-            <button type="button" className="learn-link" onClick={() => {
-              setSaid(bringIn(found.copy) ? t('Brought in.') : faultLine(t, 'full'));
-              close(bring);
-            }}>
-              {t('Bring it in')}
-            </button>
-            <button ref={cancel} type="button" className="learn-link" aria-describedby={askId} onClick={() => close(bring)}>{t('Cancel')}</button>
-          </div>
-        </div>
       )}
-      {erase && (
+      {ask && (
         <div className="rating-copy-ask">
-          <p id={askId}>{t('This removes your rating and both lists from this browser. Your other records stay.')}</p>
+          <p id={id}>{t('This removes your rating, your title, both lists and the finished puzzles they are made from. Your other records stay. A copy you have saved can bring back what is in it.')}</p>
           <div className="rating-copy-row">
-            <button type="button" className="learn-link" onClick={() => { close(bring); eraseRating(); setSaid(t('Your rating starts over.')); }}>
+            <button type="button" className="learn-link" onClick={() => { startOver(); setAsk(false); setSaid(t('Your rating starts over.')); line.current?.focus(); }}>
               {t('Remove my rating')}
             </button>
-            <button ref={cancel} type="button" className="learn-link" aria-describedby={askId} onClick={() => close(over)}>{t('Cancel')}</button>
+            <button ref={cancel} type="button" className="learn-link" aria-describedby={id} onClick={() => { setAsk(false); button.current?.focus(); }}>{t('Cancel')}</button>
           </div>
         </div>
       )}
-      <p className="rating-copy-said" role="status">{said}</p>
+      <p className="rating-copy-said" role="status" tabIndex={-1} ref={line}>{said}</p>
     </div>
   );
 }

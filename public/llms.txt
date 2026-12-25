@@ -21,7 +21,7 @@ What it does not do:
 - No account, no sign-up, no ads, no paywall, no purchases.
 - No leaderboards, followers, feeds or streak rewards.
 - No lessons and no course: the guide only suggests what to learn next from your own games; you choose.
-- Games and notes are saved on your device. By default, online play reports starts and completions without a player ID. You can turn these counts off in Settings. The privacy page explains rating and share counts and solve times grouped into 15-second intervals.
+- Games and notes are saved on your device. Players can save their progress as a file and bring it in on another device. There is no account and no sync. By default, online play reports starts and completions without a player ID. You can turn these counts off in Settings. The privacy page explains rating and share counts and solve times grouped into 15-second intervals.
 
 ## Start here
 

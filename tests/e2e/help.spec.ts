@@ -26,6 +26,7 @@
  */
 import { test, expect, Page, Locator, devices } from '@playwright/test';
 import { gameOnBoard } from './ready';
+import { finished, RATING } from './progress';
 
 test.use({ serviceWorkers: 'block' });
 
@@ -386,6 +387,34 @@ test.describe('the help at a desk', () => {
       await expect(entryOf(dialog, name).locator(`.key-copy ${icon}`)).toBeVisible();
       expect(await entryOf(dialog, name).locator(`.key-copy ${icon}`).innerHTML()).toBe(await page.locator(`.edit-row ${icon}`).innerHTML());
     }
+  });
+
+  test('the shortcut to You is in the list while the bar has it, drawn as it stands there, and in one column never', async ({ page }) => {
+    await page.addInitScript(([key, lines]) => {
+      localStorage.setItem(key as string, JSON.stringify({ version: 1, state: { engine: '1.0', lines, notes: {}, title: null } }));
+    }, [RATING, finished([1500, 1600, 1550, 1200, 1400, 1650])]);
+    const dialog = await openHelp(page, 'en', { ratingShown: 'sudokui' });
+    const names = dialog.getByRole('group', { name: 'At the top of the screen', exact: true }).locator('.legend-name');
+    await expect(names).toHaveText(['Level and rating', 'You', 'Timer and pause', 'Presets', 'How to play', 'Settings']);
+    const [copy, real] = [entryOf(dialog, 'You').locator('.you-chip'), page.locator('.topbar .you-chip')];
+    // (the list's pictures have no room for the title's name: its drawing and the number)
+    await expect(copy).toHaveText('1550');
+    await expect(real).toHaveText('Knight1550');
+    const look = (el: Locator) =>
+      el.evaluate((e) => {
+        const [s, r] = [getComputedStyle(e), e.getBoundingClientRect()];
+        return [s.color, s.backgroundColor, s.borderTopLeftRadius, s.fontSize, s.fontWeight, Math.round(r.height), e.querySelector('svg')!.innerHTML];
+      });
+    expect(await look(copy)).toEqual(await look(real));
+    await expect(entryOf(dialog, 'You').locator('.legend-line')).toHaveText('Your title and your rating. Opens your records, your progress and backups.');
+    await entryOf(dialog, 'You').getByRole('button', { name: 'You', exact: true }).click();
+    await expect(entryOf(dialog, 'You').locator('.legend-more p')).toHaveText('It steps aside when the bar is short of room. Settings has the same page, under You.');
+    const seen = await shown(dialog);
+    expect(seen.loose).toEqual([]);
+    expect(seen.sideways).toEqual({ page: 0, dialog: 0 });
+    // as on a phone, which has no shortcut
+    await page.setViewportSize({ width: 412, height: 800 });
+    await expect(names).toHaveText(['Level and rating', 'Timer and pause', 'How to play', 'Settings']);
   });
 
   test('a copy cannot be pressed and is not read out: assistive technology gets the name, and Tab goes from row to row', async ({ page }) => {

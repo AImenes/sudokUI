@@ -29,7 +29,9 @@ export const SHY = '\u00AD';
  * "vanskelig-"), and the others of the rating's explanation and the
  * Intuition guide that a 160 px column cannot hold, entydig·hets·teknikk(er),
  * referanse·verktøy(et) and vurderings·skala(en), and Load's refusal of a
- * shortened link, eksport·menyen (at the rating page's 17 px)
+ * shortened link, eksport·menyen (at the rating page's 17 px); and the names
+ * of You's pages that do not fit between a row's drawing and its arrow,
+ * dags·opp·gaver, sikkerhets·kopi and, in Spanish, resul·tados por nivel
  */
 const LONG_WORDS: [RegExp, string][] = [
   [/([Vv]anske)(lig)(hets)(grad)/g, `$1${SHY}$2${SHY}$3${SHY}$4`],
@@ -38,16 +40,27 @@ const LONG_WORDS: [RegExp, string][] = [
   [/([Rr]eferanse)(verktøy)/g, `$1${SHY}$2`],
   [/([Vv]urderings)(skala)/g, `$1${SHY}$2`],
   [/([Ee]ksport)(meny)/g, `$1${SHY}$2`],
+  [/([Ss]ikkerhets)(kopi)/g, `$1${SHY}$2`],
+  [/([Dd]ags)(opp)(gave)/g, `$1${SHY}$2${SHY}$3`],
+  [/([Rr]esul)(tados por nivel)/g, `$1${SHY}$2`],
   // the titles of a player's rating (src/ui/titles.tsx), in every language
   ...`Grand·mas·ter Ap·pren·tice Tac·ti·cian Strat·e·gist Stor·mes·ter Groß·meis·ter
     Prin·ci·pian·te Apren·diz Explo·ra·dor Ca·ba·lle·ro Es·tra·te·ga
     Ap·pren·ti Éclai·reur Che·va·lier Tac·ti·cien Stra·te·ge Stra·tè·ge maes·tro`
     .split(/\s+/)
-    .map((word): [RegExp, string] => [new RegExp(`${word.replace(/·/g, '')}(?![a-zà-ÿ])`, 'g'), word.replace(/·/g, SHY)])
+    .map(brokenWord)
 ];
+/** everyday words that are wider than a switch's text on the narrowest screens: broken there alone, not in the pages' running text */
+const SWITCH_WORDS = 'Inn·stil·lin·ger inn·stil·lin·ge·ne Bild·schir·men Per·son·lig Pun·tua·ción per·sön·li·che Ein·stel·lun·gen per·son·nelle pa·ra·mètres'.split(' ').map(brokenWord);
+// (a function, as the list above is made with it)
+function brokenWord(word: string): [RegExp, string] {
+  return [new RegExp(`${word.replace(/·/g, '')}(?![a-zà-ÿ])`, 'g'), word.replace(/·/g, SHY)];
+}
 
 /** the text with soft hyphens in its long words, for the eyes only */
 export const softHyphens = (text: string): string => LONG_WORDS.reduce((t, [word, broken]) => t.replace(word, broken), text);
+/** the same for the line under a switch (src/ui/Toggle.tsx) */
+export const switchHyphens = (text: string): string => SWITCH_WORDS.reduce((t, [word, broken]) => t.replace(word, broken), softHyphens(text));
 
 /*
  * A heading on a zoomed phone.
@@ -95,11 +108,11 @@ const HEADING_WORDS = `
 
   auf·be·wahrt ein·deu·tig·keit funk·ti·o·niert ge·sperr·ter ge·sperr·tes grund·la·gen hin·ein·pas·sen
   kan·di·da·ten kom·pa·ti·ble lö·sungs·weg rei·hen·fol·ge ver·spre·chen ver·steck·ter ver·steck·tes
-  zif·fern·tas·ten
+  samm·lung wie·der·her·stel·len zif·fern·tas·ten
 
   ap·pli·ca·tion ar·ti·cu·lent au·to·ma·ti·que·ment com·men·cez con·fi·den·tia·li·té en·traî·ne·ment
   ins·tal·la·tion na·vi·ga·teur pa·ra·mètres qua·dru·plet ré·cla·ma·tion re·com·men·cer re·con·nais·sance si·gna·le·ments
-  sur·bril·lance ver·rouil·lée ver·rouil·lés you·tu·beurs
+  sau·ve·gar·der sta·tis·ti·ques sur·bril·lance ver·rouil·lée ver·rouil·lés you·tu·beurs
 `;
 
 /** each heading word in small letters, and after how many of its letters it may break */

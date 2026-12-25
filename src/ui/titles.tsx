@@ -34,12 +34,11 @@ export const titleNames = (t: Translator): string[] => [
 /** beside its name, which says it all: nothing for a screen reader */
 export const TitleIcon = ({ title }: { title: number }) => <span className="title-icon" aria-hidden="true" dangerouslySetInnerHTML={{ __html: DRAWINGS[title] }} />;
 
-/** all nine, folded away: three by three as in a sudoku box, or a list where there is no room for that (menus.css) */
+/** all nine: three by three as in a sudoku box, or a list where there is no room for that (menus.css) */
 export function Titles({ reached }: { reached: number | null }) {
   const t = useT();
   return (
-    <details className="own-rating-about">
-      <summary>{softHyphens(t('The nine titles'))}</summary>
+    <>
       <div className="titles-room">
         <ol className="titles" role="list">
           {titleNames(t).map((name, i) => (
@@ -53,6 +52,6 @@ export function Titles({ reached }: { reached: number | null }) {
         </ol>
       </div>
       <p>{t('A title marks how far you have come, not where you stand among others. Once you have reached it, you keep it, also when your rating goes down a little.')}</p>
-    </details>
+    </>
   );
 }
