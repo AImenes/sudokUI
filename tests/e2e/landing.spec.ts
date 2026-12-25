@@ -8,6 +8,7 @@
  * asked. The first three cases are from Astra's review of 25 December 2026.
  */
 import { test, expect, Page } from '@playwright/test';
+import { holdWork } from './holdWork';
 import { encodePosition } from '../../src/state/positionCode';
 
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
@@ -35,32 +36,6 @@ async function hold(page: Page, file: RegExp) {
     await ((await wait) === 'fails' ? route.abort() : route.continue()).catch(() => {});
   });
   return { requested: page.waitForRequest(file), release };
-}
-
-/** holds back what the page asks its workers for, where the asking has `what` in it (a puzzle to be rated, a level to be made), until `go` is called */
-async function holdWork(page: Page, what: string) {
-  await page.addInitScript((what) => {
-    const w = window as unknown as { held?: Record<string, (() => void)[] | null> };
-    (w.held ??= {})[what] = [];
-    const send = Worker.prototype.postMessage;
-    Worker.prototype.postMessage = function (this: Worker, ...args: unknown[]) {
-      const go = () => Reflect.apply(send, this, args);
-      const waiting = w.held![what];
-      if (waiting && JSON.stringify(args[0]).includes(what)) waiting.push(go);
-      else go();
-    } as typeof send;
-  }, what);
-  type Held = { held: Record<string, (() => void)[] | null> };
-  return {
-    asked: () => page.waitForFunction((what) => !!(window as unknown as Held).held[what]?.length, what),
-    go: () =>
-      page.evaluate((what) => {
-        const { held } = window as unknown as Held;
-        const waiting = held[what] ?? [];
-        held[what] = null;
-        for (const go of waiting) go();
-      }, what)
-  };
 }
 
 type Cell = { value: number; given: boolean; corner: number; center: number };

@@ -76,7 +76,7 @@ for (const [path, width, height] of [
       await expect(tick).not.toBeChecked();
       await expect(current.locator('.import-figure')).toContainText(String(before.info.score));
       const save = current.locator('.import-save:not([aria-disabled])');
-      const filename = `sudokui-rating-easy-${before.info.score}.png`;
+      const filename = `hodoku-rating-easy-${before.info.score}.png`;
       if (width < 1000) {
         await save.tap();
         await expect.poll(() => files).toEqual([filename]);

@@ -42,7 +42,7 @@ A coin gets 50%. Ties in the times mean that nobody can get above 94% and 96%. *
 
 ## 2. The idea
 
-HoDoKu adds up a price for every step, so many simple steps can outscore one very hard one. Sudoku Explainer looks at the hardest step only, so a long fight and a short one get the same number. We don't ask what a technique is worth. We ask **how long a person looks for the next thing.** Three things decide that:
+HoDoKu adds up a price for every step, so many simple steps can outscore one very hard one. Sudoku Explainer looks at the hardest step only, so a long fight and a short one get the same number. We don't give every technique a price of its own. We ask **how long a person looks for the next thing.** Three things decide most of that:
 
 1. **How much there is to find.** With ten digits waiting to be placed, you find one quickly. With a single one, you search the whole grid.
 2. **How crowded the grid is when you are stuck.** Finding a pattern among 150 pencil marks takes far longer than finding the same pattern among 60.
@@ -140,7 +140,7 @@ Neither thing on the right is needed for the preview.
 
 No clock, no account and no ranking. It is kept on the device, and in the file you save yourself. It is never sent. The exact rule, with worked examples, is in [sudokui-rating-app.md](sudokui-rating-app.md), section 3.
 
-**Why two lists, and not one number.** Weighing help was the owner's idea, and I tested whether it was a good one. In simulation it is kinder: a finished game with a hint still counts for something. But mixed into one number, someone who can do 300 points less, and asks, passes a stronger player who never asks 43% of the time instead of 6%. Kept apart, each list means one thing. No ranking may ever rest on either.
+**Why two lists, and not one number.** Weighing help was the owner's idea, and I tested whether it was a good one. In simulation it is kinder: a finished game with a hint still counts for something. But mixed into one best five, someone who can do 300 points less, and asks, passes a stronger player who never asks 41% of the time instead of 1%. Kept apart, each list means one thing. (The personal number, which counts both kinds of solve, is crossed 29% of the time, and only among those who play mostly easy puzzles. [The table](sudokui-rating-app.md) is in section 3.) No ranking may ever rest on either.
 
 All of this rests on simulated players. Nobody real has been rated yet.
 

@@ -15,6 +15,20 @@ answer('..6.....3.5.4...7..7.2...61.3.81.6..5.......7..8.59.4.12...4.8..4...8.3.
 //   digits: 404216, rounds: 110612, wall: 487500, numberOfRounds: 2, highestRung: 1 }
 ```
 
+The files import each other without endings (`./rate`), so use a bundler. To
+try it alone, put the lines above in `main.ts`, beside a copy of this folder,
+with `console.log(answer(...))` in the last one, and run:
+
+```bash
+npx tsx main.ts
+```
+
+The same in Python, which needs nothing installed:
+
+```bash
+python3 sudokuiRating/python/sudokui_rating.py <81 characters>
+```
+
 ## What you get
 
 `answer(puzzle)` takes 81 characters in reading order: 1 to 9, and a dot or 0
@@ -74,6 +88,13 @@ the rating. A single wrong millisecond means that something differs.
 
 [`python/sudokui_rating.py`](python/sudokui_rating.py) is the same engine in
 plain Python, written to be read.
+
+## The licence
+
+Free software under the GNU General Public License, version 3:
+https://github.com/AImenes/sudokUI/blob/main/LICENSE. If you pass on a program
+with this code in it, the whole program must come under the same licence, with
+its source. Keep the licence with it.
 
 ## Changing it
 

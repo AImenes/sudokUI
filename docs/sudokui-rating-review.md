@@ -50,7 +50,7 @@ The earlier rounds are in the repository's history: [version 1](https://github.c
 | An optional beta of the two lists, once the counting of help is checked | Astra's | Not started | The bookkeeping of help comes first. It touches Check, Scan, hints, Restart and saved games, and I didn't want it in the same change as the preview |
 | "Harder than 38% of our puzzles" in the card | The owner's, 19 December. The fixed set of 2,500 puzzles is ours | Left out for now | The set of 2,500 puzzles it compares with doesn't exist yet |
 | "≈1990" for an estimate | Astra's | It says "~1990" in the header and "about 1990" in the card | The words are easier to read, and a screen reader says them |
-| Our number in Import | New | Only when sudokUI is chosen | It follows the setting like the header. The checker on the public page doesn't show it. Since 24 December 2026 the page has a fixed example of ours below it, marked as a preview |
+| Our number in Import | New | Only when sudokUI is chosen | It follows the setting like the header. The checker on the public page shows it beside SE's and HoDoKu's since 25 December 2026, whatever the setting is. Below it the page has a fixed example of ours, marked as a preview |
 | The SE rating and HoDoKu's in the card | The owner's, 24 December | Small, under ours | Players who know another scale can compare. Astra's handoff asked that the SE rating be a separate comparison, worked out only when needed. That is how it is built: no number is worked out from another, and nothing of it runs while HoDoKu is chosen |
 
 ## 5. What was built

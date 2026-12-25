@@ -22,11 +22,11 @@ export const RATING_POINTS: { title: string; text: string }[] = [
   },
   {
     title: 'How Hint and Steps choose a move',
-    text: 'By default, Hint and Steps try HoDoKu’s techniques first. If none works, they try additional techniques. They may spot the same pattern elsewhere on the board, so your path can differ from the rated one. In Settings you can choose sudokUI’s full search order, which Practice and Scan already use. If you switch off uniqueness, Hint and Steps skip techniques that depend on it. Your rating stays the same.'
+    text: 'By default, Hint and Steps try HoDoKu’s techniques first. If none works, they try additional techniques. They may spot the same pattern elsewhere on the board, so your path can differ from the rated one. In Settings you can choose sudokUI’s full search order, which Practice and Scan already use. If you switch off uniqueness, Hint and Steps skip techniques that depend on it. The puzzle’s rating stays the same.'
   },
   {
     title: 'sudokUI’s own rating, a preview',
-    text: 'The sudokUI rating estimates the work a puzzle takes. It combines the effort of finding digits with the effort of ruling out candidates. The first time the simple steps are not enough, the model adds an extra cost for finding a way forward. Your time and hints never change the score. It was tuned on solving times from two other sites, and stays a preview until it has been tested on new players. Choose the preview under Rating in Settings. HoDoKu remains the default and sets the level.'
+    text: 'The sudokUI rating estimates the work a puzzle takes. It combines the effort of finding digits with the effort of ruling out candidates. The first time the simple steps are not enough, the model adds an extra cost for finding a way forward. Your time and hints never change the score. It was tuned on solving times from two other sites, and stays a preview until it has been tested on new players. Choose the preview under Puzzle rating in Settings. HoDoKu remains the default and sets the level.'
   },
   {
     title: 'HoDoKu’s five levels',

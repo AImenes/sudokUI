@@ -706,11 +706,20 @@ that is gone.
   words coming from the app's own tables, carried in the page by their
   place in `PAGE_KEYS` (src/ratePage/words.ts); a daily's or a door's
   address, whose lock depends on the games the app holds, is sent to the
-  app. The result shows the dial as the gauge's picture draws it
-  (src/ui/gaugeImage.ts, `dialSvg`), the figure, the picture's link and
-  its sudokui.app tick (src/ui/imageChoice.ts, the same setting), Reveal
-  the crux (nothing of it on the page before it is pressed) and Play this
-  puzzle in sudokUI. A rating shown sends one `rated` line whose source
+  app. The result has three parts since 25 December 2026 (the owner: ours at
+  the top, then SE, then HoDoKu's, each with a picture to save).
+  sudokUI's own rating comes from src/state/ownRatingWorker.ts and the SE
+  rating from src/state/seRatingWorker.ts, the app's own workers, each
+  started for the puzzle and ended when another comes or the box is
+  edited; both are drawn as a rule with a pointer (src/ui/scaleImage.ts),
+  since neither has levels. HoDoKu's comes first in time, as its engine
+  also says whether the puzzle is one at all, and shows the dial as the
+  gauge's picture draws it (src/ui/gaugeImage.ts, `dialSvg`), the figure
+  and Reveal the crux (nothing of it on the page before it is pressed).
+  Each part has its picture's link; one sudokui.app tick rules the three
+  (src/ui/imageChoice.ts, the same setting). Then the three as text, and
+  Play this puzzle. A rating that failed says so in its own place, with
+  another try. The rating sends one `rated` line whose source
   is `page`, once per puzzle while the page is open, live only, never from
   a device the app leaves out (read from the app's settings in the same
   browser, src/state/settings.ts); the Worker takes `page` on that line

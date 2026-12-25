@@ -9,7 +9,7 @@
 | 4. New game keeps the puzzle you are in | **In the app** |
 | 5. A copy of your history | **In the app** since 25 December 2026: the whole history in one file |
 | 6. What the app sends | **In the app.** The change to dailies is made |
-| 8. An article, and all three ratings in the public checker | **Not built.** After the personal rating |
+| 8. An article, and all three ratings in the public checker | Built, on 25 December 2026 |
 
 "In simulation" means made-up players. Nobody real has been rated yet.
 
@@ -26,7 +26,7 @@ Settings, Playing, has one choice, **Puzzle rating**: *HoDoKu* (the default) or 
 | The numbers and the order of the S puzzles |
 | Best times and records per level, streaks, technique records |
 | Links, share texts, pictures, and what the app sends. They keep HoDoKu's number. HoDoKu's name now stands beside it under a shared picture, on the Advent doors and in the line you share for a daily or a door |
-| Saved games, and the public page that rates any sudoku. Its checker gives only HoDoKu's rating until ours has passed its test. The separate [illustration](https://sudokui.app/sudoku-difficulty-rating/#sudokui) below it uses two fixed examples and leaves the reader's input alone |
+| Saved games, and the public page that rates any sudoku. Its checker shows all three ratings whatever you have chosen, ours marked as a preview (section 8). The separate [illustration](https://sudokui.app/sudoku-difficulty-rating/#sudokui) below it uses two fixed examples and leaves the reader's input alone |
 | Which steps Hints and Steps show |
 | Notices, and the question which game to keep. Where they have to tell two games of one level apart, they do it by HoDoKu's number, under its name |
 
@@ -224,7 +224,7 @@ What that means in points on the 250 S puzzles: the middle value, and the range 
 
 ### The exact rule
 
-The code is in `src/personalRating`, without anything of the app in it, and reads in this order: `credit.ts`, `help.ts`, `history.ts`, `number.ts`, `titles.ts`. What the app keeps of it is in `src/state/ratingHistory.ts`, and the file is written and read in `src/progress/copy.ts`.
+The code is in `src/personalRating` and reads in this order: `credit.ts`, `help.ts`, `history.ts`, `number.ts`, `titles.ts`. To use it elsewhere, copy `src/sudokuiRating` beside it. `help.ts` also takes two types, `Tech` and `Step`, from `ratings.ts` and `steps.ts` in `src/engine`, and `steps.ts` needs `board.ts`. What the app keeps of it is in `src/state/ratingHistory.ts`, and the file is written and read in `src/progress/copy.ts`.
 
 1. **Parts.** From [the definition](sudokui-rating-definition.md), sections 5 to 7, in milliseconds: D = digits. S = the rounds on rung 0. H = the rounds on rung 1 and up, plus the wall. nD = open cells at the start. nS and nH = the number of rounds in S and in H. The engine's `report` gives them with the rating.
 2. **Kinds,** by the app's name for the step. *Digit:* Full House, Naked Single, Hidden Single. *Simple:* Locked Candidates (Pointing and Claiming), Locked Pair, Naked Pair, Hidden Pair. *Hard:* everything else.
@@ -261,7 +261,7 @@ More help never raises the credit. The order of the counts doesn't matter either
 
 My first text left out typed, pasted and scanned puzzles, because the app can't see what you did on paper. But a player with a newspaper is just the one this is for, and nothing is won by cheating.
 
-**Not counted as help,** though they could be: *Position as text*, the box that lists a puzzle's techniques in Import, the full text of a step that a mouse shows when it rests on a row in Scan, the reason a Check gives for a wrong digit, and the name of the step that sudokUI also sees beside a hint.
+**Not counted as help,** though they could be: the crux that the public checker shows when you ask for it, *Position as text*, the box that lists a puzzle's techniques in Import, the full text of a step that a mouse shows when it rests on a row in Scan, the reason a Check gives for a wrong digit, and the name of the step that sudokUI also sees beside a hint.
 
 **Cheating.** Solve it, take a picture, start over and type it in fast: that gains nothing, because there is no clock and the help stays. Someone who solves it elsewhere can't be stopped, and it hurts nobody. This is not an app to beat.
 
@@ -312,28 +312,32 @@ The puzzles with hints have these parts. Number 4 is real. The others are made u
 
 ### Why this rule
 
-**How the simulated players work.** There are five kinds, from "easy only" to expert. Each player has a level they can reach. The further a puzzle lies above it, the smaller the chance of solving it alone. Each puzzle can also be easier or harder for a player than its number says, typically by up to 180 points. How often they ask for help, and which puzzles they choose, is made up. So these figures can compare rules. They can't show that a rule is good, and nobody real has been rated yet. The simulation isn't published yet, so for now nobody else can repeat the figures. It will be before the article in section 8 is written.
+**How the simulated players work.** Each player has a level they can reach. The further a puzzle lies above it, the smaller the chance of solving it alone. Each puzzle can also be easier or harder for a player than its number says, typically by up to 180 points. For the number and the titles they choose puzzles in five ways: easy ones only, about their own level, harder ones, the daily, or the highest of the app's levels that they manage. For the help there are five kinds of players, from "easy only" to expert, each with a mix of the app's levels. How often they ask for help, and which puzzles they choose, is made up. So these figures can compare rules. They can't show that a rule is good, and nobody real has been rated yet.
+
+**You can repeat every figure** from here to *What it can't say*. They come from one script with a fixed seed, `scripts/personal-rating-simulation.py`, which needs Python and numpy and takes about a minute. The puzzles are 1159 that the app has stored, as ratings and parts in a file beside it. A test plays random histories with the script and with the app, and both must give the same numbers, lists and titles. With another seed the figures move a little.
 
 **The number, compared with Elo.** Elo treats every puzzle as an opponent and needs to know who lost. Here the app never knows: a puzzle that was left may have been too hard, or dinner was ready.
 
 | Simulated players | This rule | Elo with the same data |
 |---|---|---|
-| How far the number lies from the player's level after 10, 30, 100 and 300 puzzles, on average | -113, -63, +13, +74 | -139, -48, +31, +97 |
-| Two equal players with different habits after 300 puzzles: how far apart the middle 80% end up | 340 | 593 |
-| What it adds if hard puzzles are always left in silence | +52 | +199 |
-| Finished puzzles that lower the number | 10%, by 20 at most | 27%, by up to 35 |
-| Biggest rise from one puzzle after the tenth | 50 | 39 |
+| How far the number lies from the player's level after 10, 30, 100 and 300 puzzles, on average | -142, -92, -7, +67 | -175, -92, -21, +48 |
+| The same, whether it is over or under | 244, 215, 174, 141 | 261, 240, 227, 210 |
+| Two equal players with different habits after 300 puzzles: how far apart the middle 80% end up | 380 | 653 |
+| What it adds if hard puzzles are always left in silence | +68 | +259 |
+| Finished puzzles that lower the number, after the 30th | 5%, by 20 at most | 31%, by up to 35 |
+| Biggest rise from one puzzle after the 30th | 50 | 40 |
+| Biggest rise from one puzzle after the tenth | 50 | 100 |
 
-The first row says that the number creeps up a little for someone who plays a lot and never improves. That is the price of a number that hardly ever falls. It goes on, but ever more slowly. These players are 900 others:
+The first row says that the number creeps up a little for someone who plays a lot and never improves. That is the price of a number that hardly ever falls. On average Elo creeps a little less than this rule at first, and about as much in the end. What speaks for this rule is the rows below: it lies closer to each player's level, equal players end up closer together, and leaving in silence adds less. The creep goes on, but ever more slowly. These players are 1800 others:
 
 | After | 30 | 100 | 300 | 1000 | 1500 puzzles |
 |---|---|---|---|---|---|
-| This rule, all players | -61 | +14 | +72 | +107 | +112 |
-| Those who always leave a hard puzzle in silence | -62 | +22 | +108 | +174 | +190 |
-| Those who never leave one | -60 | +8 | +50 | +64 | +64 |
-| Elo, all players | -46 | +30 | +91 | +142 | +151 |
+| This rule, all players | -90 | -6 | +67 | +109 | +117 |
+| Those who always leave a hard puzzle in silence | -86 | +9 | +111 | +182 | +198 |
+| Those who never leave one | -88 | -11 | +43 | +66 | +68 |
+| Elo, all players | -90 | -19 | +49 | +103 | +111 |
 
- After a real change of 300 points, 43% of it shows after 40 puzzles and 68% after 100 when the player got better, and 22% and 36% when they got worse. It is slow to tell bad news.
+After a real change of 300 points, 38% of it shows after 40 puzzles and 68% after 100 when the player got better, and 25% and 43% when they got worse. It is slow to tell bad news.
 
 **What else was tried for the number.**
 
@@ -343,57 +347,98 @@ The first row says that the number creeps up a little for someone who plays a lo
 | No fall at all | A step you had to be shown is the one honest sign that a puzzle was too hard, and without it the number only creeps up |
 | A fall when a puzzle is left | The app can't know why it was left |
 | A fall for every hint | Asking is allowed. On a puzzle above your number, or far below it, a hint says nothing about your level |
-| A rise without a limit | One puzzle then moved the number by up to 126 points |
+| A rise without a limit | One puzzle then moved the number by up to 160 points |
 | A chance in percent of solving the next puzzle | We don't know it. No real player has been measured |
 
-**The titles.** Astra asked for their limits to be tried against the final rule. These are 1,620 simulated players over 1,000 puzzles each. The table says which titles they have, in percent, by the level they can reach.
+The same players as in the first table:
+
+| Rule | From the player's level after 100 and 300 puzzles | Two equal players after 300 (middle 80%) | Biggest rise after the tenth | Puzzles that lower it |
+|---|---|---|---|---|
+| **This rule** | -7, +67 | 380 | 50 | 5% |
+| The highest puzzle solved | +283, +352 | 484 | 1420 | never |
+| The average of the best five | +188, +274 | 446 | 342 | never |
+| No fall at all | +28, +144 | 480 | 50 | never |
+| A fall for every hint | -87, -27 | 409 | 50 | 18% |
+| A rise without a limit | +2, +70 | 375 | 160 | 5% |
+
+**The titles.** Astra asked for their limits to be tried against the final rule. These are 3240 simulated players over 1000 puzzles each. The table says which titles they have, in percent, by the level they can reach.
 
 | Level | After 10 puzzles | After 100 | After 1000 |
 |---|---|---|---|
-| 1000 | None yet 3, Novice 13, Apprentice 36, Scout 29, Knight 12, Tactician 7 | Apprentice 25, Scout 40, Knight 20, Tactician 14 | Apprentice 11, Scout 26, Knight 42, Tactician 19, Strategist 2 |
-| 1400 | Apprentice 11, Scout 35, Knight 33, Tactician 20, Strategist 1 | Scout 17, Knight 44, Tactician 36, Strategist 3 | Knight 40, Tactician 47, Strategist 11, Expert 2 |
-| 1800 | Scout 10, Knight 10, Tactician 49, Strategist 24, Expert 7 | Knight 8, Tactician 26, Strategist 52, Expert 14 | Tactician 6, Strategist 63, Expert 30, Master 1 |
-| 2200 | Apprentice 2, Scout 9, Knight 3, Tactician 4, Strategist 15, Expert 44, Master 21, Grandmaster 2 | Knight 1, Tactician 9, Strategist 8, Expert 41, Master 37, Grandmaster 3 | Expert 35, Master 58, Grandmaster 7 |
-| 2600 | Apprentice 2, Scout 8, Knight 6, Tactician 3, Strategist 8, Expert 13, Master 14, Grandmaster 47 | Knight 2, Tactician 2, Strategist 7, Expert 22, Master 7, Grandmaster 61 | Master 20, Grandmaster 80 |
+| 1000 | None yet 2, Novice 26, Apprentice 40, Scout 15, Knight 11, Tactician 5 | Novice 2, Apprentice 43, Scout 36, Knight 5, Tactician 15 | Apprentice 13, Scout 39, Knight 27, Tactician 18, Strategist 2 |
+| 1400 | Novice 3, Apprentice 11, Scout 24, Knight 41, Tactician 21 | Apprentice 1, Scout 22, Knight 38, Tactician 35, Strategist 4 | Knight 46, Tactician 37, Strategist 15, Expert 2 |
+| 1800 | Novice 2, Apprentice 11, Scout 4, Knight 6, Tactician 39, Strategist 31, Expert 7 | Scout 2, Knight 14, Tactician 15, Strategist 56, Expert 14 | Tactician 11, Strategist 52, Expert 36, Master 1 |
+| 2200 | Novice 2, Apprentice 12, Scout 4, Tactician 3, Strategist 16, Expert 44, Master 17, Grandmaster 2 | Knight 6, Tactician 8, Strategist 6, Expert 43, Master 33, Grandmaster 4 | Expert 35, Master 58, Grandmaster 7 |
+| 2600 | Novice 2, Apprentice 10, Scout 5, Tactician 2, Strategist 6, Expert 13, Master 21, Grandmaster 40 | Scout 1, Knight 3, Tactician 9, Strategist 3, Expert 15, Master 12, Grandmaster 57 | Master 19, Grandmaster 81 |
 
 | Title changes a player | A title follows the number down | **A title is kept** |
 |---|---|---|
-| Titles reached after the first number | 4.8 | 1.8 |
+| Titles reached after the first number | 5.0 | 2.0 |
 | Of these, reached once before | 3.0 | none |
 | Times a title is lost | 3.2 | none |
-| Players who ever lose one | 46% | none |
+| Players who ever lose one | 44% | none |
 
 So the limits stay as Astra set them, and only one thing changed: a title is kept. Following the number down, it would be lost and won again just at a limit, and most of the celebrations would be for a title the player had already had. The price is that the title is above the number in 13% of the games, most often by 50 points.
 
-After the tenth puzzle a new title comes about 0.3 times in the next 20 puzzles, 0.4 in the 70 after that and 0.3 in the 200 after those. New game has puzzles for all nine: of 206 Extreme puzzles from it, 117 are rated 2500 or more.
+After the tenth puzzle a new title comes about 0.3 times in the next 20 puzzles, 0.5 in the 70 after that and 0.4 in the 200 after those. The app has puzzles for all nine: of the 146 Extreme ones among the S puzzles and those that New game has stored, 56 are rated 2500 or more.
 
 **Is weighing help a good idea?** The owner asked, and I looked for a reason to say no. There is one, and it is why there are two lists. These figures are for a best five with both kinds of solve in one list:
 
 | Simulated players, 200 games | A hint ends it | **One share per hint** |
 |---|---|---|
-| A finished game with a hint raises the number, games 11 to 50 | never | 23 in 100 |
-| Equal players with different habits (never ask, ask when stuck, ask a little more): how far apart the middle 80% end up | 297 points | 194 |
-| Someone who can do 300 points less, but asks, passes a stronger player who never asks | 6% | 43% |
-| How well the number orders players by what they can do alone, when some never ask and some ask often (1 is perfect) | 0.86 | 0.79 |
+| A finished game with a hint raises the number, games 11 to 50 | never | 28 in 100 |
+| Equal players with different habits (never ask, ask when stuck, ask a little more): how far apart the middle 80% end up | 258 points | 207 |
+| The same, when the last of them ask only half as much more | 171 | 206 |
+| Someone who can do 300 points less, but asks, passes a stronger player who never asks | 1% | 41% |
+| How well the number orders players by what they can do alone, when some never ask and some ask often (1 is perfect) | 0.92 | 0.84 |
 
 So weighing help is kinder and gives a reason to finish, but it says less about who is stronger. Astra wanted the first help to end it, and I wanted one weighed number. Two lists give both: the list without help keeps its meaning, and help still counts for something in the other.
+
+**Is 41% what the app has, then?** Astra asked, and no. It belongs to the one list we did not make. This is the same question put to what the app shows:
+
+| How often someone who can do 300 points less, but asks, stands above a stronger player who never asks | All | easy only | casual | daily | all-round | expert | Order (1 is perfect) | Have one, of those the order counts |
+|---|---|---|---|---|---|---|---|---|
+| One best five for both kinds of solve (not in the app) | 41% | 99% | 56% | 7% | 35% | 10% | 0.76 | 99 in 100 |
+| **Your rating**, the number in the app | 29% | 100% | 43% | 0% | 0% | 0% | 0.77 | 99 in 100 |
+| **Your best five without help** | 1% | 1% | 1% | 0% | 1% | 2% | 0.92 | 87 in 100 |
+
+(The order in the table before is 0.84, since it counts only the players who have a number under both rules. Here each row counts all who have one.)
+
+Why? This is what help takes from the one who asks, in the middle case of the puzzles finished with help:
+
+| | easy only | casual | daily | all-round | expert |
+|---|---|---|---|---|---|
+| The puzzle is worth, without help | 1010 | 1500 | 1800 | 1980 | 2350 |
+| All its hints together take | 30 | 150 | 440 | 470 | 410 |
+| Where there was one hint alone, it takes | 10 | 10 | 180 | 180 | 190 |
+
+Your rating is crossed by those who play easy puzzles. There the hints are a small thing: all the hints in a puzzle together take 30 points of 1010 for those who play only easy ones, and 150 of 1500 for the casual ones. So the one who asks finishes the hardest of them too, which the other leaves. From the dailies up the hints in a puzzle take over 400 together, and the crossing is gone. So the rule stays, and a hint stays cheap where people are learning. The separation Astra asks for is there already, and it is the list without help: a puzzle with any help that the app counts (*What help takes*, above) never stands in it. Whoever wants to know who solves the harder puzzles alone should read that list, not the number, and the pages for the two say what each is.
 
 What else was tried for help:
 
 | Rule | Why not |
 |---|---|
 | Fixed points for each hint, such as 10, 50 and 300 | Too kind when one step is the whole puzzle, far too hard on long puzzles |
-| A hint takes its whole part | The simplest rule, and it orders players just as well. But someone who does every hard step except the last, and asks once, gets about 500 points too little |
+| A hint takes its whole part | The simplest rule, and it orders players just as well. But someone who does every hard step except the last, and asks once, gets about 400 points too little |
 | Half a share for each hint | Someone who can do 300 points less then passes the stronger player 7 times in 10 |
+
+| Rule | Equal players apart (middle 80%) | 300 points weaker, but asks, and passes | Order (1 is perfect) | A hint on a hard step takes, where there is one hard round | Where there are four or more |
+|---|---|---|---|---|---|
+| **One share per hint** | 207 | 41% | 0.84 | 430 | 100 |
+| A hint takes its whole part | 199 | 31% | 0.84 | 430 | 615 |
+| Half a share for each hint | 249 | 68% | 0.80 | 185 | 50 |
+| Fixed points: 10, 50 and 300 | 204 | 31% | 0.84 | 300 | 300 |
+
+**The simulation doesn't choose the share.** With fixed points, or with the whole part, a weaker player passes a little less often. What speaks for the share is each single puzzle: fixed points take 300 where the only hard step is worth 430, and 300 again where it is one of many and worth 100. That a hint is weighed at all also gains less than it may seem. Equal players end up closer together with it when some of them ask a little more than they need. That gain rests on a habit I made up. With the habit half as strong it turns round, 171 points apart when a hint ends it and 206 with the share. (Until 25 December 2026 this said that the two then came out the same. A review ran it again, and they don't.)
 
 **Why five puzzles in a list, and not one or ten?** For a player who asks when stuck and always finishes, 200 games, with help weighed as above.
 
 | | First number after | Two equal players differ by (middle 80%) | Biggest single rise, 1 player in 10 |
 |---|---|---|---|
-| Best one | 1 puzzle | 242 | 302 |
-| Best three | 3 | 175 | 146 |
-| **Best five** | **5** | **153** | **104** |
-| Best ten | 10 | 123 | 65 |
+| Best one | 1 puzzle | 196 | 290 |
+| Best three | 3 | 169 | 135 |
+| **Best five** | **5** | **153** | **96** |
+| Best ten | 10 | 113 | 62 |
 
 Ten is steadier. Five gives the first number in half the time and fits on one line.
 
@@ -624,17 +669,22 @@ The rating sends nothing new. A study that promises to send nothing must run on 
 
 | Step | What | Waits for |
 |---|---|---|
-| Done | New game keeps your puzzle. A daily keeps its help. The engine, with a Python version. The setting and the card, with the SE rating. Your rating. [You](you.md), the page with your progress, and a copy of your whole history | |
+| Done | New game keeps your puzzle. A daily keeps its help. The engine, with a Python version. The setting and the card, with the SE rating. Your rating. [You](you.md), the page with your progress, and a copy of your whole history. The article and the checker with three ratings | |
 | 1 | "Harder than 38% of our puzzles" | The fixed set of 2,500 puzzles |
 | 2 | The price before the first hint | |
 
 HoDoKu stays the default until the owner is happy, and the gate in [sudokui-rating-next.md](sudokui-rating-next.md) is passed.
 
-## 8. After the personal rating: the article and the checker
+## 8. The article and the checker
 
-**Not built.** The owner asked for both on 24 December 2026, and for the article to wait until the personal rating is in the app.
+**Built on 25 December 2026.** The owner asked for both, and for the article to wait until the personal rating was in the app.
 
-- **An article, "Why the sudokUI rating?",** on the public pages. It says how the rating works, where the code is and how others can use it, and invites them to. It explains that a level's name and a number are two different things, and what HoDoKu's score is good at: it counts every step, so it says a lot about how long and tedious a puzzle is. The idea comes from chess and climbing.
-- **Every claim in it needs data behind it.** Before it is written, the claim about HoDoKu and tedious puzzles is checked against solving times as our own is.
-- **The personal rating** moves with many solves, somewhat like a moving average. One solved 2200 doesn't make anyone a 2200 player. The article says so with section 3's rule, and the simulation behind it is published first, as one script with a fixed seed.
-- **The public checker** shows our rating first, then the SE rating, then HoDoKu's, each with its own picture to save. Today it shows HoDoKu's alone. Ours keeps the word Preview there until it has passed its test.
+- **The article** is at `/sudokui-rating/`, "Why the sudokUI rating?", in five languages (`src/content/landing.ts`, `OUR_RATING_URL` in `src/content/learnPages.ts`). It says what the number stands for, how it is worked out, how it did against solving times, where it goes wrong, where the code is and how others can use it. A level's name and a number are two different things there. It ends with your rating, which the idea of chess and climbing gave: many solves move it, and one solved 2200 doesn't make anyone a 2200 player.
+- **What it doesn't leave out.** A gap under 100 points tells little. A name and a number can disagree. SE and HoDoKu are level over all puzzles, and HoDoKu is ahead of SE on the hard ones. Three prices in our rating were set from people's times, and the other two were never adjusted to any.
+- **Every figure in it has a source.** `tests/ourRating.test.ts` compares each one with [the evidence](sudokui-rating-evidence.md) and with the code. The weak points stand in the article itself, not only here.
+- **HoDoKu gets what it is good at.** The owner thought its score says a lot about how long and tedious a puzzle is, since it adds up every step. That was tested before it was written. Given two puzzles with the same printed grade, the same weekday and the same SE rating, so that their hardest steps are alike, HoDoKu's score picks the one that took people longer 62% of the time (evidence, section 2). That is real, and the article says so. Just counting the steps does about as well, which stands in the evidence and not in the article.
+- **The checker** at `/sudoku-difficulty-rating/` shows our rating first, then SE, then HoDoKu's with its level, each with its own picture to save, whose file is named after its rating (`sudokui-rating-…`, `se-rating-…`, `hodoku-rating-…`). The three can be copied as one line of text. Ours keeps the word Preview until it has passed its test.
+- **They come one by one.** HoDoKu's is there at once, and ours and SE's when their engines are done. The room for them is kept meanwhile, and a rating that needs less keeps it all, so nothing moves up under a press on its way. An experimental score has one line more and moves what is under it down by that line, so in the half second after it a tap that was aimed at one button and meets another does nothing. If one fails, the others stand, and Try again asks for that one alone. Another puzzle ends the work on the first, HoDoKu's too, and Rate pressed again for the same puzzle asks nothing new.
+- **3000+ is 3000+** there too: the figure behind it is on the page only after somebody asks for it, and never in the picture.
+- **What it sends** is what it sent before: one line per puzzle, with HoDoKu's level, and one when a picture is saved or shared. The line doesn't say which of the three pictures. Copying the text sends nothing.
+- **The simulation behind your rating** is published with it: `scripts/personal-rating-simulation.py`, one script with a fixed seed and made-up players, which prints the tables of section 3.

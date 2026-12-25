@@ -70,8 +70,9 @@ arrow keys to extend a selection. [More controls](docs/help.md)
 ## What makes a puzzle hard?
 
 The [difficulty checker](https://sudokui.app/sudoku-difficulty-rating/) runs in your
-browser. Get the level and HoDoKu score, save a transparent gauge for a video, or
-reveal the **crux**, the step worth the most points. You decide when to see it.
+browser. It gives three ratings of one puzzle: sudokUI's own, SE, and HoDoKu's with
+its level. Save each as a transparent picture for a video, or reveal the **crux**,
+the step worth the most points in HoDoKu's rating. You decide when to see it.
 
 **How much work will it take?** [Try the interactive example](https://sudokui.app/sudoku-difficulty-rating/#sudokui).
 Add one given and the harder steps are no longer needed. To try this on
@@ -80,7 +81,8 @@ Open **Import**, paste your grid and choose **Reveal rating**. Choose
 **Load puzzle**, then tap the number above the board to see the work behind it.
 HoDoKu still sets the level.
 
-The [open rating model](docs/sudokui-rating-definition.md) was tuned on solving
+[Why the sudokUI rating?](https://sudokui.app/sudokui-rating/) explains the idea, the
+tests and the weak spots. The [open rating model](docs/sudokui-rating-definition.md) was tuned on solving
 times from two sites. It still needs [testing with new players](docs/sudokui-rating-next.md).
 A high score reflects estimated effort. Your speed and use of hints do not
 affect it.

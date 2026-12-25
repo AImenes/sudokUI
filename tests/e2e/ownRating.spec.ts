@@ -371,3 +371,22 @@ test('and with HoDoKu’s number New game is as it was', async ({ page }) => {
   await expect(page.locator('.new-dialog [data-level="Nightmare"] .level-range')).toHaveText('above 3000');
   await expect(page.locator('.new-dialog .level-scale')).toHaveCount(0);
 });
+
+test('a dialog hears Escape from the moment it is drawn, also the first time, when its code comes late', async ({ page }) => {
+  await page.goto('/');
+  await gameOnBoard(page);
+  await page.evaluate(() => {
+    const dialog = () => document.querySelector('.modal[role="dialog"]');
+    (window as any).__shut = new Promise((done) => {
+      const watch = new MutationObserver(() => {
+        if (!dialog()) return;
+        watch.disconnect();
+        document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true }));
+        setTimeout(() => done(!dialog()), 400);
+      });
+      watch.observe(document.body, { childList: true, subtree: true });
+    });
+  });
+  await page.locator('.topbar .score-btn').click();
+  expect(await page.evaluate(() => (window as any).__shut)).toBe(true);
+});

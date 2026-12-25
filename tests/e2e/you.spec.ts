@@ -537,7 +537,9 @@ test.describe('a copy', () => {
     const seen = ['Solved 8 +36 44', 'Daily puzzles 2 +2 4', 'Advent doors 0 +1 1', 'S puzzles 1 +2 3', 'Puzzles for your rating 3 +6 9'];
     expect(await gains(other)).toEqual(seen);
     await expect(dialog).toContainText('Nothing shows that this copy is from one of your own devices. Make sure it is yours.');
-    await expect(dialog).toContainText('Your rating, worked out from all the puzzles together: about 1550. So far: –.');
+    await expect(dialog).toContainText('Your rating, worked out from all the puzzles together: about 1550.');
+    // (this device has three puzzles, so no number: nothing is said of one)
+    await expect(dialog).not.toContainText('So far');
     await expect(dialog).toContainText('No time is sent for a daily or a door in it that you had not solved on this device.');
     // asked, and not done
     expect(await allSaves(other)).toEqual(before);

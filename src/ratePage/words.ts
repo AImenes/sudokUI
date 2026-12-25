@@ -32,6 +32,31 @@ export const PAGE_KEYS: readonly string[] = [
   'The crux: {tech} ({level}, {score}), the single most expensive step of HoDoKu’s solving path.',
   'This link is to a day’s puzzle rather than a puzzle itself. Open it in sudokUI to see its rating.',
   'The rating could not be worked out here. Check your connection and try again.',
+  // sudokUI's own rating and the SE rating, as the app's card says them (src/ui/OwnRating.tsx)
+  'Preview||the rating is still being tested',
+  'Working it out…',
+  'being worked out',
+  'no number',
+  'about {n}',
+  'at least {n}',
+  '{n} or more',
+  'sudokUI {score}',
+  'SE {score}',
+  'Not worked out this time.',
+  'Try again',
+  'Every cell is filled, so there is nothing to rate.',
+  'Beyond this rating: the puzzle has one solution, but this version cannot tell how a person would get there.',
+  'Experimental score. Few puzzles this hard have human timing data.',
+  'Show the experimental score',
+  'Estimated work',
+  'Placing digits',
+  'Locked candidates and pairs',
+  'Harder steps',
+  '{p}%',
+  'Rates the hardest step alone, from {low} to about {high}.',
+  'Each number is on a scale of its own, so do not compare one with another.',
+  'Copy the ratings as text',
+  'Copied',
   // why Load refuses what was pasted (importWords.ts), and the notice's names for where a link came from
   'another sudoku site',
   'a sudokUI link',
@@ -130,6 +155,8 @@ const fill = (text: string, vars?: Record<string, string | number>) =>
 /** the page's translator: a key in its language, English where it has none (as the app's) */
 export interface PageTranslator extends Words {
   level(level: Level): string;
+  /** a number with one decimal, written the language's way: 7.1 or 7,1 */
+  num1(n: number): string;
 }
 
 export function translatorOf(words: PageWords): PageTranslator {
@@ -138,7 +165,8 @@ export function translatorOf(words: PageWords): PageTranslator {
     const said = words.ui[i];
     if (typeof said === 'string') table.set(key, said);
   });
-  const t = ((text: string, vars?: Record<string, string | number>) => fill(table.get(text) ?? text, vars)) as PageTranslator;
+  const t = ((text: string, vars?: Record<string, string | number>) => fill(table.get(text) ?? text.split('||')[0], vars)) as PageTranslator;
   t.level = (level) => words.levels[level] ?? level;
+  t.num1 = (n) => new Intl.NumberFormat(words.lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(n);
   return t;
 }

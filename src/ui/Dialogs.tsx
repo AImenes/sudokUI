@@ -3050,7 +3050,8 @@ const FOCUSABLE = 'a[href], button, input, select, textarea, summary, [tabindex]
  */
 function useDialog(onClose: () => void, onEscape?: () => boolean) {
   const ref = React.useRef<HTMLDivElement>(null);
-  React.useEffect(() => {
+  // before the dialog is painted: one that waited for its code (Learn, the first time) was seen a moment before it heard Escape
+  React.useLayoutEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       // a page that does not hold the play is a view: nothing behind its cover acts (src/state/play.ts)
       if (e.code === 'Escape' && play.acts()) {

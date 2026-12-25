@@ -10,6 +10,10 @@ The owner asked for it on 24 December 2026: a player who has chosen the
 card that a tap on the number opens. A player who has chosen HoDoKu sees
 HoDoKu's only. HoDoKu stays the default.
 
+The public checker (`/sudoku-difficulty-rating/`) shows it to everyone since 25
+December 2026, between our own rating and HoDoKu's: the number and its place on
+the scale, never the step behind it, which would be a hint.
+
 The app says just "SE". It names no other puzzle program than HoDoKu (the
 owner's rule of 9 December 2026, held by `tests/ratePage.test.ts`). The full
 name is for the code, the docs and the thanks in the main README.
@@ -70,8 +74,8 @@ On one core of a server at 2.1 GHz:
 
 A few monsters are far slower. Golden Nugget (11.9) took 39 to 55 seconds, and a
 phone is slower than a server. So the app runs it in a worker of its own
-(`src/state/seRatingWorker.ts`), only while the card is open, and gives it 6
-seconds. When they are up, the port says "at least" with the number it is sure
+(`src/state/seRatingWorker.ts`), only while the card is open or the checker
+waits for it, and gives it 6 seconds. When they are up, the port says "at least" with the number it is sure
 of.
 
 ## The licence

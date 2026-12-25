@@ -2041,12 +2041,12 @@ describe('the privacy page', () => {
     }
   });
 
-  it('names the picture of the rating gauge among what is shared, made on the device and never sent, with one choice for the sudokui.app line of both pictures, in every language', () => {
+  it('names the picture of a rating among what is shared, made on the device and never sent, with one choice for the sudokui.app line of both pictures, in every language', () => {
     expect(SHARE_KINDS).toContain('gauge');
     const GAUGE = {
-      en: ['or a picture of the rating gauge, from Import or the rating page)', 'The picture is made on your device and is never sent to sudokui.app, and so is the rating gauge’s, which shows the gauge, the level and the score and nothing of the puzzle', 'whether a picture carries the line naming sudokui.app (one choice for both pictures, whether made in the Share dialog, in Import or on the rating page), is remembered on your device for the next picture'],
-      nb: ['eller et bilde av vanskelighetsmåleren, fra Importer eller nettsiden «Vanskelighetsgrad i sudoku»)', 'Bildet lages på enheten din og sendes aldri til sudokui.app, og det samme gjelder bildet av vanskelighetsmåleren, som viser måleren, nivået og HoDoKu-vanskelighetsgraden og ingenting av oppgaven', 'om et bilde har linjen som nevner sudokui.app (ett valg for begge bildene, enten det gjøres i delingsvinduet, i Importer eller på nettsiden «Vanskelighetsgrad i sudoku»), huskes på enheten din til neste bilde'],
-      es: ['o una imagen del indicador de dificultad, desde Importar o la página de dificultad)', 'La imagen se crea en tu dispositivo y nunca se envía a sudokui.app, y lo mismo vale para la del indicador de dificultad, que muestra el indicador, el nivel y la dificultad HoDoKu y nada del sudoku', 'si una imagen lleva la línea que nombra sudokui.app (una sola elección para las dos imágenes, se haga en el cuadro de compartir, en Importar o en la página de dificultad), se recuerda en tu dispositivo para la próxima imagen']
+      en: ['(the board, or a rating, from Import or the rating page)', 'The picture is made on your device and is never sent to sudokui.app, and so is a rating’s, which shows the rating on its scale, with the level where there is one, and nothing of the puzzle', 'whether a picture carries the line naming sudokui.app (one choice for both pictures, whether made in the Share dialog, in Import or on the rating page), is remembered on your device for the next picture'],
+      nb: ['(brettet eller en vanskelighetsgrad, fra Importer eller nettsiden «Vanskelighetsgrad i sudoku»)', 'Bildet lages på enheten din og sendes aldri til sudokui.app, og det samme gjelder bildet av en vanskelighetsgrad, som viser tallet på skalaen sin, med nivået der det finnes, og ingenting av oppgaven', 'om et bilde har linjen som nevner sudokui.app (ett valg for begge bildene, enten det gjøres i delingsvinduet, i Importer eller på nettsiden «Vanskelighetsgrad i sudoku»), huskes på enheten din til neste bilde'],
+      es: ['(el tablero o una dificultad, desde Importar o la página de dificultad)', 'La imagen se crea en tu dispositivo y nunca se envía a sudokui.app, y lo mismo vale para la de una dificultad, que muestra el número en su escala, con el nivel si lo tiene, y nada del sudoku', 'si una imagen lleva la línea que nombra sudokui.app (una sola elección para las dos imágenes, se haga en el cuadro de compartir, en Importar o en la página de dificultad), se recuerda en tu dispositivo para la próxima imagen']
     };
     for (const lang of HAND_CHECKED) {
       const share = PRIVACY[lang].sections.find((s) => s.paragraphs.some((p) => p.includes(GAUGE[lang][0])));
@@ -2132,7 +2132,9 @@ describe('the privacy page', () => {
         'Not the puzzle, not its score, not its crux, not where it came from',
         'The line goes once per puzzle while the page is open; which puzzles were counted is kept in memory only, and a reload starts afresh',
         '“Reveal the crux” sends nothing',
-        'Saving or sharing the page’s picture of the rating gauge sends the share line above',
+        'Saving or sharing one of the page’s three pictures of a rating sends the share line above',
+        'the line does not say which of the three it was',
+        'Copying the ratings as text sends nothing',
         'The page reads two things the app keeps in this browser for sudokui.app: “Leave this device out of the counts”, so that with it on the page sends nothing, and the choice of the line naming sudokui.app on the picture',
         'It counts no game',
         'Offline nothing is sent and nothing is kept'
@@ -2143,6 +2145,8 @@ describe('the privacy page', () => {
         'at en vanskelighetsgrad ble sjekket, nivået som ble vist, at det var denne siden, og appens versjon',
         'Ikke oppgaven, ikke HoDoKu-vanskelighetsgraden, ikke nøkkeltrinnet, ikke hvor den kom fra',
         '«Vis nøkkeltrinnet» sender ingenting',
+        'linjen sier ikke hvilket av de tre det var',
+        'Å kopiere vanskelighetsgradene som tekst sender ingenting',
         '«Hold denne enheten utenfor tellingen», så siden ikke sender noe når den er på',
         'Uten nett sendes ingenting og ingenting beholdes'
       ],
@@ -2152,6 +2156,8 @@ describe('the privacy page', () => {
         'que se consultó una dificultad, el nivel mostrado, que fue esta página, y la versión de la app',
         'Ni el sudoku, ni su dificultad HoDoKu, ni su paso clave, ni de dónde vino',
         '«Ver el paso clave» no envía nada',
+        'la línea no dice cuál de las tres era',
+        'Copiar las dificultades como texto no envía nada',
         '«Dejar este dispositivo fuera del recuento», para no enviar nada si está encendido',
         'Sin conexión, no se envía ni se guarda nada'
       ]
