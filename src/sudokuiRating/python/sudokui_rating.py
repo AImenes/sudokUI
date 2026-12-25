@@ -8,6 +8,10 @@ Written to be read next to docs/sudokui-rating-definition.md, whose section
 numbers stand in the comments. It needs Python 3.9 or later and nothing else.
 The app itself uses the TypeScript in the folder above, which is about fifty
 times as fast. Both give the same figures for every puzzle.
+
+From https://github.com/AImenes/sudokUI. Free software under the GNU General
+Public License, version 3 (LICENSE there): a program with this code in it that
+you pass on must come under it too, with its source.
 """
 import json
 import math

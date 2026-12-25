@@ -818,6 +818,7 @@ const ui: Dictionary = {
   "{name}: a pencil-mark grid, the text solvers paste on the forums": "{name} : une grille de candidats, le texte que les joueurs collent sur les forums",
   "Copy link": "Copier le lien",
   "Copy text": "Copier le texte",
+  "Copy the ratings as text": "Copier les difficultés en texte",
   "Puzzle string": "Grille en texte",
   "Include techniques": "Inclure les techniques",
   "The preview may reveal techniques from HoDoKu’s solution. This can spoil the puzzle for the recipient.": "L’aperçu peut dévoiler des techniques de la résolution de HoDoKu et gâcher la surprise pour le destinataire.",

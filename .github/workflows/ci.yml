@@ -30,6 +30,11 @@ jobs:
       - name: Typecheck
         run: npx tsc -b
 
+      # tests/personalRatingSimulation.test.ts compares the published
+      # simulation's rule, in Python, with the app's
+      - name: numpy, for the simulation's check
+        run: python3 -m pip install --user --break-system-packages --only-binary=:all: numpy==2.3.5
+
       - name: Tests (engine, practice, soundness harness)
         run: npm test
 

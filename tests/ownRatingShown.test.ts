@@ -341,19 +341,26 @@ describe('a number to look at, and nothing else', () => {
       'src/personalRating/credit.ts',
       'src/personalRating/history.ts',
       'src/progress/copy.ts',
+      'src/ratePage/ratePage.ts',
       'src/state/history.ts',
       'src/state/ownRating.ts',
       'src/state/ownRatingWorker.ts',
       'src/state/ratingHistory.ts',
       'src/ui/OwnRating.tsx',
       'src/ui/YourRating.tsx',
-      'src/ui/ownRatingText.ts'
+      'src/ui/ownRatingText.ts',
+      'src/ui/scaleImage.ts'
     ]);
+    // (the public checker has its engine in a worker too: it and its drawing take the version, where 3000+ begins, and types)
+    const taken = (f: string) => readFileSync(f, 'utf8').match(/^.*from '[^']*sudokuiRating.*$/gm);
+    expect(taken('src/ratePage/ratePage.ts')).toEqual(["import { VERSION } from '../sudokuiRating/parameters';", "import type { Report } from '../sudokuiRating';"]);
+    expect(taken('src/ui/scaleImage.ts')).toEqual(["import { SHOWN_UP_TO, VERSION } from '../sudokuiRating/parameters';"]);
+    expect(having(/from '[^']*\/scaleImage'/)).toEqual(['src/ratePage/ratePage.ts']);
     // (a copy of the history says which version of the engine its lines are from, and takes nothing else of it)
     for (const f of ['src/progress/copy.ts', 'src/state/history.ts'])
       expect(readFileSync(f, 'utf8').match(/^.*sudokuiRating.*$/gm), f).toEqual(["import { VERSION } from '../sudokuiRating/parameters';"]);
     expect(having(/\buseOwnRating\b/)).toEqual(['src/state/ownRating.ts', 'src/ui/App.tsx', 'src/ui/Dialogs.tsx', 'src/ui/OwnRating.tsx', 'src/ui/YourRating.tsx', 'src/ui/buttonHelp.tsx']);
-    expect(having(/from '[^']*\/seRating(Worker)?'|\buseSeRating\b/)).toEqual(['src/state/seRating.ts', 'src/ui/OwnRating.tsx']);
+    expect(having(/from '[^']*\/seRating(Worker)?'|\buseSeRating\b/)).toEqual(['src/ratePage/ratePage.ts', 'src/state/seRating.ts', 'src/ui/OwnRating.tsx']);
     // the page takes types alone from the files the workers run, or it would carry both engines itself
     for (const f of files)
       for (const [line] of readFileSync(f, 'utf8').matchAll(/^.*from '[^']*(?:own|se)RatingWorker'.*$/gm)) expect(line, f).toMatch(/^import type \{[^}]*\} from /);

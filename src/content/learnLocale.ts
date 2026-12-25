@@ -23,7 +23,7 @@ import { CATEGORY_NOTES, categoryLabel } from './categories';
 import { BAND_LEADS, BAND_NOTES, RATING_POINTS, RATING_SUMMARY } from './rating';
 import { GLOSSARY, GLOSSARY_GROUPS, GlossaryGroup, GlossaryText } from './glossary';
 import { INTUITION, INTUITION_LEAD, LEARN_SOURCES } from './intuition';
-import { LANDING_PAGES } from './landing';
+import { LANDING_PAGES, type LandingSection } from './landing';
 import { LEARN_STRINGS, LearnString, fill } from './learnStrings';
 import { FREQUENCY, frequencyLabel, frequencySummary } from './frequency';
 import { points } from './points';
@@ -49,7 +49,7 @@ export interface MethodText {
   description: string;
   h1: string;
   lead: string;
-  sections: { heading: string; paragraphs: string[] }[];
+  sections: LandingSection[];
 }
 
 /**

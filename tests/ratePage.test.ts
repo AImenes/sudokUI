@@ -6,10 +6,12 @@
  * (src/content/importRead.ts, importWords.ts); the engine's worker answers
  * with the rating Load gives the puzzle and with its crux, the Steps
  * panel's (worker.ts, explainRating); the words the page's script says
- * are exactly the keys its files use, each in Norwegian and Spanish, and
- * travel in the page by their place; the page carries them and its script's
- * address, the solver's page keeps its own box as it was, and nothing
- * reaches a search engine but the page's own copy.
+ * are exactly the keys its files use, each in every language, and travel in
+ * the page by their place; the page carries them and its script's address,
+ * and leads to the article about sudokUI's own rating; the solver's page
+ * keeps its own box as it was, and nothing reaches a search engine but the
+ * page's own copy. The pictures of the two ratings above HoDoKu's:
+ * tests/scaleImage.test.ts; the article: tests/ourRating.test.ts.
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -32,6 +34,10 @@ import { compressToBase64 } from '../src/content/lzString';
 import { buildLearnPages, DEV_RATE_SCRIPT } from '../src/content/learnPages';
 import uiNb from '../src/content/locales/ui.nb';
 import uiEs from '../src/content/locales/ui.es';
+import uiDe from '../src/content/locales/ui.de';
+import uiFr from '../src/content/locales/ui.fr';
+import nb from '../src/content/locales/nb';
+import es from '../src/content/locales/es';
 import engineNb from '../src/content/locales/engine.nb';
 import engineEs from '../src/content/locales/engine.es';
 import { renderHome } from '../src/content/home';
@@ -78,8 +84,8 @@ const fpuzzles = (puzzle: string) =>
 
 describe('the words the page’s script says', () => {
   const source = readSource();
-  /** the files whose keys the page carries: the script, its words, and Load's refusals it borrows */
-  const PAGE_FILES = ['src/ratePage/ratePage.ts', 'src/ratePage/words.ts', 'src/content/importWords.ts'];
+  /** the files whose keys the page carries: the script, its words, Load's refusals it borrows, and how sudokUI's own rating is written */
+  const PAGE_FILES = ['src/ratePage/ratePage.ts', 'src/ratePage/words.ts', 'src/content/importWords.ts', 'src/ui/ownRatingText.ts'];
   const used = [...source.uiKeys.entries()].filter(([, places]) => places.some((p) => PAGE_FILES.includes(p.file))).map(([key]) => key);
 
   it('are exactly the keys its files use, each once', () => {
@@ -87,11 +93,8 @@ describe('the words the page’s script says', () => {
     expect([...used].sort()).toEqual([...PAGE_KEYS].sort());
   });
 
-  it('are the app’s own, in Norwegian and Spanish', () => {
-    for (const key of PAGE_KEYS) {
-      expect(uiNb[key], `nb ${key}`).toBeTruthy();
-      expect(uiEs[key], `es ${key}`).toBeTruthy();
-    }
+  it('are the app’s own, in every language', () => {
+    for (const [lang, ui] of Object.entries({ nb: uiNb, es: uiEs, de: uiDe, fr: uiFr })) for (const key of PAGE_KEYS) expect(ui[key], `${lang} ${key}`).toBeTruthy();
   });
 
   it('travel in the page by their place, the words alone, and read back as the app says them', () => {
@@ -339,6 +342,20 @@ describe('the page', () => {
     for (const html of pages.map((p) => p.html)) expect(html).not.toContain('The puzzle opens in sudokUI with its HoDoKu rating');
   });
 
+  it('leads to the article about sudokUI’s own rating, in the page’s language, beside what the page itself says of it, called a preview', () => {
+    for (const lang of ['', 'nb/', 'es/', 'de/', 'fr/']) {
+      const html = page(`/${lang}sudoku-difficulty-rating/`);
+      // (a link whose words get soft hyphens, for a narrow phone, is named by its plain words)
+      const links = /<p class="method-links"><a href="#sudokui"(?: aria-label="[^"]*")?>([^<]*)<\/a> · <a href="([^"]*)"(?: aria-label="[^"]*")?>([^<]*)<\/a><\/p>/.exec(html)!;
+      expect(links, lang).not.toBeNull();
+      expect(links[1], lang).toContain('sudokUI');
+      expect(links[1], lang).toContain(' · ');
+      expect(links[2], lang).toBe(`/${lang}sudokui-rating/`);
+      expect(links[3], lang).toContain('sudokUI');
+      expect(html, lang).toContain('<h2 id="sudokui">');
+    }
+  });
+
   it('is built as an entry of its own, which keeps its exports, and stays out of the app’s precache', () => {
     const config = readFileSync('vite.config.ts', 'utf8');
     expect(config).toContain("ratePage: resolve(__dirname, 'src/ratePage/ratePage.ts')");
@@ -415,12 +432,13 @@ describe('what a player or a visitor reads names no other puzzle site', () => {
 // page and the home pages, in words that say what it is
 describe('the page in a search result', () => {
   const pages = buildLearnPages({ rateScript: '/assets/ratePage-TEST.js' });
+  const DESCRIPTION = 'Free sudoku difficulty checker: paste any puzzle to see its sudokUI, SE and HoDoKu ratings and its level, and save each rating as a picture.';
   const COPY = [
     {
       lang: 'en',
       url: '/sudoku-difficulty-rating/',
       title: 'Sudoku difficulty rating checker: how hard is your puzzle?',
-      description: 'Free sudoku difficulty checker: paste any puzzle to see its level, from Easy to Extreme, and its HoDoKu rating, and save the gauge as a picture.',
+      description: DESCRIPTION,
       h1: 'Sudoku difficulty checker',
       nav: 'Check difficulty',
       home: 'Sudoku difficulty checker: rate any puzzle'
@@ -429,7 +447,7 @@ describe('the page in a search result', () => {
       lang: 'nb',
       url: '/nb/sudoku-difficulty-rating/',
       title: 'Vanskelighetsgrad i sudoku: sjekk hvor vanskelig din er',
-      description: 'Sjekk gratis hvor vanskelig en sudoku er: lim den inn og se nivået, fra Lett til Ekstrem, og HoDoKu-vanskelighetsgraden, og lagre måleren som bilde.',
+      description: nb.strings[DESCRIPTION],
       h1: 'Sjekk vanskelighetsgraden til en sudoku',
       nav: 'Sjekk vanskelighetsgrad',
       home: 'Sjekk vanskelighetsgraden til en sudoku'
@@ -438,7 +456,7 @@ describe('the page in a search result', () => {
       lang: 'es',
       url: '/es/sudoku-difficulty-rating/',
       title: 'Dificultad del sudoku: comprueba qué nivel tiene el tuyo',
-      description: 'Calcula gratis la dificultad de un sudoku: pega cualquiera y mira su nivel, de Fácil a Extremo, y su dificultad HoDoKu, y guarda el indicador como imagen.',
+      description: es.strings[DESCRIPTION],
       h1: 'Calcula la dificultad de un sudoku',
       nav: 'Comprobar dificultad',
       home: 'Calcula la dificultad de un sudoku'
@@ -457,6 +475,8 @@ describe('the page in a search result', () => {
       expect(c.title.length, c.lang).toBeLessThanOrEqual(60);
       expect(meta(html, 'description'), c.lang).toBe(attr(c.description));
       expect(c.description.length, c.lang).toBeLessThanOrEqual(160);
+      // the three ratings the page gives, by name
+      for (const name of ['sudokUI', 'SE', 'HoDoKu']) expect(c.description, c.lang).toMatch(new RegExp(`\\b${name}\\b`));
       expect(html.match(/<h1>/g), c.lang).toHaveLength(1);
       expect(html, c.lang).toContain(`<h1>${headingHtml(c.h1)}</h1>`);
       // the same to a chat app or a social site, at the page's own address
@@ -468,9 +488,11 @@ describe('the page in a search result', () => {
       expect(html, c.lang).toContain(`<link rel="canonical" href="https://sudokui.app${c.url}" />`);
     }
     // every promise of the description is on the page: a box for any
-    // puzzle, the level and the rating, and the picture of the gauge
+    // puzzle, the three ratings and the level, and the picture of each
     const en = page('/sudoku-difficulty-rating/');
-    expect(en).toContain('<p class="lead">See the level and HoDoKu score. Save the gauge or play the puzzle.</p>');
+    expect(en).toContain(
+      '<p class="lead">See three ratings of one puzzle: sudokUI’s own, SE and HoDoKu’s, which also gives the level. Save each as a picture, copy them as text or play the puzzle.</p>'
+    );
   });
 
   it('describes the checker as a free web application, and nothing the page does not show', () => {

@@ -780,7 +780,7 @@ const es: LearnLocale = {
       },
       {
         "title": "La dificultad propia de sudokUI, en versión preliminar",
-        "text": "La dificultad sudokUI estima el esfuerzo que requiere un sudoku. Cuenta tanto encontrar cifras como descartar candidatos. La primera vez que los pasos sencillos no bastan, el modelo añade el esfuerzo de encontrar cómo seguir. Ni el tiempo que tardes ni las pistas que pidas cambian el número. El modelo se ajustó con tiempos de resolución de otros dos sitios y seguirá siendo una versión preliminar hasta que se pruebe con jugadores nuevos. Elige la versión preliminar en «Dificultad», dentro de Ajustes. HoDoKu sigue siendo la opción predeterminada y establece el nivel."
+        "text": "La dificultad sudokUI estima el esfuerzo que requiere un sudoku. Cuenta tanto encontrar cifras como descartar candidatos. La primera vez que los pasos sencillos no bastan, el modelo añade el esfuerzo de encontrar cómo seguir. Ni el tiempo que tardes ni las pistas que pidas cambian el número. El modelo se ajustó con tiempos de resolución de otros dos sitios y seguirá siendo una versión preliminar hasta que se pruebe con jugadores nuevos. Elige la versión preliminar en «Dificultad del sudoku», dentro de Ajustes. HoDoKu sigue siendo la opción predeterminada y establece el nivel."
       },
       {
         "title": "Los cinco niveles de HoDoKu",
@@ -970,6 +970,112 @@ const es: LearnLocale = {
         "Cómo se calcula la dificultad HoDoKu",
         "Puntuación de cada técnica",
         "La web de HoDoKu"
+      ]
+    },
+    "/sudokui-rating/": {
+      "name": "La dificultad sudokUI",
+      "title": "Dificultad sudokUI: el esfuerzo que pide un sudoku | sudokUI",
+      "description": "Qué mide la dificultad sudokUI, qué tal le fue frente a los tiempos de resolución de la gente, dónde falla todavía y dónde está el código abierto.",
+      "h1": "¿Por qué existe la dificultad sudokUI?",
+      "lead": "Un solo número para el esfuerzo que un sudoku le pide a una persona. Aquí te contamos cómo funciona, qué tal le fue en nuestras pruebas y dónde falla todavía.",
+      "sections": [
+        {
+          "heading": "Un nombre y un número son cosas distintas",
+          "paragraphs": [
+            "«Difícil» es un nombre. Te dice qué clase de sudoku te espera. «1730» es un número. Con él puedes poner en orden dos sudokus de nivel Difícil.",
+            "sudokUI mantiene separadas las dos cosas. Los nombres, de Fácil a Extremo, vienen de HoDoKu, un programa gratuito de sudoku, y tus récords y tus tiempos se guardan según ellos. La dificultad sudokUI es solo un número. Si la eliges, ningún sudoku que hayas jugado cambia de nombre.",
+            "Casi siempre coinciden, pero no siempre. Un sudoku de nivel Medio puede tener un número más alto que uno de nivel Difícil."
+          ]
+        },
+        {
+          "heading": "En qué son buenos HoDoKu y SE",
+          "paragraphs": [
+            "HoDoKu pone un precio a cada paso de una solución y suma los precios. Por eso la dificultad HoDoKu refleja lo largo que es un sudoku. SE es otra medida, muy citada por quienes disfrutan con los sudokus muy difíciles. Mira solo el paso más difícil, así que te dice lo que tienes que saber.",
+            "¿De verdad lo refleja la dificultad HoDoKu? La pusimos a prueba con los tiempos de resolución de la gente en un sitio británico de sudokus. Toma dos sudokus de fechas cercanas a los que ese sitio dio el mismo nivel y cuyo paso más difícil tenga la misma dificultad SE. Aun así, la dificultad HoDoKu señala cuál de los dos lleva más tiempo en el 62 % de los pares. Una moneda al aire acertaría en el 50 %. HoDoKu suma todos los pasos, también los que no se ven cuando solo se valora el más difícil.",
+            "Ninguna de las dos se ajustó nunca a los tiempos de resolución de la gente. Muchos jugadores las conocen bien, así que mostramos ambas junto a nuestro número."
+          ]
+        },
+        {
+          "heading": "Qué mide la nuestra",
+          "paragraphs": [
+            "No ponemos un precio propio a cada técnica. Preguntamos cuánto tarda una persona en encontrar lo siguiente. Depende sobre todo de tres cosas:"
+          ],
+          "points": [
+            "Cuánto hay por encontrar. Si ya se pueden colocar nueve cifras, enseguida ves una. Si solo hay una, buscas por toda la cuadrícula.",
+            "Lo llena que está la cuadrícula cuando te atascas. Cuesta más encontrar un patrón entre 150 anotaciones que entre 60.",
+            "La primera vez que no te bastan los métodos de siempre. Tienes que mirar la cuadrícula de otra manera. Eso cuesta mucho una vez, y mucho menos después. Buscar cadenas largas cuenta el doble, y buscar los pasos más difíciles de todos, muchas veces más."
+          ]
+        },
+        {
+          "heading": "Del esfuerzo al número",
+          "paragraphs": [
+            "El programa resuelve el sudoku en el papel de 101 jugadores imaginarios, cada uno con una suerte algo distinta, y calcula la media de su esfuerzo. Esa media se convierte en el número. 500 puntos más suponen entre dos y dos veces y media el esfuerzo, más o menos.",
+            "El doble de esfuerzo no es el doble de tiempo. En ese sitio británico, 1000 puntos más supusieron más o menos el doble de tiempo al pasar de un sudoku fácil a uno difícil, y cerca de una vez y media el tiempo entre dos difíciles. En el caso de los jugadores de una app china, el tiempo aumenta más.",
+            "Una diferencia de menos de 100 puntos dice poco. Entre dos sudokus difíciles tan cercanos, el orden acierta solo un poco más que una moneda al aire."
+          ]
+        },
+        {
+          "heading": "Qué tal le fue",
+          "paragraphs": [
+            "El sitio británico publicaba los sudokus diarios junto con el tiempo medio que comunicaban sus lectores. Tomamos pares de sudokus con el mismo nivel en ese sitio, del mismo día de la semana y de fechas cercanas. Después vimos cuál de los dos señalaba cada sistema como el que más tiempo llevó a la gente."
+          ],
+          "table": {
+            "caption": "Pares puestos en el orden correcto",
+            "columns": [
+              "Todos los sudokus",
+              "Ambos Difícil o más"
+            ],
+            "coin": "La línea marca el 50 %, lo que acertaría una moneda al aire. Difícil es el nivel de HoDoKu.",
+            "after": [
+              "Fueron 6403 pares, y en 1440 de ellos ambos sudokus eran de nivel Difícil o más. El punto que separa a SE y HoDoKu en el conjunto de los sudokus es solo azar. Los once de los difíciles, no.",
+              "Nuestra fila es la prudente. La dificultad sudokUI se construyó en parte con sudokus de este mismo sitio, y eso podría darle la ventaja de jugar en casa. Tres de sus precios se fijaron con tiempos de resolución de la gente, la mayoría de este sitio. Para esta tabla volvimos a fijar esos tres, solo con los tiempos de la app china. La versión que usa sudokUI obtiene un 81 % y un 80 %.",
+              "La comparación no es del todo equilibrada. La dificultad HoDoKu y la dificultad SE nunca se ajustaron a los tiempos de la gente, y la nuestra sí. Otro sistema abierto que también se ajustó a tiempos obtuvo un 78 % y un 71 % en la misma prueba, según el recuento de una de las dos IA que diseñaron la nuestra. Y un modelo de investigación que construimos con todo lo que saben HoDoKu y SE, ajustado a los tiempos británicos, acierta tanto como la nuestra en los pares difíciles.",
+              "Todas las pruebas, con lo que falló y lo que descartamos, están en {tests}."
+            ]
+          }
+        },
+        {
+          "heading": "Dónde falla todavía",
+          "paragraphs": [
+            "La dificultad sudokUI es una versión preliminar, y sudokUI muestra la de HoDoKu mientras no elijas la nuestra. Estos son los motivos:"
+          ],
+          "points": [
+            "Habla de quienes terminaron. Dice poco sobre cuántas personas abandonan.",
+            "A partir de 2700 apenas hay tiempos de personas que la respalden. Entonces sudokUI escribe el número como ~2720, y los más altos como 3000+. Algunos números más bajos también llevan ~, cuando no bastó la breve lista de métodos con la que trabaja la dificultad sudokUI.",
+            "Decidimos qué debía contar con sudokus del sitio británico y de la app china a la vista. Todavía no se ha probado con un sitio que no haya visto nunca.",
+            "Puede salir demasiado alta en un sudoku cuyo paso más difícil es un solo trío fácil.",
+            "Ningún experto en sudoku la ha revisado todavía. La diseñaron dos IA de empresas distintas, y la segunda repitió la mayoría de las pruebas con su propio código."
+          ]
+        },
+        {
+          "heading": "Una puntuación para ti",
+          "paragraphs": [
+            "Elige la dificultad sudokUI en la app y tendrás también un número tuyo. La idea viene del ajedrez y de la escalada: un número que sigue lo que haces y listas de lo mejor que has conseguido.",
+            "El número dice más o menos lo difíciles que pueden ser los sudokus que resuelves. Cambia despacio, un poco como una media móvil. Sale de tus diez primeros sudokus. Después, cada sudoku que terminas y que vale más que tu número lo sube una décima parte de la distancia, 50 puntos como mucho. Uno más fácil no cambia nada. Con ayuda, un sudoku cuenta por la parte que hiciste tú. El número casi nunca baja, y entonces solo un poco, después de que la app te haya mostrado un paso.",
+            "Resolver uno de 2200 no te convierte en jugador de 2200. El reloj no cuenta, y un sudoku que dejas no cuesta nada. Nueve títulos marcan el camino, de Principiante a Gran maestro, y el título que alcanzas lo conservas.",
+            "Todo se queda en tu dispositivo. No hay cuenta ni clasificación, y puedes desactivarlo. Elegimos la regla probándola con jugadores simulados, así que aún tiene que demostrar que funciona con jugadores reales."
+          ]
+        },
+        {
+          "heading": "Úsala en tu propio proyecto",
+          "paragraphs": [
+            "El código es software libre bajo la GPL, versión 3, y está escrito para que otros lo reutilicen. El motor no necesita nada más de sudokUI. Si te gusta, úsalo. Si distribuyes un programa que contiene este código, ese programa también debe estar bajo la GPL, con su código fuente. Indica, por favor, de qué versión salen tus números. Esta es la 1.0."
+          ],
+          "points": [
+            "El motor en TypeScript: {engine}",
+            "El mismo motor en Python, con los mismos números: {python}",
+            "La receta paso a paso, con sudokus de prueba, para construirlo en cualquier lenguaje: {recipe}",
+            "La puntuación personal: {personal}",
+            "Los jugadores simulados con los que la probamos: {simulation}",
+            "Lo que más nos ayuda es un sudoku cuyo número esté claramente mal. Dínoslo en {issues}."
+          ]
+        }
+      ],
+      "cta": "Evalúa tu propio sudoku",
+      "related": [
+        "Cómo se calcula la dificultad HoDoKu",
+        "Acerca de HoDoKu",
+        "Todas las técnicas explicadas"
       ]
     }
   },
@@ -2172,10 +2278,10 @@ const es: LearnLocale = {
     "Open in the app": "Abrir en la app",
     "All techniques": "Todas las técnicas",
     "Sudoku difficulty rating checker: how hard is your puzzle?": "Dificultad del sudoku: comprueba qué nivel tiene el tuyo",
-    "Free sudoku difficulty checker: paste any puzzle to see its level, from Easy to Extreme, and its HoDoKu rating, and save the gauge as a picture.": "Calcula gratis la dificultad de un sudoku: pega cualquiera y mira su nivel, de Fácil a Extremo, y su dificultad HoDoKu, y guarda el indicador como imagen.",
+    "Free sudoku difficulty checker: paste any puzzle to see its sudokUI, SE and HoDoKu ratings and its level, and save each rating as a picture.": "Calcula gratis la dificultad de un sudoku: pega cualquiera y mira su dificultad sudokUI, SE y HoDoKu y su nivel, y guarda cada una como imagen.",
     "Sudoku difficulty rating": "Dificultad del sudoku",
     "Sudoku difficulty checker": "Calcula la dificultad de un sudoku",
-    "See the level and HoDoKu score. Save the gauge or play the puzzle.": "Consulta el nivel y la dificultad HoDoKu. Guarda el indicador o juega el sudoku.",
+    "See three ratings of one puzzle: sudokUI’s own, SE and HoDoKu’s, which also gives the level. Save each as a picture, copy them as text or play the puzzle.": "Mira tres dificultades de un mismo sudoku: la propia de sudokUI, la SE y la de HoDoKu, que también da el nivel. Guarda cada una como imagen, cópialas como texto o juega el sudoku.",
     "Paste a puzzle or link": "Pega un sudoku o un enlace",
     "Input formats": "Formatos",
     "Rate your own sudoku": "Calcula la dificultad de tu sudoku",

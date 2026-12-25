@@ -160,7 +160,7 @@ test.describe('the pages, between 160 and 320 px and on a phone', () => {
   test.use({ viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true });
 
   // the pages whose headings hold the longest words of each language
-  const LONG = ['/learn/', '/learn/sue-de-coq/', '/learn/alternating-inference-chain/', '/hodoku/', '/nb/sudoku-solver/', '/nb/how-the-best-solve/', '/nb/privacy/', '/nb/hodoku/', '/nb/learn/', '/es/sudoku-solver/', '/es/how-the-best-solve/', '/es/learn/', '/es/learn/locked-candidates-claiming/'];
+  const LONG = ['/learn/', '/learn/sue-de-coq/', '/learn/alternating-inference-chain/', '/hodoku/', '/nb/sudoku-solver/', '/nb/how-the-best-solve/', '/nb/privacy/', '/nb/hodoku/', '/nb/learn/', '/es/sudoku-solver/', '/es/how-the-best-solve/', '/es/learn/', '/es/learn/locked-candidates-claiming/', '/sudokui-rating/', '/nb/sudokui-rating/', '/es/sudokui-rating/', '/de/sudokui-rating/', '/fr/sudokui-rating/'];
 
   test('at 200, 240, 280 and 320 px a heading’s long word is whole where it fits a line and breaks at a hyphen where it does not', async ({ page }) => {
     test.setTimeout(120_000);

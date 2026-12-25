@@ -43,6 +43,33 @@ const LONG_WORDS: [RegExp, string][] = [
   [/([Ss]ikkerhets)(kopi)/g, `$1${SHY}$2`],
   [/([Dd]ags)(opp)(gave)/g, `$1${SHY}$2${SHY}$3`],
   [/([Rr]esul)(tados por nivel)/g, `$1${SHY}$2`],
+  // the article about sudokUI's own rating, in Norwegian
+  [/(gjennom)(snitts)(tid)/g, `$1${SHY}$2${SHY}$3`],
+  [/(hjemmebane)(fordel)/g, `$1${SHY}$2`],
+  [/(program)(merings)(språk)/g, `$1${SHY}$2${SHY}$3`],
+  [/(forsknings)(modell)/g, `$1${SHY}$2`],
+  [/(for)(hånds)(ver)(sjon)/g, `$1${SHY}$2${SHY}$3${SHY}$4`],
+  [/(vanskelig)(ste)/g, `$1${SHY}$2`],
+  // and in German
+  [/(vorher)(zusagen)/g, `$1${SHY}$2`],
+  [/(Durch)(schnitts)(zeit)/g, `$1${SHY}$2${SHY}$3`],
+  [/(Forschungs)(modell)/g, `$1${SHY}$2`],
+  [/(Program)(mier)(sprache)/g, `$1${SHY}$2${SHY}$3`],
+  [/(chine)(sischen)/g, `$1${SHY}$2`],
+  [/(prosent)(poenget)/g, `$1${SHY}$2`],
+  [/([Ss]udoku)(programm?)\b/g, `$1${SHY}$2`],
+  [/(aller)(schwersten)/g, `$1${SHY}$2`],
+  [/(zweieinhalb)(fachen)/g, `$1${SHY}$2`],
+  // the checker's own text and its worked example
+  [/([Ss]øke)(rekke)(følge)/g, `$1${SHY}$2${SHY}$3`],
+  [/(løsnings)(rekke)(følge)/g, `$1${SHY}$2${SHY}$3`],
+  [/(standard)(vurdering)/g, `$1${SHY}$2`],
+  [/(Such)(reihen)(folge)/g, `$1${SHY}$2${SHY}$3`],
+  [/(Standard)(bewertung)/g, `$1${SHY}$2`],
+  [/(heraus)(zufinden)/g, `$1${SHY}$2`],
+  [/(Gesamt)(aufwand)/g, `$1${SHY}$2`],
+  [/(mindes)(tens)/g, `$1${SHY}$2`],
+  [/(predeter)(minada)/g, `$1${SHY}$2`],
   // the titles of a player's rating (src/ui/titles.tsx), in every language
   ...`Grand·mas·ter Ap·pren·tice Tac·ti·cian Strat·e·gist Stor·mes·ter Groß·meis·ter
     Prin·ci·pian·te Apren·diz Explo·ra·dor Ca·ba·lle·ro Es·tra·te·ga

@@ -167,13 +167,17 @@ test.describe('the rating page’s words from its script, in Norwegian', () => {
     expect(await error.textContent()).toContain('eksport\u00ADmenyen');
   });
 
-  test('at 160 px the rating keeps inside the page’s column: the picture’s link breaks the word only at a hyphen and is named by its plain words, the level and Reveal the crux whole', async ({ page }) => {
+  test('at 160 px the rating keeps inside the page’s column: each picture’s link breaks the word only at a hyphen and is named by its plain words, the level, Reveal the crux and every other word whole', async ({ page }) => {
     // an Unfair puzzle: Urettferdig, the longest level
     await page.goto('/nb/sudoku-difficulty-rating/');
     await page.locator('#puzzle').fill('..79..1..5...8..7..6.2.1...1..5.....7.4...5.3.....7..8...3.6.4..7..2...5..5..83..');
     await page.locator('#rate button[type=submit]').click();
-    const save = page.locator('#rate-result .rated-save:not([aria-disabled])');
-    await expect(save).toBeVisible({ timeout: 15_000 });
+    // the three ratings, each with its picture made (src/ratePage/ratePage.ts)
+    const saves = page.locator('#rate-result .rated-part .rated-save');
+    await expect(page.locator('#rate-result .rated-part .rated-save:not([aria-disabled])')).toHaveCount(3, { timeout: 20_000 });
+    const own = saves.nth(0);
+    const se = saves.nth(1);
+    const save = page.locator('#rate-result .rated-hodoku .rated-save');
     const column = await page.evaluate(() => {
       const main = document.querySelector('main')!;
       const cs = getComputedStyle(main);
@@ -183,6 +187,11 @@ test.describe('the rating page’s words from its script, in Norwegian', () => {
     await expect(line).toHaveText('Urettferdig · HoDoKu 1800');
     for (const [what, el] of [
       ['the link', save],
+      ['the link of ours', own],
+      ['the SE rating’s link', se],
+      ['Copy the ratings as text', page.locator('#rate-result .rated-more button')],
+      ['Play this puzzle', page.locator('#rate-result .rated-play')],
+      ['the tick', page.locator('#rate-result .rated-site')],
       ['the level', line],
       ['Reveal the crux', page.locator('#rate-result .rated-reveal')]
     ] as const) {
@@ -191,16 +200,23 @@ test.describe('the rating page’s words from its script, in Norwegian', () => {
       expect(await pastEdge(el, column), what).toEqual([]);
       expect(await cutMidWord(el), what).toBe(false);
     }
-    // its words with soft hyphens at the syllables, named by them plain
-    expect(await save.textContent()).toBe('Lagre vanske\u00ADlig\u00ADhets\u00ADgrad som PNG');
-    await expect(save).toHaveAttribute('aria-label', 'Lagre vanskelighetsgrad som PNG');
+    // and all that is written of ours and the SE rating: what the work is made of, and what each number is
+    for (const el of await page.locator('#rate-result').locator('.rated-name, .rated-figure strong, .rated-note, .rated-work dt, .rated-work dd').all()) {
+      const words = (await el.textContent())!;
+      expect(await pastEdge(el, column), words).toEqual([]);
+      expect(await cutMidWord(el), words).toBe(false);
+    }
+    // the links' words with soft hyphens at the syllables, named by them plain
+    for (const link of [own, se, save]) {
+      expect(await link.textContent()).toBe('Lagre vanske\u00ADlig\u00ADhets\u00ADgrad som PNG');
+      await expect(link).toHaveAttribute('aria-label', 'Lagre vanskelighetsgrad som PNG');
+    }
     // saved, the link says so, and is named as it reads; then as it was
     await Promise.all([page.waitForEvent('download'), save.click()]);
-    const link = page.locator('#rate-result .rated-save');
-    await expect(link).toHaveText('✓ Lagret');
-    expect(await link.getAttribute('aria-label')).toBeNull();
-    await expect(link).toHaveAttribute('aria-label', 'Lagre vanskelighetsgrad som PNG', { timeout: 5_000 });
-    expect(await link.textContent()).toBe('Lagre vanske\u00ADlig\u00ADhets\u00ADgrad som PNG');
+    await expect(save).toHaveText('✓ Lagret');
+    expect(await save.getAttribute('aria-label')).toBeNull();
+    await expect(save).toHaveAttribute('aria-label', 'Lagre vanskelighetsgrad som PNG', { timeout: 5_000 });
+    expect(await save.textContent()).toBe('Lagre vanske\u00ADlig\u00ADhets\u00ADgrad som PNG');
   });
 
   test('at 160 px a day’s note breaks the word only at a hyphen, and is said with it whole', async ({ page }) => {

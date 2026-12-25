@@ -4,6 +4,7 @@
  * technique documented, hard word limits, house style, no dangling
  * references, and static pages that are well-formed and fully linked.
  */
+import { softHyphens } from '../src/content/softHyphens';
 import { describe, it, expect } from 'vitest';
 import indexHtml from '../index.html?raw';
 import { renderHome } from '../src/content/home';
@@ -310,6 +311,7 @@ describe('static pages', () => {
         "/daily-sudoku/",
         "/sudoku-solver/",
         "/hodoku/",
+        "/sudokui-rating/",
         "/how-the-best-solve/",
         "/sudoku-difficulty-rating/",
         "/learn/",
@@ -322,6 +324,7 @@ describe('static pages', () => {
         "/nb/daily-sudoku/",
         "/nb/sudoku-solver/",
         "/nb/hodoku/",
+        "/nb/sudokui-rating/",
         "/nb/how-the-best-solve/",
         "/nb/sudoku-difficulty-rating/",
         "/nb/learn/",
@@ -334,6 +337,7 @@ describe('static pages', () => {
         "/es/daily-sudoku/",
         "/es/sudoku-solver/",
         "/es/hodoku/",
+        "/es/sudokui-rating/",
         "/es/how-the-best-solve/",
         "/es/sudoku-difficulty-rating/",
         "/es/learn/",
@@ -346,6 +350,7 @@ describe('static pages', () => {
         "/de/daily-sudoku/",
         "/de/sudoku-solver/",
         "/de/hodoku/",
+        "/de/sudokui-rating/",
         "/de/how-the-best-solve/",
         "/de/sudoku-difficulty-rating/",
         "/de/learn/",
@@ -358,6 +363,7 @@ describe('static pages', () => {
         "/fr/daily-sudoku/",
         "/fr/sudoku-solver/",
         "/fr/hodoku/",
+        "/fr/sudokui-rating/",
         "/fr/how-the-best-solve/",
         "/fr/sudoku-difficulty-rating/",
         "/fr/learn/",
@@ -546,7 +552,7 @@ describe('static pages', () => {
       const table = byUrl.get(rating)!.html.split('<h2 id="scores">')[1];
       const rows = new Map([...table.matchAll(/<tr><td><a href="([^"]+)">.*?<td class="n">([^<]+)<\/td>/g)].map((m) => [m[1], m[2]]));
       expect(rows.size, lang).toBe(ALL_TECHS.length);
-      expect(table).toContain(lt.sampleNote());
+      expect(table).toContain(softHyphens(lt.sampleNote()));
       expect(table).toContain(lt.s('Used in sample'));
       for (const tech of ALL_TECHS) {
         const url = `${home(lang)}learn/${techSlug(tech)}/`;
@@ -557,7 +563,7 @@ describe('static pages', () => {
         const row = table.split(`<tr><td><a href="${url}">`)[1].split('</tr>')[0];
         expect(row, url).toContain(`<td>${frequency}</td>`);
         expect(unescapeHtml(html).replaceAll('\u00ad', ''), url).toContain(`<p>${lt.ratingLine(tech)} <a href="${rating}"`);
-        expect(html, url).toContain(`<p>${frequencySummary(tech, app, app.num)}</p>`);
+        expect(html, url).toContain(`<p>${softHyphens(frequencySummary(tech, app, app.num))}</p>`);
         if (PRACTICE_TECHS.includes(tech)) {
           const card = html.split('<div class="card">')[1].split('</div>')[0];
           expect(card, url).toContain(app('Jump to the technique'));

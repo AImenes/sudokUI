@@ -129,11 +129,11 @@ describe('sudokUI’s two figures', () => {
     const at = RATING_POINTS.findIndex((p) => p.title === 'sudokUI’s own rating, a preview');
     expect(at).toBeGreaterThan(-1);
     const words = {
-      en: [RATING_POINTS, /preview/, 'Rating'],
+      en: [RATING_POINTS, /preview/, 'Puzzle rating'],
       nb: [learnNb.rating.points, /forhåndsversjon/, '«Vanskelighetsgrad»'],
-      es: [learnEs.rating.points, /versión preliminar/, '«Dificultad»'],
-      de: [learnDe.rating.points, /Vorabversion/, '„Bewertung“'],
-      fr: [learnFr.rating.points, /version préliminaire/, '«\u202fDifficulté\u202f»']
+      es: [learnEs.rating.points, /versión preliminar/, '«Dificultad del sudoku»'],
+      de: [learnDe.rating.points, /Vorabversion/, '„Bewertung des Sudokus“'],
+      fr: [learnFr.rating.points, /version préliminaire/, '«\u202fDifficulté de la grille\u202f»']
     } as const;
     const TUNED_ON = {
       en: /solving times from two other sites/,

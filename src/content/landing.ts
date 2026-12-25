@@ -21,7 +21,38 @@ const implemented = ALL_TECHS.filter((t) => TECHS[t].implemented).length;
 export interface LandingSection {
   heading: string;
   paragraphs: string[];
+  /** points under the paragraphs, each a sentence or two */
+  points?: string[];
+  /** the article about our rating: the tests' table under these paragraphs, and what is said below it (learnPages.ts, pairsTable) */
+  table?: { caption: string; columns: [string, string]; coin: string; after: string[] };
 }
+
+/** the article about sudokUI's own rating, asked for by the owner on 24 December 2026 (docs/sudokui-rating-app.md, section 8) */
+export const OUR_RATING_URL = '/sudokui-rating/';
+
+/** where the article's {names} lead: the code and the documents, on GitHub */
+const REPO = 'https://github.com/AImenes/sudokUI';
+export const OUR_RATING_LINKS: Record<string, { label: string; href: string }> = {
+  engine: { label: 'src/sudokuiRating', href: `${REPO}/tree/main/src/sudokuiRating` },
+  python: { label: 'sudokui_rating.py', href: `${REPO}/blob/main/src/sudokuiRating/python/sudokui_rating.py` },
+  recipe: { label: 'sudokui-rating-definition.md', href: `${REPO}/blob/main/docs/sudokui-rating-definition.md` },
+  tests: { label: 'sudokui-rating-evidence.md', href: `${REPO}/blob/main/docs/sudokui-rating-evidence.md` },
+  personal: { label: 'src/personalRating', href: `${REPO}/tree/main/src/personalRating` },
+  simulation: { label: 'personal-rating-simulation.py', href: `${REPO}/blob/main/scripts/personal-rating-simulation.py` },
+  issues: { label: 'GitHub', href: `${REPO}/issues` }
+};
+
+/**
+ * The share of pairs each rating puts in the order people's times do, in
+ * percent: all grades, and both puzzles Hard or above
+ * (docs/sudokui-rating-evidence.md, section 2). Ours is the careful row,
+ * its fitted numbers learned from the other site alone.
+ */
+export const PAIRS_IN_ORDER: readonly { name: string; shares: readonly [number, number] }[] = [
+  { name: 'sudokUI', shares: [80, 80] },
+  { name: 'SE', shares: [65, 54] },
+  { name: 'HoDoKu', shares: [64, 65] }
+];
 
 export interface LandingPage {
   /** canonical URL path, with leading and trailing slash */
@@ -166,6 +197,109 @@ export const LANDING_PAGES: LandingPage[] = [
       { label: 'How the HoDoKu rating works', href: RATING_URL },
       { label: 'Score of every technique', href: `${RATING_URL}#scores` },
       { label: 'HoDoKu’s own site', href: 'https://hodoku.sourceforge.net/' }
+    ]
+  },
+  {
+    url: OUR_RATING_URL,
+    name: 'The sudokUI rating',
+    title: 'Why the sudokUI rating? One number for the work it takes',
+    description:
+      'What the sudokUI rating measures, how it did against people’s solving times, where it still goes wrong, and where to find the open code.',
+    h1: 'Why the sudokUI rating?',
+    lead: 'One number for how much work a sudoku is for a person. This is how it works, how it did in our tests, and where it still goes wrong.',
+    sections: [
+      {
+        heading: 'A name and a number are two things',
+        paragraphs: [
+          '“Hard” is a name. It tells you what kind of puzzle to expect. “1730” is a number. It lets you put two Hard puzzles in order.',
+          'sudokUI keeps the two apart. The names, from Easy to Extreme, come from HoDoKu, a free sudoku program, and your records and times are kept by them. The sudokUI rating is only a number. If you choose it, no puzzle you have played changes its name.',
+          'The two mostly agree, but not always. A Medium puzzle can get a higher number than a Hard one.'
+        ]
+      },
+      {
+        heading: 'What HoDoKu and SE are good at',
+        paragraphs: [
+          'HoDoKu gives every step of a solution a price and adds the prices up. So its score sees how long a puzzle goes on. SE is another rating, much quoted by people who like very hard puzzles. It looks at the hardest step alone, so it tells you what you have to know.',
+          'Does HoDoKu’s score really see that? We tested it against people’s solving times on a British sudoku site. Take two puzzles that the site gave the same grade, close in time, and whose hardest step has the same SE rating. HoDoKu’s score still says which one takes people longer in 62% of the pairs, where a coin would get 50%. It adds up every step, also those that a rating of the hardest step cannot see.',
+          'Neither was ever adjusted to match people’s solving times. Many players know them well, so we show both beside our own number.'
+        ]
+      },
+      {
+        heading: 'What ours measures',
+        paragraphs: [
+          'We do not give every technique a price of its own. We ask how long a person looks for the next thing. Three things decide most of that:'
+        ],
+        points: [
+          'How much there is to find. When nine digits can be placed right now, you soon see one. When only one can, you search the whole grid.',
+          'How crowded the grid is when you are stuck. A pattern is harder to find among 150 pencil marks than among 60.',
+          'The first time your usual methods are not enough. You have to look at the grid in a new way. That costs a lot once, and much less after that. Looking for long chains counts double, and looking for the very hardest steps many times more.'
+        ]
+      },
+      {
+        heading: 'From work to a number',
+        paragraphs: [
+          'The program works through the puzzle as 101 imaginary solvers, each with a little different luck, and takes the average of their work. That average becomes the number. 500 points more means about two to two and a half times the work.',
+          'Twice the work is not twice the time. On that British site, 1000 points more meant about twice as long from an easy puzzle to a hard one, and about one and a half times as long between two hard ones. Players of a Chinese app slow down more.',
+          'A gap under 100 points tells you little. Between two hard puzzles that close, the order is right only a little more often than a coin would be.'
+        ]
+      },
+      {
+        heading: 'How it did',
+        paragraphs: [
+          'The British site printed daily puzzles together with the average time its readers reported. We took pairs of puzzles with the same printed grade, from the same weekday and close in time. Then we asked each rating which of the two took people longer.'
+        ],
+        table: {
+          caption: 'Pairs put in the right order',
+          columns: ['All puzzles', 'Both Hard or above'],
+          coin: 'The line marks 50%, what a coin would get. Hard is HoDoKu’s level.',
+          after: [
+            'There were 6403 pairs, and in 1440 of them both puzzles were Hard or above. The one point between SE and HoDoKu over all puzzles is only chance. The eleven on the hard ones are not.',
+            'Our row is the careful one. The rating was built partly on puzzles from this same site, which could give it a home advantage. Three prices in it were set from people’s solving times, most of them from this site. For this table we set those three again, from the Chinese app’s times alone. The version in sudokUI gets 81% and 80%.',
+            'The comparison is not quite even. HoDoKu’s score and the SE rating were never adjusted to match people’s times, and ours was. Another open rating that was adjusted to times got 78% and 71% in the same test, as counted by one of the two AIs that designed ours. And a research model we built from everything HoDoKu and SE know, adjusted to the British times, does as well as ours on the hard pairs.',
+            'Every test, with what failed and what we dropped, is in {tests}.'
+          ]
+        }
+      },
+      {
+        heading: 'Where it still goes wrong',
+        paragraphs: ['The rating is a preview, and HoDoKu’s is the one sudokUI shows until you choose ours. These are the reasons:'],
+        points: [
+          'It speaks about people who finished. It says little about how many give up.',
+          'From 2700 up there is hardly any human time behind it. sudokUI then writes the number as ~2720, and the highest ones as 3000+. A few lower numbers get the ~ too, where the rating’s own short list of methods was not enough.',
+          'We decided what it should count with puzzles from the British site and the Chinese app in view. It has not yet been tested on a site it has never seen.',
+          'It can be too high for a puzzle where the hardest step is one easy triple.',
+          'No sudoku expert has checked it yet. Two AIs from different companies designed it, and the second repeated most of the tests with code of its own.'
+        ]
+      },
+      {
+        heading: 'A rating of your own',
+        paragraphs: [
+          'Choose the sudokUI rating in the app, and you get a number of your own too. The idea comes from chess and climbing: a number that follows what you do, and lists of your best.',
+          'The number says roughly how hard a puzzle you can manage. It moves slowly, a little like a moving average. Your first ten puzzles set it. After that, a finished puzzle worth more than your number pulls it up by a tenth of the gap, 50 points at most. An easier one changes nothing. With help, a puzzle counts as the part you did yourself. The number hardly ever falls, and then only a little, after you were shown a step.',
+          'Solving one 2200 does not make you a 2200 player. There is no clock in it, and a puzzle you leave costs nothing. Nine titles mark the way, from Novice to Grandmaster, and a title you have reached is yours to keep.',
+          'All of it stays on your device. There is no account and no ranking, and you can turn it off. We chose the rule by trying it on simulated players, so it still has to prove itself on real ones.'
+        ]
+      },
+      {
+        heading: 'Use it in your own project',
+        paragraphs: [
+          'The code is free software under the GPL, version 3, and written to be reused. The engine needs nothing else from sudokUI. If you like it, use it. If you pass on a program with this code in it, that program must be under the GPL too, with its source. Please say which version your numbers come from. This one is 1.0.'
+        ],
+        points: [
+          'The engine in TypeScript: {engine}',
+          'The same engine in Python, with the same numbers: {python}',
+          'The recipe step by step, with test puzzles, to build it in any language: {recipe}',
+          'The personal rating: {personal}',
+          'The simulated players we tried it on: {simulation}',
+          'A puzzle where the number is clearly wrong helps us most. Tell us on {issues}.'
+        ]
+      }
+    ],
+    cta: { label: 'Rate your own puzzle', href: RATING_URL },
+    related: [
+      { label: 'How the HoDoKu rating works', href: `${RATING_URL}#how-it-works` },
+      { label: 'About HoDoKu', href: '/hodoku/' },
+      { label: 'Every technique explained', href: '/learn/' }
     ]
   },
   {

@@ -26,7 +26,7 @@ export const RATING_POINTS: { title: string; text: string }[] = [
   },
   {
     title: 'sudokUI’s own rating, a preview',
-    text: 'The sudokUI rating estimates the work a puzzle takes. It combines the effort of finding digits with the effort of ruling out candidates. The first time the simple steps are not enough, the model adds an extra cost for finding a way forward. Your time and hints never change the score. It was tuned on solving times from two other sites, and stays a preview until it has been tested on new players. Choose the preview under Rating in Settings. HoDoKu remains the default and sets the level.'
+    text: 'The sudokUI rating estimates the work a puzzle takes. It combines the effort of finding digits with the effort of ruling out candidates. The first time the simple steps are not enough, the model adds an extra cost for finding a way forward. Your time and hints never change the score. It was tuned on solving times from two other sites, and stays a preview until it has been tested on new players. Choose the preview under Puzzle rating in Settings. HoDoKu remains the default and sets the level.'
   },
   {
     title: 'HoDoKu’s five levels',

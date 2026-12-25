@@ -12,7 +12,7 @@
 // door's address, /advent/2026/5 (src/content/advent.ts), is the app's,
 // which an installed app answers offline (tests/advent.test.ts).
 export const STATIC_ROUTES =
-  /^\/(?:(?:(?:nb|es|de|fr)\/)?(?:learn|daily-sudoku|sudoku-solver|sudoku-difficulty-rating|hodoku|how-the-best-solve|privacy|why)(?:\/|$)|advent\/?(?:\?|$)|nb\/julekalender(?:\/|$)|es\/calendario-de-adviento(?:\/|$)|de\/adventskalender(?:\/|$)|fr\/calendrier-de-l-avent(?:\/|$))/;
+  /^\/(?:(?:(?:nb|es|de|fr)\/)?(?:learn|daily-sudoku|sudoku-solver|sudoku-difficulty-rating|hodoku|sudokui-rating|how-the-best-solve|privacy|why)(?:\/|$)|advent\/?(?:\?|$)|nb\/julekalender(?:\/|$)|es\/calendario-de-adviento(?:\/|$)|de\/adventskalender(?:\/|$)|fr\/calendrier-de-l-avent(?:\/|$))/;
 
 export const RATING_URL = '/sudoku-difficulty-rating/';
 

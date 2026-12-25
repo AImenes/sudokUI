@@ -199,8 +199,8 @@ describe('the picture of the rating gauge', () => {
       expect(height).toBeGreaterThan(width / 2);
       expect(height).toBeLessThan(width);
     }
-    expect(gaugeFileName('Hard', 773)).toBe('sudokui-rating-hard-773.png');
-    expect(gaugeFileName('Extreme', 2226)).toBe('sudokui-rating-extreme-2226.png');
+    expect(gaugeFileName('Hard', 773)).toBe('hodoku-rating-hard-773.png');
+    expect(gaugeFileName('Extreme', 2226)).toBe('hodoku-rating-extreme-2226.png');
   });
 
   it('starts as an SVG the PNG maker can size, with its title the line it prints', () => {

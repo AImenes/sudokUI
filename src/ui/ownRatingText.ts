@@ -8,7 +8,7 @@
 import type { Parts } from '../sudokuiRating';
 import { ESTIMATE_FROM, SHOWN_UP_TO } from '../sudokuiRating/parameters';
 import type { OwnRating } from '../state/ownRating';
-import type { Translator } from '../content/i18n';
+import type { Words } from '../content/importWords';
 import { points } from '../content/points';
 
 export { ESTIMATE_FROM, SHOWN_UP_TO };
@@ -22,7 +22,7 @@ export interface OwnRatingText {
   number: boolean;
 }
 
-export function ownRatingText(rating: OwnRating | undefined, t: Translator): OwnRatingText {
+export function ownRatingText(rating: OwnRating | undefined, t: Words): OwnRatingText {
   if (!rating || rating.state === 'waiting') return { short: '…', words: t('being worked out'), number: false };
   // an attempt that failed says nothing of the puzzle, and a puzzle beyond
   // the rating has no number: neither borrows HoDoKu's (the card says which)

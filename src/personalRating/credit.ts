@@ -4,6 +4,11 @@
 // takes one round's share of its own kind of work, never a fixed fine.
 // Nothing here reads a clock, a name or the network, and nothing but the
 // engine's own numbers goes in, so anyone can work a credit out again.
+//
+// To use this folder elsewhere, copy src/sudokuiRating beside it. help.ts also
+// takes two types, Tech and Step, from ratings.ts and steps.ts in src/engine,
+// and steps.ts needs board.ts. Free software under the GPL, version 3: a
+// program with this code in it that you pass on must be under it too.
 import { pointsFor, roundPoints, SHOWN_UP_TO, type Parts } from '../sudokuiRating';
 
 /** the help one puzzle has had, over every time it was played */

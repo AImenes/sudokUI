@@ -6,12 +6,25 @@
 // with Import's own words (src/content/importWords.ts), checked and rated
 // by the app's own engine in its own worker (src/engine/worker.ts,
 // explainRating), HoDoKu's figure with the uniqueness techniques on, as
-// HoDoKu rates and as the app shows a new puzzle. The result: the gauge,
-// with the same scale as the saved picture (src/ui/gaugeImage.ts, dialSvg),
-// the level and the rating in words, then small actions: the gauge as a
-// PNG (the Import dialog's picture, with its sudokui.app tick, the same
-// remembered switch, src/ui/imageChoice.ts), Reveal the crux, and Play
-// this puzzle in sudokUI, the page's old way, now second.
+// HoDoKu rates and as the app shows a new puzzle.
+//
+// The result is three ratings under one another (the owner, 24 December
+// 2026: "our rating at the top, then SE then HodoKu underneath. And all of
+// them should have export functions and png exports"):
+//  - sudokUI's own, a preview: its number, and what the work is made of;
+//  - the SE rating: its number;
+//  - HoDoKu's: the gauge, with the same scale as the saved picture
+//    (src/ui/gaugeImage.ts, dialSvg), the level and the rating in words,
+//    and Reveal the crux.
+// Each has its picture as a PNG (the Import dialog's for the gauge,
+// src/ui/scaleImage.ts for the other two), with one sudokui.app tick for
+// all (the same remembered switch, src/ui/imageChoice.ts). Then the three
+// as text, and Play this puzzle in sudokUI, the page's old way, now second.
+//
+// HoDoKu's comes first, since its engine also says whether the puzzle is
+// one at all. The other two are worked out after it, each in the app's own
+// worker for it, and take their places as they come. An edit, or another
+// puzzle, ends them.
 //
 // "Never spoil the hardest technique unasked": the worker names the
 // crux, the single most expensive step of HoDoKu's solving path, the one
@@ -47,9 +60,16 @@ import { TECHS } from '../engine/ratings';
 import type { Level, Tech } from '../engine/ratings';
 import { techSlug } from '../content/slugs';
 import { softHyphens, nameIfBroken } from '../content/softHyphens';
-import { dialSvg, gaugeSvg, gaugeFileName, GAUGE_SCALE, SITE } from '../ui/gaugeImage';
+import { dialSvg, gaugeSvg, gaugeFileName, GAUGE_SCALE } from '../ui/gaugeImage';
+import { ownFileName, scalePicture, scaleSvg, seFileName, SCALES } from '../ui/scaleImage';
+import { ownRatingText, SHOWN_UP_TO, workShares } from '../ui/ownRatingText';
+import { VERSION } from '../sudokuiRating/parameters';
+import type { Report } from '../sudokuiRating';
+import type { SeRatingAnswer } from '../state/seRatingWorker';
+import type { OutOfTime } from '../state/ratingRequests';
+import { points } from '../content/points';
 import { svgToPng } from '../ui/boardPng';
-import { sendFile, saveFile, secondHalf } from '../ui/send';
+import { sendFile, saveFile, secondHalf, SETTLE_MS } from '../ui/send';
 import type { Sent, Press } from '../ui/send';
 import { readChoice, keepFooter, canSharePicture } from '../ui/imageChoice';
 import { deliver } from '../state/beacon';
@@ -103,19 +123,77 @@ function engine(): Worker | null {
   return w;
 }
 
-/** the puzzle checked and rated by the engine, or undefined where no worker answered */
+/** the puzzle the engine is on, and what it will answer */
+let asked: { puzzle: string; answer: Promise<Explained | undefined> } | null = null;
+
+/**
+ * The puzzle checked and rated by the engine, or undefined where no worker
+ * answered. A famous one can take the engine many seconds, and it does one
+ * thing at a time. So Rate pressed again for the same puzzle waits for the
+ * answer under way, and another puzzle ends it, where both used to stand in
+ * line behind it. What is ended is never answered: a later press has taken
+ * its place.
+ */
 function ask(puzzle: string): Promise<Explained | undefined> {
+  if (waiting.size) {
+    if (asked?.puzzle === puzzle) return asked.answer;
+    waiting.clear();
+    worker?.terminate();
+    worker = null;
+  }
   const w = engine();
   if (!w) return Promise.resolve(undefined);
   const id = nextId++;
-  return new Promise((resolve) => {
+  const answer = new Promise<Explained | undefined>((resolve) => {
     waiting.set(id, resolve);
     w.postMessage({ id, kind: 'explain', puzzle } satisfies WorkerRequest);
   });
+  asked = { puzzle, answer };
+  return answer;
 }
 
 /** asked once more where the worker died, as the app asks (importRating.ts) */
 const askTwice = (puzzle: string) => ask(puzzle).then((a) => (a === undefined ? ask(puzzle) : a));
+
+/** how long the other two may take, in ms, as in the app (src/state/ownRating.ts, seRating.ts): their workers stop themselves well before */
+const OTHER_MS = 20_000;
+/** what is being worked out for the puzzle shown: ended when another comes, or the box is edited */
+const running = new Set<() => void>();
+const endAll = () => {
+  for (const end of [...running]) end();
+};
+
+/** one of the other two ratings, in a worker of its own: undefined where none came. Ended before that, it never answers */
+function workOut<Answer>(make: () => Worker, puzzle: string): Promise<Answer | undefined> {
+  return new Promise((resolve) => {
+    let w: Worker | undefined;
+    const end = () => {
+      clearTimeout(timer);
+      running.delete(end);
+      w?.terminate();
+    };
+    const finish = (answer: Answer | undefined) => {
+      if (!running.has(end)) return;
+      end();
+      resolve(answer);
+    };
+    const timer = setTimeout(() => finish(undefined), OTHER_MS);
+    running.add(end);
+    try {
+      w = make();
+      w.onmessage = ({ data }: MessageEvent<Answer | OutOfTime>) => finish(data === 'out of time' ? undefined : (data as Answer));
+      w.onerror = w.onmessageerror = () => finish(undefined);
+      w.postMessage(puzzle);
+    } catch {
+      finish(undefined);
+    }
+  });
+}
+
+const workOutOwn = (puzzle: string) =>
+  workOut<Report>(() => new Worker(new URL('../state/ownRatingWorker.ts', import.meta.url), { type: 'module' }), puzzle);
+const workOutSe = (puzzle: string) =>
+  workOut<SeRatingAnswer>(() => new Worker(new URL('../state/seRatingWorker.ts', import.meta.url), { type: 'module' }), puzzle);
 
 // ---- the counts ----------------------------------------------------------------
 
@@ -190,6 +268,16 @@ type MovedSpot = { left: number; top: number; right: number; bottom: number; x: 
 let cruxSpot: MovedSpot | null = null;
 let rateSpot: MovedSpot | null = null;
 const ratePress: Press = { at: -Infinity, count: 0 };
+/** an answer that came needed more room than was kept for it, and moved what is under it down (laterPart): when, on the clock of the events, and where the first thing under it was */
+let slide: { at: number; under: Element; top: number } | null = null;
+/** a tap just then, aimed at one thing and meeting another that slid in under the finger. One on what stands there now, or where nothing stood, is meant */
+function slidUnder(e: MouseEvent): boolean {
+  if (!slide || !e.detail || e.timeStamp - slide.at >= SETTLE_MS || !(e.target instanceof Element)) return false;
+  const pressed = (at: Element | null) => at?.closest('a, button, label, input') ?? null;
+  const top = slide.under.getBoundingClientRect().top;
+  const aimed = pressed(document.elementFromPoint(e.clientX, e.clientY + top - slide.top));
+  return !!aimed && aimed.getBoundingClientRect().top >= top && aimed !== pressed(e.target);
+}
 /** how far, in px, around where Reveal the crux was a press still counts as on it: a second tap lands a little off the first; the picture's link and the tick above it have gone up with the page */
 const NEAR = 16;
 function atMovedSpot(spot: MovedSpot | null, e: MouseEvent) {
@@ -231,6 +319,7 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
 
 /** the result's place emptied: nothing rated shows, and nothing is said */
 function clear(p: Places): void {
+  endAll();
   p.result.replaceChildren();
   p.result.hidden = true;
   p.result.removeAttribute('aria-busy');
@@ -315,6 +404,13 @@ export function rate(form: HTMLFormElement, words: PageWords, submittedAt: numbe
         clear(p);
       }
     });
+    // a turned phone or a new window width needs other room than was kept (laterPart)
+    let wide = innerWidth;
+    window.addEventListener('resize', () => {
+      if (innerWidth === wide) return;
+      wide = innerWidth;
+      for (const kept of p.result.querySelectorAll<HTMLElement>('.rated-part')) kept.style.minHeight = '';
+    });
     // A second tap must not activate an action that was scrolled into
     // the place of Rate or Reveal. Keyboard presses keep their own focus.
     document.addEventListener(
@@ -323,7 +419,7 @@ export function rate(form: HTMLFormElement, words: PageWords, submittedAt: numbe
         const inPlace = e.target instanceof Element && !!e.target.closest('.rated-more, .rated-crux');
         const afterRate = atMovedSpot(rateSpot, e) && secondHalf(ratePress, e);
         const afterReveal = (inPlace || atMovedSpot(cruxSpot, e)) && secondHalf(cruxPress, e);
-        if (!afterRate && !afterReveal) return;
+        if (!afterRate && !afterReveal && !slidUnder(e)) return;
         e.preventDefault();
         e.stopPropagation();
       },
@@ -352,11 +448,13 @@ export function rate(form: HTMLFormElement, words: PageWords, submittedAt: numbe
   // "Rating…", only once the engine is slow enough for it to be read
   const slow = setTimeout(() => {
     if (n !== latest) return;
+    p.result.setAttribute('aria-busy', 'true');
+    p.result.hidden = false;
+    // said once: also where the page's own small script said it before this one came
+    if (p.result.querySelector('.rated-wait')) return;
     const wait = el('p', 'rated-wait', softHyphens(t('Rating…')));
     wait.setAttribute('role', 'status');
     p.result.replaceChildren(wait);
-    p.result.setAttribute('aria-busy', 'true');
-    p.result.hidden = false;
   }, RATING_SAY);
   const settle = (target: ImportTarget): void => {
     void askTwice(target.puzzle).then((answer) => {
@@ -381,28 +479,48 @@ export function rate(form: HTMLFormElement, words: PageWords, submittedAt: numbe
   settle(read.target);
 }
 
-/** the rating shown: the gauge, the words, the picture's link and tick, Reveal the crux and Play this puzzle */
-function showRated(p: Places, t: PageTranslator, words: PageWords, puzzle: string, r: { score: number; level: Level; crux: Tech | null }): void {
-  const { level, score } = r;
-  const line = t('{level} · HoDoKu {score}', { level: t.level(level), score });
+/** a rating's place: its name, its drawing, its figure and what is said of it, and its picture's link */
+interface Part {
+  root: HTMLElement;
+  id: string;
+}
 
-  const gauge = el('div', 'rated-gauge');
-  gauge.innerHTML = dialSvg(level, score);
-  const figure = el('p', 'rated-line');
-  const name = t.level(level);
-  // Leave the complete translated line in reading order, even at high zoom.
-  if (line.startsWith(name) && line.endsWith(String(score))) {
-    const parts = line.slice(name.length, -String(score).length).split('·');
-    figure.append(el('span', 'rated-level', name));
-    if (parts.length === 2) figure.append(el('span', 'rated-dot', parts[0] + '·'));
-    figure.append(parts[parts.length - 1], el('strong', 'rated-score', String(score)));
-  } else figure.textContent = line;
+let parts = 0;
+function newPart(cls: string, name: string, preview?: string): Part {
+  const id = `rated-${++parts}`;
+  const root = el('section', `rated-part ${cls}`);
+  const head = el('h3', 'rated-name');
+  const words = el('span', undefined, name);
+  words.id = id;
+  head.append(words);
+  if (preview) head.append(' ', el('span', 'rated-preview', preview));
+  root.setAttribute('aria-labelledby', id);
+  root.append(head);
+  return { root, id };
+}
 
-  // the picture: made at once, so a tap hands it on before anything is awaited (as the Import dialog's)
+/** what every picture on the page shares: the tick for the site's name, and whether the puzzle it is of still stands */
+interface Pictures {
+  t: PageTranslator;
+  level: Level;
+  tick: HTMLInputElement;
+  /** the box still holds the puzzle rated */
+  stands: () => boolean;
+}
+
+/**
+ * The link that saves a rating's picture, or hands it to a phone's sheet:
+ * made at once, so a tap hands it on before anything is awaited (as the
+ * Import dialog's), and made anew when the tick turns.
+ */
+function pictureLink({ t, level, tick, stands }: Pictures, part: Part, name: string, svg: (site: boolean) => string): HTMLElement {
   const sheet = canSharePicture();
   const label = sheet ? t('Share rating as PNG') : t('Save rating as PNG');
   const save = el('button', 'rated-save');
   save.type = 'button';
+  save.id = `${part.id}-save`;
+  // three of them on the page: each is told by its rating's name too
+  save.setAttribute('aria-describedby', part.id);
   /**
    * the link's words: for the eye, their long word may break at a
    * syllable (Norwegian's "vanskelighetsgrad" is wider than the column of
@@ -411,20 +529,12 @@ function showRated(p: Places, t: PageTranslator, words: PageWords, puzzle: strin
    */
   const say = (words: string) => {
     save.textContent = softHyphens(words);
-    const name = nameIfBroken(words);
-    if (name) save.setAttribute('aria-label', name);
+    const plain = nameIfBroken(words);
+    if (plain) save.setAttribute('aria-label', plain);
     else save.removeAttribute('aria-label');
   };
   say(label);
   save.setAttribute('aria-disabled', 'true');
-  const tick = el('input');
-  tick.type = 'checkbox';
-  tick.checked = readChoice().footer;
-  tick.setAttribute('aria-label', t('Put sudokui.app on the picture'));
-  const site = el('label', 'rated-site');
-  site.append(tick, el('span', undefined, SITE));
-  const actions = el('p', 'rated-actions');
-  actions.append(save, ' ', site);
 
   let made: { site: boolean; file: File } | null = null;
   let making = 0;
@@ -436,14 +546,19 @@ function showRated(p: Places, t: PageTranslator, words: PageWords, puzzle: strin
     const k = ++making;
     made = null;
     save.setAttribute('aria-disabled', 'true');
-    svgToPng(gaugeSvg({ level, score, line, site: on }), GAUGE_SCALE)
+    svgToPng(svg(on), GAUGE_SCALE)
       .then((png) => {
         if (k !== making) return;
-        made = { site: on, file: new File([png], gaugeFileName(level, score), { type: 'image/png' }) };
+        made = { site: on, file: new File([png], name, { type: 'image/png' }) };
         save.removeAttribute('aria-disabled');
       })
-      // a browser that cannot make the picture: no link and no tick, as in the Import dialog
-      .catch(() => k === making && actions.remove());
+      // a browser that cannot make the picture: no link, and no tick once none is left, as in the Import dialog
+      .catch(() => {
+        if (k !== making) return;
+        const all = save.closest('.rated');
+        save.remove();
+        if (all && !all.querySelector('.rated-save[id$="-save"]')) tick.closest('.rated-site')?.remove();
+      });
   };
   let timer: ReturnType<typeof setTimeout> | undefined;
   /** the link says what it does again, for the picture made anew */
@@ -455,7 +570,7 @@ function showRated(p: Places, t: PageTranslator, words: PageWords, puzzle: strin
   };
   make();
   tick.addEventListener('change', () => {
-    keepFooter(tick.checked);
+    if (!save.isConnected) return;
     if (save.textContent !== softHyphens(label)) ready();
     make();
   });
@@ -472,7 +587,7 @@ function showRated(p: Places, t: PageTranslator, words: PageWords, puzzle: strin
     timer = setTimeout(ready, SAVED_FOR);
   };
   save.addEventListener('click', () => {
-    if (!save.isConnected || held || !made || made.site !== tick.checked || !shown || keyOf(p.box.value) !== shown) return;
+    if (!save.isConnected || held || !made || made.site !== tick.checked || !stands()) return;
     if (!sheet) return after(saveFile(made.file));
     held = true;
     void sendFile(made.file).then((outcome) => {
@@ -480,8 +595,211 @@ function showRated(p: Places, t: PageTranslator, words: PageWords, puzzle: strin
       after(outcome);
     });
   });
+  return save;
+}
 
-  const more = el('p', 'rated-more');
+/**
+ * A rating that is worked out after the page has shown the level: its
+ * figure says so until it comes, in its own live line, and says it when it
+ * failed, with another try. `show` puts what came in its place, and gives
+ * its line of text for the copy.
+ */
+function laterPart<Answer>(
+  part: Part,
+  t: PageTranslator,
+  ask: () => Promise<Answer | undefined>,
+  show: (answer: Answer, at: { figure: HTMLElement; rest: HTMLElement }) => string | null,
+  told: (line: string | null | undefined) => void,
+  room: string,
+  said: (score: string) => string
+): void {
+  const line = el('p', 'rated-figure');
+  line.tabIndex = -1;
+  const figure = el('span');
+  figure.setAttribute('aria-live', 'polite');
+  line.append(figure);
+  const rest = el('div', 'rated-rest');
+  part.root.append(line, rest);
+  const start = () => {
+    told(undefined);
+    figure.textContent = t('Working it out…');
+    figure.className = 'waits';
+    // the room of what comes, so that nothing under it moves as it does
+    const kept = el('div', 'rated-room');
+    kept.setAttribute('aria-hidden', 'true');
+    kept.innerHTML = room;
+    rest.replaceChildren(kept);
+    const rule = kept.querySelector('.rated-scale')!;
+    rule.classList.add('rated-room');
+    rest.before(rule);
+    void ask().then((answer) => {
+      // what came may need less room (a puzzle beyond the rating, 3000+). It
+      // keeps the room all the same: a finger on its way to a button further
+      // down must not land on the next one, which may leave the page
+      const height = part.root.offsetHeight;
+      const under = part.root.nextElementSibling;
+      const top = under?.getBoundingClientRect().top ?? 0;
+      part.root.style.minHeight = `${height}px`;
+      rule.remove();
+      came(answer);
+      // and where it needs more (an experimental score has a line that says so), a tap under way must not press the next thing either
+      if (under && part.root.offsetHeight > height + 1) slide = { at: performance.now(), under, top };
+    });
+  };
+  const came = (answer: Answer | undefined) => {
+    figure.className = '';
+    rest.replaceChildren();
+    if (answer !== undefined) return told(show(answer, { figure, rest }));
+    figure.textContent = '';
+    const dash = el('span', undefined, '—');
+    dash.setAttribute('aria-hidden', 'true');
+    figure.append(dash, el('span', 'sr-only', said(t('no number'))));
+    const again = el('button', 'rated-save', t('Try again'));
+    again.type = 'button';
+    again.addEventListener('click', () => {
+      // the button goes with its press: the keyboard's place is then the line it was about
+      line.focus({ preventScroll: true });
+      start();
+    });
+    rest.append(el('p', 'rated-note', t('Not worked out this time.')), again);
+    told(null);
+  };
+  start();
+}
+
+const drawing = (svg: string) => {
+  const box = el('div', 'rated-scale');
+  box.innerHTML = svg;
+  return box;
+};
+
+/** sudokUI's own rating: the number, the shares of the work, and its picture */
+function ownPart(t: PageTranslator, pictures: Pictures, puzzle: string, told: (line: string | null | undefined) => void): HTMLElement {
+  const part = newPart('rated-own', 'sudokUI', t('Preview||the rating is still being tested'));
+  // what the work is made of. The room kept for it has the same words, since one that takes two lines needs the room of two
+  const kinds = [t('Placing digits'), t('Locked candidates and pairs'), t('Harder steps')].map((name) => softHyphens(name));
+  laterPart<Report>(
+    part,
+    t,
+    () => workOutOwn(puzzle),
+    (report, { figure, rest }) => {
+      const { answer } = report;
+      const text = ownRatingText({ state: 'answered', report }, t);
+      const say = (short: string, words: string) => {
+        const eye = el('strong', undefined, short);
+        eye.setAttribute('aria-hidden', 'true');
+        figure.replaceChildren(eye, el('span', 'sr-only', t('sudokUI {score}', { score: words })));
+      };
+      say(text.short, text.words);
+      if (answer.status !== 'rated') {
+        rest.append(
+          el('p', 'rated-note', answer.status === 'solved' ? t('Every cell is filled, so there is nothing to rate.') : t('Beyond this rating: the puzzle has one solution, but this version cannot tell how a person would get there.'))
+        );
+        return null;
+      }
+      rest.before(drawing(scaleSvg(SCALES.sudokui, answer.rating)));
+      // the few up there have hardly any human times behind them: the figure itself is told when asked for (as the app's card, OwnRating.tsx)
+      const over = answer.rating >= SHOWN_UP_TO;
+      const shares = () => {
+        const list = el('dl', 'rated-work');
+        list.setAttribute('aria-label', t('Estimated work'));
+        const { digits, simple, hard } = workShares(report.parts!);
+        for (const [i, share] of [digits, simple, hard].entries()) {
+          const row = el('div');
+          const track = el('span', 'rated-track');
+          track.setAttribute('aria-hidden', 'true');
+          const bar = el('i');
+          bar.style.inlineSize = `${share}%`;
+          track.append(bar);
+          const value = el('dd');
+          value.append(track, el('span', undefined, t('{p}%', { p: share })));
+          row.append(el('dt', undefined, kinds[i]), value);
+          list.append(row);
+        }
+        return list;
+      };
+      if (answer.estimate) rest.append(el('p', 'rated-note', t('Experimental score. Few puzzles this hard have human timing data.')));
+      const links = el('div', 'rated-links');
+      rest.append(links);
+      if (over) {
+        const more = el('button', 'rated-save', t('Show the experimental score'));
+        more.type = 'button';
+        more.addEventListener('click', () => {
+          const about = t('about {n}', { n: points(answer.rating) });
+          say(`~${points(answer.rating)}`, about);
+          figure.parentElement!.focus({ preventScroll: true });
+          links.before(shares());
+          more.remove();
+        });
+        links.append(more);
+      } else links.before(shares());
+      const line = t('sudokUI {score}', { score: text.short });
+      links.append(pictureLink(pictures, part, ownFileName(answer.rating), (site) => scalePicture(SCALES.sudokui, answer.rating, line, site)));
+      return `${line} (v${VERSION})`;
+    },
+    told,
+    `<div class="rated-scale">${scaleSvg(SCALES.sudokui, 0)}</div><dl class="rated-work">${kinds.map((name) => `<div><dt>${name}</dt><dd>0</dd></div>`).join('')}</dl><div class="rated-links"><p class="rated-save">0</p></div>`,
+    (score) => t('sudokUI {score}', { score })
+  );
+  return part.root;
+}
+
+/** the SE rating: the number alone, never the step behind it */
+function sePart(t: PageTranslator, pictures: Pictures, puzzle: string, told: (line: string | null | undefined) => void): HTMLElement {
+  const part = newPart('rated-se', 'SE');
+  laterPart<SeRatingAnswer>(
+    part,
+    t,
+    () => workOutSe(puzzle),
+    (found, { figure, rest }) => {
+      const score = found ? (found.atLeast ? t('at least {n}', { n: t.num1(found.rating) }) : t.num1(found.rating)) : t('no number');
+      const eye = el('strong', undefined, found ? softHyphens(score) : '—');
+      eye.setAttribute('aria-hidden', 'true');
+      figure.replaceChildren(eye, el('span', 'sr-only', t('SE {score}', { score })));
+      rest.append(el('p', 'rated-note', t('Rates the hardest step alone, from {low} to about {high}.', { low: t.num1(1), high: '12' })));
+      if (!found) return null;
+      rest.before(drawing(scaleSvg(SCALES.se, found.rating)));
+      const line = t('SE {score}', { score });
+      rest.append(pictureLink(pictures, part, seFileName(found), (site) => scalePicture(SCALES.se, found.rating, line, site)));
+      return line;
+    },
+    told,
+    `<div class="rated-scale">${scaleSvg(SCALES.se, 1)}</div><p class="rated-note">${t('Rates the hardest step alone, from {low} to about {high}.', { low: t.num1(1), high: '12' })}</p><div class="rated-links"><p class="rated-save">0</p></div>`,
+    (score) => t('SE {score}', { score })
+  );
+  return part.root;
+}
+
+/** the ratings shown: sudokUI's, the SE rating and HoDoKu's with its gauge, each with its picture, then the three as text, and Play this puzzle */
+function showRated(p: Places, t: PageTranslator, words: PageWords, puzzle: string, r: { score: number; level: Level; crux: Tech | null }): void {
+  const { level, score } = r;
+  const line = t('{level} · HoDoKu {score}', { level: t.level(level), score });
+
+  const gauge = el('div', 'rated-gauge');
+  gauge.innerHTML = dialSvg(level, score);
+  const figure = el('p', 'rated-line');
+  const name = t.level(level);
+  // Leave the complete translated line in reading order, even at high zoom.
+  if (line.startsWith(name) && line.endsWith(String(score))) {
+    const parts = line.slice(name.length, -String(score).length).split('·');
+    figure.append(el('span', 'rated-level', name));
+    if (parts.length === 2) figure.append(el('span', 'rated-dot', parts[0] + '·'));
+    figure.append(parts[parts.length - 1], el('strong', 'rated-score', String(score)));
+  } else figure.textContent = line;
+
+  // one tick for the three pictures
+  const tick = el('input');
+  tick.type = 'checkbox';
+  tick.checked = readChoice().footer;
+  tick.addEventListener('change', () => keepFooter(tick.checked));
+  const site = el('label', 'rated-site');
+  site.append(tick, el('span', undefined, softHyphens(t('Put sudokui.app on the picture'))));
+  const pictures: Pictures = { t, level, tick, stands: () => !!shown && keyOf(p.box.value) === shown };
+
+  const part = newPart('rated-hodoku', 'HoDoKu');
+  const actions = el('p', 'rated-actions');
+  actions.append(pictureLink(pictures, part, gaugeFileName(level, score), (on) => gaugeSvg({ level, score, line, site: on })));
+
   const crux = el('p', 'rated-crux');
   crux.hidden = true;
   crux.tabIndex = -1;
@@ -509,13 +827,56 @@ function showRated(p: Places, t: PageTranslator, words: PageWords, puzzle: strin
       cruxSpot =
         scrollX !== from.x || scrollY !== from.y ? { left: was.left, top: was.top, right: was.right, bottom: was.bottom, x: scrollX, y: scrollY } : null;
     });
-    more.append(reveal, ' ');
+    actions.append(' ', reveal);
   }
   const play = el('a', 'rated-play', t('Play this puzzle'));
   play.href = `${words.app}#p=${puzzle}`;
-  more.prepend(play);
+  part.root.append(gauge, figure, actions, crux);
 
-  p.result.replaceChildren(gauge, figure, more, crux, actions);
+  // the three as text, once all have come: for a forum, a message or a list
+  const copy = el('button', 'rated-save');
+  copy.type = 'button';
+  const sayCopy = (words: string) => {
+    copy.textContent = softHyphens(words);
+    const plain = nameIfBroken(words);
+    if (plain) copy.setAttribute('aria-label', plain);
+    else copy.removeAttribute('aria-label');
+  };
+  sayCopy(t('Copy the ratings as text'));
+  copy.setAttribute('aria-disabled', 'true');
+  const lines: (string | null | undefined)[] = [undefined, undefined];
+  const told = (i: number) => (said: string | null | undefined) => {
+    lines[i] = said;
+    if (lines.every((one) => one !== undefined)) copy.removeAttribute('aria-disabled');
+    else copy.setAttribute('aria-disabled', 'true');
+  };
+  copy.addEventListener('click', () => {
+    if (copy.hasAttribute('aria-disabled') || !pictures.stands()) return;
+    const text = `${[...lines, `HoDoKu ${score}, ${t.level(level)}`].filter(Boolean).join(' · ')}\n${puzzle}\n${location.origin}${words.app}#p=${puzzle}`;
+    void navigator.clipboard?.writeText(text).then(
+      () => {
+        const room = copy.getBoundingClientRect();
+        copy.style.minWidth = `${room.width}px`;
+        copy.style.minHeight = `${room.height}px`;
+        sayCopy(`✓ ${t('Copied')}`);
+        setTimeout(() => {
+          sayCopy(t('Copy the ratings as text'));
+          copy.style.minWidth = copy.style.minHeight = '';
+        }, SAVED_FOR);
+      },
+      () => undefined
+    );
+  });
+  const more = el('p', 'rated-more');
+  more.append(play, ' ', copy, ' ', site);
+
+  p.result.replaceChildren(
+    ownPart(t, pictures, puzzle, told(0)),
+    sePart(t, pictures, puzzle, told(1)),
+    part.root,
+    el('p', 'rated-note', t('Each number is on a scale of its own, so do not compare one with another.')),
+    more
+  );
   p.result.hidden = false;
   // said once, from the page's quiet region
   p.said.textContent = line;

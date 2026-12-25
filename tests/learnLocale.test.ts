@@ -218,6 +218,15 @@ for (const [lang, loc] of LOCALES) {
           faithful(s.heading, t.sections[i].heading, `${url} sections[${i}].heading`);
           expect(t.sections[i].paragraphs.length, `${url} sections[${i}]`).toBe(s.paragraphs.length);
           s.paragraphs.forEach((p, j) => faithful(p, t.sections[i].paragraphs[j], `${url} sections[${i}].paragraphs[${j}]`));
+          // the points and the table of the article about our rating
+          expect(t.sections[i].points?.length, `${url} sections[${i}] points`).toBe(s.points?.length);
+          s.points?.forEach((p, j) => faithful(p, t.sections[i].points![j], `${url} sections[${i}].points[${j}]`));
+          expect(!!t.sections[i].table, `${url} sections[${i}] table`).toBe(!!s.table);
+          if (s.table) {
+            const [a, b] = [s.table, t.sections[i].table!].map((x) => [x.caption, ...x.columns, x.coin, ...x.after]);
+            expect(b.length).toBe(a.length);
+            a.forEach((p, j) => faithful(p, b[j], `${url} sections[${i}].table[${j}]`));
+          }
         });
         // the paste-a-puzzle box where the English has one, and a label for every further link
         expect(t.puzzleBox === undefined, `${url} puzzleBox`).toBe(en.puzzleBox === undefined);

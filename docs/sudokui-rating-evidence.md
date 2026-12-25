@@ -66,6 +66,20 @@ A coin gets 50%. A tie counts as half right. Many pairs took the same number of 
 
 **What this doesn't remove.** The *shape* of the model (digits in view, crowding, the first wall) was chosen with both sites in view. I tried ten shapes on the Chinese app alone. The proposed one came out best there too, but only just. That matters, because the shape is worth a lot. With numbers from the Chinese app, the ten shapes put from 71% to 80% of the hard UK pairs in the right order. The one without crowding and without the wall gets 71%, the same as pencilmark. So on hard puzzles the lead comes from the shape. **We have no test on a site the model has never seen.**
 
+### Two puzzles with the same hardest step
+
+Added on 25 December 2026, for the public article. The owner likes HoDoKu's score for how well it tells a long, tedious puzzle from a short one. Is that so? A rating of the hardest step alone can't see it, so this is the place to look. The rule was written before the result: pairs as above, but both puzzles have the same SE rating. HoDoKu's score was never fitted to these times, so all 5,076 puzzles can be used. Our row uses the numbers learned from the Chinese app.
+
+| Share of pairs put in the right order | All with the same SE rating | Beyond singles | Both Hard or above |
+|---|---|---|---|
+| HoDoKu's score | 62.4% [60.9, 63.8] | 62.2% [59.5, 65.2] | 64.8% [61.5, 68.4] |
+| The number of steps in HoDoKu's solution | 61.8% [60.5, 63.1] | 66.9% [64.4, 69.5] | 69.3% [66.2, 72.2] |
+| This rating | 75.6% [74.3, 76.8] | 76.2% [73.8, 78.7] | 79.3% [76.6, 82.2] |
+| SE's rating | 50%, by the rule | 50% | 50% |
+| Pairs | 19,473 | 3,995 | 2,624 |
+
+So yes, it sees something real that the hardest step alone doesn't tell. But "really good" would be too much to say. Just counting the steps does as well, and on hard puzzles better. The test is about time. Nobody has asked people whether a puzzle felt tedious.
+
 ## 3. The exam
 
 The rules were written before anything was fitted to the UK times. The exam puzzles were locked away by a fixed rule. Three agents each built a model on the rest, and a judge built a fourth, simpler one from what the three had in common. It was locked, and rated the exam once. This table shows that one look, with the older random luck:

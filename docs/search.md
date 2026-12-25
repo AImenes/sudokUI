@@ -19,8 +19,9 @@ into `dist/`:
 | `/learn/intuition/` | how the techniques fit together: the ideas behind the families, each also explained "like I'm 12", and where the names came from |
 | `/learn/img/intuition-<diagram>.svg` | the Intuition guide's schematic diagrams |
 | `/learn/glossary/` | the glossary |
-| `/sudoku-difficulty-rating/` | the difficulty checker: paste any puzzle and it is rated on the page, its level, its HoDoKu rating and the gauge to save as a picture; then how the rating works, with a fixed example of sudokUI's own rating (`#sudokui`, the address the app's card links to, so it must not be renamed), the bands and every score |
+| `/sudoku-difficulty-rating/` | the difficulty checker: paste any puzzle and it is rated on the page three ways, sudokUI's own rating (a preview), the SE rating and HoDoKu's with its level and gauge, each with a picture to save, and all three as text; then how the rating works, with a fixed example of sudokUI's own rating (`#sudokui`, the address the app's card links to, so it must not be renamed), the bands and every score |
 | `/sudoku-solver/`, `/daily-sudoku/`, `/hodoku/`, `/how-the-best-solve/` | landing pages |
+| `/sudokui-rating/` | the article "Why the sudokUI rating?": how our own rating works, how it did in the tests, where it goes wrong, the personal rating, and where the code is. A landing page too, with points and one table more than the others (`src/content/landing.ts`). Its figures are those of [sudokui-rating-evidence.md](sudokui-rating-evidence.md), section 2: change them together |
 | `/why/`, `/why/youtubers/` | Why sudokUI? (`src/content/why.ts`) and its second tab, the YouTubers who make videos with sudokUI (`src/content/youtubers.ts`): two pages under one row of tabs, linked from the footers through `/why/` ([online-goals.md](online-goals.md), "YouTubers") |
 | `/nb/…`, `/es/…`, `/de/…`, `/fr/…` | every page above (techniques, Intuition, glossary, rating, landing pages) in Norwegian, Spanish, German and French, at the English address under the language's prefix (`/nb/daily-sudoku/`, `/es/learn/x-wing/`) |
 | `/learn/img/intuition-<diagram>.<lang>.svg` | the Intuition diagrams with Norwegian, Spanish, German and French labels |
@@ -51,8 +52,8 @@ what it is: a free checker for any puzzle, then the explanation.
   ("Sudoku difficulty rating checker: how hard is your puzzle?";
   "Vanskelighetsgrad i sudoku: sjekk hvor vanskelig din er"; "Dificultad
   del sudoku: comprueba qué nivel tiene el tuyo"), and every promise in
-  them is true of the page: any puzzle Import takes, its level and HoDoKu
-  rating, the gauge saved as a picture, rated on the visitor's device.
+  them is true of the page: any puzzle Import takes, its three ratings and
+  its level, each rating saved as a picture, rated on the visitor's device.
 - The box, its label and the paragraph on what is sent are in the HTML
   itself, right under the heading, so a crawler that runs no script reads
   them; the explanation follows under "How the HoDoKu rating works".

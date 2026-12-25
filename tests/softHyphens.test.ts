@@ -36,7 +36,9 @@ describe('softHyphens', () => {
     expect(shy(softHyphens('Resultados por nivel; tus resultados'))).toBe('Resul~tados por nivel; tus resultados');
     // the titles of a player's rating, and not the words that begin as they do
     expect(shy(softHyphens('Großmeister, Stormester, Grandmaster, Apprentice, Apprenti, Apprentissage'))).toBe('Groß~meis~ter, Stor~mes~ter, Grand~mas~ter, Ap~pren~tice, Ap~pren~ti, Apprentissage');
-    expect(softHyphens('Dificultad HoDoKu 1420, HoDoKu rating, vanskelighet, løsningsrekkefølgen')).toBe('Dificultad HoDoKu 1420, HoDoKu rating, vanskelighet, løsningsrekkefølgen');
+    expect(softHyphens('Dificultad HoDoKu 1420, HoDoKu rating, vanskelighet, tilleggsteknikkene')).toBe('Dificultad HoDoKu 1420, HoDoKu rating, vanskelighet, tilleggsteknikkene');
+    // the public checker's own, and the SE rating known only as "at least"
+    expect(shy(softHyphens('søkerekkefølgen, løsningsrekkefølgen, Suchreihenfolge, Gesamtaufwand, mindestens 11,1'))).toBe('søke~rekke~følgen, løsnings~rekke~følgen, Such~reihen~folge, Gesamt~aufwand, mindes~tens 11,1');
     expect(withoutSoftHyphens(softHyphens('Slik regnes HoDoKu-vanskelighetsgraden ut'))).toBe('Slik regnes HoDoKu-vanskelighetsgraden ut');
     expect(SHY).toBe('\u00AD');
   });
