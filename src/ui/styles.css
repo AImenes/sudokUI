@@ -8371,6 +8371,9 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   font-weight: 650;
   text-align: start;
 }
+@media (max-width: 239.98px) {
+  .new-title { flex-direction: column; gap: 4px; padding: 8px 4px; font-size: 14px; text-align: center; }
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .new-title.party {

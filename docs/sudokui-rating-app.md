@@ -350,7 +350,7 @@ The first row says that the number creeps up a little for someone who plays a lo
 
 | Level | After 10 puzzles | After 100 | After 1000 |
 |---|---|---|---|
-| 1000 | Novice 13, Apprentice 36, Scout 29, Knight 12, Tactician 7 | Apprentice 25, Scout 40, Knight 20, Tactician 14 | Apprentice 11, Scout 26, Knight 42, Tactician 19, Strategist 2 |
+| 1000 | None yet 3, Novice 13, Apprentice 36, Scout 29, Knight 12, Tactician 7 | Apprentice 25, Scout 40, Knight 20, Tactician 14 | Apprentice 11, Scout 26, Knight 42, Tactician 19, Strategist 2 |
 | 1400 | Apprentice 11, Scout 35, Knight 33, Tactician 20, Strategist 1 | Scout 17, Knight 44, Tactician 36, Strategist 3 | Knight 40, Tactician 47, Strategist 11, Expert 2 |
 | 1800 | Scout 10, Knight 10, Tactician 49, Strategist 24, Expert 7 | Knight 8, Tactician 26, Strategist 52, Expert 14 | Tactician 6, Strategist 63, Expert 30, Master 1 |
 | 2200 | Apprentice 2, Scout 9, Knight 3, Tactician 4, Strategist 15, Expert 44, Master 21, Grandmaster 2 | Knight 1, Tactician 9, Strategist 8, Expert 41, Master 37, Grandmaster 3 | Expert 35, Master 58, Grandmaster 7 |

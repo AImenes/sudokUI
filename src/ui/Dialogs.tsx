@@ -2855,11 +2855,12 @@ export function VictoryDialog({
         </p>
         {cameLine && <p className="solve-record" id={`${summaryId}you`}>{cameLine}</p>}
         {titleLine && reached !== null && (
-          <p className={celebrate ? 'new-title party' : 'new-title'} id={`${summaryId}title`}>
+          <p className={celebrate ? 'new-title party' : 'new-title'}>
             <TitleIcon title={reached} />
-            <span>{titleLine}</span>
+            <span>{softHyphens(titleLine)}</span>
           </p>
         )}
+        {titleLine && <span id={`${summaryId}title`} hidden>{titleLine}</span>}
         {practiceLine && <p className={practiceFound ? 'solve-clean' : 'solve-assisted'}>{practiceLine}</p>}
         {challengeLine && <p className={challengeBeaten ? 'solve-clean' : 'solve-assisted'}>{challengeLine}</p>}
         {(summary || creditsDue) && (

@@ -65,7 +65,8 @@ export const useRatingHistory = create<RatingHistory>()(
         const account = /^\d{81}$/.test(form) && readAccount(value);
         return account ? [[form, account] as const] : [];
       });
-      return { ...current, lines: joinLines(ofThisEngine(engine, read)), notes: Object.fromEntries(accounts) };
+      // (what the last solve came to was told by this page alone: with other lines beside it, it may no longer be so)
+      return { ...current, lines: joinLines(ofThisEngine(engine, read)), notes: Object.fromEntries(accounts), fresh: null };
     },
     onRehydrateStorage: () => () => queueMicrotask(workOut)
   })

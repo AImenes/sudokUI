@@ -33,14 +33,14 @@ export function YourRating({ here }: { here?: { parts: Parts; had: Help } | null
     <section className="your-rating" aria-labelledby={id}>
       <h4 className="learn-label" id={id}>{t('Your rating')}</h4>
       <div className="your-rating-body">
-        <p className="own-rating-line">
+        <p className="own-rating-line" aria-live="polite">
           {title !== null && (
             <span className="your-title">
               <TitleIcon title={title} />
-              {titleNames(t)[title]}
+              {softHyphens(titleNames(t)[title])}
             </span>
           )}
-          <span className="own-rating-value" aria-live="polite">
+          <span className="own-rating-value">
             {number !== null
               ? t('about {n}', { n: points(number) })
               : waiting

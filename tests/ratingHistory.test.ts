@@ -145,7 +145,7 @@ describe('what counts', () => {
     expect(g().info?.fromPosition).toBeUndefined();
     await finish();
     expect(kept().lines).toHaveLength(0);
-    expect(freshCredit(kept(), WORKED)).toBeNull();
+    expect(kept().fresh).toBeNull();
   });
 
   describe('help from a time when the rating was off: nobody knows what it was, so the puzzle leaves no line', () => {
@@ -415,12 +415,12 @@ describe('a title', () => {
     const { lines, notes } = kept();
     await useRatingHistory.persist.rehydrate();
     useRatingHistory.setState({ fresh: null });
-    expect(freshCredit(kept(), WORKED)).toBeNull();
+    expect(kept().fresh).toBeNull();
     eraseRating();
     expect(bringIn({ engine: JSON.parse(storage.get(RATING_KEY)!).state.engine, lines, notes })).toBe(true);
     await settle();
     expect(ratingFrom(kept().lines).title).toBe(3);
-    expect(freshCredit(kept(), WORKED)).toBeNull();
+    expect(kept().fresh).toBeNull();
   });
 });
 
@@ -441,11 +441,14 @@ describe('storage and the engine’s work', () => {
 
   it('is read back as it was written, and worked out afresh for another version of the engine', async () => {
     await finish();
+    expect(kept().fresh).not.toBeNull();
     const [line] = kept().lines;
     const stored = JSON.parse(storage.get(RATING_KEY)!);
     expect(stored.state.lines).toEqual([lineText(line)]);
     await useRatingHistory.persist.rehydrate();
     expect(kept().lines).toEqual([line]);
+    // (read again, it may hold what another window brought in: nothing of it is this solve's doing)
+    expect(kept().fresh).toBeNull();
     storage.set(RATING_KEY, JSON.stringify({ ...stored, state: { ...stored.state, engine: '0.9', lines: [...stored.state.lines, 'rubbish', 7] } }));
     await useRatingHistory.persist.rehydrate();
     // by itself: nobody has to win a game or press anything first

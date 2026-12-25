@@ -59,7 +59,7 @@ const ui: Dictionary = {
   "Estimates the effort of solving a puzzle. A higher number means more work. Your speed plays no part. This preview still needs testing with new players.": "Anslår hvor mye arbeid en oppgave krever. Jo høyere tall, desto mer arbeid. Farten din har ingen betydning. Forhåndsversjonen må fortsatt prøves med nye spillere.",
   // the player's own rating (src/ui/YourRating.tsx)
   "Personal rating": "Personlig rating",
-  "Roughly how hard a puzzle you can manage, with a title to go with it. Kept in this browser alone": "Omtrent hvor vanskelige oppgaver du klarer, med en tittel til. Lagres bare i denne nettleseren",
+  "Roughly how hard a puzzle you can manage, with a title to go with it. Kept in this browser alone": "Omtrent hvor vanskelige oppgaver du klarer, med en tittel som hører til. Lagres bare i denne nettleseren",
   "It builds on sudokUI’s rating, so it rests while HoDoKu’s is shown": "Den bygger på sudokUIs vanskelighetsgrad, så den hviler mens HoDoKus vises",
   "Your rating": "Din rating",
   "{n} puzzle to go": "{n} oppgave igjen",

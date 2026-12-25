@@ -830,7 +830,7 @@
 .titles strong { font-weight: 600; }
 .titles small { font-size: 13px; }
 .titles .title-reached strong, .titles .title-reached .title-icon { color: var(--text); }
-.titles [aria-current] { background: color-mix(in srgb, var(--accent) 14%, transparent); box-shadow: inset 0 0 0 2px var(--accent); }
+.titles [aria-current] { color: var(--text); background: color-mix(in srgb, var(--accent) 14%, transparent); box-shadow: inset 0 0 0 2px var(--accent); }
 .titles [aria-current] .title-icon { color: var(--accent-text); }
 .titles li:first-child { border-radius: 9px 9px 0 0; }
 .titles li:last-child { border-radius: 0 0 9px 9px; }
@@ -838,6 +838,17 @@
   .titles li { padding: 5px 10px; grid-template-columns: 1em 24px minmax(0, 1fr); }
   .titles li small { grid-column: 3; }
   .titles li .title-no, .titles li .title-icon { grid-row: 1 / 3; }
+}
+@container (min-width: 160.02px) and (max-width: 270px) {
+  .titles li { gap: 0 8px; padding: 5px 6px; }
+}
+@container (max-width: 160px) {
+  .titles li { padding: 6px 4px; grid-template-columns: 1em minmax(0, 1fr); }
+  .titles li strong, .titles li small { grid-column: 1 / -1; font-size: 12px; letter-spacing: -0.01em; }
+  .titles li .title-no, .titles li .title-icon { grid-row: auto; }
+}
+@media (max-width: 259.98px) {
+  .your-title { flex-wrap: wrap; font-size: 15px; }
 }
 @container (min-width: 420px) {
   .titles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }

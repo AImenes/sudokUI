@@ -67,7 +67,7 @@ async function solveIt(page: Page) {
     await page.mouse.click(box.x + ((cell % 9) + 0.5) * size, box.y + (Math.floor(cell / 9) + 0.5) * size);
     await page.keyboard.press(`Digit${solution[cell]}`);
   }
-  const won = page.getByRole('dialog', { name: 'Solved' });
+  const won = page.locator('.victory[role=dialog]');
   await expect(won).toBeVisible();
   return won;
 }
@@ -270,6 +270,11 @@ test.describe('without a service worker', () => {
         })
       ).observe(document.body, { subtree: true, childList: true, characterData: true });
     });
+    // the engine is late by design: on a quick machine it would answer before the win screen is up
+    await page.route('**/ownRatingWorker*', async (route) => {
+      await page.locator('.victory').waitFor();
+      await route.continue();
+    });
     const won = await solveIt(page);
     await expect(won).toContainText('It counts as 1730 for your rating.');
     const said = await page.evaluate(() => (window as unknown as { said: string[] }).said);
@@ -350,6 +355,52 @@ test.describe('without a service worker', () => {
     await expect(mine(page).locator('.help-prices')).toHaveCount(0);
   });
 });
+
+/** the words that are cut in the middle where they stand: a new line begins inside them, and no soft hyphen is there */
+const cut = (page: Page, selector: string) =>
+  page.locator(selector).evaluateAll((all) =>
+    all.flatMap((e) => {
+      const walk = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+      const out: string[] = [];
+      for (let node = walk.nextNode(); node; node = walk.nextNode()) {
+        const text = node.nodeValue!;
+        const top = (i: number) => {
+          const range = document.createRange();
+          range.setStart(node!, i);
+          range.setEnd(node!, i + 1);
+          // (the first letter of a line has the end of the line before as a place too)
+          return [...range.getClientRects()].pop()?.top ?? 0;
+        };
+        for (let i = 1; i < text.length; i++) if (/[\p{L}\d]{2}/u.test(text.slice(i - 1, i + 1)) && top(i) > top(i - 1) + 5) out.push(`${text.slice(0, i)}/${text.slice(i)}`);
+      }
+      return out;
+    })
+  );
+
+for (const lang of ['en', 'nb', 'es', 'de', 'fr'])
+  test(`every title can be read whole on a phone at 200% (${lang})`, async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-25T18:00:00') });
+    await page.setViewportSize({ width: 390, height: 844 });
+    // a rating of 2550: the longest name is the title held, and then the one just reached
+    await open(page, { ratingShown: 'sudokui', lang, langNewsSeen: true }, finished([2550, 2550, 2550, 2550]));
+    await solveIt(page);
+    await page.setViewportSize({ width: 160, height: 640 });
+    await expect(page.locator('.new-title')).toBeVisible();
+    for (const width of [160, 195]) {
+      await page.setViewportSize({ width, height: 640 });
+      expect(await cut(page, '.new-title'), `${width}`).toEqual([]);
+    }
+    await page.keyboard.press('Escape');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await guide(page);
+    await mine(page).locator('summary').first().click();
+    for (const width of [160, 195, 240, 280, 320]) {
+      await page.setViewportSize({ width, height: 640 });
+      await expect(mine(page).locator('.titles li')).toHaveCount(9);
+      expect(await cut(page, '.titles strong, .titles small, .your-title'), `${width}`).toEqual([]);
+      expect(await page.locator('.titles').evaluate((e) => [e, ...e.querySelectorAll('strong, small')].some((x) => x.scrollWidth > x.clientWidth + 1 || !x.clientWidth)), `${width}`).toBe(false);
+    }
+  });
 
 for (const lang of ['en', 'nb', 'es', 'de', 'fr'])
   test(`it keeps inside the narrowest phones (${lang})`, async ({ page }) => {
