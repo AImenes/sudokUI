@@ -7,6 +7,7 @@ import { afterHelp, newAccount, type Act } from '../src/personalRating/help';
 import type { Step } from '../src/engine/steps';
 import { gameOf, joinLines, lineText, nextPlace, readLine, type Line } from '../src/personalRating/history';
 import { bestFive, numberAfter, told, type Game } from '../src/personalRating/number';
+import { titleAfter, titleOf, wayToNext, TITLE_FROM } from '../src/personalRating/titles';
 
 /** the puzzle worked by hand in docs/sudokui-rating.md, rated 1730 */
 const WORKED = '..6.....3.5.4...7..7.2...61.3.81.6..5.......7..8.59.4.12...4.8..4...8.3.6.....1..';
@@ -76,12 +77,13 @@ describe('the credit for a finished puzzle (docs/sudokui-rating-app.md, section 
   });
 });
 
+/** a puzzle solved alone */
+const alone = (rating: number): Game => ({ rating, credit: Math.min(rating, 3000), alone: true, shown: false, stepsTook: 0 });
+/** a puzzle where a step was shown, which took some points */
+const shown = (rating: number, stepsTook: number): Game => ({ rating, credit: rating - stepsTook, alone: false, shown: true, stepsTook });
+const times = (n: number, game: Game) => Array.from({ length: n }, () => game);
+
 describe('the number (docs/sudokui-rating-app.md, section 3, "The number")', () => {
-  /** a puzzle solved alone */
-  const alone = (rating: number): Game => ({ rating, credit: Math.min(rating, 3000), alone: true, shown: false, stepsTook: 0 });
-  /** a puzzle where a step was shown, which took some points */
-  const shown = (rating: number, stepsTook: number): Game => ({ rating, credit: rating - stepsTook, alone: false, shown: true, stepsTook });
-  const times = (n: number, game: Game) => Array.from({ length: n }, () => game);
   const TEN = [1000, 1400, 1500, 1600, 1100, 1500, 1200, 1300, 1700, 1500].map(alone);
 
   it('comes with the fifth puzzle, and is the third best until the tenth', () => {
@@ -206,6 +208,68 @@ describe('the lines a number is worked out from', () => {
   });
 
   it('the parts are the same for every turned and relabelled copy', () => expect(report(FORM).parts).toEqual(report(WORKED).parts));
+});
+
+describe('the nine titles (docs/sudokui-rating-app.md, section 3, "Nine titles")', () => {
+  it('begin at the numbers in the document’s table', () => {
+    const table = readFileSync('docs/sudokui-rating-app.md', 'utf8').match(/^\| [1-9] \| [A-Z][a-z]+ \| (?:under|from) \d+ \|/gm)!;
+    expect(table.map((row) => (row.includes('under') ? 0 : Number(row.match(/from (\d+)/)![1])))).toEqual([...TITLE_FROM]);
+    expect(TITLE_FROM).toHaveLength(9);
+  });
+
+  it('go by the number as it is told, to the point', () => {
+    expect(TITLE_FROM.slice(1).flatMap((from) => [titleOf(from - 50), titleOf(from), titleOf(from + 50)])).toEqual(Array.from({ length: 8 }, (_, i) => [i, i + 1, i + 1]).flat());
+    // the number that is told as 1800 has the title from 1800, and the one just under it has not
+    expect(titleAfter(times(5, alone(1770)))).toBe(4);
+    expect(titleAfter(times(5, alone(1780)))).toBe(5);
+    expect(titleAfter(times(5, alone(0)))).toBe(0);
+    expect(titleAfter(times(5, alone(3900)))).toBe(8);
+  });
+
+  it('come with the number, at the fifth puzzle', () => {
+    expect(titleAfter(times(4, alone(2600)))).toBeNull();
+    expect(titleAfter(times(5, alone(2600)))).toBe(8);
+  });
+
+  it('one hard puzzle gives nobody a title it is far above', () => expect(titleAfter([...times(10, alone(1500)), alone(3000)])).toBe(titleAfter(times(10, alone(1500)))));
+
+  it('can go up by two at once while the number is being found', () => {
+    const start = [alone(1000), alone(1000), alone(1300), alone(1700), alone(1700)];
+    expect(titleAfter(start)).toBe(2);
+    expect(titleAfter([...start, alone(1700)])).toBe(4);
+  });
+
+  it('are kept when the number goes down again, and the way to the next one is told from the number', () => {
+    const top = times(10, alone(1800));
+    const after = [...top, ...times(5, shown(1600, 500))];
+    expect(told(numberAfter(after)!)).toBe(1700);
+    expect(titleAfter(after)).toBe(5);
+    expect(wayToNext(1700, 5)).toEqual({ points: 300, done: 0 });
+    // and never fall for anything that can be finished
+    let seed = 11;
+    const random = (n: number) => (seed = (seed * 48271) % 2147483647) % n;
+    const games = Array.from({ length: 300 }, () => (random(3) ? alone(900 + random(180) * 10) : shown(900 + random(180) * 10, random(40) * 10)));
+    let last = 0;
+    for (let n = 5; n <= games.length; n++) {
+      const now = titleAfter(games.slice(0, n))!;
+      expect(now).toBeGreaterThanOrEqual(last);
+      last = now;
+    }
+  });
+
+  it('the way to the next title, and none after the last', () => {
+    expect(wayToNext(1750, 4)).toEqual({ points: 50, done: 0.75 });
+    expect(wayToNext(900, 0)).toEqual({ points: 100, done: 0.5 });
+    expect(wayToNext(700, 0)).toEqual({ points: 300, done: 0 });
+    expect(wayToNext(2500, 8)).toBeNull();
+    expect(wayToNext(2300, 8)).toBeNull();
+  });
+
+  it('ten puzzles give the same title in any order (Astra’s Easy and Hard S 1 to 5)', () => {
+    const [easy, hard] = [[920, 1010, 860, 830, 950], [1560, 1580, 1650, 1680, 1590]].map((list) => list.map(alone));
+    expect(titleAfter([...easy, ...hard])).toBe(4);
+    expect(titleAfter([...hard, ...easy])).toBe(4);
+  });
 });
 
 describe('what help a puzzle has had', () => {

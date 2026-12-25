@@ -167,6 +167,7 @@ emoji and button symbols.
 | sudokUI rating (as a name, beside its number) | sudokUI-vanskelighetsgrad | dificultad sudokUI |
 | SE rating | SE-vanskelighetsgrad | dificultad SE |
 | the player's own rating (Your rating, Personal rating), never the word used for a puzzle's (25 December 2026) | rating, ratingen (Din rating, Personlig rating) | puntuación (Tu puntuación, Puntuación personal) |
+| the nine titles, names of a rank and not of the player, so in the one form chess uses for its titles | Novise, Lærling, Speider, Ridder, Taktiker, Strateg, Ekspert, Mester, Stormester | Principiante, Aprendiz, Explorador, Caballero, Táctico, Estratega, Experto, Maestro, Gran maestro |
 | preview (of sudokUI's own rating) | forhåndsversjon | versión preliminar |
 | path cost (the developer figure, never called a rating) | stikostnad | coste de la ruta |
 | score (a technique's or a step's) | poeng | puntos, puntuación |
@@ -320,6 +321,7 @@ reads as a complaint, not a level).
 | sudokUI rating (as a name, beside its number) | sudokUI-Bewertung | difficulté sudokUI |
 | SE rating | SE-Bewertung | difficulté SE |
 | the player's own rating (Your rating, Personal rating), never the word used for a puzzle's (25 December 2026) | Wertung (Deine Wertung, Persönliche Wertung) | cote (Votre cote, Cote personnelle) |
+| the nine titles, names of a rank and not of the player, so in the one form chess uses for its titles | Neuling, Lehrling, Späher, Ritter, Taktiker, Stratege, Experte, Meister, Großmeister | Novice, Apprenti, Éclaireur, Chevalier, Tacticien, Stratège, Expert, Maître, Grand maître |
 | preview (of sudokUI's own rating) | Vorabversion | version préliminaire |
 | path cost (the developer figure, never called a rating) | Wegkosten | coût du chemin |
 | score (a technique's or a step's) | Punkte | points |

@@ -37,7 +37,13 @@ const LONG_WORDS: [RegExp, string][] = [
   [/([Ee]ntydig)(hets)(teknikk)/g, `$1${SHY}$2${SHY}$3`],
   [/([Rr]eferanse)(verktøy)/g, `$1${SHY}$2`],
   [/([Vv]urderings)(skala)/g, `$1${SHY}$2`],
-  [/([Ee]ksport)(meny)/g, `$1${SHY}$2`]
+  [/([Ee]ksport)(meny)/g, `$1${SHY}$2`],
+  // the titles of a player's rating (src/ui/titles.tsx), in every language
+  ...`Grand·mas·ter Ap·pren·tice Tac·ti·cian Strat·e·gist Stor·mes·ter Groß·meis·ter
+    Prin·ci·pian·te Apren·diz Explo·ra·dor Ca·ba·lle·ro Es·tra·te·ga
+    Ap·pren·ti Éclai·reur Che·va·lier Tac·ti·cien Stra·te·ge Stra·tè·ge maes·tro`
+    .split(/\s+/)
+    .map((word): [RegExp, string] => [new RegExp(`${word.replace(/·/g, '')}(?![a-zà-ÿ])`, 'g'), word.replace(/·/g, SHY)])
 ];
 
 /** the text with soft hyphens in its long words, for the eyes only */

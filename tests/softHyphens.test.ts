@@ -31,6 +31,8 @@ describe('softHyphens', () => {
     expect(shy(softHyphens('En mye brukt vurderingsskala, vurderingsskalaen'))).toBe('En mye brukt vurderings~skala, vurderings~skalaen');
     expect(shy(softHyphens('HoDoKu er referanseverktøyet'))).toBe('HoDoKu er referanse~verktøyet');
     expect(shy(softHyphens('fra delings- eller eksportmenyen; Eksportmeny'))).toBe('fra delings- eller eksport~menyen; Eksport~meny');
+    // the titles of a player's rating, and not the words that begin as they do
+    expect(shy(softHyphens('Großmeister, Stormester, Grandmaster, Apprentice, Apprenti, Apprentissage'))).toBe('Groß~meis~ter, Stor~mes~ter, Grand~mas~ter, Ap~pren~tice, Ap~pren~ti, Apprentissage');
     expect(softHyphens('Dificultad HoDoKu 1420, HoDoKu rating, vanskelighet, løsningsrekkefølgen')).toBe('Dificultad HoDoKu 1420, HoDoKu rating, vanskelighet, løsningsrekkefølgen');
     expect(withoutSoftHyphens(softHyphens('Slik regnes HoDoKu-vanskelighetsgraden ut'))).toBe('Slik regnes HoDoKu-vanskelighetsgraden ut');
     expect(SHY).toBe('\u00AD');

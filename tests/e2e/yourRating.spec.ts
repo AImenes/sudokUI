@@ -67,7 +67,7 @@ async function solveIt(page: Page) {
     await page.mouse.click(box.x + ((cell % 9) + 0.5) * size, box.y + (Math.floor(cell / 9) + 0.5) * size);
     await page.keyboard.press(`Digit${solution[cell]}`);
   }
-  const won = page.getByRole('dialog', { name: 'Solved' });
+  const won = page.locator('.victory[role=dialog]');
   await expect(won).toBeVisible();
   return won;
 }
@@ -121,6 +121,7 @@ test.describe('without a service worker', () => {
     await page.keyboard.press('Escape');
     const won = await solveIt(page);
     await expect(won).toContainText('It counts as 1730 for your rating. Your rating is here: about 1550.');
+    await expect(won).toContainText('Your first title: Knight');
     expect(await kept(page)).toBe(5);
     await page.reload();
     await won.getByRole('button', { name: 'Close' }).first().click();
@@ -135,6 +136,48 @@ test.describe('without a service worker', () => {
     await expect(page.locator('.practice-record')).toBeVisible();
     await expect(mine(page).locator('.own-rating-value')).toHaveText('about 1550');
   });
+
+  test('a title stands with the number, all nine are a tap away, and the solve that reaches a new one says so once', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-25T10:00:00') });
+    await open(page, { ratingShown: 'sudokui' }, finished([1300, 1560, 1570, 1570, 1400, 1500, 1520, 1100, 1450, 1570]));
+    await guide(page);
+    await expect(mine(page).locator('.own-rating-line')).toHaveText('Knightabout 1550');
+    await expect(mine(page)).toContainText('50 points to Tactician');
+    await mine(page).getByText('The nine titles').click();
+    const nine = mine(page).getByRole('listitem');
+    await expect(nine).toHaveCount(9);
+    await expect(mine(page).locator('[aria-current]')).toHaveText('4 Knightfrom 1400');
+    await expect(nine.last()).toHaveText('9 Grandmasterfrom 2500');
+    // three by three, as a sudoku box is, where there is room for it
+    const at = await nine.evaluateAll((all) => all.map((e) => e.getBoundingClientRect()).map(({ x, y }) => [Math.round(x), Math.round(y)]));
+    expect(new Set(at.map(([x]) => x)).size).toBe(3);
+    await page.setViewportSize({ width: 360, height: 740 });
+    await expect.poll(() => nine.evaluateAll((all) => new Set(all.map((e) => Math.round(e.getBoundingClientRect().x))).size)).toBe(1);
+    await page.keyboard.press('Escape');
+    const won = await solveIt(page);
+    await expect(won.locator('.new-title')).toHaveText('New title: Tactician');
+    await expect(won).toHaveAccessibleDescription(/It counts as 1730 for your rating\. New title: Tactician$/);
+    await page.reload();
+    await expect(won).toBeVisible();
+    await expect(won.locator('.new-title')).toHaveCount(0);
+    await won.getByRole('button', { name: 'Close' }).first().click();
+    await guide(page);
+    await expect(mine(page).locator('.own-rating-line')).toHaveText('Tacticianabout 1600');
+  });
+
+  for (const [name, reducedMotion, celebrate, moves] of [
+    ['draws itself', 'no-preference', true, true],
+    ['stands still where less motion is asked for', 'reduce', true, false],
+    ['stands still where nothing is to be celebrated', 'no-preference', false, false]
+  ] as const)
+    test(`a new title ${name}`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion });
+      await page.clock.install({ time: new Date('2026-12-25T10:00:00') });
+      await open(page, { ratingShown: 'sudokui', celebrate }, finished([1500, 1600, 1550, 1200]));
+      const won = await solveIt(page);
+      await expect(won.locator('.new-title')).toBeVisible();
+      expect(await won.locator('.new-title').evaluate((e) => getComputedStyle(e).animationName !== 'none')).toBe(moves);
+    });
 
   test('help lowers what the puzzle counts as, and the win screen says so', async ({ page }) => {
     await page.clock.install({ time: new Date('2026-12-25T10:00:00') });
@@ -227,6 +270,11 @@ test.describe('without a service worker', () => {
         })
       ).observe(document.body, { subtree: true, childList: true, characterData: true });
     });
+    // the engine is late by design: on a quick machine it would answer before the win screen is up
+    await page.route('**/ownRatingWorker*', async (route) => {
+      await page.locator('.victory').waitFor();
+      await route.continue();
+    });
     const won = await solveIt(page);
     await expect(won).toContainText('It counts as 1730 for your rating.');
     const said = await page.evaluate(() => (window as unknown as { said: string[] }).said);
@@ -308,15 +356,61 @@ test.describe('without a service worker', () => {
   });
 });
 
+/** the words that are cut in the middle where they stand: a new line begins inside them, and no soft hyphen is there */
+const cut = (page: Page, selector: string) =>
+  page.locator(selector).evaluateAll((all) =>
+    all.flatMap((e) => {
+      const walk = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+      const out: string[] = [];
+      for (let node = walk.nextNode(); node; node = walk.nextNode()) {
+        const text = node.nodeValue!;
+        const top = (i: number) => {
+          const range = document.createRange();
+          range.setStart(node!, i);
+          range.setEnd(node!, i + 1);
+          // (the first letter of a line has the end of the line before as a place too)
+          return [...range.getClientRects()].pop()?.top ?? 0;
+        };
+        for (let i = 1; i < text.length; i++) if (/[\p{L}\d]{2}/u.test(text.slice(i - 1, i + 1)) && top(i) > top(i - 1) + 5) out.push(`${text.slice(0, i)}/${text.slice(i)}`);
+      }
+      return out;
+    })
+  );
+
+for (const lang of ['en', 'nb', 'es', 'de', 'fr'])
+  test(`every title can be read whole on a phone at 200% (${lang})`, async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-25T18:00:00') });
+    await page.setViewportSize({ width: 390, height: 844 });
+    // a rating of 2550: the longest name is the title held, and then the one just reached
+    await open(page, { ratingShown: 'sudokui', lang, langNewsSeen: true }, finished([2550, 2550, 2550, 2550]));
+    await solveIt(page);
+    await page.setViewportSize({ width: 160, height: 640 });
+    await expect(page.locator('.new-title')).toBeVisible();
+    for (const width of [160, 195]) {
+      await page.setViewportSize({ width, height: 640 });
+      expect(await cut(page, '.new-title'), `${width}`).toEqual([]);
+    }
+    await page.keyboard.press('Escape');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await guide(page);
+    await mine(page).locator('summary').first().click();
+    for (const width of [160, 195, 240, 280, 320]) {
+      await page.setViewportSize({ width, height: 640 });
+      await expect(mine(page).locator('.titles li')).toHaveCount(9);
+      expect(await cut(page, '.titles strong, .titles small, .your-title'), `${width}`).toEqual([]);
+      expect(await page.locator('.titles').evaluate((e) => [e, ...e.querySelectorAll('strong, small')].some((x) => x.scrollWidth > x.clientWidth + 1 || !x.clientWidth)), `${width}`).toBe(false);
+    }
+  });
+
 for (const lang of ['en', 'nb', 'es', 'de', 'fr'])
   test(`it keeps inside the narrowest phones (${lang})`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await open(page, { ratingShown: 'sudokui', lang, langNewsSeen: true }, finished([1500, 1600, 1550, 1200, 1400, 1000, 1650, 1700], [4, 6]));
     await guide(page);
-    await expect(mine(page).locator('summary')).toHaveCount(2);
+    await expect(mine(page).locator('summary')).toHaveCount(3);
     for (const more of await mine(page).locator('summary').all()) await more.click();
     await mine(page).locator('.rating-copy button').last().click();
     await expect(mine(page).locator('.rating-copy-ask')).toBeVisible();
     const over = (selector: string) => page.locator(selector).first().evaluate((e) => e.scrollWidth - e.clientWidth);
-    for (const selector of ['.learn-dialog', '.your-rating', '.best-five', '.help-prices', '.rating-copy']) expect(await over(selector), selector).toBeLessThanOrEqual(1);
+    for (const selector of ['.learn-dialog', '.your-rating', '.titles', '.best-five', '.help-prices', '.rating-copy']) expect(await over(selector), selector).toBeLessThanOrEqual(1);
   });

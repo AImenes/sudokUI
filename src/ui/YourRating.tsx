@@ -2,7 +2,7 @@
 // rating's own page of the guide, under the card of the puzzle on the
 // board, and at the top of the player's record. It is told here and
 // nowhere else: not in the top bar, not beside other players, and never
-// with an arrow up or down.
+// with an arrow up or down. With it stands the title it has reached.
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useT, type Translator } from '../content/i18n';
 import { localDateKey } from '../content/dailies';
@@ -11,10 +11,12 @@ import { softHyphens } from '../content/softHyphens';
 import { COPY_BYTES, type Copy, type CopyFault } from '../personalRating/copy';
 import { prices, type Help } from '../personalRating/credit';
 import type { Best } from '../personalRating/number';
+import { wayToNext } from '../personalRating/titles';
 import type { Parts } from '../sudokuiRating';
 import { bringIn, countsForRating, eraseRating, helpOf, openCopy, ratingCopy, ratingFrom, useKeepsRating, useRatingHistory } from '../state/ratingHistory';
 import { useGame, useRatingHidden } from '../state/gameStore';
 import { useOwnRating } from '../state/ownRating';
+import { titleNames, TitleIcon, Titles } from './titles';
 import { sendFile } from './send';
 
 /** `here`: the puzzle on the board, where its rating is told and it can still count: what help would take from it */
@@ -25,13 +27,20 @@ export function YourRating({ here }: { here?: { parts: Parts; had: Help } | null
   const lines = useRatingHistory((s) => s.lines);
   const you = useMemo(() => ratingFrom(lines), [lines]);
   if (!on) return null;
-  const { number, finished, missing, waiting, alone, helped } = you;
+  const { number, title, finished, missing, waiting, alone, helped } = you;
+  const next = number !== null && title !== null ? wayToNext(number, title) : null;
   return (
     <section className="your-rating" aria-labelledby={id}>
       <h4 className="learn-label" id={id}>{t('Your rating')}</h4>
       <div className="your-rating-body">
-        <p className="own-rating-line">
-          <span className="own-rating-value" aria-live="polite">
+        <p className="own-rating-line" aria-live="polite">
+          {title !== null && (
+            <span className="your-title">
+              <TitleIcon title={title} />
+              {softHyphens(titleNames(t)[title])}
+            </span>
+          )}
+          <span className="own-rating-value">
             {number !== null
               ? t('about {n}', { n: points(number) })
               : waiting
@@ -39,6 +48,14 @@ export function YourRating({ here }: { here?: { parts: Parts; had: Help } | null
               : t(missing === 1 ? '{n} puzzle to go' : '{n} puzzles to go', { n: missing })}
           </span>
         </p>
+        {next && title !== null && (
+          <>
+            <span className="own-rating-track" aria-hidden="true">
+              <span className="own-rating-bar" style={{ width: `${next.done * 100}%` }} />
+            </span>
+            <p className="own-rating-note">{t('{n} points to {title}', { n: points(next.points), title: titleNames(t)[title + 1] })}</p>
+          </>
+        )}
         <p className="own-rating-note">
           {number !== null
             ? t('Roughly how hard a puzzle you can manage. It moves slowly, it hardly ever falls, and a puzzle you leave costs nothing.')
@@ -47,6 +64,7 @@ export function YourRating({ here }: { here?: { parts: Parts; had: Help } | null
             : t('It appears once you have finished five puzzles, at any speed and with help if you like.')}
         </p>
         {number !== null && waiting > 0 && <p className="own-rating-note">{t('Puzzles still to be worked out: {n}', { n: waiting })}</p>}
+        <Titles reached={title} />
         {finished > 0 && (
           <details className="own-rating-about">
             <summary>{softHyphens(t('Your best five'))}</summary>
