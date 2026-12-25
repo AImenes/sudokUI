@@ -437,7 +437,7 @@ test('it says plainly where there is little or nothing: nothing solved, under fi
   await expect(dialog).toContainText('No finished games yet.');
   await expect(dialog.locator('.you-foot')).toBeVisible();
   await row(page, 'rating').click();
-  await expect(dialog).toContainText('It appears once you have finished five puzzles, at any speed and with help if you like.');
+  await expect(dialog).toContainText('Finish five different puzzles with some credit left to see your rating. Take your time. You can use hints.');
   await expect(dialog.locator('.titles [aria-current], .title-reached')).toHaveCount(0);
   await expect(dialog.getByRole('button', { name: 'Start over' })).toHaveCount(0);
 
@@ -534,7 +534,7 @@ test.describe('a copy', () => {
 
     await choose(other, copy);
     await at(other, 'found');
-    const seen = ['Solved 8 +36 44', 'Daily puzzles 2 +2 4', 'Advent doors 0 +1 1', 'S puzzles 1 +2 3', 'Puzzles for your rating 3 +6 9'];
+    const seen = ['Solved 8 +36 44', 'Daily puzzles 2 +2 4', 'Advent doors 0 +1 1', 'S puzzles 1 +2 3', 'Puzzles in rating history 3 +6 9'];
     expect(await gains(other)).toEqual(seen);
     await expect(dialog).toContainText('Nothing shows that this copy is from one of your own devices. Make sure it is yours.');
     await expect(dialog).toContainText('Your rating, worked out from all the puzzles together: about 1550.');
@@ -867,3 +867,27 @@ test.describe('under a finger', () => {
     expect(low).toEqual([]);
   });
 });
+
+// Same five puzzles, but another device has an earlier finish with help.
+// The number of records is unchanged even when the rating itself changes.
+for (const zero of [false, true])
+  test(`an overlapping copy previews ${zero ? 'a lost fifth credit' : 'a rating drop'} with zero puzzles added`, async ({ page }) => {
+    const lines = finished([1850, 1850, 1850, 1850, 1850]);
+    await open(page, { settings: { ratingShown: 'sudokui' }, lines });
+    const dialog = await openYou(page);
+    await row(page, 'copy').click();
+    const earlier = JSON.parse(await savedCopy(page));
+    earlier.finished = lines.map((line, i) => {
+      const fields = line.split(' ');
+      fields[0] = 'b' + fields[0].slice(1);
+      fields[2] = '2026-11-30';
+      fields[4] = zero && !i ? fields[5].split('.')[0] + '.0.0.0.0.1' : '0.0.0.1.0.0';
+      return fields.join(' ');
+    });
+    await choose(page, JSON.stringify(earlier));
+    await at(page, 'found');
+    expect(await gains(page)).toContain('Puzzles in rating history 5 0 5');
+    await expect(dialog).toContainText(zero ? 'fewer than five qualifying puzzles' : 'about 1750');
+    await expect(dialog).toContainText('about 1850');
+    await expect(dialog.getByRole('button', { name: 'Bring it in' })).toBeVisible();
+  });

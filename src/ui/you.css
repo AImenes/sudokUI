@@ -116,6 +116,9 @@
 
 /* and the top bar's, on a wide screen: gone at once when the bar is short of room (RatingGauge.tsx) */
 .you-chip { display: flex; align-items: center; gap: 7px; min-height: 36px; margin-inline-end: 4px; padding: 0 11px; border: 0; border-radius: 10px; background: var(--bg-soft); color: var(--text); font: inherit; font-size: 15px; white-space: nowrap; cursor: pointer; }
+@media (any-pointer: coarse) {
+  .you-chip { min-height: 44px; }
+}
 .you-chip .title-icon { width: 19px; height: 19px; }
 .you-chip strong { font-weight: 680; font-variant-numeric: tabular-nums; }
 .topbar[data-you='out'] .you-chip { display: none; }

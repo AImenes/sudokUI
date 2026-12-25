@@ -527,7 +527,7 @@ function Found({ found, cancel }: { found: FoundCopy; cancel: () => void }) {
       [t('Daily puzzles'), daily],
       [t('Advent doors'), doors],
       [t('S puzzles'), s],
-      [t('Puzzles for your rating'), rated]
+      [t('Puzzles in rating history'), rated]
     ] as [string, Gain][]
   ).filter(([, { here, added }]) => here || added);
   const more = rows.some(([, { added }]) => added);
@@ -567,10 +567,14 @@ function Found({ found, cancel }: { found: FoundCopy; cancel: () => void }) {
       )}
       {news && !more && <p>{t('No new solves, but something else in the copy is not here yet: times, techniques, help or a title.')}</p>}
       {already > 0 && news && <p>{t(already === 1 ? '{n} of the solves in the copy is already here.' : '{n} of the solves in the copy are already here.', { n: t.num(already) })}</p>}
-      {number && rated.added > 0 && (number.waiting || number.then !== null) && (
+      {/* An earlier finish in the copy can replace a later one even if
+          every puzzle is already here. The fifth credit can disappear. */}
+      {number && news && (number.waiting || number.here !== number.then || (rated.added > 0 && number.then !== null)) && (
         <p>
           {number.waiting
             ? t('Your rating is worked out again from all the puzzles together, and may change.')
+            : number.then === null
+            ? t('The earlier solve counts. You would have fewer than five qualifying puzzles, so your rating of {here} would be hidden. You keep your title.', { here: told(number.here) })
             : number.here === null
             ? t('Your rating, worked out from all the puzzles together: {then}.', { then: told(number.then) })
             : t('Your rating, worked out from all the puzzles together: {then}. So far: {here}. A title you have reached stays.', { then: told(number.then), here: told(number.here) })}

@@ -109,7 +109,8 @@ describe('the figures of the article', () => {
     expect(said).toContain(`There were ${size[0]} pairs, and in ${size[1]} of them`);
     const [se, hodoku] = [row("Sudoku Explainer's rating"), row("HoDoKu's score")];
     expect([se[0] - hodoku[0], hodoku[1] - se[1]]).toEqual([1, 11]);
-    expect(said).toMatch(/The one point between SE and HoDoKu .* The eleven /);
+    expect(said).toMatch(/The one point between SE and HoDoKu .*too close to call.*rounded figures put HoDoKu eleven points ahead/);
+    expect(said).toContain('Ties in time or rating counted half.');
   });
 
   it('of a small gap are section 5’s: under 100 points the order is right a little more often than a coin would be', () => {
@@ -154,8 +155,9 @@ describe('the figures of the article', () => {
     expect(unsure).toContain(`${SHOWN_UP_TO}+`);
     expect(saying('which version your numbers come from')).toContain(`This one is ${VERSION}.`);
     const words: Record<number, string> = { 9: 'Nine', 10: 'ten' };
-    const moving = saying('a little like a moving average');
-    expect(moving).toContain(`Your first ${words[FINDING]} puzzles set it.`);
+    const moving = saying('Your rating reflects what you have achieved');
+    expect(FINDING).toBe(10);
+    expect(moving).toContain('Until the tenth it is your third highest credit.');
     expect(SHARE).toBe(10);
     expect(moving).toContain(`by a tenth of the gap, ${MOST_UP} points at most`);
     expect(saying('does not make you a 2200 player')).toContain(`${words[TITLE_FROM.length]} titles mark the way`);
@@ -169,6 +171,9 @@ describe('the article in every language', () => {
     const page = body(lang);
     const heads = article.sections.length;
     expect(count(page, 'h1')).toBe(1);
+    expect(count(page, 'fieldset')).toBe(1);
+    expect(page).toContain('sudokUI 1730');
+    expect(page).toContain('sudokUI 780');
     // every section, and what is after them as in the English page
     expect(count(page, 'h2')).toBeGreaterThanOrEqual(heads);
     expect(count(page, 'h2')).toBe(count(body('en'), 'h2'));

@@ -364,7 +364,7 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
             !s.showProgress
               ? t('Hidden together with your progress. Show your progress again under You')
               : ownNumber
-              ? t('Roughly how hard a puzzle you can manage, with a title to go with it. Worked out on this device, and never sent')
+              ? t('Your progress and title from finished puzzles. Saved on this device even when hidden. Never sent')
               : t('It builds on sudokUI’s rating, so it rests while HoDoKu’s is shown')
           }
           disabled={!ownNumber || !s.showProgress}

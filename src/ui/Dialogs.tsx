@@ -496,9 +496,8 @@ export function NewGameDialog({
     />
   );
 
-  // the limits are HoDoKu's points. With sudokUI's own number in the top bar
-  // that is said over the list, and to a screen reader in the two rows
-  // tagged "sudokUI", as the Aim part says it of its scale
+  // Keep the level choices and their origins. A HoDoKu cutoff beside
+  // each name looks like a promise about the score in the playing header.
   const ownNumber = useShowsOwnRating();
   const row = (level: LevelPick, nested = false) => (
     <button className={`level-row${nested ? ' nested' : ''}`} data-level={level} onClick={() => onStart(level)}>
@@ -513,11 +512,8 @@ export function NewGameDialog({
           <span className="tag-said">{nested ? t('sudokUI’s own range') : t('HoDoKu’s level')}</span>
         </span>
       </span>
-      <span className="level-range">
-        {nested && ownNumber && <span className="tag-said">{t('HoDoKu rating')} </span>}
-        {rowRange(level, t)}
-      </span>
-      <span className="level-line">{levelDescription(loc, level)}</span>
+      {!ownNumber && <span className="level-range">{rowRange(level, t)}</span>}
+      <span className="level-line">{ownNumber && level === 'Extreme' ? t('Forcing chains, forcing nets or a long solution') : levelDescription(loc, level)}</span>
     </button>
   );
   // what Surprise me does, in one short line; how to see the level after
@@ -584,7 +580,7 @@ export function NewGameDialog({
             </span>
           </button>
         </div>
-        {ownNumber && <p className="new-note level-scale">{softHyphens(t('HoDoKu rating'))}</p>}
+        {ownNumber && <p className="new-note level-scale">{softHyphens(t('HoDoKu sets the level. The sudokUI score varies by puzzle.'))}</p>}
         <ul className="level-rows">
           {LEVELS.map((level) => {
             const own = TABLE_ORDER.filter((p) => p !== level && pickLevel(p) === level);
@@ -1687,7 +1683,7 @@ export function CurrentRating() {
           systems' numbers small under it (the owner, 24 December 2026) */}
       {own && puzzle ? (
         <React.Fragment key={puzzle}>
-          <OwnRatingCard puzzle={puzzle} />
+          <OwnRatingCard puzzle={puzzle} won={won} />
           <OtherRatings puzzle={puzzle} hodoku={line} />
         </React.Fragment>
       ) : (
