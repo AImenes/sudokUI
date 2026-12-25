@@ -39,7 +39,7 @@ import { gameOnBoard } from './ready';
 import {
   EASY, HARD, WAPO, ESCARGOT, LANGS, PARTS, L, say, sayer, levelName, techName, line, shown,
   box, rateButton, result, part, figure, number, seen, error, said, saveLink, tick, revealCrux, copyText, tryAgain, playLink, crux, pictureMade,
-  open, rate, rateFirst, settled, watchApi, pageLine, savedLine, pixels, sizeOf, save, holdWorkers, keepNoWorkers, inksOf, fitOf
+  open, rate, rateFirst, settled, watchApi, pageLine, savedLine, pixels, sizeOf, save, holdWorkers, withoutWorkers, inksOf, fitOf
 } from './rateBox';
 
 test.use({ serviceWorkers: 'block' });
@@ -621,7 +621,6 @@ test('a device the app leaves out of the counts sends nothing from the page', as
 test('offline: HoDoKu’s rating shows and its picture saves, the other two say they were not worked out or show, and nothing is sent or kept; before the first press, the page says it could not rate', async ({ page, context }) => {
   test.setTimeout(60_000);
   const { calls, lines } = await watchApi(page);
-  await keepNoWorkers(page);
   await open(page);
   // offline before the engine came: the page says so, and rates once back online
   await context.setOffline(true);
@@ -633,10 +632,11 @@ test('offline: HoDoKu’s rating shows and its picture saves, the other two say 
   await rate(page, HARD);
   await expect.poll(() => lines).toEqual([pageLine('Hard')]);
   // offline with the engine here: the rating and the picture, and no line.
-  // The other two start a worker of their own for each puzzle: sudokui.app
-  // lets the browser keep its file (public/_headers), this server does not,
-  // so here they say that they were not worked out
+  // The other two start a worker of their own for each puzzle. Where the
+  // browser kept its file, as sudokui.app lets it (public/_headers), they
+  // show; here it cannot be had, and they say that they were not worked out
   await context.setOffline(true);
+  await withoutWorkers(page, true);
   await rate(page, WAPO);
   await expect(figure(page)).toHaveText('Extreme · HoDoKu 3376');
   expect((await save(page)).suggestedFilename()).toBe('hodoku-rating-extreme-3376.png');
@@ -644,6 +644,7 @@ test('offline: HoDoKu’s rating shows and its picture saves, the other two say 
   await page.waitForTimeout(1500);
   // back online, Try again works them out
   await context.setOffline(false);
+  await withoutWorkers(page, false);
   for (const which of ['own', 'se'] as const) await tryAgain(page, which).click();
   await settled(page);
   await expect(seen(page, 'own')).toHaveText('~2720');

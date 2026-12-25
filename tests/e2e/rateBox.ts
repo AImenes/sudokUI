@@ -399,10 +399,18 @@ export async function holdWorkers(page: Page, after: { own?: number | 'never'; s
   };
 }
 
-/** a browser that keeps no copy of a worker's file, as this server asks: started offline, it fails. (Chromium has at times kept one all the same, and then shows the rating) */
-export const keepNoWorkers = (page: Page) =>
-  page.addInitScript(() => {
-    window.Worker = new Proxy(window.Worker, {
-      construct: (Real, [url, options]: [string | URL, WorkerOptions?]) => new Real(navigator.onLine ? url : `${url}?not-kept`, options)
+/**
+ * The workers of our own rating and of SE's get no script from now on, or
+ * get theirs again: each new one fails as it starts, as where its file
+ * cannot be had. Going offline does not do it everywhere: in Chromium 141
+ * (the CI runner's) a page that is offline can still start a worker.
+ */
+export const withoutWorkers = (page: Page, without: boolean) =>
+  page.evaluate((without) => {
+    const w = window as unknown as { __Worker?: typeof Worker };
+    const Real = (w.__Worker ??= window.Worker);
+    window.Worker = !without ? Real : new Proxy(Real, {
+      construct: (Real, [url, options]: [string | URL, WorkerOptions?]) =>
+        new Real(/ownRatingWorker|seRatingWorker/.test(String(url)) ? 'data:text/javascript,throw 0' : url, options)
     });
-  });
+  }, without);
