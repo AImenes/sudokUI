@@ -4,7 +4,7 @@
 import { controlArt } from './controlArt';
 import React, { Suspense, useEffect, useLayoutEffect, useState, useRef } from 'react';
 import { landing, lifted, type Landing } from './emptySpace';
-import { useGame, practiceProgress, foundNotice, rateImport, stillAsked, Proof, listLayer, useResting, useRatingHidden, ratingHiddenNow, countedOf, noRoom, whileChosen, chosenSettled } from '../state/gameStore';
+import { useGame, practiceProgress, foundNotice, rateImport, stillAsked, Proof, listLayer, useResting, useRatingHidden, ratingHiddenNow, countedOf, noRoom, whileChosen, chosenSettled, openUnderNotice } from '../state/gameStore';
 import { play, usePlay, markActed } from '../state/play';
 import { cellName, PEERS } from '../engine/board';
 import { useSettings, applySeason, nextPreset } from '../state/settings';
@@ -222,16 +222,18 @@ function boardAddress(): string | null {
  * goes to the board's game, so a reload, or Back then Forward, never opens
  * it again over the game it opened. So it does when the link opened nothing
  * in the end (`dropped`): the player chose another game while it waited, or,
- * by Back or Forward (`from`), one of their two games would have gone for it
+ * by Back or Forward (`from`), one of their two games would have gone for it.
+ * Says whether a game opened
  */
-async function openHashLink(link: AppLink, from: 'tab' | 'history') {
-  const { elsewhere } = await openAppLink(link, from);
-  if (elsewhere || !play.acts()) return;
+async function openHashLink(link: AppLink, from: 'tab' | 'history'): Promise<boolean> {
+  const { opened, elsewhere } = await openAppLink(link, from);
+  if (elsewhere || !play.acts()) return opened;
   try {
     window.history.replaceState(entryState(), '', boardAddress() ?? window.location.pathname + window.location.search);
   } catch {
     /* an origin that allows no path of its own: the hash stays */
   }
+  return opened;
 }
 
 /** a line as a sentence of its own: ended with a full stop, unless it ends with one (or a question mark, an exclamation mark, an ellipsis) already */
@@ -840,6 +842,43 @@ export default function App() {
 
   useAppearance(christmas, shown);
 
+  // With no game saved, a new player's first: from 1 to 24 December today's
+  // door of the advent calendar, with its toast (links.ts, startTodaysDoor),
+  // when the address named nothing (`home`); otherwise, and on any other day,
+  // an easy puzzle. Both give way to whatever the player asks for before they
+  // are there (gameStore.ts, whileChosen), and come under what was said when
+  // that failed. Only a plain visit (`plain`) draws an Easy S; a refused
+  // link, a lesson and every later New game keep their normal generator. But
+  // an S is always at hand, so where none could be made one opens all the
+  // same: the board is never left empty.
+  const [firstDue, setFirstDue] = useState(false);
+  const firstComing = useRef<Promise<void> | null>(null);
+  const firstGame = (home = false, plain = home && !window.location.hash): Promise<void> => {
+    if (firstComing.current) return firstComing.current;
+    const open = async () => {
+      const empty = () => {
+        const now = useGame.getState();
+        // (a link whose day's list came once the play had gone opened nothing: a view starts nothing either)
+        return !now.info && !now.custom && play.acts();
+      };
+      const slow = setTimeout(setFirstDue, 750, true);
+      try {
+        if (!empty() || (home && (await startTodaysDoor()))) return;
+        await chosenSettled();
+        if (!empty()) return;
+        if (!plain) await start({ kind: 'level', level: 'Easy' }, { auto: true });
+        await chosenSettled();
+        if (!empty()) return;
+        const { puzzle, score, level } = takeLogoPuzzle('Easy');
+        openUnderNotice(() => useGame.getState().startGame(puzzle, score, level));
+      } finally {
+        clearTimeout(slow);
+        setFirstDue(false);
+      }
+    };
+    return (firstComing.current = open().finally(() => (firstComing.current = null)));
+  };
+
   // boot: a link of the app's own opens first (src/ui/links.ts): #s=
   // carries a full position (entries, marks, colours), /p/<puzzle> and #p=
   // just the puzzle, /daily/<date> and #daily a day's daily, and a share
@@ -881,56 +920,32 @@ export default function App() {
     if (practice && PRACTICE_TECHS.includes(practice) && !backForward) {
       // a Learn page's Practice link: from a page, the game under way
       // cannot be seen, so it goes aside as for any link, and nothing is asked
-      start({ kind: 'tech', tech: practice }, { link: true });
+      // (cancelled, or none could be made: a new player still gets a first game)
+      void start({ kind: 'tech', tech: practice }, { link: true }).then((opened) => {
+        if (!opened) void firstGame();
+      });
       return;
     }
-    // with no game saved, a new player's first: from 1 to 24 December
-    // today's door of the advent calendar, with its toast (links.ts,
-    // startTodaysDoor), when the address named nothing; otherwise, and on
-    // any other day, an easy puzzle. Both give way to whatever the player
-    // asks for before they are there (gameStore.ts, whileChosen)
-    const fallBack = async (home = false) => {
-      const empty = () => {
-        const now = useGame.getState();
-        // (a link whose day's list came once the play had gone opened nothing: a view starts nothing either)
-        return !now.info && !now.custom && play.acts();
-      };
-      if (!empty()) return;
-      if (home && (await startTodaysDoor())) return;
-      await chosenSettled();
-      if (!empty()) return;
-      // Only a plain visit draws an Easy S. A refused link, a
-      // lesson and every later New game keep their normal generator.
-      if (home && !learn && !practice && !window.location.hash) {
-        const { puzzle, score, level } = takeLogoPuzzle('Easy');
-        useGame.getState().startGame(puzzle, score, level);
-      } else {
-        await start({ kind: 'level', level: 'Easy' }, { auto: true });
-      }
-    };
     const link = readAppLink(window.location);
     if (backForward) {
       if (link && holds(link)) backTo(link);
-      return void fallBack();
+      return void firstGame();
     }
-    if (!link) return void fallBack(true);
-    void openAppLink(link, 'boot').then(async ({ opened, refused, dropped }) => {
+    if (!link) return void firstGame(true, !learn && !window.location.hash);
+    void openAppLink(link, 'boot').then(({ opened, refused, dropped }) => {
       if (opened) return;
-      // (dropped: another address, or a game the player asked for, came first. Should nothing come of that either, there is still a first game)
-      if (dropped) return void fallBack();
       // a share page promised a puzzle the app cannot play: say so, then
-      // go on as with no link
-      if (refused !== undefined && link.puzzle?.share) {
+      // go on as with no link. What any other link's refusal said stays as
+      // well: a daily or a door whose day has not come, a door of a
+      // calendar that has closed, a list that could not be loaded
+      // (src/ui/links.ts). The first game of a new player, which starts in
+      // its place, comes under the line that says why (openUnderNotice)
+      if (!dropped && refused !== undefined && link.puzzle?.share) {
         const t = translator();
         useGame.setState({ notice: t('The shared puzzle could not be opened. {reason}', { reason: refused }).trim() });
       }
-      // what the link's refusal said stays: a daily or a door whose day
-      // has not come, a door of a calendar that has closed, a list that
-      // could not be loaded (src/ui/links.ts). The first game of a new
-      // player, which starts in its place, keeps the line that says why
-      const told = useGame.getState().notice;
-      await fallBack();
-      if (told && !useGame.getState().notice) useGame.setState({ notice: told });
+      // (dropped: another address, or a game the player asked for, came first. Should nothing come of that either, there is still a first game)
+      void firstGame();
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playing, seen, tables]);
@@ -947,13 +962,18 @@ export default function App() {
   // a link put into the address bar while this page was a view: opened
   // once it holds the play again without a reload (src/main.tsx)
   const heldLink = useRef<{ link: AppLink; from: 'tab' | 'history' } | null>(null);
+  const lostPlay = useRef(false);
   useEffect(() => {
-    if (!playing || !booted) return;
+    if (!booted) return;
+    if (!playing) return void (lostPlay.current = true);
     const held = heldLink.current;
     heldLink.current = null;
-    if (!held) return;
-    if (held.from === 'history' && noRoom()) returnTo(held.link);
-    else void openHashLink(held.link, held.from);
+    if (held?.from === 'history' && noRoom()) returnTo(held.link);
+    else if (held) void openHashLink(held.link, held.from).then(() => firstGame());
+    // the play went before the first game was there, and no other page opened
+    // one (the start-up's own link, still on its way, comes before it)
+    else if (lostPlay.current) void firstGame(!readAppLink(window.location));
+    lostPlay.current = false;
   }, [playing, booted]);
 
   // Back and Forward (popstate) to an address: a game this page holds comes
@@ -1018,10 +1038,12 @@ export default function App() {
       markEntry();
       if (!link) return;
       // a dialog asked about the game the link puts aside (Restart?, Steps,
-      // Share) goes with that game, as it does on Back and Forward below
+      // Share) goes with that game, as it does on Back and Forward below. A
+      // link that opened nothing closes nothing: the player may be typing in
+      // Import by then, over a game they chose meanwhile
       const was = useGame.getState().info;
-      void openHashLink(link, from).then(() => {
-        if (useGame.getState().info !== was) {
+      void openHashLink(link, from).then((opened) => {
+        if (opened && useGame.getState().info !== was) {
           setDialog('none');
           setReport(null);
         }
@@ -1192,9 +1214,12 @@ export default function App() {
   // time, it is done
   const dialogUp =
     (dialog !== 'none' && (dialog !== 'advent' || calendarOpen(today))) || !!genState || (won && !victoryDismissed) || (!!(contractPrompt || pendingAssist) && !resting) || !!keepAsk;
-  const offlineUp = useAppStatus((s) => s.offlineReady && !s.updateReady) && !gameToast && !away && !dialogUp;
+  // the board still empty after a wait anyone can notice (firstGame): said
+  // for as long as it lasts, where nothing else is said or open
+  const loadingUp = firstDue && !info && !custom && !gameToast && !away && !dialogUp;
+  const offlineUp = useAppStatus((s) => s.offlineReady && !s.updateReady) && !gameToast && !away && !dialogUp && !loadingUp;
   const offlineLine = t('sudokUI is ready to play offline.');
-  const toast = gameToast || (offlineUp ? offlineLine : '');
+  const toast = gameToast || (loadingUp ? t('Loading…') : offlineUp ? offlineLine : '');
   useEffect(() => {
     if (!offlineUp) return;
     const id = setTimeout(useAppStatus.getState().offlineSaid, Math.max(3500, offlineLine.length * 70));
@@ -1996,18 +2021,21 @@ export default function App() {
                 }
               }}
               onScan={info && !custom && !chain ? scanFromGuide : undefined}
-              onExample={(tech) => void whileChosen((async () => {
+              onExample={(tech) => {
                 // the example's own puzzle, started as practice of its technique:
                 // with "Jump to the technique" on, that is the pictured position
                 // (rated in the worker: a press since, or the dialog closed, drops it)
                 const mine = ++exampleAsked.current;
                 const asked = stillAsked(useGame.getState, () => mine === exampleAsked.current && dialogNow.current === 'learn');
-                const EXAMPLES = await import('../content/examples').then((m) => m.EXAMPLES).catch(() => null);
-                const example = EXAMPLES?.[tech];
-                const rating = example && (await rateImport(example.puzzle));
-                if (!example || !rating || !asked()) return;
-                await startExample(example.puzzle, rating, tech, closeDialog);
-              })())}
+                const open = async () => {
+                  const EXAMPLES = await import('../content/examples').then((m) => m.EXAMPLES).catch(() => null);
+                  const example = EXAMPLES?.[tech];
+                  const rating = example && (await rateImport(example.puzzle));
+                  if (!example || !rating || !asked()) return;
+                  await startExample(example.puzzle, rating, tech, closeDialog);
+                };
+                void whileChosen(open(), asked);
+              }}
             />
           </Suspense>
         )}

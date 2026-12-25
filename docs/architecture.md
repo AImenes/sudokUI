@@ -736,11 +736,23 @@ out of it.
   only once it has opened: a level in New, Import, a link, the daily, a
   door, a Learn example (`whileChosen`, src/state/gameStore.ts). The
   automatic game waits until that has opened or come to nothing
-  (`chosenSettled`), looks at the board once more, and only then opens. An
-  easy puzzle made too late is filed for the next time. The door waits at
-  most three seconds for its list (`DOOR_WAIT`, src/ui/links.ts), with
-  "Loading…" after the first; then the easy puzzle comes, and a list that
-  arrives after that opens nothing by itself. Tests: tests/e2e/landing.spec.ts.
+  (`chosenSettled`), looks at the board once more, and only then opens. A
+  request holds it back only while it is still wanted: with the dialog
+  closed, Back pressed or a newer request made, a file that never comes
+  holds nothing back. An easy puzzle made too late is filed for the next
+  time. The door waits at most three seconds for its list (`DOOR_WAIT`,
+  src/ui/links.ts); then the easy puzzle comes, and a list that arrives
+  after that opens nothing by itself.
+- **A first visit never ends with an empty board** (`firstGame`,
+  src/ui/App.tsx). It comes after whatever the address asked for has come to
+  nothing: a refused or dropped link, a practice cancelled or not to be
+  made. Where no easy puzzle can be made either, a ready one opens. A page
+  that lost the play to another before its first game opens one when it has
+  the play back. What was said about the request that failed stays over the
+  automatic game (`openUnderNotice`), "Loading…" stands from the first
+  second for as long as the board is empty and nothing else is open, and the
+  easy puzzle is made without a dialog, so nothing covers a guide or the
+  text in Import. Tests: tests/e2e/landing.spec.ts.
 - **One practice takes another's place.** Next puzzle, and any practice
   chosen while a practice puzzle is on the board (Practice, a Learn
   example), replaces it as it always did and leaves the slot alone

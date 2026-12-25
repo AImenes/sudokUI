@@ -12,6 +12,7 @@ import {
   takeLoadTurn,
   whileChosen,
   chosenSettled,
+  openUnderNotice,
   solvePath,
   encodePosition,
   dailyResultOf,
@@ -94,7 +95,7 @@ type GenRequest = { kind: 'level'; level: LevelPick } | { kind: 'tech'; tech: Te
 interface GenState {
   label: GenRequest;
   attempts: number;
-  handle: GenerationHandle;
+  cancel: () => void;
   /** the level asked for is not to be told (Surprise me): the dialog names none */
   secret: boolean;
 }
@@ -199,7 +200,6 @@ interface StartHow {
 export function useNewGame() {
   const startGame = useGame((s) => s.startGame);
   const [genState, setGenState] = useState<GenState | null>(null);
-  const cancelled = useRef(false);
 
   /**
    * Starts a game of a level or a technique's practice. The game under way
@@ -216,7 +216,9 @@ export function useNewGame() {
    * GameInfo.secret), and nothing said on the way names the level. With
    * `auto` the app opens it by itself, for a board with nothing on it: any
    * game the player asks for meanwhile comes first (whileChosen), and the
-   * puzzle made is filed for the next time.
+   * puzzle made is filed for the next time. It is made without a word:
+   * no dialog over what the player is reading or typing, and no line when
+   * none could be made (the start-up then takes one that is ready).
    */
   const start = (req: GenRequest, how: StartHow = {}): Promise<boolean> => (how.auto ? begin(req, how) : whileChosen(begin(req, how)));
 
@@ -239,6 +241,7 @@ export function useNewGame() {
         if (secret) useGame.getState().keepSecret();
       };
       if (swap) go();
+      else if (auto) openUnderNotice(go);
       else useGame.getState().openOver(() => (go(), true), keep);
     };
     // a pooled puzzle filed before the practice ceiling existed may be above it
@@ -260,29 +263,42 @@ export function useNewGame() {
     // so is what arrives while the player is asked which game to keep for
     // another one they chose since
     const { info: asked, customBackup, setAside } = useGame.getState();
+    let cancelled = false;
     const make = async () => {
-      const seeds = req.kind === 'level' ? await seedPuzzles(req.level) : await practiceSeeds(req.tech);
-      const { promise, handle } = requestPuzzle(
-        { ...req, seeds },
-        { urgent: true, onProgress: (attempts) => setGenState((g) => (g ? { ...g, attempts } : g)) }
-      );
+      // Cancel works from the moment the dialog shows, also while the
+      // saved puzzles are still being fetched
+      let cancel = () => {};
+      const stopped = new Promise<null>((done) => {
+        cancel = () => {
+          cancelled = true;
+          done(null);
+        };
+      });
+      let handle: GenerationHandle | undefined;
+      const dialog = { label, attempts: 0, secret, cancel: () => (cancel(), handle?.cancel()) };
       // the dialog only once the wait is noticeable: a seed answers in milliseconds
-      const show = setTimeout(() => setGenState({ label, attempts: 0, handle, secret }), 250);
+      const show = auto ? undefined : setTimeout(() => setGenState(dialog), 250);
       try {
-        return await promise;
+        const seeds = await Promise.race([req.kind === 'level' ? seedPuzzles(req.level) : practiceSeeds(req.tech), stopped]);
+        if (cancelled) return null;
+        const made = requestPuzzle(
+          { ...req, seeds: seeds ?? undefined },
+          { urgent: true, onProgress: auto ? undefined : (attempts) => setGenState((g) => (g ? { ...g, attempts } : g)) }
+        );
+        handle = made.handle;
+        return await made.promise;
       } finally {
         clearTimeout(show);
       }
     };
     const entry = await make();
-    setGenState(null);
     if (auto) await chosenSettled();
+    else setGenState(null);
     // Two puzzles being typed in both have null info: swapped, the slot
     // holds different cells, and the one begun anew has a backup of its own
     // (as in links.ts, fromInside).
     const now = useGame.getState();
     if (now.info !== asked || now.customBackup?.cells !== customBackup?.cells || now.setAside?.cells !== setAside?.cells || !play.acts() || now.keepAsk || (auto && now.custom)) {
-      cancelled.current = false;
       if (auto && entry) filePoolEntries([entry]);
       return false;
     }
@@ -302,7 +318,7 @@ export function useNewGame() {
     }
     // nothing found (the attempts ran out, or the worker died): say so,
     // unless the player cancelled
-    if (!cancelled.current) {
+    if (!cancelled && !auto) {
       const t = translator();
       useGame.setState({
         notice:
@@ -313,14 +329,10 @@ export function useNewGame() {
               : t('No {level} puzzle could be found this time. Please try again', { level: t.level(req.level) })
       });
     }
-    cancelled.current = false;
     return false;
   };
 
-  const cancel = () => {
-    cancelled.current = true;
-    genState?.handle.cancel();
-  };
+  const cancel = () => genState?.cancel();
   return { start, genState, cancel };
 }
 
@@ -1458,7 +1470,7 @@ export function ImportDialog({
     setLoading(true);
     try {
       // (from the press on, so a first visit's own game does not open under it and take its place)
-      await whileChosen(load(still));
+      await whileChosen(load(still), still);
     } finally {
       if (loadPending.current === mine) loadPending.current = 0;
       if (open.current && mine === loadAsked.current) setLoading(false);

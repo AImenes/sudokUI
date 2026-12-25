@@ -4415,31 +4415,44 @@ export function takeLoadTurn(): () => boolean {
   return () => mine === loadTurn;
 }
 
-/** the games the player has asked for that are still being fetched, rated or made, and who waits for them */
-let onTheirWay = 0;
-let waiting: (() => void)[] = [];
+/** the games the player has asked for that are still being fetched, rated or made: whether each is still wanted */
+const onTheirWay = new Set<{ wanted: () => boolean }>();
 
 /**
  * A game the player asked for, from the press until it is on the board or
  * is not to come: New, Import, a link, the daily, a door, a Learn example.
  * What the app opens by itself on a first visit (today's door, the easy
- * puzzle) gives way to it from its first moment (chosenSettled).
+ * puzzle) gives way to it from its first moment (chosenSettled). Once
+ * `wanted` says no (the dialog closed, Back pressed, a newer wish) it
+ * holds nothing back, however long its file or its rating takes to come.
  */
-export async function whileChosen<T>(work: Promise<T>): Promise<T> {
-  onTheirWay++;
+export async function whileChosen<T>(work: Promise<T>, wanted = () => true): Promise<T> {
+  const one = { wanted };
+  onTheirWay.add(one);
   try {
     return await work;
   } finally {
-    if (!--onTheirWay) for (const done of waiting.splice(0)) done();
+    onTheirWay.delete(one);
   }
 }
 
-/** a game the player asked for is on its way (whileChosen) */
-export const chosenComing = () => onTheirWay > 0;
+/** a game the player asked for, and still wants, is on its way (whileChosen) */
+export const chosenComing = () => [...onTheirWay].some((one) => one.wanted());
 
-/** Resolves once no chosen game is on its way: it is on the board, or was cancelled. */
+/** Resolves once no chosen game is on its way: it is on the board, or is not to come. Looked at again and again, as a dialog closed or a Back tells nobody here. */
 export async function chosenSettled(): Promise<void> {
-  while (onTheirWay) await new Promise<void>((done) => waiting.push(done));
+  while (chosenComing()) await new Promise((done) => setTimeout(done, 50));
+}
+
+/**
+ * Opens a game the app chose by itself under the line that stands over the
+ * empty board: why what the player asked for did not come. A game that
+ * opens takes the toast away, and this one would do it before it is read.
+ */
+export function openUnderNotice(open: () => void): void {
+  const { notice } = useGame.getState();
+  open();
+  if (notice) useGame.setState({ notice });
 }
 
 /**

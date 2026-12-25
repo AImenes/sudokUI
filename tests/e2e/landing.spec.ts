@@ -22,16 +22,17 @@ const POSITION = encodePosition(
 );
 const DAILIES = /\/assets\/dailies-[^/]+\.js$/;
 const ADVENT = /\/assets\/advent-[^/]+\.js$/;
+const SEEDS = /\/assets\/seeds-[^/]+\.js$/;
+const WORKER = /\/assets\/worker-[^/]+\.js$/;
 
 test.use({ serviceWorkers: 'block' });
 
-/** holds a file back until released */
+/** holds a file back until released, then lets it come, or fail */
 async function hold(page: Page, file: RegExp) {
-  let release!: () => void;
-  const wait = new Promise<void>((done) => (release = done));
+  let release!: (fails?: 'fails') => void;
+  const wait = new Promise<'fails' | undefined>((done) => (release = done));
   await page.route(file, async (route) => {
-    await wait;
-    await route.continue().catch(() => {});
+    await ((await wait) === 'fails' ? route.abort() : route.continue()).catch(() => {});
   });
   return { requested: page.waitForRequest(file), release };
 }
@@ -187,6 +188,23 @@ test('a link that waits when a level is chosen in New, and New is cancelled: nei
   await holds(page, [EASY, 0]);
 });
 
+test('a link that opened nothing leaves the text typed in Import alone', async ({ page }) => {
+  const list = await hold(page, DAILIES);
+  await page.goto(`/p/${EASY}`);
+  await holds(page, [EASY, 0]);
+  await follow(page, 'daily');
+  await list.requested;
+  await page.locator('.menu-row button', { hasText: 'New' }).first().click();
+  await page.getByRole('dialog').locator('.level-row[data-level="Easy"]').click();
+  await expect.poll(async () => (await saved(page)).board?.[0]).not.toBe(EASY);
+  await page.locator('.menu-row button', { hasText: 'Import' }).click();
+  await page.locator('textarea').first().fill(HARD.slice(0, 40));
+  list.release();
+  await expect.poll(() => hash(page)).toBe('');
+  await page.waitForTimeout(300);
+  await expect(page.locator('textarea').first()).toHaveValue(HARD.slice(0, 40));
+});
+
 test.describe('a first visit on 5 December', () => {
   const door = (page: Page) =>
     page.evaluate(() => (JSON.parse(localStorage.getItem('sudokui-game-v1') ?? '{}').state?.info?.adventDoor ?? null) as number | null);
@@ -229,6 +247,90 @@ test.describe('a first visit on 5 December', () => {
     expect(hash(page)).toBe('');
   });
 
+  for (const left of ['a link, then Back', 'Import, then Escape'] as const)
+    test(`${left}: what the player gave up holds the door back no longer`, async ({ page }) => {
+      const rating = await holdWork(page, HARD);
+      const doors = await hold(page, ADVENT);
+      await page.goto('/');
+      await doors.requested;
+      if (left === 'a link, then Back') await follow(page, `p=${HARD}`);
+      else await importIt(page, HARD);
+      await rating.asked();
+      doors.release();
+      if (left === 'a link, then Back') await page.goBack();
+      else await page.keyboard.press('Escape');
+      await expect.poll(() => door(page)).toBe(5);
+      // and what was given up opens nothing when it comes at last
+      await rating.go();
+      await page.waitForTimeout(700);
+      expect(await door(page)).toBe(5);
+    });
+
+  test('a daily that never comes, given up for a level that is cancelled: the door opens', async ({ page }) => {
+    const list = await hold(page, DAILIES);
+    const making = await holdWork(page, '"kind":"level"');
+    const doors = await hold(page, ADVENT);
+    await page.goto('/');
+    await doors.requested;
+    const choose = async (what: string) => {
+      await page.locator('.menu-row button', { hasText: 'New' }).first().click();
+      await page.getByRole('dialog').locator('button', { hasText: what }).first().click();
+    };
+    await choose('Daily');
+    await list.requested;
+    doors.release();
+    await choose('Extreme');
+    await making.asked();
+    await page.getByRole('dialog', { name: /Generating/ }).getByRole('button', { name: 'Cancel' }).click();
+    await expect.poll(() => door(page)).toBe(5);
+  });
+
+  test('why today’s daily did not come is still said over the door that opens in its place', async ({ page }) => {
+    const list = await hold(page, DAILIES);
+    const doors = await hold(page, ADVENT);
+    await page.goto('/');
+    await doors.requested;
+    await page.locator('.menu-row button', { hasText: 'New' }).first().click();
+    await page.getByRole('dialog').locator('button', { hasText: 'Daily' }).first().click();
+    await list.requested;
+    const file = page.waitForResponse(ADVENT);
+    doors.release();
+    await (await file).finished();
+    list.release('fails');
+    await expect.poll(() => door(page)).toBe(5);
+    await page.waitForTimeout(700);
+    await expect(page.locator('.toast')).toContainText('Today’s daily could not be loaded');
+  });
+
+  test('a level whose puzzles do not come can be cancelled, and the door opens', async ({ page }) => {
+    const seeds = await hold(page, SEEDS);
+    const doors = await hold(page, ADVENT);
+    await page.goto('/');
+    await doors.requested;
+    await page.locator('.menu-row button', { hasText: 'New' }).first().click();
+    await page.getByRole('dialog').locator('.level-row[data-level="Extreme"]').click();
+    await seeds.requested;
+    doors.release();
+    await page.getByRole('dialog', { name: /Generating/ }).getByRole('button', { name: 'Cancel' }).click();
+    await expect.poll(() => door(page)).toBe(5);
+  });
+
+  test('a page that lost the play before its first game opens one when it has it back', async ({ page, context }) => {
+    const doors = await hold(page, ADVENT);
+    await page.goto('/');
+    await doors.requested;
+    const other = await context.newPage();
+    await other.clock.setFixedTime(new Date('2026-12-05T10:00:00'));
+    // (the other window takes the play and goes again before it has a game: its calendar never comes)
+    await hold(other, ADVENT);
+    await other.goto('/');
+    await expect(page.getByRole('button', { name: 'Play here' })).toBeVisible();
+    doors.release();
+    await page.waitForTimeout(500);
+    await other.close();
+    await expect.poll(() => door(page), { timeout: 8000 }).toBe(5);
+  });
+
   test('a calendar that does not come: the page says it is loading, then opens an easy puzzle, and a late door opens nothing', async ({ page }) => {
     const doors = await hold(page, ADVENT);
     await page.goto('/');
@@ -256,6 +358,36 @@ test.describe('a first visit on 5 December', () => {
     expect(await saved(page)).toEqual({ board: null, aside: null });
     await rating.go();
     await holds(page, [HARD, 0]);
+  });
+});
+
+test.describe('a first visit on 12 October is never left with an empty board', () => {
+  test.beforeEach(({ page }) => page.clock.setFixedTime(new Date('2026-10-12T10:00:00')));
+
+  test('when the practice a Learn page asked for is cancelled', async ({ page }) => {
+    const making = await holdWork(page, '"kind":"tech"');
+    await page.goto('/#practice=x-wing');
+    await making.asked();
+    await page.getByRole('dialog', { name: /Generating/ }).getByRole('button', { name: 'Cancel' }).click();
+    await expect.poll(async () => (await saved(page)).board?.[1]).toBe(0);
+    await expect.poll(() => new URL(page.url()).hash).toBe('');
+  });
+
+  test('when no puzzle can be made at all', async ({ page }) => {
+    await page.route(WORKER, (route) => route.abort());
+    await page.goto(`/#p=${BROKEN}`);
+    await expect.poll(async () => (await saved(page)).board?.[1], { timeout: 8000 }).toBe(0);
+  });
+
+  test('and a puzzle made in the background covers nothing the player reads', async ({ page }) => {
+    const making = await holdWork(page, '"kind":"level"');
+    await page.goto('/#learn=x-wing');
+    await making.asked();
+    await page.waitForTimeout(700);
+    await expect(page.getByRole('dialog')).toHaveCount(1);
+    await making.go();
+    await expect.poll(async () => (await saved(page)).board?.[1]).toBe(0);
+    await expect(page.getByRole('dialog')).toHaveCount(1);
   });
 });
 
