@@ -202,7 +202,7 @@ rows at 360 px too (the test runner's is 10% wider): they fall back the
 same way. Under 360 px the range breaks in two before it runs into the
 name.
 
-**With sudokUI's own rating in the top bar** (Settings, Playing, Rating)
+**With sudokUI's own rating in the top bar** (Settings, Playing, Puzzle rating)
 one quiet line, "HoDoKu rating", stands over the ranges, and a screen
 reader hears it in Beginner's and Nightmare's rows. The limits are
 HoDoKu's points there too, and the tag "sudokUI" beside "above 3000"

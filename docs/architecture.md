@@ -730,6 +730,17 @@ out of it.
   raw: it puts a game on the board and keeps nothing, which is Restart's
   need and the first visit's; a way in that calls it calls it inside
   `openOver`.
+- **What opens by itself gives way.** On a first visit the app opens a game
+  nobody asked for: today's door in December, else an easy puzzle. Anything
+  the player asks for comes before it, from the moment it is asked and not
+  only once it has opened: a level in New, Import, a link, the daily, a
+  door, a Learn example (`whileChosen`, src/state/gameStore.ts). The
+  automatic game waits until that has opened or come to nothing
+  (`chosenSettled`), looks at the board once more, and only then opens. An
+  easy puzzle made too late is filed for the next time. The door waits at
+  most three seconds for its list (`DOOR_WAIT`, src/ui/links.ts), with
+  "Loading…" after the first; then the easy puzzle comes, and a list that
+  arrives after that opens nothing by itself. Tests: tests/e2e/landing.spec.ts.
 - **One practice takes another's place.** Next puzzle, and any practice
   chosen while a practice puzzle is on the board (Practice, a Learn
   example), replaces it as it always did and leaves the slot alone
@@ -783,7 +794,14 @@ out of it.
   never opens (`leaveAddress`); Back or Forward to it later asks again,
   but not while a game is on the board and another kept, both under way,
   as one would go for it (`wasHere`, `noRoom`): then it brings back the kept
-  game if it names that one, and else opens nothing. What the player
+  game if it names that one, and else opens nothing. That is asked twice,
+  at the press and again when the puzzle is rated or the day's list has
+  come, the last thing before a game opens (`openLink`'s `wanted`): the
+  board's game may have had its first move meanwhile, a digit or a pencil
+  mark, and is then one to keep as well. The address goes back to the
+  board's game. (Two changes of the address in one go bring both their
+  `popstate` events before either `hashchange`, so App keeps a list of the
+  addresses it has followed, never only the last.) What the player
   chose in the app meanwhile (New's Daily, Import, Check & play) is not
   the address's, and goes on. With no game on the board at all, the
   address the press leads to opens. The same

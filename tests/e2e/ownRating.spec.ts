@@ -47,7 +47,7 @@ const own = (page: Page) => {
 async function choose(page: Page, name: string) {
   await page.locator('.topbar .gear').click();
   await page.locator('[data-section="playing"]').click();
-  await page.getByRole('group', { name: 'Rating', exact: true }).getByRole('button', { name, exact: true }).click();
+  await page.getByRole('group', { name: 'Puzzle rating', exact: true }).getByRole('button', { name, exact: true }).click();
   await page.locator('.pref-done').click();
 }
 
@@ -314,7 +314,7 @@ test('the setting is the two marks side by side, sudokUI’s to the left and HoD
   await open(page, WORKED);
   await page.locator('.topbar .gear').click();
   await page.locator('[data-section="playing"]').click();
-  const group = page.getByRole('group', { name: 'Rating', exact: true });
+  const group = page.getByRole('group', { name: 'Puzzle rating', exact: true });
   const ours = group.getByRole('button', { name: 'sudokUI (preview)', exact: true });
   const hodoku = group.getByRole('button', { name: 'HoDoKu', exact: true });
   await expect(hodoku).toHaveAttribute('aria-pressed', 'true');

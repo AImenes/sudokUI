@@ -10,7 +10,8 @@ import {
   nameAmong,
   workIn,
   takeLoadTurn,
-  whileMaking,
+  whileChosen,
+  chosenSettled,
   solvePath,
   encodePosition,
   dailyResultOf,
@@ -187,6 +188,14 @@ export async function startExample(puzzle: string, rating: { score: number; leve
   return true;
 }
 
+/** how a game of New's is started (useNewGame, start) */
+interface StartHow {
+  link?: boolean;
+  secret?: boolean;
+  auto?: boolean;
+  chosen?: () => void;
+}
+
 export function useNewGame() {
   const startGame = useGame((s) => s.startGame);
   const [genState, setGenState] = useState<GenState | null>(null);
@@ -204,22 +213,27 @@ export function useNewGame() {
    * page's Practice link, opened from outside) nothing is asked, as for any
    * link (src/ui/links.ts). With `secret` (Surprise me) the game keeps
    * its difficulty hidden by a mark of its own (gameStore.ts,
-   * GameInfo.secret), and nothing said on the way names the level.
+   * GameInfo.secret), and nothing said on the way names the level. With
+   * `auto` the app opens it by itself, for a board with nothing on it: any
+   * game the player asks for meanwhile comes first (whileChosen), and the
+   * puzzle made is filed for the next time.
    */
-  const start = async (req: GenRequest, { link = false, secret = false, chosen }: { link?: boolean; secret?: boolean; chosen?: () => void } = {}) => {
+  const start = (req: GenRequest, how: StartHow = {}): Promise<boolean> => (how.auto ? begin(req, how) : whileChosen(begin(req, how)));
+
+  const begin = async (req: GenRequest, { link = false, secret = false, auto = false, chosen }: StartHow): Promise<boolean> => {
     if (!play.acts()) return false;
     const key = poolKeyOf(req);
     // named in the player's language where it is shown (GeneratingDialog)
     const label: GenRequest = req;
     const swap = req.kind === 'tech' && !link && practising();
-    const ask = () => (link || swap ? undefined : whichToKeep());
+    const ask = () => (link || auto || swap ? undefined : whichToKeep());
     const question = ask();
     const answer = question ? await question : undefined;
     if (answer === null || !play.acts()) return false;
     chosen?.();
     // the newest wish: the day's list still on its way for a daily asked for before opens nothing over this one
-    takeLoadTurn();
-    const begin = ({ puzzle, score, level, generation }: PoolEntry, keep: Keep | undefined) => {
+    if (!auto) takeLoadTurn();
+    const open = ({ puzzle, score, level, generation }: PoolEntry, keep: Keep | undefined) => {
       const go = () => {
         startGame(puzzle, score, level, req.kind === 'tech' ? req.tech : null, undefined, generation);
         if (secret) useGame.getState().keepSecret();
@@ -230,7 +244,7 @@ export function useNewGame() {
     // a pooled puzzle filed before the practice ceiling existed may be above it
     const pooled = takePoolEntry(key, (e) => req.kind !== 'tech' || practisable(e, req.tech));
     if (pooled) {
-      begin(pooled, answer);
+      open(pooled, answer);
       topUp(req);
       return true;
     }
@@ -260,14 +274,16 @@ export function useNewGame() {
         clearTimeout(show);
       }
     };
-    const entry = await whileMaking(make());
+    const entry = await make();
     setGenState(null);
+    if (auto) await chosenSettled();
     // Two puzzles being typed in both have null info: swapped, the slot
     // holds different cells, and the one begun anew has a backup of its own
     // (as in links.ts, fromInside).
     const now = useGame.getState();
-    if (now.info !== asked || now.customBackup?.cells !== customBackup?.cells || now.setAside?.cells !== setAside?.cells || !play.acts() || now.keepAsk) {
+    if (now.info !== asked || now.customBackup?.cells !== customBackup?.cells || now.setAside?.cells !== setAside?.cells || !play.acts() || now.keepAsk || (auto && now.custom)) {
       cancelled.current = false;
+      if (auto && entry) filePoolEntries([entry]);
       return false;
     }
     if (entry) {
@@ -280,7 +296,7 @@ export function useNewGame() {
         filePoolEntries([entry]);
         return false;
       }
-      begin(entry, keep);
+      open(entry, keep);
       topUp(req);
       return true;
     }
@@ -1441,7 +1457,8 @@ export function ImportDialog({
     loadPending.current = mine;
     setLoading(true);
     try {
-      await load(still);
+      // (from the press on, so a first visit's own game does not open under it and take its place)
+      await whileChosen(load(still));
     } finally {
       if (loadPending.current === mine) loadPending.current = 0;
       if (open.current && mine === loadAsked.current) setLoading(false);

@@ -4415,24 +4415,31 @@ export function takeLoadTurn(): () => boolean {
   return () => mine === loadTurn;
 }
 
-/** the game the player chose last, while it is fetched or made */
-let beingMade: Promise<void> = Promise.resolve();
+/** the games the player has asked for that are still being fetched, rated or made, and who waits for them */
+let onTheirWay = 0;
+let waiting: (() => void)[] = [];
 
-/** New game's wait for a puzzle: what opens by itself waits for it (chosenSettled) */
-export function whileMaking<T>(work: Promise<T>): Promise<T> {
-  beingMade = work.then(
-    () => undefined,
-    () => undefined
-  );
-  return work;
+/**
+ * A game the player asked for, from the press until it is on the board or
+ * is not to come: New, Import, a link, the daily, a door, a Learn example.
+ * What the app opens by itself on a first visit (today's door, the easy
+ * puzzle) gives way to it from its first moment (chosenSettled).
+ */
+export async function whileChosen<T>(work: Promise<T>): Promise<T> {
+  onTheirWay++;
+  try {
+    return await work;
+  } finally {
+    if (!--onTheirWay) for (const done of waiting.splice(0)) done();
+  }
 }
+
+/** a game the player asked for is on its way (whileChosen) */
+export const chosenComing = () => onTheirWay > 0;
 
 /** Resolves once no chosen game is on its way: it is on the board, or was cancelled. */
 export async function chosenSettled(): Promise<void> {
-  for (let waited: Promise<void> | null = null; waited !== beingMade; ) {
-    waited = beingMade;
-    await waited;
-  }
+  while (onTheirWay) await new Promise<void>((done) => waiting.push(done));
 }
 
 /**

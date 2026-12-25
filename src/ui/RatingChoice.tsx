@@ -26,7 +26,7 @@ export function RatingChoice() {
   const set = useSettings((s) => s.set);
   const own = useShowsOwnRating();
   const [explained, setExplained] = useState(false);
-  const name = t('Rating||the setting: whose number is shown');
+  const name = t('Puzzle rating||the setting: whose number is shown');
   return (
     <div className="setting-row stack choice-row" role="group" aria-label={name}>
       <div className="setting-text hint-order-heading">
@@ -54,11 +54,11 @@ export function RatingChoice() {
           <dt>{t('What the choice changes')}</dt>
           <dd>
             {t(
-              'The number beside the level, in the browser tab, in Import and when you win. On a small screen an H stands before HoDoKu’s number, and sudokUI’s has no mark.'
+              'The number beside the level, in the browser tab and when you win. On a small screen H means HoDoKu, and sudokUI’s number has no H. The gauge at the top belongs to HoDoKu, so it shows only beside HoDoKu’s number. In Import, sudokUI’s number is added and HoDoKu’s stays.'
             )}
           </dd>
           <dt>{t('What stays the same')}</dt>
-          <dd>{t('Levels, records, links and pictures follow HoDoKu whatever you choose. You can switch back at any time, and nothing is lost.')}</dd>
+          <dd>{t('Levels, records, links and pictures follow HoDoKu whatever you choose, and a hidden difficulty stays hidden while you play. You can switch back at any time, and nothing is lost.')}</dd>
         </dl>
         <p>
           {t('Each number is on a scale of its own, so do not compare one with another.')}{' '}

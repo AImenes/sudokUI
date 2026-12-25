@@ -11,7 +11,7 @@
 // game makes one of two go, a daily or a door the player taps in the app
 // asks which to keep (playDaily, playDoor); an address opened from outside
 // never asks (staying, in the store, says which stays).
-import { useGame, playedOn, importedFrom, validatePuzzleOff, stillAsked, takeLoadTurn, chosenSettled, whereLeft, readPosition, whichToKeep, countedOf, helpLine, withHelp } from '../state/gameStore';
+import { useGame, playedOn, importedFrom, validatePuzzleOff, stillAsked, takeLoadTurn, whileChosen, chosenComing, chosenSettled, whereLeft, readPosition, whichToKeep, noRoom, countedOf, helpLine, withHelp } from '../state/gameStore';
 import { useDailyStats, keepsHelp } from '../state/dailyStats';
 import { rateOff } from '../state/rateOff';
 import type { PositionRefusal, GameInfo, Keep } from '../state/gameStore';
@@ -156,17 +156,21 @@ async function fromInside<R>(
 /** today's daily, chosen in the app: New's Daily, the past-daily note's link, the win screen's */
 export function playDaily(chosen?: () => void): Promise<DailyOpened> {
   const date = localDateKey();
-  return fromInside(
-    dailyOnBoard(date),
-    (info) => info.dailyKey === date,
-    chosen,
-    (still, choice) => startDaily(date, still, choice)
+  return whileChosen(
+    fromInside(
+      dailyOnBoard(date),
+      (info) => info.dailyKey === date,
+      chosen,
+      (still, choice) => startDaily(date, still, choice)
+    )
   );
 }
 
 /** a door chosen in the calendar (src/ui/Advent.tsx) */
 export function playDoor(year: number, door: number, chosen?: () => void): Promise<DoorOpened> {
-  return fromInside(doorOnBoard(year, door) || !!doorLocked(year, door), isTheDoor(year, door), chosen, (still, choice) => startDoor(year, door, still, choice));
+  return whileChosen(
+    fromInside(doorOnBoard(year, door) || !!doorLocked(year, door), isTheDoor(year, door), chosen, (still, choice) => startDoor(year, door, still, choice))
+  );
 }
 
 /**
@@ -363,25 +367,43 @@ export async function startDoor(year: number, door: number, still: () => boolean
  * 2026). Doors are Easy to door 18 and Medium after. True when the door
  * is on the board; false on any other day, and when its doors could not
  * be had (offline before the app kept them, a December whose doors this
- * build does not have): then the line about that goes, and the start-up
- * opens its easy puzzle as on any other day.
+ * build does not have, or a connection that does not bring them within
+ * DOOR_WAIT): then the line about that goes, and the start-up opens its
+ * easy puzzle as on any other day. The board is empty meanwhile, so the
+ * wait is short, and doors that come after it open nothing by themselves:
+ * they are in New.
  */
 export async function startTodaysDoor(today = localDateKey()): Promise<boolean> {
   const door = doorOf(today);
   const year = seasonYear(today);
   if (!door || !year) return false;
   const was = useGame.getState().notice;
-  // a game the player chose while the doors were loading stays, and one
-  // still being made comes first: the door opens only if it was cancelled
-  const doors = await loadAdvent();
-  await chosenSettled();
+  // a wait anyone can notice is said, where nothing else is
+  const loading = translator()('Loading…');
+  const slow = setTimeout(() => {
+    const g = useGame.getState();
+    if (!g.info && !g.custom && !g.notice) useGame.setState({ notice: loading });
+  }, DOOR_WAIT / 4);
+  const doors = await Promise.race([loadAdvent(), new Promise<null>((done) => setTimeout(done, DOOR_WAIT, null))]);
+  clearTimeout(slow);
+  if (useGame.getState().notice === loading) useGame.setState({ notice: was });
   // (not asked for again, which on a line that drops would be as long a wait once more)
   if (!doors) return false;
-  const opened = await startDoor(year, door, () => !useGame.getState().info && !useGame.getState().custom);
-  if (opened === 'started' || opened === 'resumed') return true;
-  if (opened !== 'dropped') useGame.setState({ notice: was });
-  return false;
+  for (;;) {
+    // a game the player chose while the doors were loading stays, and one
+    // still on its way (a link or an import being rated, a level being
+    // made) comes first, from the moment it was asked for: the door opens
+    // only if nothing came of it
+    await chosenSettled();
+    const opened = await startDoor(year, door, () => !useGame.getState().info && !useGame.getState().custom && !chosenComing());
+    if (opened === 'started' || opened === 'resumed') return true;
+    if (opened !== 'dropped') useGame.setState({ notice: was });
+    if (opened !== 'dropped' || !chosenComing()) return false;
+  }
 }
+
+/** how long a first visit's empty board waits for today's door, in milliseconds */
+const DOOR_WAIT = 3000;
 
 /** a position link's board, over a game under way set aside (loadPosition): true, why it could not be loaded, or undefined where the address was left while its puzzle was rated */
 function openPosition(payload: string, still: () => boolean): Promise<true | PositionRefusal | undefined> {
@@ -390,6 +412,8 @@ function openPosition(payload: string, still: () => boolean): Promise<true | Pos
 
 /** the number of the latest address asked to open: one asked before it is no longer wanted */
 let linkAsked = 0;
+/** and of the latest one asked at the tab's own address, not in Import */
+let tabAsked = 0;
 /** how many times Back or Forward left the address this tab was on */
 let addressLeft = 0;
 /** Back or Forward left the address (App.tsx, onPop): what it asked for and still waits on is no longer wanted */
@@ -398,16 +422,19 @@ export const leaveAddress = () => void addressLeft++;
 /**
  * Where an address came from: the app's own start-up (a reload of the
  * game on the board lands here, quietly), a hash change in the same tab,
- * or Import, whose dialog shows a refusal itself.
+ * Back or Forward to an address this tab was on before, which never lets
+ * a game go, or Import, whose dialog shows a refusal itself.
  */
-export type LinkFrom = 'boot' | 'tab' | 'import';
+export type LinkFrom = 'boot' | 'tab' | 'history' | 'import';
 
 /** what opening an address did: whether a game opened, and, when its puzzle could not be, why */
 export interface LinkOpened {
   opened: boolean;
   refused?: string;
-  /** no longer wanted when its puzzle had been rated (another address since, the caller's `still`, the play gone, another game on the board): nothing opened and nothing was said, and the caller does nothing more */
+  /** no longer wanted when its puzzle had been rated or its day's list had come (another address since, the caller's `still`, the play gone, another game on the board, or, for Back and Forward, a game that would go for it): nothing opened and nothing was said */
   dropped?: true;
+  /** dropped, and the tab is at another address by now (one asked since, or left with Back or Forward), which has its own say about the address bar */
+  elsewhere?: true;
 }
 
 /**
@@ -420,7 +447,13 @@ export interface LinkOpened {
  * link short, most likely) leaves the puzzle under it to open from the
  * start, and the player is told why the marks are not there.
  */
-export async function openAppLink(link: AppLink, from: LinkFrom, still: () => boolean = () => true): Promise<LinkOpened> {
+export function openAppLink(link: AppLink, from: LinkFrom, still?: () => boolean): Promise<LinkOpened> {
+  const work = openLink(link, from, still);
+  // (the start-up's own link is followed by the first game, where nothing came of it)
+  return from === 'boot' ? work : whileChosen(work);
+}
+
+async function openLink(link: AppLink, from: LinkFrom, still: () => boolean = () => true): Promise<LinkOpened> {
   const t = translator();
   const game = useGame.getState;
   // a puzzle is rated in the worker, which can take a second or two; an
@@ -430,7 +463,14 @@ export async function openAppLink(link: AppLink, from: LinkFrom, still: () => bo
   // nothing opens, and nothing is said
   const mine = ++linkAsked;
   const at = addressLeft;
-  const wanted = () => mine === linkAsked && (from === 'import' || at === addressLeft) && still();
+  const tab = from === 'import' ? tabAsked : ++tabAsked;
+  const left = () => from !== 'import' && (tab !== tabAsked || at !== addressLeft);
+  // Back and Forward let no game go. There was room when the player pressed
+  // (App.tsx, onPop), but a first move made since makes the board's game one
+  // to keep as well: so it is asked again here, at each wait's end, the last
+  // thing before a game opens
+  const wanted = () => mine === linkAsked && !left() && still() && !(from === 'history' && noRoom());
+  const drop = (): LinkOpened => ({ opened: false, dropped: true, ...(left() ? { elsewhere: true } : {}) });
   // and a load asked before it that still waits (Import's Load, Check &
   // play, a Learn example) is no longer wanted: the address is the newer
   // ask, whatever it opens, even the game already on the board
@@ -452,7 +492,7 @@ export async function openAppLink(link: AppLink, from: LinkFrom, still: () => bo
     return { opened: false };
   }
   const position = link.position ? await openPosition(link.position, wanted) : null;
-  if (position === undefined) return { opened: false, dropped: true };
+  if (position === undefined) return drop();
   if (position === true) return { opened: true };
   const refusal = position ? positionRefusalText(position, t) : null;
   const positionRefused = () => {
@@ -470,7 +510,7 @@ export async function openAppLink(link: AppLink, from: LinkFrom, still: () => bo
     // list came: this one opens nothing (takeLoadTurn)
     const turn = takeLoadTurn();
     const opened = await startDaily(date, () => turn() && wanted());
-    if (opened === 'dropped') return { opened: false, dropped: true };
+    if (opened === 'dropped') return drop();
     if (opened === 'unavailable') {
       // Import says it in its own dialog
       if (from === 'import') useGame.setState({ notice: null });
@@ -490,7 +530,7 @@ export async function openAppLink(link: AppLink, from: LinkFrom, still: () => bo
     }
     const turn = takeLoadTurn();
     const opened = await startDoor(year, door, () => turn() && wanted());
-    if (opened === 'dropped') return { opened: false, dropped: true };
+    if (opened === 'dropped') return drop();
     if (opened === 'locked' || opened === 'unavailable') {
       // Import says it in its own dialog; anywhere else the notice stands
       // (locked: the day turned since the check above)
@@ -533,9 +573,9 @@ export async function openAppLink(link: AppLink, from: LinkFrom, still: () => bo
     const asked = stillAsked(game, wanted);
     const v = await validatePuzzleOff(cells);
     // the address left while its puzzle was rated, the play gone, or
-    // another game on the board since (New, a door): it opens nothing, and
-    // says nothing
-    if (!asked()) return { opened: false, dropped: true };
+    // another game on the board since (New, a door), or no room for it now
+    // (Back and Forward): it opens nothing, and says nothing
+    if (!asked()) return drop();
     if (v.ok) {
       // a share address is someone's link; a bare #p= is mostly the Learn
       // pages' own (their examples and their paste box), so its game is

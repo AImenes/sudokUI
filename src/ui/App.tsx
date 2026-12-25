@@ -4,7 +4,7 @@
 import { controlArt } from './controlArt';
 import React, { Suspense, useEffect, useLayoutEffect, useState, useRef } from 'react';
 import { landing, lifted, type Landing } from './emptySpace';
-import { useGame, practiceProgress, foundNotice, rateImport, stillAsked, Proof, listLayer, useResting, useRatingHidden, ratingHiddenNow, countedOf, noRoom } from '../state/gameStore';
+import { useGame, practiceProgress, foundNotice, rateImport, stillAsked, Proof, listLayer, useResting, useRatingHidden, ratingHiddenNow, countedOf, noRoom, whileChosen, chosenSettled } from '../state/gameStore';
 import { play, usePlay, markActed } from '../state/play';
 import { cellName, PEERS } from '../engine/board';
 import { useSettings, applySeason, nextPreset } from '../state/settings';
@@ -220,11 +220,13 @@ function boardAddress(): string | null {
  * the address bar while this page was a view): opened as at start-up, a
  * game under way set aside, and then the hash leaves the address, which
  * goes to the board's game, so a reload, or Back then Forward, never opens
- * it again over the game it opened
+ * it again over the game it opened. So it does when the link opened nothing
+ * in the end (`dropped`): the player chose another game while it waited, or,
+ * by Back or Forward (`from`), one of their two games would have gone for it
  */
-async function openHashLink(link: AppLink) {
-  const { dropped } = await openAppLink(link, 'tab');
-  if (dropped || !play.acts()) return;
+async function openHashLink(link: AppLink, from: 'tab' | 'history') {
+  const { elsewhere } = await openAppLink(link, from);
+  if (elsewhere || !play.acts()) return;
   try {
     window.history.replaceState(entryState(), '', boardAddress() ?? window.location.pathname + window.location.search);
   } catch {
@@ -885,7 +887,8 @@ export default function App() {
     // with no game saved, a new player's first: from 1 to 24 December
     // today's door of the advent calendar, with its toast (links.ts,
     // startTodaysDoor), when the address named nothing; otherwise, and on
-    // any other day, an easy puzzle
+    // any other day, an easy puzzle. Both give way to whatever the player
+    // asks for before they are there (gameStore.ts, whileChosen)
     const fallBack = async (home = false) => {
       const empty = () => {
         const now = useGame.getState();
@@ -894,6 +897,7 @@ export default function App() {
       };
       if (!empty()) return;
       if (home && (await startTodaysDoor())) return;
+      await chosenSettled();
       if (!empty()) return;
       // Only a plain visit draws an Easy S. A refused link, a
       // lesson and every later New game keep their normal generator.
@@ -901,7 +905,7 @@ export default function App() {
         const { puzzle, score, level } = takeLogoPuzzle('Easy');
         useGame.getState().startGame(puzzle, score, level);
       } else {
-        await start({ kind: 'level', level: 'Easy' });
+        await start({ kind: 'level', level: 'Easy' }, { auto: true });
       }
     };
     const link = readAppLink(window.location);
@@ -911,8 +915,9 @@ export default function App() {
     }
     if (!link) return void fallBack(true);
     void openAppLink(link, 'boot').then(async ({ opened, refused, dropped }) => {
-      // (dropped: another address, or a game the player started, came first)
-      if (opened || dropped) return;
+      if (opened) return;
+      // (dropped: another address, or a game the player asked for, came first. Should nothing come of that either, there is still a first game)
+      if (dropped) return void fallBack();
       // a share page promised a puzzle the app cannot play: say so, then
       // go on as with no link
       if (refused !== undefined && link.puzzle?.share) {
@@ -941,14 +946,41 @@ export default function App() {
 
   // a link put into the address bar while this page was a view: opened
   // once it holds the play again without a reload (src/main.tsx)
-  const heldLink = useRef<string | null>(null);
+  const heldLink = useRef<{ link: AppLink; from: 'tab' | 'history' } | null>(null);
   useEffect(() => {
     if (!playing || !booted) return;
-    const hash = heldLink.current;
+    const held = heldLink.current;
     heldLink.current = null;
-    const link = hash ? readAppLink({ pathname: '/', search: '', hash }) : null;
-    if (link) void openHashLink(link);
+    if (!held) return;
+    if (held.from === 'history' && noRoom()) returnTo(held.link);
+    else void openHashLink(held.link, held.from);
   }, [playing, booted]);
+
+  // Back and Forward (popstate) to an address: a game this page holds comes
+  // back, as a link to it brings it, but never by letting one go (backTo).
+  // An address that names no game held here opens nothing over the board:
+  // the address goes back to the board's game
+  const returnTo = (link: AppLink | null) => {
+    // a dialog asked about the game it swaps away (Restart?, Steps, Share)
+    // goes with that game, as the store's questions do
+    const was = useGame.getState().info;
+    if (link && holds(link) && backTo(link)) {
+      if (useGame.getState().info !== was) {
+        setDialog('none');
+        setReport(null);
+      }
+      return;
+    }
+    const back = boardAddress();
+    // no game at all, as the link left was to open the first: the address
+    // Back leads to opens, as at start-up
+    if (!back) return void (link && openHashLink(link, 'history'));
+    try {
+      window.history.replaceState(entryState(), '', back);
+    } catch {
+      /* an origin that allows no path of its own: the address stays */
+    }
+  };
 
   // a link opened in this tab (its hash changed): opened as at start-up,
   // a game under way put aside. The path is the address bar's own, the
@@ -958,33 +990,37 @@ export default function App() {
   // (below), and when that lands between the change and its event the hash
   // is gone from the bar, though the link was followed all the same.
   // Back and Forward (popstate) bring back a game this page holds, as a link
-  // to it does: the game set aside by a link in this tab swaps back, so the
-  // board is again the game the address bar names. An address that names
-  // no game held here (one let go, one never played on and replaced) opens
-  // nothing over the board: the address goes back to the board's game. A
-  // hash link opens as any link does, unless a game would go for it
+  // to it does (returnTo): the game set aside by a link in this tab swaps
+  // back, so the board is again the game the address bar names. An address
+  // that names no game held here (one let go, one never played on and
+  // replaced) opens nothing. A hash link opens as any link does, unless a
+  // game would go for it, now or once its puzzle or the day's list is there
   useEffect(() => {
-    // the hash address a popstate has opened already: the hashchange that
-    // follows it, where one does, is the same press
-    let opened: string | null = null;
+    // the hash addresses popstates have followed already, oldest first: the
+    // hashchange of each, where one comes, is the same press. More than one
+    // may wait, as two changes made at once bring both their popstates first
+    let followed: string[] = [];
+    // a view's popstate does nothing, and its hashchange follows: how the page came to it
+    let cameBack = false;
     const onHash = (e: HashChangeEvent) => {
-      const done = opened;
-      opened = null;
-      if (done && done === e.newURL) return;
-      followHash(e.newURL ? new URL(e.newURL).hash : window.location.hash);
+      const done = followed.indexOf(e.newURL);
+      if (done >= 0) return void (followed = followed.slice(done + 1));
+      followHash(e.newURL ? new URL(e.newURL).hash : window.location.hash, cameBack);
+      cameBack = false;
     };
-    const followHash = (hash: string) => {
+    const followHash = (hash: string, back: boolean) => {
+      const from = back ? 'history' : 'tab';
       const link = readAppLink({ pathname: '/', search: '', hash });
       // a view acts on nothing (src/state/play.ts): a link put into its
       // address bar waits for the play (below), or for the reload that
       // takes it, which keeps the hash (src/main.tsx)
-      if (!play.acts()) return void (heldLink.current = link ? hash : null);
+      if (!play.acts()) return void (heldLink.current = link && { link, from });
       markEntry();
       if (!link) return;
       // a dialog asked about the game the link puts aside (Restart?, Steps,
       // Share) goes with that game, as it does on Back and Forward below
       const was = useGame.getState().info;
-      void openHashLink(link).then(() => {
+      void openHashLink(link, from).then(() => {
         if (useGame.getState().info !== was) {
           setDialog('none');
           setReport(null);
@@ -992,8 +1028,12 @@ export default function App() {
       });
     };
     const onPop = (e: PopStateEvent) => {
-      opened = null;
-      if (!play.acts()) return;
+      const back = wasHere(e);
+      if (!play.acts()) {
+        followed = [];
+        cameBack = back;
+        return;
+      }
       // a hash link: followed here, as no hashchange comes when the entry
       // left has another path (the board's own address, written since). One
       // that Back or Forward leads to, left before it opened, lets no game
@@ -1001,35 +1041,15 @@ export default function App() {
       // one if it names that, and else opens nothing (below)
       const hashLink = readAppLink({ pathname: '/', search: '', hash: window.location.hash });
       if (hashLink) {
-        opened = window.location.href;
-        if (!wasHere(e) || !noRoom()) return followHash(window.location.hash);
+        followed.push(window.location.href);
+        if (!back || !noRoom()) return followHash(window.location.hash, back);
       }
       // Back left the link before its puzzle or day's list arrived. Even
       // when the board stays put, the old request must no longer open. What
       // the player chose in the app (New, Import) is not the link's: it goes on.
       leaveAddress();
       // (such a link's path names the game it was followed from, and that is not where the press leads)
-      const link = !hashLink ? readAppLink(window.location) : holds(hashLink) ? hashLink : null;
-      // a game this page holds comes back, never by letting one go
-      // (backTo); a dialog asked about the game it swaps away (Restart?,
-      // Steps, Share) goes with that game, as the store's questions do
-      const was = useGame.getState().info;
-      if (link && holds(link) && backTo(link)) {
-        if (useGame.getState().info !== was) {
-          setDialog('none');
-          setReport(null);
-        }
-        return;
-      }
-      const back = boardAddress();
-      // no game at all, as the link left was to open the first: the address
-      // Back leads to opens, as at start-up
-      if (!back) return void (link && openHashLink(link));
-      try {
-        window.history.replaceState(entryState(), '', back);
-      } catch {
-        /* an origin that allows no path of its own: the address stays */
-      }
+      returnTo(!hashLink ? readAppLink(window.location) : holds(hashLink) ? hashLink : null);
     };
     window.addEventListener('hashchange', onHash);
     window.addEventListener('popstate', onPop);
@@ -1976,7 +1996,7 @@ export default function App() {
                 }
               }}
               onScan={info && !custom && !chain ? scanFromGuide : undefined}
-              onExample={async (tech) => {
+              onExample={(tech) => void whileChosen((async () => {
                 // the example's own puzzle, started as practice of its technique:
                 // with "Jump to the technique" on, that is the pictured position
                 // (rated in the worker: a press since, or the dialog closed, drops it)
@@ -1986,8 +2006,8 @@ export default function App() {
                 const example = EXAMPLES?.[tech];
                 const rating = example && (await rateImport(example.puzzle));
                 if (!example || !rating || !asked()) return;
-                void startExample(example.puzzle, rating, tech, closeDialog);
-              }}
+                await startExample(example.puzzle, rating, tech, closeDialog);
+              })())}
             />
           </Suspense>
         )}
