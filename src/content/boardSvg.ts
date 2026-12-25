@@ -20,7 +20,7 @@ import { PALETTE, PALETTE_OPACITY } from './playerColours';
 import type { EarlierStep } from './earlier';
 import type { Frame } from '../engine/hintFrames';
 import { drawnLinks, labelsAt } from '../engine/hintFrames';
-import { pencilLayout, inRows, digitShown, type CornerStyle, PERIMETER, GRID_SIZE, EDGE_SIZE, LINE_SIZE, LINE_Y, longLineSize, LONG_LINE_Y, KEPT_SIZE, keptSpot, rowSpot } from './pencilLayout';
+import { pencilLayout, inRows, digitShown, type CornerStyle, PERIMETER, GRID_SIZE, EDGE_SIZE, LINE_SIZE, centreLineMetrics, KEPT_SIZE, keptSpot, rowSpot } from './pencilLayout';
 
 interface TruthWords {
   isTrue: string;
@@ -193,34 +193,32 @@ const digitsIn = (mask: number) => [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((d) => mas
 /**
  * The player's own marks in a cell no hint marks, as the app's board draws
  * them (src/ui/Grid.tsx renderMarks): corner marks alone on the 3×3 grid,
- * a little bold; centre marks alone a line up to four digits, and from five
- * on the 3×3 grid; both layers, the corner marks round the edge (seven or
- * more in two rows, in digit order) and the centre marks a line between
- * them, smaller from five; with the choice Corners first (`style`), corner
+ * a little bold; centre marks on a single line, smaller from five digits.
+ * With both layers the corner marks sit round the edge (seven or more in
+ * two rows, in digit order); with the choice Corners first (`style`), corner
  * marks alone round the edge too; with Two rows, the corner marks, alone
  * or not, in two rows, each at its own spot, above and below the same
  * line. The board's places and its sizes, scaled as the candidates are
  */
 function pencilTexts(cell: number, m: PencilMarks, style: CornerStyle): string[] {
-  const at = (d: number, cls: string) => `<text x="${f(candX({ cell, digit: d }))}" y="${f(candY({ cell, digit: d }) + 4.4)}" class="${cls}">${d}</text>`;
-  const line = (ds: number[], y: number, size?: number) =>
-    `<text x="${f(cellX(cell) + S / 2)}" y="${f(cellY(cell) + y * PLACE)}" class="cl"${size ? ` style="font-size:${f(size * TYPE)}px"` : ''}>${ds.join('')}</text>`;
   const corner = digitsIn(m.corner);
   const centre = digitsIn(m.center);
-  // beside corner marks: the line of up to four as it is alone, a longer one smaller
-  const lineBeside = () => (!centre.length ? [] : [centre.length <= 4 ? line(centre, LINE_Y) : line(centre, LONG_LINE_Y, longLineSize(centre.length))]);
+  const centreLine = () => {
+    if (!centre.length) return [];
+    const { size, baseline } = centreLineMetrics(centre.length);
+    const fontSize = size === LINE_SIZE ? '' : ` style="font-size:${f(size * TYPE)}px"`;
+    return [`<text x="${f(cellX(cell) + S / 2)}" y="${f(cellY(cell) + baseline * PLACE)}" class="cl"${fontSize}>${centre.join('')}</text>`];
+  };
   const layout = pencilLayout(m.corner, m.center, style);
   switch (layout) {
     case 'grid':
-      return corner.map((d) => at(d, 'cc'));
-    case 'list':
-      return centre.map((d) => at(d, 'cd'));
+      return corner.map((d) => `<text x="${f(candX({ cell, digit: d }))}" y="${f(candY({ cell, digit: d }) + 4.4)}" class="cc">${d}</text>`);
     case 'line':
-      return [line(centre, LINE_Y)];
+      return centreLine();
     case 'edge':
       return [
         ...corner.map((d, i) => `<text x="${f(cellX(cell) + PERIMETER[i][0] * PLACE)}" y="${f(cellY(cell) + PERIMETER[i][1] * PLACE)}" class="ce">${d}</text>`),
-        ...lineBeside()
+        ...centreLine()
       ];
     case 'kept':
     case 'rows':
@@ -229,7 +227,7 @@ function pencilTexts(cell: number, m: PencilMarks, style: CornerStyle): string[]
           const [x, y] = layout === 'kept' ? keptSpot(d) : rowSpot(i, corner.length);
           return `<text x="${f(cellX(cell) + x * PLACE)}" y="${f(cellY(cell) + y * PLACE)}" class="ck">${d}</text>`;
         }),
-        ...lineBeside()
+        ...centreLine()
       ];
     default:
       return [];

@@ -17,16 +17,19 @@ Settings under Pencil marks (`cornerStyle` in `src/state/settings.ts`;
 | --- | --- |
 | corner marks alone | each digit at its place on the 3×3 grid (23, a little bold) |
 | up to four centre marks alone | a line in the middle (26) |
-| five or more centre marks alone | each digit at its place on the 3×3 grid, at a candidate's weight |
+| five to nine centre marks alone | one smaller line in the middle, just as beside corner marks |
 | both | the corner marks round the edge in digit order, the centre marks a line in the middle (26 up to four digits, smaller from five): up to six at the cell's corners and the middle of its top and its bottom (21), seven or more in two rows along the top and the bottom (19; [Seven or more](#seven-or-more-corner-marks-beside-centre-marks)) |
 | a hint marks the cell | both layers and the hint's digits on the 3×3 grid |
 
 With Corners first, corner marks alone stand as they do beside centre
 marks: round the edge, the corners first. With Two rows, corner marks,
 alone or beside centre marks, stand in two rows, each at its digit's own
-spot (19), above and below the line if there is one. Centre marks are
-drawn the same in all three, and so is a cell a hint marks: while the
-hint shows, both layers and the hint's digits stand on the 3×3 grid,
+spot (19), above and below the line if there is one.
+
+Centre marks stay on one line in all three. Adding a fifth digit or
+removing the last corner mark keeps them together. This also applies to
+Fill once and to candidates kept as centre marks when Auto is turned off.
+While a hint marks the cell, both layers and the hint's digits stand on the 3×3 grid,
 whatever the choice, so the hint's circles sit on the digits.
 
 With auto candidates on, the board draws the engine's candidates on the

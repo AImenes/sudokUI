@@ -489,8 +489,11 @@ describe('what the third review of phase 1 found', () => {
     expect([1, 2, 3].map((d) => digitShown(cell([1, 3], []), d, null))).toEqual([true, false, true]);
     // a short centre line runs through the cell: every place is taken
     expect([1, 5, 9].map((d) => digitShown(cell([], [3, 7]), d, null))).toEqual([true, true, true]);
-    // five or more centre marks go on the 3×3
-    expect([1, 2, 6].map((d) => digitShown(cell([], [1, 3, 5, 7, 9]), d, null))).toEqual([true, false, false]);
+    // A longer centre line reserves the same space. A hint on the cell
+    // temporarily moves the candidates back to their individual places.
+    const long = cell([], [1, 3, 5, 7, 9]);
+    expect([1, 2, 6].map((d) => digitShown(long, d, null))).toEqual([true, true, true]);
+    expect([1, 2, 6].map((d) => digitShown(long, d, null, new Set([7])))).toEqual([true, false, false]);
     // corner marks round the edge with a centre line: every place is taken
     expect(digitShown(cell([9], [4]), 1, null)).toBe(true);
     // with auto candidates on, or in a cell the hint marks, the 3×3

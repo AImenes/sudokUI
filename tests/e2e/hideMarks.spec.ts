@@ -244,8 +244,10 @@ test.describe('Hide marks, the key and a hint', () => {
     // Fill, hidden, then Chain: every candidate is on the board to be tapped
     await page.getByRole('button', { name: /Fill/ }).first().click();
     await page.getByRole('button', { name: 'Use Fill once' }).click();
-    const filled = (await marksDrawn(page)).length;
-    expect(filled).toBeGreaterThan(60);
+    // Fill once draws a line per empty cell. Chain splits the same 159 digits into individual tap targets.
+    const filled = (await marksDrawn(page)).map((m) => m.split(' ')[3]);
+    expect(filled).toHaveLength(EASY.split('.').length - 1);
+    expect(filled.join('')).toHaveLength(159);
     await page.keyboard.press('KeyE');
     await expect(label).toBeVisible();
     await expect.poll(() => marksDrawn(page)).toEqual([]);
@@ -255,6 +257,7 @@ test.describe('Hide marks, the key and a hint', () => {
     await expect(label).toHaveCount(0);
     await expect.poll(async () => (await marksDrawn(page)).length).toBeGreaterThan(100);
     const candidates = await marksDrawn(page);
+    expect(candidates.map((m) => m.split(' ')[3])).toEqual([...filled.join('')]);
     // the eye, and E: nothing hidden, the toast says why, and the label never comes
     for (const press of [() => eye.click(), () => page.keyboard.press('KeyE')]) {
       await press();

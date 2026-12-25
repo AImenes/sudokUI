@@ -36,9 +36,8 @@ export const CORNER_STYLES: readonly CornerStyle[] = ['grid', 'cornersFirst', 't
  *
  * - 'grid': corner marks alone with the choice 3×3, each digit at its
  *   place on the 3×3 grid;
- * - 'line': up to four centre marks alone, a line in the middle, as a note reads;
- * - 'list': five or more centre marks alone, at their places on the 3×3,
- *   as a full list reads;
+ * - 'line': centre marks alone, always in the middle. The same line
+ *   stays there when corner marks are added;
  * - 'edge': up to six corner marks round the edge (PERIMETER), beside
  *   centre marks (a line in the middle) with 3×3 or Corners first, or
  *   alone with Corners first;
@@ -53,7 +52,7 @@ export const CORNER_STYLES: readonly CornerStyle[] = ['grid', 'cornersFirst', 't
  *   line in the middle as in 'edge', so no corner mark ever moves when a
  *   corner or centre mark comes or goes.
  */
-export type PencilLayout = 'none' | 'grid' | 'line' | 'list' | 'edge' | 'rows' | 'kept';
+export type PencilLayout = 'none' | 'grid' | 'line' | 'edge' | 'rows' | 'kept';
 
 const count = (mask: number) => {
   let n = 0;
@@ -65,7 +64,7 @@ const count = (mask: number) => {
 export function pencilLayout(corner: number, center: number, style: CornerStyle = 'grid'): PencilLayout {
   if (corner && (center || style !== 'grid')) return style === 'twoRows' ? 'kept' : count(corner) <= PERIMETER.length ? 'edge' : 'rows';
   if (corner) return 'grid';
-  if (center) return count(center) <= 4 ? 'line' : 'list';
+  if (center) return 'line';
   return 'none';
 }
 
@@ -96,9 +95,13 @@ export const EDGE_SIZE = 21;
 export const LINE_SIZE = 26;
 export const LINE_Y = 58;
 
-/** five or more centre marks beside corner marks: a smaller line, so it fits between them, and its baseline */
+/** five or more centre marks: shrink the line to fit, leaving room for corner marks */
 export const longLineSize = (n: number) => Math.min(22, 118 / n + 4);
 export const LONG_LINE_Y = 57;
+
+/** Shared by the board and its picture, with or without corner marks. */
+export const centreLineMetrics = (digits: number) =>
+  digits <= 4 ? { size: LINE_SIZE, baseline: LINE_Y } : { size: longLineSize(digits), baseline: LONG_LINE_Y };
 
 /*
  * Two rows (once "Corner marks keep their place", for a cell with both
@@ -237,10 +240,9 @@ export function keptRingSide(x: number, y: number, right: boolean): string {
  * hint marks (`marks`, which stays on the 3×3 through the walk), its
  * candidates and the digits the hint marks; otherwise the player's own
  * marks as they are laid out above (`style`, the player's CornerStyle):
- * corner marks alone with 3×3, or five or more centre marks, at their
- * places; a centre line, or corner marks round the edge or in two rows,
- * with or without a centre line, run through the cell's places, so every
- * place there counts as taken
+ * corner marks alone in 3×3 occupy only their own places. A centre line,
+ * marks round the edge or marks in two rows can cross those places, so
+ * reserve the whole cell for any of these layouts.
  */
 export function digitShown(
   c: { value: number; corner: number; center: number },
@@ -253,6 +255,5 @@ export function digitShown(
   const b = 1 << (digit - 1);
   if (auto !== null || marks) return !!marks?.has(digit) || ((auto ?? c.corner | c.center) & b) !== 0;
   if (c.corner && !c.center && style === 'grid') return (c.corner & b) !== 0;
-  if (!c.corner && c.center) return count(c.center) >= 5 ? (c.center & b) !== 0 : true;
   return !!(c.corner || c.center);
 }
