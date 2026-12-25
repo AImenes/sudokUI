@@ -260,7 +260,9 @@ play.hooks = {
     // player is in (Play.boot); one Play here brought takes it as a page
     // that starts does, so a window beside it that took the play while it
     // reloaded gives it back
-    const mark = entryState({ sudokuiReload: { again: true, ...(back ? { back: true } : {}), ...(play.hereAsked ? { here: true } : {}) } });
+    // (a hash that Back or Forward led to while it was a view is no new link either)
+    const led = back || (!!window.location.hash && !!(window.history.state as { sudokuiReload?: { back?: boolean } } | null)?.sudokuiReload?.back);
+    const mark = entryState({ sudokuiReload: { again: true, ...(led ? { back: true } : {}), ...(play.hereAsked ? { here: true } : {}) } });
     try {
       if (back) window.history.replaceState(mark, '');
       else window.history.replaceState(mark, '', langRoot(useSettings.getState().lang) + window.location.hash);
