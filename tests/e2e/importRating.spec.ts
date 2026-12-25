@@ -51,6 +51,7 @@ import { solve, countSolutions } from '../../src/engine/bruteForce';
 import { compressToBase64 } from '../../src/content/lzString';
 import { TECHS } from '../../src/engine/ratings';
 import { SETTLE_MS } from '../../src/ui/send';
+import { holdWork } from './holdWork';
 import { gameOnBoard } from './ready';
 
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
@@ -461,30 +462,55 @@ test('A then B: whenever the stack shows a rating it is the one of what the box 
 
 test('closing the dialog, or loading the puzzle, while its rating is worked out counts nothing for it', async ({ page }) => {
   const { lines } = await watchApi(page);
+  const again = ESCARGOT.replace(/[1-9]/g, (d) => String((Number(d) % 9) + 1));
+  const original = await holdWork(page, ESCARGOT);
+  const renamed = await holdWork(page, again);
   await start(page);
   await openImport(page);
   await reveal(page, WAPO);
   await expect.poll(() => ratedOnly(lines).length).toBe(1);
   await box(page).fill(ESCARGOT);
   await expect(figure(page)).toHaveText('Rating…', { timeout: 5_000 });
+  await original.asked();
   await page.keyboard.press('Escape');
   await expect(dialog(page)).toBeHidden();
+  await original.go();
   await page.waitForTimeout(2500);
   expect(ratedOnly(lines)).toEqual([ratedLine('Extreme')]);
   // again, Load pressed while it is worked out: the puzzle loads, and nothing is counted for its rating. A
   // puzzle not rated before on this page (its digits renamed): the worker's answer for AI Escargot is kept
   // since it came (src/state/rateOff.ts), and would show at once
-  const again = ESCARGOT.replace(/[1-9]/g, (d) => String((Number(d) % 9) + 1));
   await openImport(page);
   await reveal(page, WAPO);
   await box(page).fill(again);
   await expect(figure(page)).toHaveText('Rating…', { timeout: 5_000 });
+  await renamed.asked();
   await loadButton(page).click();
+  await expect(loadButton(page)).toHaveAttribute('aria-busy', 'true');
+  await renamed.go();
   await expect(dialog(page)).toBeHidden({ timeout: 10_000 });
   await page.waitForTimeout(2500);
   expect(ratedOnly(lines)).toEqual([ratedLine('Extreme')]);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('sudokui-game-v1') ?? '{}').state?.info?.puzzle)).toBe(again);
 });
+
+test('a second figure shown before Load counts once for each of the two puzzles', async ({ page }) => {
+  const { lines } = await watchApi(page);
+  const rating = await holdWork(page, ESCARGOT);
+  await start(page);
+  await openImport(page);
+  await reveal(page, WAPO);
+  await expect.poll(() => ratedOnly(lines).length).toBe(1);
+  await box(page).fill(ESCARGOT);
+  await rating.asked();
+  await expect(figure(page)).toHaveText('Rating…', { timeout: 5_000 });
+  await rating.go();
+  await expect(figure(page)).toHaveText(/Extreme.*HoDoKu/, { timeout: 15_000 });
+  await loadButton(page).click();
+  await expect(dialog(page)).toBeHidden({ timeout: 10_000 });
+  await expect.poll(() => ratedOnly(lines)).toEqual([ratedLine('Extreme'), ratedLine('Extreme')]);
+});
+
 
 test('a language switched while a rating is worked out: the stack says it in the new language', async ({ page }) => {
   await watchApi(page);
