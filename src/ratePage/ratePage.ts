@@ -268,11 +268,13 @@ type MovedSpot = { left: number; top: number; right: number; bottom: number; x: 
 let cruxSpot: MovedSpot | null = null;
 let rateSpot: MovedSpot | null = null;
 const ratePress: Press = { at: -Infinity, count: 0 };
-/** an answer that came needed more room than was kept for it, and moved what is under it down (laterPart): when, on the clock of the events, and where the first thing under it was */
-let slide: { at: number; under: Element; top: number } | null = null;
+/** an answer that came needed more room than was kept for it, and moved what is under it down (laterPart): when, on the clock of the events, where the first thing under it was, and how far the page was scrolled */
+let slide: { at: number; under: Element; top: number; y: number } | null = null;
 /** a tap just then, aimed at one thing and meeting another that slid in under the finger. One on what stands there now, or where nothing stood, is meant */
 function slidUnder(e: MouseEvent): boolean {
   if (!slide || !e.detail || e.timeStamp - slide.at >= SETTLE_MS || !(e.target instanceof Element)) return false;
+  // scrolled since, by the visitor, who has then seen where things stand, or by the browser to make up for the move
+  if (scrollY !== slide.y) return false;
   // a press on a tick's words is one on the tick, and the browser makes both of it
   const control = (at: Element | null | undefined) => (at instanceof HTMLLabelElement ? at.control : at) ?? null;
   const top = slide.under.getBoundingClientRect().top;
@@ -410,8 +412,6 @@ export function rate(form: HTMLFormElement, words: PageWords, submittedAt: numbe
         clear(p);
       }
     });
-    // whoever scrolls has seen that things moved, and where they stand now
-    for (const scrolled of ['wheel', 'touchmove']) window.addEventListener(scrolled, () => (slide = null), { passive: true });
     // a turned phone or a new window width needs other room than was kept (laterPart)
     let wide = innerWidth;
     window.addEventListener('resize', () => {
@@ -654,7 +654,7 @@ function laterPart<Answer>(
       rule.remove();
       came(answer);
       // and where it needs more (an experimental score has a line that says so), a tap under way must not press the next thing either
-      if (under && part.root.offsetHeight > height + 1) slide = { at: performance.now(), under, top };
+      if (under && part.root.offsetHeight > height + 1) slide = { at: performance.now(), under, top, y: scrollY };
     });
   };
   const came = (answer: Answer | undefined) => {

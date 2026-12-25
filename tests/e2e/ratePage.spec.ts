@@ -39,7 +39,7 @@ import { gameOnBoard } from './ready';
 import {
   EASY, HARD, WAPO, ESCARGOT, LANGS, PARTS, L, say, sayer, levelName, techName, line, shown,
   box, rateButton, result, part, figure, number, seen, error, said, saveLink, tick, revealCrux, copyText, tryAgain, playLink, crux, pictureMade,
-  open, rate, rateFirst, settled, watchApi, pageLine, savedLine, pixels, sizeOf, save, holdWorkers, inksOf, fitOf
+  open, rate, rateFirst, settled, watchApi, pageLine, savedLine, pixels, sizeOf, save, holdWorkers, keepNoWorkers, inksOf, fitOf
 } from './rateBox';
 
 test.use({ serviceWorkers: 'block' });
@@ -621,6 +621,7 @@ test('a device the app leaves out of the counts sends nothing from the page', as
 test('offline: HoDoKu’s rating shows and its picture saves, the other two say they were not worked out or show, and nothing is sent or kept; before the first press, the page says it could not rate', async ({ page, context }) => {
   test.setTimeout(60_000);
   const { calls, lines } = await watchApi(page);
+  await keepNoWorkers(page);
   await open(page);
   // offline before the engine came: the page says so, and rates once back online
   await context.setOffline(true);
@@ -944,7 +945,8 @@ test('after a slow rating the crux takes a fresh press where Rate was, but ignor
   // the two ratings above HoDoKu's stay as they are while they are worked
   // out, so that nothing moves between the answer and the two clicks
   await holdWorkers(page, { own: 'never', se: 'never' });
-  await page.setViewportSize({ width: 160, height: 900 });
+  // (high enough for Reveal, under two parts whose link takes three lines here)
+  await page.setViewportSize({ width: 160, height: 1000 });
   // where the page puts Reveal on the screen, once Rate is pressed from a place that makes it scroll
   const reveal = revealCrux(page, 'nb');
   const submit = rateButton(page, 'nb');

@@ -656,6 +656,46 @@ for (const height of [1500, 844]) test(`an answer that needs more room than was 
   expect(taps).toMatchObject({ met: true, slidIn: false, key: true, meant: true, later: true });
 });
 
+test('just after an answer moved the buttons, whoever has scrolled since presses what they see, however they scrolled', async ({ page }) => {
+  await watchApi(page);
+  await holdWorkers(page, { own: 700, se: 'never' });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await open(page);
+  await rateFirst(page, WAPO);
+  const presses = await revealCrux(page).evaluate((reveal) => new Promise<{ made: number; got: number }>((done) => {
+    const own = document.querySelector('.rated-part')!;
+    const presses = { made: 0, got: 0 };
+    // counted as it arrives, and gone no further: the crux stays hidden
+    reveal.addEventListener('click', (e) => {
+      presses.got++;
+      e.stopImmediatePropagation();
+    }, true);
+    const watch = new MutationObserver(() => {
+      if (own.querySelector('.waits')) return;
+      watch.disconnect();
+      // (the shift is noted after the figure has changed)
+      setTimeout(() => {
+        const from = scrollY;
+        for (let by = -240; by <= 240; by += 20) {
+          if (!by) continue;
+          scrollTo(0, from + by);
+          const at = reveal.getBoundingClientRect();
+          const x = at.left + at.width / 2;
+          const y = at.top + at.height / 2;
+          const there = document.elementFromPoint(x, y);
+          if (scrollY === from || !there || !reveal.contains(there)) continue;
+          presses.made++;
+          there.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, clientX: x, clientY: y }));
+        }
+        done(presses);
+      }, 60);
+    });
+    watch.observe(own, { childList: true, subtree: true, attributes: true, characterData: true });
+  }));
+  expect(presses.made).toBeGreaterThan(8);
+  expect(presses.got).toBe(presses.made);
+});
+
 test('just after an answer moved the buttons, a press on the tick’s words turns the tick', async ({ page }) => {
   await watchApi(page);
   await holdWorkers(page, { own: 700, se: 'never' });

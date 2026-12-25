@@ -18,6 +18,7 @@ import { solve } from '../../src/engine/bruteForce';
 import { parseGrid, gridToString } from '../../src/engine/board';
 import { softHyphens } from '../../src/content/softHyphens';
 import { GAUGE_SCALE } from '../../src/ui/gaugeImage';
+import { SETTLE_MS } from '../../src/ui/send';
 import { svgSize } from '../../src/content/svgSize';
 import uiNb from '../../src/content/locales/ui.nb';
 import uiEs from '../../src/content/locales/ui.es';
@@ -121,10 +122,17 @@ export async function rateFirst(page: Page, text: string, lang: Lang = 'en') {
 /** the other two have come, or said that they did not: nothing on the page moves after this */
 export const settled = (page: Page) => expect(result(page).locator('.waits')).toHaveCount(0, { timeout: 25_000 });
 
-/** paste, press Rate, wait for all three */
+/**
+ * paste, press Rate, wait for all three, and until a double click on Rate
+ * would be over: a press where Rate was just now is taken for its second
+ * half (src/ui/send.ts, secondHalf), and a rating can be done, and one of
+ * its links stand there, sooner than that
+ */
 export async function rate(page: Page, text: string, lang: Lang = 'en') {
   await rateFirst(page, text, lang);
+  const pressed = Date.now();
   await settled(page);
+  await page.waitForTimeout(Math.max(0, SETTLE_MS - (Date.now() - pressed)));
 }
 
 // ---- what the page sends and fetches ---------------------------------------------
@@ -390,3 +398,11 @@ export async function holdWorkers(page: Page, after: { own?: number | 'never'; s
     set: (next: typeof after) => page.evaluate((next) => void ((window as unknown as { __after: typeof next }).__after = next), next)
   };
 }
+
+/** a browser that keeps no copy of a worker's file, as this server asks: started offline, it fails. (Chromium has at times kept one all the same, and then shows the rating) */
+export const keepNoWorkers = (page: Page) =>
+  page.addInitScript(() => {
+    window.Worker = new Proxy(window.Worker, {
+      construct: (Real, [url, options]: [string | URL, WorkerOptions?]) => new Real(navigator.onLine ? url : `${url}?not-kept`, options)
+    });
+  });
