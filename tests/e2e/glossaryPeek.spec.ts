@@ -75,7 +75,9 @@ test('Escape closes the card first and preserves the Learn search and unfolded t
 
 test('switching terms waits and entering the card cancels the switch', async ({ page }) => {
   const now = new Date('2026-12-07T00:00:00Z');
-  await page.clock.install({ time: now });
+  // The clock runs between install and pauseAt. Start a minute earlier
+  // so a busy runner never has to rewind it to the moment it started.
+  await page.clock.install({ time: new Date(now.getTime() - 60_000) });
   await page.clock.pauseAt(now);
   const given = page.locator('#term-cell .learn-see').getByRole('button', { name: 'given', exact: true });
   const cellName = page.locator('#term-cell .learn-see').getByRole('button', { name: 'cell name', exact: true });
