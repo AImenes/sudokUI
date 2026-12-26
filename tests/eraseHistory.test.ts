@@ -19,6 +19,10 @@ const browserStorage = {
   },
   removeItem: (k: string) => void storage.delete(k)
 };
+// This fixture opens a single writable page without taking a Web Lock.
+// Node 24 exposes navigator.locks, which would leave the page waiting.
+// The multi-tab lock protocol is exercised separately in play.test.ts.
+vi.stubGlobal('navigator', { language: 'en-US' });
 (globalThis as any).localStorage = browserStorage;
 (globalThis as any).fetch = async () => new Response('{}', { status: 200 });
 

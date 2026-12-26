@@ -219,7 +219,7 @@ export const LANDING_PAGES: LandingPage[] = [
       {
         heading: 'What HoDoKu and SE are good at',
         paragraphs: [
-          'HoDoKu gives every step of a solution a price and adds the prices up. So its score sees how long a puzzle goes on. SE is another rating, much quoted by people who like very hard puzzles. It looks at the hardest step alone, so it tells you what you have to know.',
+          'HoDoKu adds up the cost of the steps along its solution path. SE rates the hardest step on its own path. You might find a different way through the same puzzle.',
           'Does HoDoKu’s score really see that? We tested it against people’s solving times on a British sudoku site. Take two puzzles that the site gave the same grade, close in time, and whose hardest step has the same SE rating. HoDoKu’s score still says which one takes people longer in 62% of the pairs, where a coin would get 50%. It adds up every step, also those that a rating of the hardest step cannot see.',
           'Neither was ever adjusted to match people’s solving times. Many players know them well, so we show both beside our own number.'
         ]
@@ -238,7 +238,7 @@ export const LANDING_PAGES: LandingPage[] = [
       {
         heading: 'From work to a number',
         paragraphs: [
-          'The program works through the puzzle as 101 imaginary solvers, each with a little different luck, and takes the average of their work. That average becomes the number. 500 points more means about two to two and a half times the work.',
+          'The program searches for digits as 101 imaginary solvers, each with slightly different luck. It averages their work. It adds the work of eliminations and the extra effort of the first difficult transition. In the usual range, 500 points more means about two to two and a half times the work.',
           'Twice the work is not twice the time. On that British site, 1000 points more meant about twice as long from an easy puzzle to a hard one, and about one and a half times as long between two hard ones. Players of a Chinese app slow down more.',
           'A gap under 100 points tells you little. Between two hard puzzles that close, the order is right only a little more often than a coin would be.'
         ]
@@ -253,7 +253,7 @@ export const LANDING_PAGES: LandingPage[] = [
           columns: ['All puzzles', 'Both Hard or above'],
           coin: 'The line marks 50%, what a coin would get. Hard is HoDoKu’s level.',
           after: [
-            'There were 6403 pairs, and in 1440 of them both puzzles were Hard or above. The one point between SE and HoDoKu over all puzzles is only chance. The eleven on the hard ones are not.',
+            'There were 6403 pairs, and in 1440 of them both puzzles were Hard or above. The puzzles in each pair appeared no more than 91 days apart. Ties in time or rating counted half. The one point between SE and HoDoKu overall is too close to call. In the Hard subset, the rounded figures put HoDoKu eleven points ahead.',
             'Our row is the careful one. The rating was built partly on puzzles from this same site, which could give it a home advantage. Three prices in it were set from people’s solving times, most of them from this site. For this table we set those three again, from the Chinese app’s times alone. The version in sudokUI gets 81% and 80%.',
             'The comparison is not quite even. HoDoKu’s score and the SE rating were never adjusted to match people’s times, and ours was. Another open rating that was adjusted to times got 78% and 71% in the same test, as counted by one of the two AIs that designed ours. And a research model we built from everything HoDoKu and SE know, adjusted to the British times, does as well as ours on the hard pairs.',
             'Every test, with what failed and what we dropped, is in {tests}.'
@@ -275,9 +275,9 @@ export const LANDING_PAGES: LandingPage[] = [
         heading: 'A rating of your own',
         paragraphs: [
           'Choose the sudokUI rating in the app, and you get a number of your own too. The idea comes from chess and climbing: a number that follows what you do, and lists of your best.',
-          'The number says roughly how hard a puzzle you can manage. It moves slowly, a little like a moving average. Your first ten puzzles set it. After that, a finished puzzle worth more than your number pulls it up by a tenth of the gap, 50 points at most. An easier one changes nothing. With help, a puzzle counts as the part you did yourself. The number hardly ever falls, and then only a little, after you were shown a step.',
+          'Your rating reflects what you have achieved. It appears after five qualifying solves. Until the tenth it is your third highest credit. Help can reduce the credit for a puzzle. After ten, a higher credit pulls your rating up by a tenth of the gap, 50 points at most. An easier solve leaves it alone unless you were shown a step just below your level. Then it can fall by up to 20.',
           'Solving one 2200 does not make you a 2200 player. There is no clock in it, and a puzzle you leave costs nothing. Nine titles mark the way, from Novice to Grandmaster, and a title you have reached is yours to keep.',
-          'All of it stays on your device. There is no account and no ranking, and you can turn it off. We chose the rule by trying it on simulated players, so it still has to prove itself on real ones.'
+          'Your history stays on this device. You can hide your rating and keep recording solves, or erase your history separately. There is no account or leaderboard. We tested the rule on simulated players. It still needs testing with real people.'
         ]
       },
       {

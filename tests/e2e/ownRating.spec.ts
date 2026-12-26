@@ -214,6 +214,8 @@ test('from 3000 up the figure waits in the card until it is asked for, and is no
   await expect(card.locator('.own-rating-work')).toHaveCount(0);
   await card.getByRole('button', { name: 'Show the experimental score' }).click();
   await expect(card.locator('.own-rating-value')).toHaveText(/^sudokUI about [34]\d{3}$/);
+  await expect(card.locator('.own-rating-work')).toHaveCount(0);
+  await card.locator('.work-disclosure summary').click();
   await expect(card.locator('.own-rating-work div')).toHaveCount(3);
   // the top bar keeps to what it says during play
   await expect(number(page)).toHaveText('3000+');
@@ -222,6 +224,8 @@ test('from 3000 up the figure waits in the card until it is asked for, and is no
   await expect(card.locator('.own-rating-value')).toHaveText('sudokUI 3000+');
   // nor of another puzzle that comes on the board with its card open
   await card.getByRole('button', { name: 'Show the experimental score' }).click();
+  await expect(card.locator('.own-rating-work')).toHaveCount(0);
+  await card.locator('.work-disclosure summary').click();
   await expect(card.locator('.own-rating-work div')).toHaveCount(3);
   await page.keyboard.press('Escape');
   await page.evaluate((puzzle) => (location.hash = `p=${puzzle}`), OTHER);
@@ -296,7 +300,7 @@ for (const lang of ['en', 'nb', 'es', 'de', 'fr'])
     expect(await over('.topbar')).toBeLessThanOrEqual(0);
     expect(await over('.game-meta')).toBeLessThanOrEqual(0);
     await button(page).click();
-    await page.locator('.own-rating .own-rating-about summary').click();
+    await page.locator('.own-rating .own-rating-about:not(.work-disclosure) summary').click();
     await expect(page.locator('.own-rating-source a')).toHaveAttribute('href', (lang === 'en' ? '/' : `/${lang}/`) + 'sudoku-difficulty-rating/#sudokui');
     expect(await over('.learn-dialog')).toBeLessThanOrEqual(1);
     expect(await over('.current-rating')).toBeLessThanOrEqual(1);
@@ -349,17 +353,18 @@ test('the setting is the two marks side by side, sudokUI’s to the left and HoD
 });
 
 for (const lang of ['en', 'nb', 'es', 'de', 'fr'])
-  test(`New game says that its limits are HoDoKu’s points while ours is the number shown, and no range runs into a name (${lang})`, async ({ page }) => {
+  test(`New game explains the level but does not display HoDoKu limits beside the sudokUI rating (${lang})`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await open(page, WORKED, { ratingShown: 'sudokui', lang, langNewsSeen: true });
     await page.locator('.menu-row button').first().click();
     const dialog = page.locator('.new-dialog');
     await expect(dialog.locator('.level-scale')).toContainText('HoDoKu');
-    for (const level of ['Beginner', 'Nightmare']) await expect(dialog.locator(`[data-level="${level}"]`)).toHaveAccessibleName(/sudokUI.*HoDoKu/);
+    for (const level of ['Beginner', 'Nightmare']) await expect(dialog.locator(`[data-level="${level}"]`)).toHaveAccessibleName(/sudokUI/);
     await expect(dialog.locator('.level-row')).toHaveCount(7);
+    await expect(dialog.locator('.level-range')).toHaveCount(0);
+    await expect(dialog.locator('.level-rows')).not.toContainText('1800');
     for (const row of await dialog.locator('.level-row').all()) {
-      const [name, range] = [(await row.locator('.level-name strong').boundingBox())!, (await row.locator('.level-range').boundingBox())!];
-      expect(name.x + name.width).toBeLessThanOrEqual(range.x);
+      await expect(row.locator('.level-name strong')).toBeVisible();
       expect(await row.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
     }
     expect(await dialog.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(1);
@@ -389,4 +394,61 @@ test('a dialog hears Escape from the moment it is drawn, also the first time, wh
   });
   await page.locator('.topbar .score-btn').click();
   expect(await page.evaluate(() => (window as any).__shut)).toBe(true);
+});
+
+test('New and the rating guide reflow when text doubles without a wider viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await open(page, WORKED, { ratingShown: 'sudokui', lang: 'de', langNewsSeen: true });
+  const double = async () => {
+    const modal = page.locator('.modal').last();
+    await modal.evaluate(async (dialog) => {
+      await document.fonts.ready;
+      const sizes = [dialog as HTMLElement, ...dialog.querySelectorAll<HTMLElement>('*')].map(
+        e => [e, parseFloat(getComputedStyle(e).fontSize)] as const
+      );
+      for (const [e, size] of sizes) e.style.fontSize = size * 2 + 'px';
+    });
+    await expect.poll(() => modal.evaluate(e => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(1);
+    const overlapping = await modal.locator('.today-text strong, .level-line, .learn-label, .hub-tabs button').evaluateAll(
+      labels => labels.filter(e => parseFloat(getComputedStyle(e).lineHeight) < parseFloat(getComputedStyle(e).fontSize)).map(e => e.textContent)
+    );
+    expect(overlapping).toEqual([]);
+  };
+  await page.locator('.menu-row button').first().click();
+  await double();
+  await page.keyboard.press('Escape');
+  await button(page).click();
+  await page.locator('.work-disclosure summary').click();
+  await expect(page.locator('.own-rating-work div')).toHaveCount(3);
+  await double();
+  await expect.poll(() => page.locator('.learn-tabs [aria-selected="true"]').evaluate(tab => {
+    const row = tab.parentElement!.getBoundingClientRect();
+    const box = tab.getBoundingClientRect();
+    return Math.min(row.right, box.right) - Math.max(row.left, box.left);
+  })).toBeGreaterThan(100);
+});
+
+test('Norwegian rating tab and preview badge fit their own boxes at doubled text size', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await open(page, WORKED, { ratingShown: 'sudokui', lang: 'nb', langNewsSeen: true });
+  await button(page).click();
+  const dialog = page.locator('.learn-dialog');
+  await expect(dialog.locator('.own-rating-preview')).toBeVisible();
+  await dialog.evaluate(async root => {
+    await document.fonts.ready;
+    const elements = [root, ...root.querySelectorAll<HTMLElement>('*')];
+    const sizes = elements.map(e => parseFloat(getComputedStyle(e).fontSize));
+    elements.forEach((e, i) => { e.style.fontSize = 2 * sizes[i] + 'px'; });
+  });
+  const tab = dialog.locator('.learn-tabs [aria-selected="true"]');
+  await expect(tab).toHaveAccessibleName('sudokUI-vanskelighetsgrad');
+  // The scroller itself fits even when its last button cuts off the end of a word.
+  expect(await tab.evaluate(e => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(1);
+  const badge = dialog.locator('.own-rating-preview');
+  await expect(badge).toHaveText(/For.*hånds.*ver.*sjon/);
+  expect(await badge.evaluate(e => {
+    e.style.overflowWrap = 'normal';
+    const line = e.parentElement!;
+    return Math.max(line.scrollWidth - line.clientWidth, e.scrollWidth - e.clientWidth);
+  })).toBeLessThanOrEqual(1);
 });

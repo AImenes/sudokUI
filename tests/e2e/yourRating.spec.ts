@@ -286,7 +286,7 @@ test.describe('without a service worker', () => {
     await you(page).locator('.you-foot').click();
     for (const added of ['+7', '0']) {
       await you(page).locator('input[type=file]').setInputFiles({ name: 'copy.json', mimeType: 'application/json', buffer: Buffer.from(copy) });
-      const row = you(page).locator('.you-gains tr', { hasText: 'Puzzles for your rating' });
+      const row = you(page).locator('.you-gains tr', { hasText: 'Puzzles in rating history' });
       await expect(row.locator('td').nth(1)).toHaveText(added);
       if (added === '0') await expect(you(page)).toContainText('Everything in this copy is already here.');
       else await button('Bring it in').click();

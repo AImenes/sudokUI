@@ -48,7 +48,7 @@ const LONG_WORDS: [RegExp, string][] = [
   [/(hjemmebane)(fordel)/g, `$1${SHY}$2`],
   [/(program)(merings)(språk)/g, `$1${SHY}$2${SHY}$3`],
   [/(forsknings)(modell)/g, `$1${SHY}$2`],
-  [/(for)(hånds)(ver)(sjon)/g, `$1${SHY}$2${SHY}$3${SHY}$4`],
+  [/([Ff]or)(hånds)(ver)(sjon)/g, `$1${SHY}$2${SHY}$3${SHY}$4`],
   [/(vanskelig)(ste)/g, `$1${SHY}$2`],
   // and in German
   [/(vorher)(zusagen)/g, `$1${SHY}$2`],

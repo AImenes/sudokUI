@@ -159,7 +159,11 @@ describe('the rating card', () => {
   it('calls our number a preview, and shows what the work is made of', () => {
     const words = wordsOf(drawn(CurrentRating, WORKED, OWN));
     expect(words).toMatch(/sudokUI 1730 Preview/);
-    expect(words).toMatch(/Placing digits \d+% Locked candidates and pairs \d+% Harder steps \d+%/);
+    expect(words).toContain('May reveal how to solve it.');
+    expect(words).not.toContain('Placing digits');
+    Object.assign(useGame.getInitialState(), { won: true });
+    const solved = wordsOf(decodeReactText(renderToStaticMarkup(createElement(CurrentRating))));
+    expect(solved).toMatch(/Placing digits \d+% Locked candidates and pairs \d+% Harder steps \d+%/);
     expect(words).not.toContain('Experimental');
   });
 
