@@ -407,6 +407,31 @@ describe('a link opened over a game under way', () => {
     expect(g().setAside?.info?.puzzle).toBe(HARD);
   });
 
+  it('a position shared before anything was put on the board is the puzzle’s own link: it brings the player’s own game back', async () => {
+    const start = (cells: string) => encodePosition([...cells].map((sign) => ({ given: sign !== '.', value: Number(sign) || 0, corner: 0, center: 0, excluded: 0, colors: [] })), false);
+    for (const address of [`https://sudokui.app/p/${EASY}?b=easy&s=196#s=${start(EASY)}`, `https://sudokui.app/#s=${start(EASY)}`]) {
+      useGame.setState({ info: null, setAside: null });
+      await open(address);
+      expect(g().info).toMatchObject({ puzzle: EASY, fromLink: true });
+      expect(g().info?.fromPosition).toBeUndefined();
+      expect(g().notice).toBeNull();
+      play(3);
+      await open(address);
+      expect(entries()).toBe(3);
+      g().openOver(() => (g().startGame(HARD, 1348, 'Hard'), true));
+      expect(g().setAside?.info?.puzzle).toBe(EASY);
+      await open(address);
+      expect(g().info?.puzzle).toBe(EASY);
+      expect(entries()).toBe(3);
+    }
+    // on a day's address it is that day's daily
+    await open(`https://sudokui.app/daily/${TODAY}#s=${start(EASY)}`);
+    expect(g().info).toMatchObject({ dailyKey: TODAY });
+    expect(g().info?.fromPosition).toBeUndefined();
+    // and over another puzzle's address it stays a position of its own
+    expect(readAppLink(new URL(`https://sudokui.app/p/${HARD}#s=${start(EASY)}`))).toMatchObject({ position: start(EASY) });
+  });
+
   it('a link opened in the same tab after a reload, with no undo history, sets the game aside rather than refusing or replacing it', async () => {
     g().startGame(HARD, 1348, 'Hard');
     play(3);

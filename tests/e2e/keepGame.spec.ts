@@ -263,6 +263,8 @@ for (const [name, open, choose, under] of [
     await expect(choose(page)).toBeFocused();
     expect(await saved(page)).toEqual(before);
     await choose(page).click();
+    // (a Learn example is checked in the worker before the question comes)
+    await expect(question(page)).toBeVisible();
     await answer(page, /Set aside earlier/);
     await expect(page.locator('.modal:not(.generating)')).toHaveCount(0);
     await expect.poll(async () => (await saved(page)).slot).toEqual(before.slot);

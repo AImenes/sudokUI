@@ -37,7 +37,9 @@ marks and colours". The line under the box is the chosen half's; the
 other's stands in the same place, unseen, so the place is as high as the
 higher of the two and nothing moves with the switch. The switch is
 described by its line for a screen reader, and the arrow keys move it, as
-in any group of radio buttons.
+in any group of radio buttons. A position with nothing put on it yet is the
+puzzle from its start, and its link is read as the address without it
+(`readAppLink`).
 
 **A solved board** (or one that was solved until an Undo) has no position
 to share: it is the solution. My position is there and cannot be chosen,

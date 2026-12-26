@@ -117,3 +117,13 @@ export function readPosition(encoded: string): { cells: CellState[]; autoCandida
     return unreadable;
   }
 }
+
+/** something stands on the board beside its givens (a digit, a mark, a cross, a colour), or auto candidates are on: a game under way, and not the puzzle from its start */
+export const begunOn = (cells: readonly CellState[], autoCandidates: boolean): boolean =>
+  autoCandidates || cells.some((c) => c.colors.length > 0 || (!c.given && !!(c.value || c.corner || c.center || c.excluded)));
+
+/** the puzzle of a position with nothing put on it yet; null for any other, and for one that cannot be read */
+export function puzzleFromStart(encoded: string): string | null {
+  const position = decodePosition(encoded);
+  return position && !begunOn(position.cells, position.autoCandidates) ? position.cells.map((c) => (c.given ? String(c.value) : '.')).join('') : null;
+}

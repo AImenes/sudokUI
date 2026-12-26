@@ -9,7 +9,7 @@ not from a chat. Where two disagree, the newer one wins, and should be fixed.
 - **Search is part of every change** (the owner, 2 November 2026). Anything
   a visitor should be able to find is a static page as well as whatever the
   app shows: words a dialog shows come from one copy that also builds a page
-  (src/content/learnPages.ts), in all three languages, with a title of 60
+  (src/content/learnPages.ts), in all five languages, with a title of 60
   characters or fewer and a description of 160 or fewer that leads with the
   teaching, language alternates, a sitemap entry and a link from every
   footer. A change to any page's content goes with `npm run lastmod`, so
