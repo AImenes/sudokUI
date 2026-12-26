@@ -51,7 +51,8 @@ export function useRatingFit(ref: React.RefObject<HTMLElement>, deps: unknown[])
     const el = ref.current;
     if (!el) return;
     const fits = () => el.scrollWidth <= el.clientWidth && Array.from(el.querySelectorAll<HTMLElement>('.practice-badge, .level-badge')).every(whole);
-    // the player's own title goes first (App.tsx, .you-chip), then the
+    // Keep the title badge after its name and number step aside. Then the
+    // badge goes before any information about the puzzle, followed by the
     // gauge, then the words; then, where even the level and
     // the number are short of room (a wide system font: DejaVu Sans, which
     // a Linux desktop without the app's faces falls back to, needs 3 px more
@@ -62,13 +63,13 @@ export function useRatingFit(ref: React.RefObject<HTMLElement>, deps: unknown[])
     const step = (f: number) => {
       el.dataset.fit = String(Math.min(Math.max(f, 0), 2));
       if (!bar) return;
-      if (f < 0) delete bar.dataset.you;
-      else bar.dataset.you = 'out';
+      if (f === -2) delete bar.dataset.you;
+      else bar.dataset.you = f === -1 ? 'badge' : 'out';
       if (f > 2) bar.dataset.brand = f === 3 ? 'mark' : 'compact';
       else delete bar.dataset.brand;
     };
     const fit = () => {
-      let f = bar?.querySelector('.you-chip') ? -1 : 0;
+      let f = bar?.querySelector('.you-chip') ? (bar.clientWidth > 860 ? -2 : -1) : 0;
       for (; f < 4; f++) {
         step(f);
         if (fits()) break;

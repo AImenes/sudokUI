@@ -287,7 +287,7 @@ describe('Pick a level', () => {
         ...HODOKU,
         range: 'up to 800',
         line: 'Relaxed: singles only',
-        under: [{ level: 'Beginner', name: 'Beginner', ...OWN, range: 'up to 400', line: 'A gentle start: full houses and easy singles' }]
+        under: [{ level: 'Beginner', name: 'Beginner', ...OWN, range: 'up to 400', line: 'Shown as Easy · full houses and easy singles' }]
       },
       { level: 'Medium', name: 'Medium', ...HODOKU, range: 'up to 1000', line: 'Pencil marks help: locked candidates and subsets', under: [] },
       { level: 'Hard', name: 'Hard', ...HODOKU, range: 'up to 1600', line: 'One trick or several: fish, wings, kites and unique rectangles', under: [] },
@@ -298,7 +298,7 @@ describe('Pick a level', () => {
         ...HODOKU,
         range: 'no limit',
         line: 'Expert and long: forcing chains, forcing nets or a total above 1800',
-        under: [{ level: 'Nightmare', name: 'Nightmare', ...OWN, range: 'above 3000', line: 'The hardest there is: no specific technique required' }]
+        under: [{ level: 'Nightmare', name: 'Nightmare', ...OWN, range: 'above 3000', line: 'Shown as Extreme · no specific technique required' }]
       }
     ]);
     // seven rows, seven tags, and no row without one
@@ -313,7 +313,7 @@ describe('Pick a level', () => {
     const read = (html: string, level: string) => plain(new RegExp(`<button class="level-row[^"]*" data-level="${level}">(.*?)</button>`).exec(html)![1].replace(/<span aria-hidden="true">.*?<\/span>/g, ''));
     const en = menu('2026-12-15');
     expect(read(en, 'Easy')).toBe('Easy HoDoKu’s level up to 800 Relaxed: singles only');
-    expect(read(en, 'Nightmare')).toBe('Nightmare sudokUI’s own range above 3000 The hardest there is: no specific technique required');
+    expect(read(en, 'Nightmare')).toBe('Nightmare sudokUI’s own range above 3000 Shown as Extreme · no specific technique required');
     await tables('nb');
     const nb = menu('2026-12-15', { settings: { lang: 'nb' } });
     expect(read(nb, 'Hard')).toContain('Vanskelig HoDoKus nivå opptil 1600');

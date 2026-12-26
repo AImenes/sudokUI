@@ -1676,7 +1676,7 @@ export default function App() {
             <DeveloperButton rating={devRating} compare={settings.showDevRating} onOpen={() => setDialog('developer')} />
           )}
           <div className="topbar-right">
-            {/* a wide screen's way to You, first to go when the bar is short of room (RatingGauge.tsx, useRatingFit) */}
+            {/* A shortcut to You. Keep the badge while there is room (RatingGauge.tsx, useRatingFit) */}
             {chip && (
               <button className="you-chip" onClick={() => openYou()} title={chip.label} aria-label={chip.label}>
                 <TitleIcon title={chip.title} />

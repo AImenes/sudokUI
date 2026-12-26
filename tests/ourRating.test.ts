@@ -12,7 +12,7 @@ import { LANDING_PAGES, OUR_RATING_LINKS, OUR_RATING_URL, PAIRS_IN_ORDER, RATING
 import { buildLearnPages } from '../src/content/learnPages';
 import { ESTIMATE_FROM, POINTS_PER_DOUBLING, SHOWN_UP_TO, SOLVERS, VERSION } from '../src/sudokuiRating/parameters';
 import { FINDING, MANAGED, MOST_UP, SHARE, TOLD_FROM } from '../src/personalRating/number';
-import { TAKES, TITLE_FROM } from '../src/personalRating/titles';
+import { AMONG, CHALLENGE, TAKES, TITLE_FROM } from '../src/personalRating/titles';
 import { ownRatingText } from '../src/ui/ownRatingText';
 import { report } from '../src/sudokuiRating';
 import { makeTranslator } from '../src/content/i18n';
@@ -161,6 +161,11 @@ describe('the figures of the article', () => {
     expect(SHARE).toBe(10);
     expect(moving).toContain(`by a tenth of the gap, ${MOST_UP} points at most`);
     expect(saying('does not make you a 2200 player')).toContain(`${words[TITLE_FROM.length]} titles mark the way, from Novice to Grandmaster. The first comes with your number. Each of the others has a limit, from ${TITLE_FROM[1]} to ${TITLE_FROM.at(-1)}, and takes ${words[TAKES]} puzzles that counted for at least that much.`);
+    const window = saying('We look at your last');
+    expect(window).toContain(`last ${AMONG} qualifying solves`);
+    expect(window).toContain(`more than ${CHALLENGE} points below`);
+    expect(window).toContain(`For Expert, puzzles rated ${TITLE_FROM[6] - CHALLENGE} or higher`);
+    expect(window).toContain(`Five must earn at least ${TITLE_FROM[6]} points each after help`);
   });
 });
 

@@ -384,6 +384,30 @@ test.describe('Show my progress', () => {
   });
 });
 
+test('a first visit to You explains calibration and opens the personal page directly from Ratings', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, { settings: {} });
+  const dialog = await openYou(page);
+  const discover = dialog.locator('.you-discover');
+  await expect(discover).toContainText(`rating and titles after ${TOLD_FROM} qualifying solves`);
+  await discover.click();
+  await expect(dialog.locator('.you-rating-link')).toHaveCount(0);
+  await dialog.getByRole('button', { name: 'sudokUI (preview)' }).click();
+  await expect(dialog.locator('.pref-header-sample .title-icon')).toHaveCount(0);
+  const link = dialog.locator('.you-rating-link');
+  await expect(link).toContainText(`0 of ${TOLD_FROM}`);
+  await link.click();
+  await at(page, 'rating');
+  await expect(dialog.locator('.titles li')).toHaveCount(9);
+  await page.keyboard.press('Escape');
+  await expect(link).toBeFocused();
+  await page.keyboard.press('Escape');
+  await at(page, 'home');
+  await expect(dialog.locator('.you-rating .own-rating-note')).toContainText(`Finish ${TOLD_FROM} different puzzles`);
+  await expect(dialog.locator('.you-rating .row-next')).toBeVisible();
+  await expect(discover).toHaveCount(0);
+});
+
 test('Ratings in You uses the same choices as Settings without losing the game or the way back', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await open(page, { ...PAST, settings: { showGauge: true } });
@@ -395,6 +419,8 @@ test('Ratings in You uses the same choices as Settings without losing the game o
   await row(page, 'ratings').click();
   await at(page, 'ratings');
   const choice = dashboard.locator('.rating-choice button');
+  const view = dashboard.locator('.you-rating-link');
+  await expect(view).toHaveCount(0);
   const gauge = dashboard.getByRole('switch', { name: /Show rating gauge/ });
   const personal = dashboard.getByRole('switch', { name: /^Personal rating/ });
   await expect(choice.last()).toHaveAttribute('aria-pressed', 'true');
@@ -408,7 +434,25 @@ test('Ratings in You uses the same choices as Settings without losing the game o
   await expect(gauge).toBeDisabled();
   await expect(gauge).not.toBeChecked();
   await expect(personal).toBeChecked();
+  // The example follows the same switch as the real header. The preview
+  // never awards a sample title or copies the player's number into the puzzle.
+  const badge = dashboard.locator('.pref-header-sample .title-icon');
+  const showTitle = dashboard.getByRole('switch', { name: /^Show my title in the top bar/ });
+  await expect(badge).toBeVisible();
+  await expect(badge.locator('svg')).toHaveCount(1);
+  await expect(view).toContainText('Your rating');
+  await view.click();
+  await at(page, 'rating');
+  await page.keyboard.press('Escape');
+  await expect(view).toBeFocused();
+  await showTitle.click();
+  await expect(badge).toHaveCount(0);
+  await expect(page.locator('.topbar .you-chip')).toHaveCount(0);
+  await showTitle.click();
+  await expect(badge).toBeVisible();
   await choice.last().click();
+  await expect(badge).toHaveCount(0);
+  await expect(view).toHaveCount(0);
   await expect(gauge).toBeChecked();
   await choice.first().click();
   await page.keyboard.press('Escape');
@@ -433,6 +477,7 @@ test('a player can hide all progress or only the personal rating without repeate
   await at(page, 'options');
   await expect(dashboard.locator('.you-rating, .you-discover, .you-figures')).toHaveCount(0);
   await expect(progress).not.toBeChecked();
+  await expect(dashboard).toContainText('Turn on Show my progress first.');
   await progress.click();
   await at(page, 'home');
   await expect(dashboard.locator('.you-figures')).toContainText('Solved36');
@@ -440,6 +485,7 @@ test('a player can hide all progress or only the personal rating without repeate
   const choices = dashboard.locator('.rating-choice button');
   await choices.first().click();
   await dashboard.getByRole('switch', { name: /^Personal rating/ }).click();
+  await expect(dashboard.locator('.pref-header-sample .title-icon')).toHaveCount(0);
   await choices.last().click();
   await page.keyboard.press('Escape');
   await at(page, 'home');
@@ -460,7 +506,7 @@ test('with HoDoKu’s rating chosen there is no number and no title, the rest wo
   await expect(dialog.locator('.you-figures')).toHaveText('Solved36Unassisted29Daily streak2 days');
   await expect.poll(() => rows(page)).toEqual(['Records by level', 'Daily puzzles3 solved', 'S collection3 of 250', 'Your techniques2']);
   await expect(dialog).not.toContainText(/Knight|about 1550/);
-  await expect(row(page, 'ratings')).toContainText('Eligible solves already count.');
+  await expect(row(page, 'ratings')).toContainText('HoDoKu games count too.');
   await row(page, 'options').click();
   const title = dialog.getByRole('switch', { name: 'Show my title in the top bar' });
   await expect(title).toBeDisabled();
@@ -1082,10 +1128,10 @@ test.describe('under a finger', () => {
   });
 });
 
-// Same ten puzzles, but another device has an earlier finish with help.
+// Same qualifying puzzles, but another device has an earlier finish with help.
 // The number of records is unchanged even when the rating itself changes.
 for (const zero of [false, true])
-  test(`an overlapping copy previews ${zero ? 'a lost tenth credit' : 'a rating drop'} with zero puzzles added`, async ({ page }) => {
+  test(`an overlapping copy previews ${zero ? 'a lost qualifying solve' : 'a rating drop'} with zero puzzles added`, async ({ page }) => {
     const lines = finished(Array(TOLD_FROM).fill(1850));
     await open(page, { settings: { ratingShown: 'sudokui' }, lines });
     const dialog = await openYou(page);
@@ -1101,7 +1147,7 @@ for (const zero of [false, true])
     await choose(page, JSON.stringify(earlier));
     await at(page, 'found');
     expect(await gains(page)).toContain(`Puzzles in rating history ${TOLD_FROM} 0 ${TOLD_FROM}`);
-    await expect(dialog).toContainText(zero ? 'fewer than ten qualifying puzzles' : 'about 1750');
+    await expect(dialog).toContainText(zero ? `fewer than ${TOLD_FROM} qualifying puzzles` : 'about 1750');
     await expect(dialog).toContainText('about 1850');
     // Text-only zoom leaves the viewport at 320px. Check the nested
     // scroll area too, otherwise the last column can be out of sight.

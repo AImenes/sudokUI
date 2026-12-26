@@ -1,6 +1,8 @@
 // The nine titles of a player's own rating, as they are drawn and named
 // (docs/sudokui-rating-app.md, "Nine titles"; the rule is in
-// src/personalRating/titles.ts). The drawings are Astra's.
+// src/personalRating/titles.ts). The drawings are Astra's. Add a chevron
+// through Scout, then a curved bar through Strategist. The last three
+// keep all six stripes and add a diamond, a star or a crown.
 import React from 'react';
 import { useT, type Translator } from '../content/i18n';
 import { points } from '../content/points';
@@ -51,8 +53,8 @@ export function Titles({ reached }: { reached: number | null }) {
           ))}
         </ol>
       </div>
-      <p>{t('A title takes five puzzles that counted for that much, among your last twenty rated at most 400 under it. Easier ones take no place among the twenty. With help, a puzzle counts as the part you did yourself.')} {t('Your first title comes with your rating, after ten puzzles.')}</p>
-      <p>{t('A title marks how far you have come, not where you stand among others. Once you have reached it, it is yours to keep. Your rating moves in small steps, up and down, and a title takes five puzzles, so the two may say different things.')}</p>
+      <p>{t('Your first title comes after ten qualifying solves. You keep every title you earn, even if your rating falls.')} {t('For each title we look at your last 20 qualifying solves. We skip puzzles rated more than 400 points below the target.')}</p>
+      <p>{t('For Expert, puzzles rated 1600 or higher count. Earn at least 2000 points on five of them after help is deducted. Easier puzzles leave your progress unchanged.')}</p>
     </>
   );
 }

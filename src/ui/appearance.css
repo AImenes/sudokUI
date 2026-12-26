@@ -286,11 +286,11 @@
 .rating-choice button[aria-pressed='true']::after { content: '✓' / ''; position: absolute; top: 7px; inset-inline-end: 9px; font-size: 13px; }
 .rating-preferences .pref-header-sample { margin: 0 0 3px; gap: 8px; padding: 10px 12px; }
 .sample-caption { order: -1; font-size: 12px; color: var(--muted); margin-inline-end: auto; overflow-wrap: anywhere; }
-.rating-preferences .pref-header-sample .timer { margin-inline-start: 4px; }
+.sample-player { display: inline-flex; align-items: center; gap: 8px; margin-inline-start: 4px; }
 .rating-preferences { container: rating-settings / inline-size; }
 @container rating-settings (max-width: 365px) {
   .sample-caption { flex-basis: 100%; }
-  .rating-preferences .pref-header-sample .timer { margin-inline-start: auto; }
+  .sample-player { margin-inline-start: auto; }
 }
 @media (forced-colors: active) {
   .rating-choice .split-s { fill: ButtonText; }
@@ -367,7 +367,6 @@
   flex-wrap: wrap;
 }
 .pref-header-sample .brand-mark { width: 25px; height: 25px; }
-.pref-header-sample .timer { margin-left: auto; }
 .pref-header-sample .rating-gauge { display: block; width: 36px; height: 22px; }
 
 @media (hover: hover) {

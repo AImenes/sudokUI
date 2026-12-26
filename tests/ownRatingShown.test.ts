@@ -336,7 +336,7 @@ describe('a number to look at, and nothing else', () => {
     expect(wordsOf(standard)).toContain('HoDoKu rating');
     expect(standard).toMatch(/aria-describedby="[^"]*aim-scale"/);
     const html = drawn(aim, WORKED, { ratingShown: 'sudokui' });
-    expect(wordsOf(html)).toContain('HoDoKu rating');
+    expect(wordsOf(html)).toContain('Aim for a HoDoKu rating');
     expect(html).toContain('aria-label="HoDoKu rating"');
   });
 

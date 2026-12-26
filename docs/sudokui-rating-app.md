@@ -138,7 +138,7 @@ With help      Average 1584    1880 · 1800 · 1800 · 1250 · 1190
 
 - **One setting, Personal rating,** in Settings, Ratings, under Show my progress. It is on by default. With HoDoKu's rating chosen it rests, greyed out, because it is made of our numbers. The owner decided both on 25 December 2026: a player must also be free to do without it, if it starts to feel like a contest.
 - **The switch only hides.** The puzzles you finish, and the help you had, are kept whichever rating is chosen and whether the number is shown or not. So the number is there the day you want to see it. *Show my progress* in [You](you.md) hides it too, with the rest of your progress. The engine rests while the number is hidden, and catches up when it is shown again. Only *Start over* and *Erase play history* delete what is kept, and *Start over* leaves the help on puzzles that are not finished, or one could ask for a hint, start over and have the puzzle count as solved alone. Until this version, off meant that nothing new was kept. That was the plan too, but someone who played for a year with HoDoKu's rating would then have started from nothing.
-- **Where it is shown.** In You it has a page with the titles and how it works, and your best five have one beside it. When you win, one quiet line says "It counts as 1730 for your rating", and a new title is told there once. On a wide screen your title and number stand in the top bar, as a way to You, when there is room and as long as you want them there. Under the puzzle's card in Learn there is one line, which opens the page. It is never beside another player's, and never with the points gained. Which way the last puzzle moved it is told on its page in You, and nowhere else.
+- **Where it is shown.** In You it has a page with the titles and how it works, and your best five have one beside it. When you win, one quiet line says "It counts as 1730 for your rating", and a new title is told there once. The optional badge in the top bar opens You. It shows your title and number too when there is room on a wide screen. Under the puzzle's card in Learn there is one line, which opens the page. It is never beside another player's, and never with the points gained. Which way the last puzzle moved it is told on its page in You, and nowhere else.
 - **It is never sent.** There is no account, no ranking and no prize, and there may never be one that rests on it.
 
 ### The number
@@ -161,15 +161,15 @@ One for each digit. They were proposed and drawn by Astra, and the owner asked f
 
 | | Title | Five puzzles that count | Its drawing |
 |---|---|---|---|
-| 1 | Novice | under 1000 | a sprout |
-| 2 | Apprentice | from 1000 | a pencil |
-| 3 | Scout | from 1200 | a compass |
-| 4 | Knight | from 1400 | the chess knight |
-| 5 | Tactician | from 1600 | a target |
-| 6 | Strategist | from 1800 | a branching plan |
-| 7 | Expert | from 2000 | a cut gem |
-| 8 | Master | from 2250 | a star |
-| 9 | Grandmaster | from 2500 | a crown |
+| 1 | Novice | under 1000 | one chevron |
+| 2 | Apprentice | from 1000 | two chevrons |
+| 3 | Scout | from 1200 | three chevrons |
+| 4 | Knight | from 1400 | three chevrons and one curved bar |
+| 5 | Tactician | from 1600 | three chevrons and two curved bars |
+| 6 | Strategist | from 1800 | three chevrons and three curved bars |
+| 7 | Expert | from 2000 | Strategist with a diamond |
+| 8 | Master | from 2250 | Strategist with a star |
+| 9 | Grandmaster | from 2500 | Strategist with a crown |
 
 - **A title takes five puzzles that counted for that much, among your last twenty challenges.** A challenge for a title is a puzzle rated no more than 400 under its limit. For Expert, that is 1600 and up. Easier puzzles take no place among the twenty, so a warm-up pushes nothing out.
 - **Help is fine, for all nine.** A puzzle counts as the part you did yourself (*What help takes*, below). So a puzzle of 2600 with a hint that takes 80 points still counts for Grandmaster. A puzzle that doesn't count for the rating, such as one whose solution you opened, takes no place among the twenty.

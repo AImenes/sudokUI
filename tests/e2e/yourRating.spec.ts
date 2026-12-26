@@ -165,12 +165,42 @@ test.describe('without a service worker', () => {
       expect(await won.locator('.new-title').evaluate((e) => getComputedStyle(e).animationName !== 'none')).toBe(moves);
     });
 
+  test('Chain and Scan disclose costs before giving any help', async ({ page }) => {
+    await open(page, { ratingShown: 'sudokui', confirmAssist: true });
+    for (const [button, message] of [
+      ['Chain', 'Opening Chain fills candidates. This costs up to 100 points once per puzzle.'],
+      ['Scan', 'Naming a technique can cost credit for this puzzle. Seeing the step can cost more.']
+    ]) {
+      await page.getByRole('button', { name: button, exact: true }).first().click();
+      const dialog = page.getByRole('dialog');
+      await expect(dialog).toContainText(message);
+      await dialog.getByRole('button', { name: 'Cancel' }).click();
+    }
+  });
+
+  test('the first Check explains the credit for this puzzle before any help is used', async ({ page }) => {
+    await open(page, { ratingShown: 'sudokui', confirmAssist: true });
+    await page.getByRole('button', { name: 'Check', exact: true }).first().click();
+    const dialog = page.getByRole('dialog', { name: 'Use Check?' });
+    await expect(dialog).toContainText('Each check costs up to 10 points of credit for this puzzle.');
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await page.getByRole('button', { name: 'Hint', exact: true }).first().click();
+    await expect(page.getByRole('dialog')).toContainText('Naming a technique can cost credit for this puzzle. Seeing the step can cost more.');
+    await page.getByRole('button', { name: 'Use Hint', exact: true }).click();
+    await page.locator('.hint-panel').getByRole('button', { name: 'Show me', exact: true }).click();
+    const body = page.locator('.hint-panel .hint-body');
+    const cell = /r([1-9])c([1-9])/.exec(await body.locator(':scope > p').first().innerText());
+    expect(cell).not.toBeNull();
+    await expect(body.locator('.hint-key')).toHaveText(`${cell![0]} means row ${cell![1]}, column ${cell![2]}, counted from the top left.`);
+  });
+
   test('help lowers what the puzzle counts as, and the win screen says so', async ({ page }) => {
     await page.clock.install({ time: new Date('2026-12-25T10:00:00') });
     await open(page, { ratingShown: 'sudokui', confirmAssist: false });
     await page.getByRole('button', { name: 'Check', exact: true }).first().click();
     const won = await solveIt(page);
     await expect(won).toContainText('With the help you had, it counts as 1720 for your rating.');
+    await expect(won).toContainText('Only your first finish counts for your rating.');
     await expect(won).not.toContainText('Your rating is here');
     // a screen reader hears it as the dialog opens, or in the line that was there to say it later
     const heard = await won.evaluate((e) => [...(e.getAttribute('aria-describedby') ?? '').split(' ').map((id) => document.getElementById(id)), ...e.querySelectorAll('[role=status]')].map((n) => n?.textContent).join(' '));
@@ -209,6 +239,10 @@ test.describe('without a service worker', () => {
     await expect(page.getByRole('dialog')).toContainText('The puzzle will not count for your rating either.');
     await page.getByRole('button', { name: 'View steps' }).click();
     await expect(page.getByRole('dialog', { name: 'View the solution?' })).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await guide(page);
+    await expect(mine(page)).toContainText('This puzzle no longer counts toward your rating.');
+    await expect(mine(page).locator('.help-prices')).toHaveCount(0);
     await page.keyboard.press('Escape');
     const won = await solveIt(page);
     await expect(won).toContainText('It does not count for your rating, because of the help it had.');

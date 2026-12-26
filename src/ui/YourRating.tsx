@@ -24,8 +24,7 @@ export const ratingWord = (t: Translator, { number, waiting, finished }: YourRat
 
 /**
  * Name the earned title and the current number separately, including on
- * the summary card. Calibration uses the engine’s target, not the list size,
- * and the way to the next title is told by the rule itself (nextTitle).
+ * the summary card. Calibration uses the engine’s target, not the list size.
  */
 export function RatingHead({ you }: { you: YourRating }) {
   const t = useT();
@@ -139,10 +138,10 @@ export function HowItWorks() {
   const t = useT();
   return (
     <>
-      <p>{t('Every puzzle you finish counts once, the first time. Without help, it counts as its sudokUI rating. Practice does not count, and neither does a puzzle whose solution you opened with Steps.')}</p>
-      <p>{t('Your first twenty puzzles set the number: it is what you have managed five times, and you see it from the tenth on. After that, a puzzle worth more pulls it up a tenth of the way, 50 points at most. An easier one changes nothing.')}</p>
-      <p>{t('It can go down a little, 20 points at most, and only when you were shown a step on a puzzle a little under your number. It is shown rounded down to a whole 50.')}</p>
-      <p>{t('Help takes the work it saved you off that one puzzle: a digit very little, a hard step the most.')} {t('Help stays with a puzzle until you finish it, also when you restart it.')}</p>
+      <p>{t('Only the first finish of a distinct puzzle can count, up to 3000 points. Practice, imported positions with entries or marks, and puzzles revealed through Steps are excluded.')}</p>
+      <p>{t('From your 10th qualifying solve through your 20th, your rating is your fifth highest score after help. After that, a higher score closes a tenth of the gap, up to 50 points.')}</p>
+      <p>{t('Only seeing a step on a puzzle just below your rating can lower it, by up to 20 points. The display rounds down in steps of 50. A change from 1800 to 1780 therefore shows as 1750.')}</p>
+      <p>{t('Naming a technique can reduce your credit. Seeing the step can cost more.')} {t('Help stays with a puzzle until you finish it, also when you restart it.')}</p>
       <p>{t('Your rating is worked out on this device and never sent. You can hide it in Settings, and there is no ranking.')}</p>
     </>
   );
@@ -178,6 +177,7 @@ export function YourRatingHere() {
           <span>{softHyphens(line)}</span>
           <Next />
         </button>
+        {asked && !won && !had && <p className="own-rating-note">{t('This puzzle no longer counts toward your rating.')}</p>}
         {parts && had && <Prices parts={parts} had={had} />}
       </div>
     </section>
@@ -196,7 +196,7 @@ function Prices({ parts, had }: { parts: Parts; had: Help }) {
   const t = useT();
   const { digit, simple, hard, marks, check } = prices(parts, had);
   const rows: [string, number | null][] = [
-    [t('A digit'), digit],
+    [t('Revealing a digit'), digit],
     [t('A locked candidate or pair'), simple],
     [t('A harder step'), hard],
     [t('Candidates filled in for you'), marks],
@@ -243,7 +243,12 @@ export function StartOver() {
         <div className="rating-copy-ask">
           <p id={id}>{t('This removes your rating, your title, both lists and the finished puzzles they are made from. Your other records stay. A copy you have saved can bring back what is in it.')}</p>
           <div className="rating-copy-row">
-            <button type="button" className="learn-link" onClick={() => { startOver(); setAsk(false); setSaid(t('Your rating starts over.')); line.current?.focus(); }}>
+            <button type="button" className="learn-link" onClick={() => {
+              const saved = startOver();
+              setAsk(false);
+              setSaid(saved ? t('Your rating starts over.') : t('Could not save this reset. Your previous rating may return when you reopen the app.'));
+              line.current?.focus();
+            }}>
               {t('Remove my rating')}
             </button>
             <button ref={cancel} type="button" className="learn-link" aria-describedby={id} onClick={() => { setAsk(false); button.current?.focus(); }}>{t('Cancel')}</button>

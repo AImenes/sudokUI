@@ -463,8 +463,9 @@ test.describe('a solved game', () => {
     await expect(steps).toHaveAttribute('title', 'Show every step of one complete solution and jump to any point');
     await steps.click();
     const path = page.getByRole('dialog', { name: 'Solution path' });
-    await expect(path).toContainText('The crux, the single most expensive step, is highlighted.');
-    await expect(path).not.toContainText('counts as assistance');
+    await expect(path).toContainText('Select a step to see the board just before it. The most expensive step is highlighted.');
+    await expect(path).toContainText('They do not add up to the sudokUI rating. HoDoKu scores its own solution.');
+    await expect(path).not.toContainText(/counts as assistance|This solve is now untimed/);
     const row = path.locator('.path-list > .path-row').first();
     await expect(row).toBeVisible();
     if (await row.evaluate((el) => el.classList.contains('path-group'))) await row.locator('.path-jump').click();

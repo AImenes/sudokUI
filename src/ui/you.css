@@ -59,6 +59,28 @@
 
 /* the title, the number and the way on */
 .you-dialog .you-panel .you-rating { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; box-sizing: border-box; width: 100%; padding: 14px 16px; margin: 0 0 14px; border: 1px solid var(--rule); border-radius: 12px; background: var(--bg-soft); }
+.you-dialog .you-panel button.you-rating { grid-template-columns: minmax(0, 1fr) 16px; align-items: center; }
+.you-rating-content { display: grid; gap: 8px; min-width: 0; }
+.you-dialog .you-panel .you-rating-link {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  min-height: 44px;
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  background: var(--bg-soft);
+  border: 1px solid var(--menu-rule);
+  border-radius: 9px;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.you-rating-link strong { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+.you-panel .you-rating-link .row-next { margin-inline-start: 0; }
+.you-dialog .you-panel .you-rating-link:is(:hover, :focus-visible) { border-color: var(--text); }
 .you-dialog .you-panel button.you-discover {
   display: flex;
   align-items: center;
@@ -93,6 +115,7 @@
 .rating-named { display: grid; justify-items: start; gap: 1px; }
 .rating-named + .rating-named { justify-items: end; text-align: end; }
 .own-rating-line:has(.rating-named) { align-items: flex-end; }
+.rating-named .own-rating-value { display: flex; align-items: center; min-height: 30px; }
 .rating-named small { font-size: 12px; line-height: 1.3; font-weight: 500; color: var(--muted); }
 .you-panel .rating-moved { display: flex; gap: 7px; margin: 0; color: var(--muted); }
 .rating-moved svg { flex: none; width: 12px; height: 12px; margin-top: 0.3em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
@@ -144,20 +167,29 @@
 .pref-panel .pref-you > span { font-weight: 500; }
 .your-rating-open { gap: 10px; min-height: 44px; font-size: 16px; font-weight: 650; }
 
-/* and the top bar's, on a wide screen: gone at once when the bar is short of room (RatingGauge.tsx) */
+/* Personal title beside the timer. The badge alone is a shortcut on smaller screens. */
 .you-chip { display: flex; align-items: center; gap: 7px; min-height: 36px; margin-inline-end: 4px; padding: 0 11px; border: 0; border-radius: 10px; background: var(--bg-soft); color: var(--text); font: inherit; font-size: 15px; white-space: nowrap; cursor: pointer; }
 @media (any-pointer: coarse) {
   .you-chip { min-height: 44px; }
 }
-.you-chip .title-icon { width: 19px; height: 19px; }
+.you-chip .title-icon { width: 24px; height: 24px; }
 .you-chip strong { font-weight: 680; font-variant-numeric: tabular-nums; }
 .topbar[data-you='out'] .you-chip { display: none; }
 
 @media (hover: hover) {
   .you-dialog .you-panel :is(.you-row, button.you-rating):hover, .you-dialog .you-foot:hover, .pref-you:hover, .your-rating-open:hover, .you-chip:hover { background-color: var(--panel); }
 }
-@media (max-width: 860.98px) {
-  .you-chip { display: none; }
+.topbar[data-you='badge'] .you-chip {
+  width: 40px;
+  min-height: 40px;
+  margin-inline-end: 0;
+  padding: 0;
+  justify-content: center;
+  background: none;
+}
+.topbar[data-you='badge'] .you-chip > :not(.title-icon) { display: none; }
+@media (hover: hover) {
+  .topbar[data-you='badge'] .you-chip:hover { background: var(--bg-soft); }
 }
 @media (max-width: 730px) {
   .modal.you-dialog { width: 100%; }
