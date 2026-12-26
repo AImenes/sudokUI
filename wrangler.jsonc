@@ -87,5 +87,26 @@
   // GitHub instead.
   "send_email": [
     { "name": "FEEDBACK" }
-  ]
+  ],
+  // A separate Worker for the dev branch. See docs/dev.md. Its custom
+  // domain is connected on the dashboard after setting up Access.
+  "env": {
+    "dev": {
+      "name": "sudokui-dev",
+      "main": "worker/dev.ts",
+      "workers_dev": false,
+      "preview_urls": false,
+      "assets": {
+        "directory": "./dist",
+        "binding": "ASSETS",
+        "not_found_handling": "404-page",
+        "html_handling": "auto-trailing-slash",
+        "run_worker_first": true
+      },
+      "d1_databases": [],
+      "analytics_engine_datasets": [],
+      "send_email": [],
+      "triggers": { "crons": [] }
+    }
+  }
 }

@@ -83,7 +83,7 @@ beforeEach(() => {
   useSettings.setState({ dontCount: false, countPlays: false, practiceFastForward: false, autoSendDaily: false, lang: 'en' });
   useTelemetry.setState({ track: (...args: unknown[]) => void tracked.push(args) } as never);
   useStats.setState({ recordSolve: () => {} } as never);
-  useDailyStats.setState({ played: {}, pending: {}, submitted: {}, tokens: {}, inFlight: {}, stats: {} });
+  useDailyStats.setState({ played: {}, helped: {}, pending: {}, submitted: {}, tokens: {}, inFlight: {}, stats: {} });
   useGame.setState({ info: null, custom: false, customBackup: null, setAside: null, won: false, solved: false, history: [], future: [], notice: null, letGo: null, away: false, chain: null });
 });
 

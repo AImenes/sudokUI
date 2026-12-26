@@ -160,7 +160,7 @@ test.describe('the pages, between 160 and 320 px and on a phone', () => {
   test.use({ viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true });
 
   // the pages whose headings hold the longest words of each language
-  const LONG = ['/learn/', '/learn/sue-de-coq/', '/learn/alternating-inference-chain/', '/hodoku/', '/nb/sudoku-solver/', '/nb/how-the-best-solve/', '/nb/privacy/', '/nb/hodoku/', '/nb/learn/', '/es/sudoku-solver/', '/es/how-the-best-solve/', '/es/learn/', '/es/learn/locked-candidates-claiming/'];
+  const LONG = ['/learn/', '/learn/sue-de-coq/', '/learn/alternating-inference-chain/', '/hodoku/', '/nb/sudoku-solver/', '/nb/how-the-best-solve/', '/nb/privacy/', '/nb/hodoku/', '/nb/learn/', '/es/sudoku-solver/', '/es/how-the-best-solve/', '/es/learn/', '/es/learn/locked-candidates-claiming/', '/sudokui-rating/', '/nb/sudokui-rating/', '/es/sudokui-rating/', '/de/sudokui-rating/', '/fr/sudokui-rating/'];
 
   test('at 200, 240, 280 and 320 px a heading’s long word is whole where it fits a line and breaks at a hyphen where it does not', async ({ page }) => {
     test.setTimeout(120_000);
@@ -245,6 +245,24 @@ for (const width of [160, 180, 200]) {
           await dialog.locator('.modal-head .close-btn').click();
           await expect(dialog).toBeHidden();
         }
+        // You, over Settings: its first page, and the two there are before anything is solved (the others are in you.spec.ts)
+        await page.locator('.topbar-right .icon-btn:not(.theme-btn)').nth(2).click();
+        await page.locator('.pref-index > .pref-you').click();
+        const you = page.getByRole('dialog');
+        const its = (await you.getAttribute('aria-label'))!;
+        for (const to of ['', 'options', 'copy']) {
+          if (to) await you.locator(`[data-to=${to}]`).click();
+          const seen = await look(page, '.you-dialog h3, .you-dialog h4');
+          found.push(...wrong(seen, `You ${to}`));
+          headings += seen.headings;
+          // the dialog keeps its name, and each page has its own (its title is said as the page's name)
+          expect(await you.getAttribute('aria-label')).toBe(its);
+          expect(await you.locator('.you-panel').getAttribute('aria-label')).toBe((await you.locator('.modal-head h3').textContent())!.split('­').join(''));
+          if (to) await page.keyboard.press('Escape');
+        }
+        await you.locator('.close-btn').click();
+        await page.getByRole('dialog').locator('.close-btn').click();
+        await expect(page.getByRole('dialog')).toHaveCount(0);
         // the guide, on each of its tabs
         await page.locator('.menu-row button').nth(1).click();
         await page.locator('.hub-tabs [role=tab]').nth(1).click();

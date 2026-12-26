@@ -30,12 +30,12 @@ const K = 6;
 export const OUTLINE = 4;
 /** the outline's ink and how strongly it is laid: dark enough to hold the light needle and words on white, faint enough to stay an edge */
 export const INK = '#10131c';
-const INK_OPACITY = 0.6;
+export const INK_OPACITY = 0.6;
 const WORD_INK_OPACITY = 0.85;
 /** the needle, the hub and the words */
 export const LIGHT = '#f6f7fb';
 /** room round the edge, for the outlines */
-const PAD = 12;
+export const PAD = 12;
 
 const R_OUT = (DIAL.r + DIAL.band / 2) * K;
 const R_IN = (DIAL.r - DIAL.band / 2) * K;
@@ -64,8 +64,8 @@ export interface GaugePicture {
   site: boolean;
 }
 
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const f = (n: number) => String(Math.round(n * 100) / 100);
+export const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+export const f = (n: number) => String(Math.round(n * 100) / 100);
 
 /** a point on the dial: `deg` from its left end, `r` from its centre */
 const at = (deg: number, r: number) => {
@@ -110,10 +110,14 @@ export function lineSize(line: string, mark = false): number {
 }
 
 /** the picture as an SVG document: the gauge, the level and the score, and the site's name when asked for */
-export function gaugeSvg(p: GaugePicture): string {
-  const size = lineSize(p.line, p.mark);
+export const gaugeSvg = (p: GaugePicture): string =>
   // the words start a little under the hub
-  const baseline = TOP + CY + HUB + OUTLINE + 22 + 0.74 * size;
+  pictureSvg(p, `<g transform="translate(0 ${TOP})">${dialShapes(p.level, p.score, true)}</g>`, TOP + CY + HUB + OUTLINE);
+
+/** a drawing with the rating's line under it, and the site's name: this gauge's, and the scales' of the other ratings (scaleImage.ts). `foot`: how far down the drawing reaches */
+export function pictureSvg(p: Pick<GaugePicture, 'line' | 'mark' | 'site'>, drawing: string, foot: number): string {
+  const size = lineSize(p.line, p.mark);
+  const baseline = foot + 22 + 0.74 * size;
   const siteBaseline = baseline + 0.26 * size + 10 + SITE_SIZE;
   const height = Math.ceil((p.site ? siteBaseline + 0.3 * SITE_SIZE : baseline + 0.26 * size) + PAD);
   const words = (attrs: string) =>
@@ -123,7 +127,7 @@ export function gaugeSvg(p: GaugePicture): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${GAUGE_WIDTH} ${height}" role="img" aria-label="${esc(title)}">
 <title>${esc(title)}</title>
 <style>text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:700;text-anchor:middle}</style>
-<g transform="translate(0 ${TOP})">${dialShapes(p.level, p.score, true)}</g>
+${drawing}
 <g class="words">
 ${words(`fill="${INK}" stroke="${INK}" stroke-width="${f(size * 0.16)}" stroke-linejoin="round" opacity="${WORD_INK_OPACITY}"`)}
 ${words(`fill="${LIGHT}"`)}
@@ -156,7 +160,7 @@ function dialShapes(level: Level, score: number, picture: boolean): string {
   const tip = `M${CX - NEEDLE - 28} ${CY} L${CX} ${CY - 13} v26 Z`;
   const marks = [
     [divisions(true), 6, 0.7],
-    [divisions(false), 4, 0.46],
+    [divisions(false), 4, 0.52],
     [`M${at(0, inner)}A${inner} ${inner} 0 0 1 ${at(180, inner)}`, 3, 0.25]
   ] as const;
   const scale = marks.map(([path, width, opacity]) =>
@@ -188,5 +192,5 @@ export function dialSvg(level: Level, score: number): string {
 </svg>`;
 }
 
-/** the file's name: the level in English and the score, sudokui-rating-hard-773.png */
-export const gaugeFileName = (level: Level, score: number) => `sudokui-rating-${level.toLowerCase()}-${Math.round(score)}.png`;
+/** the file's name: the rating it is, HoDoKu's, so that it never stands under sudokUI's own rating's name (scaleImage.ts), the level in English and the score, hodoku-rating-hard-773.png */
+export const gaugeFileName = (level: Level, score: number) => `hodoku-rating-${level.toLowerCase()}-${Math.round(score)}.png`;

@@ -218,9 +218,11 @@ export function levelOf(techLevel: Level, score: number): Level {
 }
 
 /**
- * Compute sudokUI's rating using the first applicable step in search
- * order and summing the scores. With a `limit`, return null as soon
- * as the puzzle is past it.
+ * Rate a puzzle along sudokUI's own path: the first applicable step in
+ * search order each time, their prices summed. The sum is Developer mode's
+ * path cost (src/ui/DeveloperTools.tsx); the sudokUI rating is another
+ * number (src/sudokuiRating/). With a `limit`, return null as soon as the
+ * puzzle is past it.
  */
 export function ratePuzzle(
   input: Grid | string,

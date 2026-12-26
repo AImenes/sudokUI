@@ -40,7 +40,7 @@ export interface PositionPicture {
   step?: Step | null;
   /** the walk's frame shown; the hint in full when absent */
   frame?: Frame | null;
-  /** a line under the board, such as 'sudokui.app · Hard 1288'; none when absent */
+  /** a line under the board, such as 'sudokui.app · Hard · HoDoKu 1288'; none when absent */
   footer?: string;
   /** the picture's accessible name; never a technique's name, which the picture does not print */
   title?: string;

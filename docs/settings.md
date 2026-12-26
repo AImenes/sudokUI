@@ -1,36 +1,47 @@
 # Settings
 
-Settings has seven sections. The language menu is in the header. Above
+Settings has eight sections. The language menu is in the header. Above
 730 CSS pixels the index sits beside the current section, starting with
 Appearance. On narrower screens the index opens first. Opening a section
 focuses it, and Back returns focus to the section's name in the index.
 Done closes Settings from either place. Each choice takes effect immediately.
 
+Above the sections stand two other ways on: **Install app**, and **You**,
+with the player's own progress and the copies of it. You is a page of its
+own ([you.md](you.md)). It opens over Settings, and closing it comes back
+here.
+
 | Section | What it controls |
 | --- | --- |
 | Appearance | Presets, theme, button style, board and app typefaces, logo, seasonal door theme, Nutella, celebrations |
-| Playing | Timer, rating gauge, hidden difficulty, scrolling over the board, tracking two sets of cells and their colours |
+| Playing | Timer, scrolling over the board, tracking two sets of cells and their colours |
+| Ratings | Puzzle rating, gauge, hidden difficulty, progress, personal rating and title shortcut |
 | Highlights | Row, column and box, matching digits, pencil mark frames, cells with two candidates, digit tints and conflicts |
 | Pencil marks | Corner mark layout, where candidates go, whether to keep them when Auto is turned off |
-| Engine and Hints | Technique order, uniqueness and confirmation before a first assist |
+| Hints and Steps | Technique order, uniqueness and confirmation before a first assist |
 | Practice | Whether to jump to the target technique |
-| Data and Privacy | Daily time submission, anonymous play counts, excluding a device, erasing local history, advanced developer tools |
+| Data and Privacy | Daily time submission, anonymous play counts, excluding a device, the way to Back up and restore in You, erasing local history, advanced developer tools |
 
 ## Erase play history
 
 **Data and Privacy → Erase play history** asks for confirmation and focuses
 Cancel. Its question mark explains the scope. Confirming clears this
 browser’s current and saved games, technique and level records, streaks,
-S puzzle draws and personal bests, Daily and Advent history and unsent
-results, including queued play counts. Settings, privacy choices and
-offline files remain. Clearing history does not retract requests already
-sent, remove server counts or change another browser’s data.
+S puzzle draws and personal bests, the player's own rating and title with
+the list of finished puzzles, everything that came in with a copy, Daily
+and Advent history and unsent results, including queued play counts.
+Settings, privacy choices and offline files remain. Clearing history does
+not retract requests already sent, remove server counts or change another
+browser’s data. A copy the player has saved is a file of their own, and
+stays.
 
 Only the tab holding the play can erase. It signals other open tabs using
 a temporary storage key, stops writes and reloads at the language home
 page. A direct puzzle link in the address bar would otherwise open that
 same board again. See `src/state/eraseHistory.ts` and
-`tests/e2e/eraseHistory.spec.ts`.
+`tests/e2e/eraseHistory.spec.ts`. An open tab with an older version of the
+app erases only what it knows. What becomes of the rest is in
+[architecture.md](architecture.md), under "One page plays at a time".
 
 ## Presets
 
@@ -72,6 +83,38 @@ use any other theme too. These changes leave play preferences, personal
 touches and saved games alone. The optional rating gauge follows the score where there
 is space and disappears along with a hidden rating.
 
+**Ratings → Puzzle rating** picks whose number is shown: HoDoKu’s, the default, or
+the sudokUI rating, a preview (`ratingShown`). The example header uses the same S puzzle on both scales (Easy #9). The two marks are the choice,
+sudokUI’s to the left, and the question mark beside the name says what the
+choice changes and what stays (`RatingChoice.tsx`). Under the choice a link
+opens the article on how the sudokUI rating works. It changes the number in the
+header, the tab’s title, the win screen and Import, and the words in New game
+and Aim for a rating. Levels, records, links,
+pictures, the S puzzles and dailies stay HoDoKu’s. With HoDoKu
+chosen, no rating of ours is shown or worked out, but the finished puzzles
+are kept for the player's own rating. With sudokUI chosen, a tap on the
+number shows the SE rating and HoDoKu’s too, small under ours. The gauge belongs to
+HoDoKu’s score, so its switch rests meanwhile. The
+whole design is in [sudokui-rating-app.md](sudokui-rating-app.md).
+
+**Ratings → Personal rating** shows a rating of the player's own, with its
+titles (`personalRating`). It is on by default, and it needs the sudokUI
+rating: with HoDoKu's chosen it is greyed out. So it is while all progress
+is hidden, and then it says to turn on *Show my progress*, the switch above
+it. It only hides. The finished puzzles are kept all the same, whichever
+rating is chosen, so the number is there the day the player wants it.
+*Start over* on the rating's page in You deletes it, and so does Erase play
+history.
+
+Two switches that belong to the player's progress stand both here and
+**in You → What is shown**. **Show my progress** (`showProgress`)
+hides titles, records and streaks all over the app, and stops nothing from
+being kept. **Show my title in the top bar** (`titleInBar`) is the
+badge shortcut to You in the header, and stands here once
+Personal rating is on. Both are on by default. What each one
+hides, and why, is in [you.md](you.md). Whether the player's number is
+shown is one function, `showsYourRating`.
+
 The board and interface use separate `font` and `appFont` preferences.
 [Local fonts](../src/ui/fonts/) work offline. Hand uses the device’s original
 cursive fonts for both digits and pencil marks. Kalam is a second,
@@ -103,28 +146,31 @@ all its controls work throughout the animation.
 
 At the bottom of **Data and Privacy**, open **Advanced** and turn on
 **Developer mode**. A code button in the game header shows the original
-given count and any local timing for this puzzle. **Show sudokUI rating**
+given count and any local timing for this puzzle. **Show path cost**
 is a separate switch inside Developer mode. Both switches start off.
-Turning off Developer mode hides the tools and stops comparisons.
+Turning off Developer mode hides the tools and stops the calculation.
 Hidden difficulty, Surprise games and manual entry also hide the button.
 
-The experimental number comes from the full sudokUI solve of the original
-givens, independent of pencil marks, player entries and hint preferences.
-The difference is sudokUI minus HoDoKu. A dash means the worker could
-not return a complete logical solve. HoDoKu still determines difficulty,
-records, shares and exports. No diagnostic data is sent.
+Path cost adds up sudokUI's own points for each step of the full sudokUI
+solve of the original givens, independent of pencil marks, player entries
+and hint preferences. It is not sudokUI's rating, which is another number
+with its own scale, so the two never share a name. The puzzle details show
+it beside HoDoKu's rating and do not subtract one from the other. A dash
+means the worker could not return a complete logical solve. HoDoKu's rating
+is the app's default, and records, shares and exports use it. No diagnostic
+data is sent.
 
 Generation time covers the worker making and rating this one candidate.
 It excludes rejected attempts, waiting in the pool and drawing the board.
 A transformed seed has its own label. The local pool and saved game retain
 this timing when available. An import, a published puzzle or an older
-entry without a measurement shows **Not measured**. The separate sudokUI
-rating time measures a new comparison in its own worker.
+entry without a measurement shows **Not measured**. **Path cost time**
+measures the full solve on its own, in its own worker.
 
 ## Project links
 
-**Install app** is the first item in Settings and also appears in
-**Help → Offline and install**.
+**Install app** is the first item in Settings, with **You** right under it.
+It also appears in **Help → Offline and install**.
 It starts closed. Open it for both the iPhone and iPad instructions in Safari
 and the Android instructions in Chrome. Android devices see Chrome first.
 On a computer it also explains installation from Chrome or Edge.
@@ -147,7 +193,11 @@ right. The Learn button and its keyboard shortcut still open the guides.
 ## Implementation and tests
 
 - [SettingsFrame](../src/ui/SettingsFrame.tsx) handles section navigation.
-  [SettingsInfo](../src/ui/SettingsInfo.tsx) owns the actual controls.
+  [SettingsInfo](../src/ui/SettingsInfo.tsx) owns the controls, except those
+  for the ratings and the progress. These are in
+  [RatingChoice](../src/ui/RatingChoice.tsx), which Settings and
+  [You](../src/ui/You.tsx) both draw. All of them draw a switch with
+  [Toggle](../src/ui/Toggle.tsx).
 - [Appearance](../src/ui/Appearance.tsx) defines the combinations.
   [The settings store](../src/state/settings.ts) supplies the defaults,
   migration and seasonal restoration.

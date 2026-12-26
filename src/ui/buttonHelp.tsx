@@ -11,8 +11,13 @@ import { softHyphens, nameIfBroken } from '../content/softHyphens';
 import { headingWords, nameIfHeadingBroken } from './headingWords';
 import { useGame, useRatingHidden, type EntryMode } from '../state/gameStore';
 import { useSettings } from '../state/settings';
-import { useShownRating } from '../state/playerRating';
+import { useShownRating, useShowsOwnRating } from '../state/playerRating';
+import { useOwnRating } from '../state/ownRating';
+import { ownRatingText } from './ownRatingText';
+import { HodokuMark } from './HodokuMark';
 import { useMedia } from './useMedia';
+import { TitleIcon } from './titles';
+import { useYouChip } from './youChip';
 
 /**
  * Swap's icon, on its button and in the list: a cell with marks in its
@@ -345,6 +350,7 @@ export function ButtonHelp({ t }: { t: Translator }) {
   const paused = useGame((s) => s.paused);
   const rating = useShownRating();
   const hideRating = useRatingHidden();
+  const puzzle = useGame((s) => s.info?.puzzle);
   const showTimer = useSettings((s) => s.showTimer);
   // the clock as it stood when the help opened
   const [clock] = React.useState(() => {
@@ -352,6 +358,10 @@ export function ButtonHelp({ t }: { t: Translator }) {
     return `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
   });
   const hidden = hideRating && !won;
+  // the words follow the setting, also while there is no number to show
+  const ownNumber = useShowsOwnRating();
+  const own = useOwnRating(ownNumber && !hidden ? puzzle : undefined);
+  const chip = useYouChip();
 
   const top: Drawn[] = [
     // no game, no level in the bar
@@ -367,18 +377,36 @@ export function ButtonHelp({ t }: { t: Translator }) {
                   <>
                     <span className={`level-badge level-${rating.level.toLowerCase()}`}>{t.level(rating.level)}</span>
                     <span className="score-btn">
-                      <strong>{rating.score}</strong> <span className="mini-i">ⓘ</span>
+                      {!own && <HodokuMark />}
+                      <strong>{own ? ownRatingText(own, t).short : rating.score}</strong> <span className="mini-i">ⓘ</span>
                     </span>
                   </>
                 )}
               </span>
             ),
-            line: msg('The puzzle’s level and its HoDoKu rating.'),
+            line: ownNumber ? msg('The puzzle’s level and its sudokUI rating, a preview.') : msg('The puzzle’s level and its HoDoKu rating.'),
             // the badge is a button that opens New game (App.tsx, .level-chip), hidden or told
             more: [
               msg('Tap the level to open New game.'),
-              hidden ? msg('Difficulty is hidden until you solve the puzzle. Change this in Settings') : msg('Tap the number to see how the rating is calculated.')
+              hidden ? msg('Difficulty is hidden until you solve the puzzle. Change this in Settings') : own ? msg('Tap the number to see how the rating works.') : msg('Tap the number to see how the rating is calculated.')
             ]
+          }
+        ]
+      : []),
+    // A narrow header shows just the badge.
+    ...(chip
+      ? [
+          {
+            name: msg('You||the page with your own progress'),
+            // (without the title's name: the help's column of pictures has no room for it)
+            copy: (
+              <span className="you-chip">
+                <TitleIcon title={chip.title} />
+                {!oneColumn && <strong>{chip.number}</strong>}
+              </span>
+            ),
+            line: oneColumn ? msg('Your title badge opens your progress, records and backups.') : msg('Your title and your rating. Opens your records, your progress and backups.'),
+            more: [msg('It steps aside when the bar is short of room. Settings has the same page, under You.')]
           }
         ]
       : []),
@@ -451,7 +479,12 @@ export function ButtonHelp({ t }: { t: Translator }) {
   const menu = {
     id: 'menu',
     caption: oneColumn ? msg('The last row, under the Assist box') : msg('The first row beside the board'),
-    entries: MENU.map((m): Drawn => ({ ...m, copy: keyCopy('menu', m.icon, t(m.name)) }))
+    entries: MENU.map((m): Drawn => ({
+      ...m,
+      // (New game names the scale it aims on while sudokUI's number is shown: AimForRating.tsx)
+      ...(ownNumber && m.name === 'New' ? { more: [m.more![0], msg('There, "Aim for a HoDoKu rating" finds a puzzle of the level and the rating you set.')] } : {}),
+      copy: keyCopy('menu', m.icon, t(m.name))
+    }))
   };
   const groups: { id: string; caption: string; note?: string; entries: Drawn[] }[] = [
     { id: 'top', caption: msg('At the top of the screen'), entries: top },

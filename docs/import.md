@@ -219,7 +219,9 @@ the worker a moment before, was thrown away.
   waits opens, and Load's puzzle never does; Load pressed while a link's
   puzzle is still being rated opens, and the link does not open over it;
   a day's daily or a door by its address (which waits on the day's list)
-  takes its turn the same way.
+  takes its turn the same way. Back and Forward drop only what the address
+  they leave had asked for, never Load (docs/architecture.md, "A game is
+  never lost").
   The worker is left to finish what it does (one call, a second or two),
   its answer kept for the puzzle.
 - **What it opens** is decided at once when the rating comes, as before:

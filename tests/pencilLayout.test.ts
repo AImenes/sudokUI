@@ -51,7 +51,7 @@ describe('the rule, with 3×3', () => {
         const n = digitsOf(corner).length;
         const off = pencilLayout(corner, center);
         expect(pencilLayout(corner, center, 'grid')).toBe(off);
-        expect(off).toBe(corner && center ? (n <= 6 ? 'edge' : 'rows') : corner ? 'grid' : center ? (digitsOf(center).length <= 4 ? 'line' : 'list') : 'none');
+        expect(off).toBe(corner && center ? (n <= 6 ? 'edge' : 'rows') : corner ? 'grid' : center ? 'line' : 'none');
         // Two rows: every cell with corner marks in its kept rows, alone or beside centre marks
         expect(pencilLayout(corner, center, 'twoRows')).toBe(corner ? 'kept' : off);
         // Corners first: every cell with corner marks as 3×3 draws them beside centre marks

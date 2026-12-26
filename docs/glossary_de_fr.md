@@ -317,7 +317,7 @@ DE uses **du** and FR uses **vous** (see Section 6). Buttons are verbs in the in
   - Note that HDK-DE once writes "das Naked Single". TG writes "ein so genannter Versteckter Single" (masculine).\[27\] Use masculine.
 - **Hyphenation (Durchkopplung):** build compounds with English names using hyphens: *X-Wing-Muster*, *Unique-Rectangle-Typ*. It is usually better to rephrase: „Muster des X-Wings". Never split or translate inside a technique name.
 - **Quotation marks:** „…" (U+201E … U+201C); nested ‚…'.
-- **Numbers and formats:** decimal comma (1,5); thousands separator dot or narrow space (1.600 or 1 600). Score labels such as "≤1600" can stay as-is. Times: 12:05, durations „3 Min. 20 Sek." or timer "03:20". Dates: 16.12.2026.
+- **Numbers and formats:** decimal comma (1,5); thousands separator dot or narrow space (1.600 or 1 600), but none in a rating or points (1600). Score labels such as "≤1600" can stay as-is. Times: 12:05, durations „3 Min. 20 Sek." or timer "03:20". Dates: 16.12.2026.
 - **Regional notes:** Swiss German has no ß ("Grossmeister", as in Swiss coverage of Microsoft Sudoku).\[59\] Austrian German uses *Angabe* for givens (HoDoKu). Ship standard German (de-DE) with ß and *Vorgabe*.
 
 ### French
@@ -331,7 +331,7 @@ DE uses **du** and FR uses **vous** (see Section 6). Buttons are verbs in the in
   - also use U+00A0 between a number and its unit or noun ("81 cases", "3 min")
   - never let any of these break across lines in the UI
 - **Swiss and Québec variants:** Québec (OQLF) and much Swiss usage put no space before ; ! ? but keep the space before : and inside guillemets. Ship fr-FR typography as the default.
-- **Numbers and formats:** decimal comma; thousands separator narrow no-break space (1 600). Times: 12 h 05 in prose, "03:20" for the timer. Dates: 16/12/2026 or "16 décembre 2026".
+- **Numbers and formats:** decimal comma; thousands separator narrow no-break space (1 600), but none in a rating or points (1600). Times: 12 h 05 in prose, "03:20" for the timer. Dates: 16/12/2026 or "16 décembre 2026".
 
 ---
 

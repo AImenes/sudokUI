@@ -8,6 +8,7 @@ import { engineLang } from '../engine/text';
 import { useSettings } from '../state/settings';
 import type { Step } from '../engine/steps';
 import { LearnModal, CurrentRating } from './Dialogs';
+import { YourRatingHere } from './YourRating';
 import { BandTable } from './BandTable';
 import { TECHS, ALL_TECHS, Tech } from '../engine/ratings';
 import { SCAN_TECHS } from '../engine/humanSolver';
@@ -16,16 +17,21 @@ import { KIN } from '../content/kin';
 import { INTUITION, INTUITION_URL } from '../content/intuition';
 import { intuitionDiagram, DIAGRAM_IDS } from '../content/intuitionDiagrams';
 import { GLOSSARY, GLOSSARY_GROUPS } from '../content/glossary';
+import { OUR_RATING_URL } from '../content/staticRoutes';
 import { techSlug, slugify } from '../content/slugs';
 import { linkGlossary, techniqueExclusion } from '../content/glossaryLinks';
 import { boardSvg, legendOf, swatchStyle, Example } from '../content/boardSvg';
 import { earlierLine } from '../content/earlier';
 import type { Piece } from '../content/earlier';
 import { share, worth } from '../content/frequency';
-import { useStats, learnNextScore } from '../state/stats';
+import { useProgress } from '../state/history';
+import { learnNextScore } from '../state/stats';
 import { LearnText, langPrefix, exampleStep, creditLine, exampleSource } from '../content/learnLocale';
 import { softHyphens, nameIfBroken } from '../content/softHyphens';
+import { useShowsOwnRating } from '../state/playerRating';
+import { nameTopic } from './tabTitle';
 import { useT, msg } from '../content/i18n';
+import { points } from '../content/points';
 import { HubTabs } from './HubTabs';
 import { useTabRow } from './tabRow';
 import { headingWords } from './headingWords';
@@ -389,9 +395,21 @@ export function glossaryId(term: string | undefined): string | undefined {
 export function RatingExplainer() {
   const lt = useLearnText();
   const { rating } = lt.loc;
+  const t = useT();
+  const own = useShowsOwnRating();
   return (
     <>
       <CurrentRating />
+      {/* the way from the number in the top bar to the article about our own rating, with either of the two chosen (asked for by the owner, 26 December 2026) */}
+      <p className="learn-acts learn-between">
+        {/* (the address in the language of the words: Learn's own texts may still be on their way) */}
+        <a className="learn-act" href={`${langPrefix(t.lang)}${OUR_RATING_URL}`} target="_blank" rel="noopener" aria-label={nameIfBroken(t('How the sudokUI rating works'))}>
+          {softHyphens(t('How the sudokUI rating works'))}
+        </a>
+      </p>
+      <YourRatingHere />
+      {/* under a tab named for sudokUI's own rating, what follows needs its name */}
+      {own && <h4>{softHyphens(t('HoDoKu rating'))}</h4>}
       <p className="learn-lead">{softHyphens(rating.summary)}</p>
       <dl className="learn-points">
         {rating.points.map((p) => (
@@ -457,7 +475,7 @@ function TechniqueList({
   focus,
   query,
   setQuery,
-  sort,
+  sort: chosen,
   setSort,
   open,
   setOpen,
@@ -501,9 +519,12 @@ function TechniqueList({
   }, []);
 
   // what the player has done with each technique, for the mastery line
-  // and the "learn next" order (src/state/stats.ts)
-  const techs = useStats((s) => s.techs);
-  const sorts = useMemo(() => sortOptions(lt), [lt]);
+  // and the "learn next" order (src/state/history.ts), where they want to
+  // see it (You, Show my progress)
+  const { techs } = useProgress();
+  const shows = useSettings((s) => s.showProgress);
+  const sorts = useMemo(() => sortOptions(lt).filter((s) => shows || s.value !== 'next'), [lt, shows]);
+  const sort = chosen === 'next' && !shows ? 'worth' : chosen;
 
   const q = searchKey(query);
   const groups = useMemo((): Group[] => {
@@ -626,7 +647,7 @@ function TechniqueList({
                   </span>
                   <span className={`level-badge level-${info.level.toLowerCase()}`}>{lt.level(info.level)}</span>
                   <span className="learn-score" title={rating}>
-                    {price === null ? lt.num(info.score) : `+${lt.num(price)}`}
+                    {price === null ? points(info.score) : `+${points(price)}`}
                   </span>
                   <EngineChips tech={tech} />
                   <span className="learn-what">
@@ -636,7 +657,7 @@ function TechniqueList({
                   {sort !== 'family' && (
                     <span className="learn-freq">{lt.frequency(tech)}</span>
                   )}
-                  {techs[tech] && (
+                  {shows && techs[tech] && (
                     <span className="learn-mastery">
                       {lt.s('Your play: {n} unaided, {h} from hints', { n: techs[tech]!.unaided, h: techs[tech]!.hinted })}
                     </span>
@@ -857,6 +878,8 @@ function IntuitionGuide({ onTerm, onTech, lt }: { onTerm: (id: string) => void; 
   );
 }
 
+/** the last tab holds both ratings, and is named for the one the player has chosen to see (Settings, Rating) */
+const RATING_TAB = msg('sudokUI rating');
 const TAB_LABELS: Record<LearnTab, string> = {
   techniques: msg('Techniques'),
   intuition: msg('Intuition'),
@@ -872,7 +895,7 @@ const TAB_LABELS: Record<LearnTab, string> = {
  * mouse's wheel, which only turns up and down, moves it sideways while it
  * has somewhere to go. Returns what stops it.
  */
-function sideways(row: HTMLElement): () => void {
+function sideways(row: HTMLElement, keepSelected?: () => void): () => void {
   const mark = () => {
     const more = row.scrollWidth - row.clientWidth;
     row.dataset.more = [row.scrollLeft > 1 && 'start', row.scrollLeft < more - 1 && 'end'].filter(Boolean).join(' ');
@@ -889,7 +912,10 @@ function sideways(row: HTMLElement): () => void {
   row.addEventListener('wheel', wheel, { passive: false });
   window.addEventListener('resize', mark);
   // its parts change their width as a language's words arrive
-  const seen = typeof ResizeObserver === 'function' ? new ResizeObserver(mark) : null;
+  const seen = typeof ResizeObserver === 'function' ? new ResizeObserver(() => {
+    keepSelected?.();
+    mark();
+  }) : null;
   if (seen) for (const part of [row, ...row.children]) seen.observe(part);
   return () => {
     row.removeEventListener('scroll', mark);
@@ -911,7 +937,8 @@ function useTabsInSight(chosen: LearnTab) {
     const row = frame.current?.firstElementChild as HTMLElement | null;
     if (!row) return;
     const tab = row.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
-    if (tab) {
+    const keepSelected = () => {
+      if (!tab) return;
       const peek = 32;
       const left = tab.offsetLeft;
       const right = left + tab.offsetWidth;
@@ -920,8 +947,9 @@ function useTabsInSight(chosen: LearnTab) {
       else if (right + peek > to + row.clientWidth) to = right + peek - row.clientWidth;
       // the tab itself whole before any of its neighbour (a row hardly wider than its tab, on a zoomed phone)
       row.scrollLeft = Math.max(0, Math.min(Math.max(to, right - row.clientWidth), left));
-    }
-    return sideways(row);
+    };
+    keepSelected();
+    return sideways(row, keepSelected);
   }, [chosen]);
   return frame;
 }
@@ -973,6 +1001,8 @@ export function LearnDialog({
   const t = useT();
   const lt = useLearnText();
   const [tab, setTab] = useState<LearnTab>(target.tab);
+  const own = useShowsOwnRating();
+  const tabName = (value: LearnTab) => (value === 'rating' && own ? RATING_TAB : TAB_LABELS[value]);
   const [term, setTerm] = useState(() => glossaryId(target.term));
   const [focusTech, setFocusTech] = useState(target.tech);
   // the tab a glossary term or a technique was looked up from, for the way back
@@ -988,10 +1018,7 @@ export function LearnDialog({
   useEffect(() => {
     const tech = tab === 'techniques' ? Array.from(open)[open.size - 1] : undefined;
     if (!tech) return;
-    const prior = document.title;
-    const title = `sudokUI | ${t.tech(tech)}`;
-    document.title = title;
-    return () => { if (document.title === title) document.title = prior; };
+    return nameTopic(`sudokUI | ${t.tech(tech)}`);
   }, [open, tab, t]);
   // ...and how far down each tab was scrolled (the dialog is the scroller)
   const body = useRef<HTMLDivElement>(null);
@@ -1113,16 +1140,16 @@ export function LearnDialog({
         <div className="learn-tabs-rule" ref={tabsRule}>
           <div className="learn-tabs" {...tabRow.row}>
             {tabs.map((value) => (
-              <button key={value} {...tabRow.tab(value)} aria-label={nameIfBroken(t(TAB_LABELS[value]))} onClick={() => switchTab(value)}>
-                {softHyphens(t(TAB_LABELS[value]))}
+              <button key={value} {...tabRow.tab(value)} aria-label={nameIfBroken(t(tabName(value)))} onClick={() => switchTab(value)}>
+                {softHyphens(t(tabName(value)))}
               </button>
             ))}
           </div>
         </div>
         <div className="learn-panel" {...tabRow.panel}>
         {from && from !== tab && (
-          <button className="learn-link learn-back" aria-label={nameIfBroken(t(TAB_LABELS[from]))} onClick={() => switchTab(from)}>
-            ← {softHyphens(t(TAB_LABELS[from]))}
+          <button className="learn-link learn-back" aria-label={nameIfBroken(t(tabName(from)))} onClick={() => switchTab(from)}>
+            ← {softHyphens(t(tabName(from)))}
           </button>
         )}
         {tab === 'techniques' && (

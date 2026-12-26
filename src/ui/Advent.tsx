@@ -2,9 +2,9 @@
 // Advent calendar, from 1 November to 31 December of the player's local
 // date (src/content/season.ts, calendarOpen). It shows the 24 doors: an
 // open one with its day and its HoDoKu rating, and whether it was solved on
-// this device (the solves kept with the dailies' own,
-// src/state/dailyStats.ts, played) or is in progress here; a locked one
-// (every door in November) with the day it opens. A door opens through
+// any device the player keeps their history on (src/state/history.ts) or is
+// in progress here; a locked one (every door in November) with the day it
+// opens. A door opens through
 // src/ui/links.ts (startDoor), which never loses a game under way. From
 // 1 January nothing of it shows (App.tsx).
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -12,8 +12,9 @@ import { Modal } from './Dialogs';
 import { useT } from '../content/i18n';
 import { useGame } from '../state/gameStore';
 import type { GameInfo } from '../state/gameStore';
-import { useDailyStats } from '../state/dailyStats';
-import { adventNo, calendarYears, doorDay, findDoor, loadAdvent } from '../content/advent';
+import { useProgress } from '../state/history';
+import { useSettings } from '../state/settings';
+import { calendarYears, doorDay, findDoor, loadAdvent } from '../content/advent';
 import { DOORS, doorDate, doorOpen } from '../content/season';
 import type { AdventDoor } from '../content/advent';
 
@@ -42,7 +43,10 @@ export function AdventDialog({ today, onClose, onDoor }: { today: string; onClos
     const below = button.getBoundingClientRect().bottom - dialog.getBoundingClientRect().bottom;
     if (below > 0) dialog.scrollTop = below + 12;
   }, [doors, today]);
-  const played = useDailyStats((s) => s.played);
+  // here, or on another device that a copy came from
+  const { doors: opened } = useProgress();
+  // "Hide difficulty while playing": a door tells its level once it is solved
+  const hideRating = useSettings((s) => s.hideRating);
   // a door game on the board, in the slot, or behind a puzzle being typed in
   const held = useGame((s) =>
     [s.custom ? s.customBackup?.info : s.info, s.setAside?.custom ? s.setAside.customBackup?.info : s.setAside?.info]
@@ -86,11 +90,14 @@ export function AdventDialog({ today, onClose, onDoor }: { today: string; onClos
             );
           }
           const found = doors ? findDoor(doors, year, door) : undefined;
-          const solved = !!played[adventNo(year, door)];
+          const solved = opened.includes(`${year}-${door}`);
           const state = solved ? t('solved||a door of the advent calendar') : inProgress.has(door) ? t('in progress||a door of the advent calendar') : '';
-          const rating = found ? t('{level} {score}||a door’s band and HoDoKu rating', { level: t.level(found.level), score: found.score }) : '';
-          // on the door, the level and the score on a line each, on every
-          // door alike, so no row is taller for a longer level's name
+          const told = found && (solved || !hideRating) ? found : undefined;
+          const rating = told ? t('{level} (HoDoKu {score})', { level: t.level(told.level), score: told.score }) : '';
+          // on the door, the level, HoDoKu's name and its number on a line
+          // each, on every door alike, so no row is taller for a longer
+          // level's name or a fourth digit. The number says whose it is:
+          // sudokUI has a rating of its own too, and the doors keep HoDoKu's
           return (
             <li key={door}>
               <button
@@ -105,10 +112,12 @@ export function AdventDialog({ today, onClose, onDoor }: { today: string; onClos
                   {solved ? ' ✓' : ''}
                 </strong>
                 <span className="advent-date">{short}</span>
-                {found && (
+                {told && (
                   <span className="advent-rating">
-                    <span>{t.level(found.level)}</span>
-                    <span>{found.score}</span>
+                    <span>{t.level(told.level)}</span>
+                    <span>
+                      <small>HoDoKu</small> <b>{told.score}</b>
+                    </span>
                   </span>
                 )}
                 {!solved && state && <span className="advent-state">{state}</span>}

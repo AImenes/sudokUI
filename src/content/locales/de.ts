@@ -810,7 +810,7 @@ const de: LearnLocale = {
     "Medium": "Locked Candidates und Untermengen",
     "Hard": "Fische, Wings, Kites und Unique Rectangles",
     "Unfair": "Ketten, ALS und Fische mit Flossen",
-    "Extreme": "Forcing Chains, Forcing Nets oder über 1.800 Punkte",
+    "Extreme": "Forcing Chains, Forcing Nets oder über 1800 Punkte",
     "Nightmare": "keine bestimmte Technik erforderlich"
   },
   "rating": {
@@ -829,16 +829,16 @@ const de: LearnLocale = {
         "text": "Standardmäßig prüfen Hinweis und Schritte zuerst die Techniken von HoDoKu. Passt keine davon, prüfen sie die weiteren Techniken von sudokUI. Sie können dasselbe Muster an einer anderen Stelle finden. Deshalb kann dein Lösungsweg von dem der Bewertung abweichen. In den Einstellungen kannst du die vollständige Suchreihenfolge von sudokUI wählen, die Übung und Analyse bereits verwenden. Schaltest du die Eindeutigkeit aus, überspringen Hinweis und Schritte alle Techniken, die sie voraussetzen. Die Bewertung bleibt gleich."
       },
       {
-        "title": "Später eine eigene Bewertung",
-        "text": "sudokUI bekommt eine eigene Bewertung, berechnet aus der Zeit, die Spieler für seine Sudokus brauchen, mit der Punktzahl von HoDoKu als einer ihrer Größen. Bis dahin ist die HoDoKu-Bewertung der Maßstab, einer, den du in HoDoKu selbst prüfen kannst."
+        "title": "Die eigene Bewertung von sudokUI, eine Vorabversion",
+        "text": "Die sudokUI-Bewertung schätzt den Aufwand für ein Sudoku. Sie berücksichtigt das Finden von Ziffern und das Ausschließen von Kandidaten. Reichen die einfachen Schritte zum ersten Mal nicht aus, kommt der Aufwand hinzu, herauszufinden, wie es weitergeht. Deine Zeit und deine Hinweise ändern die Bewertung nie. Sie wurde anhand von Lösungszeiten zweier anderer Websites abgestimmt und bleibt eine Vorabversion, bis sie mit neuen Spielern getestet ist. Die Vorabversion findest du in den Einstellungen unter „Bewertung des Sudokus“. HoDoKu bleibt der Standard und bestimmt die Stufe."
       },
       {
         "title": "Die fünf Stufen von HoDoKu",
-        "text": "Die Stufe wird so bestimmt wie in HoDoKu. Sie beginnt bei der Stufe der schwersten Technik auf dem Lösungsweg und steigt dann um je eine Stufe, solange die Summe über der Grenze der Stufe liegt: 800 für Leicht, 1.000 für Mittel, 1.600 für Schwer und 1.800 für Unfair. Extrem hat keine Grenze. Ein Lösungsweg mit einem X-Wing macht ein Sudoku mindestens Schwer, und eine Summe über 1.800 macht es Extrem."
+        "text": "Die Stufe wird so bestimmt wie in HoDoKu. Sie beginnt bei der Stufe der schwersten Technik auf dem Lösungsweg und steigt dann um je eine Stufe, solange die Summe über der Grenze der Stufe liegt: 800 für Leicht, 1000 für Mittel, 1600 für Schwer und 1800 für Unfair. Extrem hat keine Grenze. Ein Lösungsweg mit einem X-Wing macht ein Sudoku mindestens Schwer, und eine Summe über 1800 macht es Extrem."
       },
       {
         "title": "Anfänger und Albtraum",
-        "text": "Unter Neues Spiel gibt es außerdem zwei engere Untergruppen: Anfänger, die Sudokus der Stufe Leicht mit einer Bewertung von 400 oder weniger, und Albtraum, die Sudokus der Stufe Extrem mit einer Bewertung über 3.000. Sie bestimmen, welche Sudokus du bekommst; die Stufe, die ein Sudoku anzeigt, ist trotzdem eine der fünf."
+        "text": "Unter Neues Spiel gibt es außerdem zwei engere Untergruppen: Anfänger, die Sudokus der Stufe Leicht mit einer Bewertung von 400 oder weniger, und Albtraum, die Sudokus der Stufe Extrem mit einer Bewertung über 3000. Sie bestimmen, welche Sudokus du bekommst; die Stufe, die ein Sudoku anzeigt, ist trotzdem eine der fünf."
       },
       {
         "title": "Jedes Sudoku bewerten",
@@ -996,7 +996,7 @@ const de: LearnLocale = {
           "heading": "Was sudokUI mit HoDoKu gemeinsam hat",
           "paragraphs": [
             "sudokUI verwendet die Reihenfolge der Techniken und die Punktregeln von HoDoKu 2.2. Bei allen 12.472 von sudokUI für den Test erzeugten Sudokus stimmten Stufe, genaue Punktzahl und jeder Lösungsschritt mit HoDoKu überein.",
-            "Auch die fünf Schwierigkeitsstufen sind die von HoDoKu, mit den Grenzen von HoDoKu: Leicht (800), Mittel (1.000), Schwer (1.600), Unfair (1.800) und Extrem ohne Grenze. Die Stufe eines Sudokus ist die höchste Stufe aller Techniken auf seinem Lösungsweg, angehoben, solange seine Bewertung über der Grenze liegt, wie in HoDoKu."
+            "Auch die fünf Schwierigkeitsstufen sind die von HoDoKu, mit den Grenzen von HoDoKu: Leicht (800), Mittel (1000), Schwer (1600), Unfair (1800) und Extrem ohne Grenze. Die Stufe eines Sudokus ist die höchste Stufe aller Techniken auf seinem Lösungsweg, angehoben, solange seine Bewertung über der Grenze liegt, wie in HoDoKu."
           ]
         },
         {
@@ -1004,8 +1004,8 @@ const de: LearnLocale = {
           "paragraphs": [
             "sudokUI ist ein unabhängiges Projekt und steht in keiner Verbindung zu HoDoKu.",
             "Für Hinweise, Schritte und Üben nutzt sudokUI einen eigenen Löser. Er ergänzt Techniken, die HoDoKu nicht hat, etwa WXYZ-Wing, Chute Remote Pair, 3D Medusa, Fireworks, Tridagon und Exocet, und lässt einige Techniken von HoDoKu weg, etwa Mutant- und Kraken-Fische. Der Weg seiner Hinweise kann deshalb von dem von HoDoKu abweichen, und die Punkte seiner Schritte ergeben nicht immer die Bewertung.",
-            "sudokUI bekommt eine eigene Bewertung, berechnet aus der Zeit, die Spieler für seine Sudokus brauchen, mit der Punktzahl von HoDoKu als einer ihrer Größen. Die HoDoKu-Bewertung bleibt: Sie ist der Maßstab, den jeder in HoDoKu selbst prüfen kann.",
-            "Unter Neues Spiel gibt es außerdem zwei engere Untergruppen, die HoDoKu nicht hat: Anfänger, die Sudokus der Stufe Leicht mit einer Bewertung von 400 oder weniger, und Albtraum, die Sudokus der Stufe Extrem mit einer Bewertung über 3.000. Die Stufe eines Sudokus ist immer eine der fünf von HoDoKu."
+            "sudokUI hat auch eine eigene Bewertung, eine Vorabversion, die du in den Einstellungen einschalten kannst. Sie schätzt, wie viel Arbeit ein Sudoku für einen Menschen ist, und wurde anhand von Lösungszeiten zweier anderer Websites abgestimmt. Voreingestellt bleibt die HoDoKu-Bewertung: Sie ist der Maßstab, den jeder in HoDoKu selbst prüfen kann.",
+            "Unter Neues Spiel gibt es außerdem zwei engere Untergruppen, die HoDoKu nicht hat: Anfänger, die Sudokus der Stufe Leicht mit einer Bewertung von 400 oder weniger, und Albtraum, die Sudokus der Stufe Extrem mit einer Bewertung über 3000. Die Stufe eines Sudokus ist immer eine der fünf von HoDoKu."
           ]
         },
         {
@@ -1019,7 +1019,115 @@ const de: LearnLocale = {
       "related": [
         "So funktioniert die HoDoKu-Bewertung",
         "Punkte jeder Technik",
+        "Warum eine sudokUI-Bewertung?",
         "Die Website von HoDoKu"
+      ]
+    },
+    "/sudokui-rating/": {
+      "name": "Die sudokUI-Bewertung",
+      "title": "sudokUI-Bewertung: eine Zahl für den Aufwand | sudokUI",
+      "description": "Was die sudokUI-Bewertung misst, wie sie im Vergleich mit echten Lösungszeiten abschneidet, wo sie noch falschliegt und wo du den offenen Code findest.",
+      "h1": "Warum eine sudokUI-Bewertung?",
+      "lead": "Eine Zahl für den Aufwand, den ein Sudoku für einen Menschen bedeutet. Hier steht, wie sie funktioniert, was unsere Tests ergeben haben und wo sie noch falschliegt.",
+      "sections": [
+        {
+          "heading": "Name und Zahl sind zweierlei",
+          "paragraphs": [
+            "„Schwer“ ist ein Name. Er sagt dir, was für ein Sudoku dich erwartet. „1730“ ist eine Zahl. Damit lassen sich zwei Sudokus der Stufe Schwer in eine Reihenfolge bringen.",
+            "sudokUI hält beides auseinander. Die Namen, von Leicht bis Extrem, stammen von HoDoKu, einem kostenlosen Sudokuprogramm, und nach ihnen richten sich deine Rekorde und Zeiten. Die sudokUI-Bewertung ist nur eine Zahl. Wenn du sie wählst, bekommt kein Sudoku, das du schon gespielt hast, einen anderen Namen.",
+            "Die beiden sind sich meistens einig, aber nicht immer. Ein Sudoku der Stufe Mittel kann eine höhere Zahl bekommen als eines der Stufe Schwer."
+          ]
+        },
+        {
+          "heading": "Was HoDoKu und SE gut können",
+          "paragraphs": [
+            "HoDoKu zählt die Punkte aller Schritte auf seinem Lösungsweg zusammen. Bei SE zählt der schwierigste Schritt auf dem eigenen Lösungsweg. Vielleicht findest du einen anderen Weg durch dasselbe Sudoku.",
+            "Sieht die HoDoKu-Bewertung das wirklich? Wir haben sie an den Lösungszeiten von Menschen auf einer britischen Sudoku-Website überprüft. Nimm zwei Sudokus, die dort in kurzem Abstand erschienen und gleich eingestuft waren und deren schwerster Schritt dieselbe SE-Bewertung hat. Bei 62 % dieser Paare sagt die HoDoKu-Bewertung trotzdem richtig, welches der beiden länger dauert. Ein Münzwurf käme auf 50 %. Sie zählt alle Schritte zusammen, auch die, die eine Bewertung des schwersten Schritts nicht sehen kann.",
+            "Keine der beiden wurde je an Lösungszeiten von Menschen angepasst. Viele Spieler kennen sie gut, deshalb zeigen wir beide neben unserer eigenen Zahl."
+          ]
+        },
+        {
+          "heading": "Was unsere Zahl misst",
+          "paragraphs": [
+            "Wir geben nicht jeder Technik ihren eigenen Preis. Wir fragen, wie lange ein Mensch sucht, bis er das Nächste findet. Vor allem drei Dinge entscheiden darüber:"
+          ],
+          "points": [
+            "Wie viel es zu finden gibt. Lassen sich gerade neun Ziffern eintragen, siehst du bald eine davon. Ist es nur eine einzige, suchst du das ganze Gitter ab.",
+            "Wie dicht das Gitter mit Kandidaten gefüllt ist, wenn du feststeckst. Unter 150 Kandidaten ist ein Muster schwerer zu finden als unter 60.",
+            "Das erste Mal, dass deine gewohnten Methoden nicht reichen. Du musst das Gitter mit anderen Augen ansehen. Das kostet einmal viel und danach deutlich weniger. Die Suche nach langen Ketten zählt doppelt, die nach den allerschwersten Schritten um ein Vielfaches mehr."
+          ]
+        },
+        {
+          "heading": "Vom Aufwand zur Zahl",
+          "paragraphs": [
+            "Das Programm mittelt den Suchaufwand von 101 gedachten Personen, jede mit etwas anderem Glück, beim Einsetzen der Ziffern. Dazu kommen die Arbeit beim Streichen von Kandidaten und der Mehraufwand beim ersten schwierigen Übergang. Im üblichen Bereich bedeuten 500 Punkte mehr etwa den zwei- bis zweieinhalbfachen Aufwand.",
+            "Doppelter Aufwand heißt nicht doppelte Zeit. Auf der britischen Website bedeuteten 1000 Punkte mehr von einem leichten zu einem schweren Sudoku etwa doppelt so viel Zeit und zwischen zwei schweren etwa anderthalbmal so viel. Bei den Spielern einer chinesischen App wächst die Zeit stärker.",
+            "Ein Abstand unter 100 Punkten sagt wenig. Liegen zwei schwere Sudokus so nah beieinander, stimmt die Reihenfolge nur etwas öfter als bei einem Münzwurf."
+          ]
+        },
+        {
+          "heading": "Die Ergebnisse",
+          "paragraphs": [
+            "Die britische Website veröffentlichte tägliche Sudokus zusammen mit der Durchschnittszeit, die ihre Leser gemeldet hatten. Wir haben Paare von Sudokus genommen, die dort gleich eingestuft waren und am selben Wochentag in kurzem Abstand erschienen sind. Dann haben wir jede Bewertung gefragt, für welches der beiden die Leser länger gebraucht haben."
+          ],
+          "table": {
+            "caption": "Paare in der richtigen Reihenfolge",
+            "columns": [
+              "Alle Sudokus",
+              "Beide ab Stufe Schwer"
+            ],
+            "coin": "Die Linie steht bei 50 %. So viel schafft ein Münzwurf. Schwer ist die Stufe von HoDoKu.",
+            "after": [
+              "Es waren 6403 Paare, davon 1440 mit beiden Rätseln ab Stufe Schwer. Zwischen den Rätseln eines Paars lagen höchstens 91 Tage. Gleiche Zeit oder Bewertung zählte halb. Ein Prozentpunkt zwischen SE und HoDoKu insgesamt ist zu wenig für ein Urteil. Bei den schweren Paaren lag HoDoKu in den gerundeten Werten elf Prozentpunkte vorn.",
+              "Unsere Zeile ist die vorsichtige. Die Bewertung ist zum Teil mit Sudokus genau dieser Website entstanden, und das könnte ihr einen Heimvorteil geben. Drei Preise darin haben wir nach den Lösungszeiten von Menschen festgelegt, und die meisten dieser Zeiten kamen von dieser Website. Für diese Tabelle haben wir die drei neu festgelegt, allein nach den Zeiten der chinesischen App. Die Version in sudokUI kommt auf 81 % und 80 %.",
+              "Ganz ausgeglichen ist der Vergleich nicht. Die HoDoKu- und die SE-Bewertung wurden nie an die Zeiten von Menschen angepasst, unsere Bewertung schon. Eine andere offene Bewertung, die an Zeiten angepasst wurde, kam im selben Test auf 78 % und 71 %, ausgezählt von einer der beiden KIs, die unsere entworfen haben. Und ein Forschungsmodell, das wir aus allem gebaut haben, was HoDoKu und SE wissen, und das an die britischen Zeiten angepasst ist, schneidet bei den schweren Paaren so gut ab wie unsere.",
+              "Alle Tests, auch was misslungen ist und was wir verworfen haben, stehen in {tests}."
+            ]
+          }
+        },
+        {
+          "heading": "Wo sie noch falschliegt",
+          "paragraphs": [
+            "Die Bewertung ist eine Vorabversion, und sudokUI zeigt die von HoDoKu, bis du unsere wählst. Das sind die Gründe:"
+          ],
+          "points": [
+            "Sie sagt etwas über Menschen, die fertig geworden sind. Darüber, wie viele aufgeben, sagt sie wenig.",
+            "Ab 2700 stehen kaum noch Zeiten von Menschen dahinter. sudokUI schreibt die Zahl dann als ~2720 und die höchsten als 3000+. Auch einige niedrigere Zahlen bekommen ein ~, wenn die kurze Liste von Methoden, mit der die Bewertung rechnet, nicht gereicht hat.",
+            "Was sie zählen soll, haben wir mit Sudokus der britischen Website und der chinesischen App vor Augen festgelegt. An einer Website, die sie noch nie gesehen hat, ist sie noch nicht getestet.",
+            "Sie kann zu hoch sein, wenn der schwerste Schritt eines Sudokus ein einziger leichter Dreier ist.",
+            "Noch kein Sudoku-Experte hat sie geprüft. Zwei KIs aus zwei Firmen haben sie entworfen, und die zweite hat die meisten Tests mit eigenem Code wiederholt."
+          ]
+        },
+        {
+          "heading": "Deine eigene Wertung",
+          "paragraphs": [
+            "Wähle in der App unter Einstellungen › Bewertungen die sudokUI-Bewertung, und du bekommst auch selbst eine Zahl. Die Idee kommt aus dem Schach und vom Klettern: eine Zahl, die dem folgt, was du tust, und Listen deiner besten Ergebnisse.",
+            "Deine Wertung zeigt, was du erreicht hast. Sie erscheint nach zehn gewerteten Lösungen. Bis zur zwanzigsten zählt dein fünfthöchstes Ergebnis. Ohne Hilfe zählt die sudokUI-Bewertung des Rätsels, höchstens 3000 Punkte. Hilfe kann Punkte kosten. Nach der zwanzigsten steigt deine Wertung bei einem höheren Ergebnis um ein Zehntel des Abstands, höchstens 50 Punkte. Ein leichteres Rätsel ändert nur etwas, wenn es knapp unter deinem Niveau liegt und du dir einen Schritt zeigen lässt. Dann kann die Wertung um bis zu 20 Punkte sinken.",
+            "Ein einziges gelöstes 2200er macht dich nicht zum 2200er-Spieler. Für schnelleres Lösen gibt es keine Extrapunkte. Ein abgebrochenes Rätsel kostet dich nichts. Es gibt neun Titel vom Neuling bis zum Großmeister. Den ersten bekommst du mit deiner Wertung. Die Schwellen für die weiteren Titel reichen von 1000 bis 2500. Einmal verdiente Titel behältst du.",
+            "Für jeden Titel betrachten wir die letzten 20 gewerteten Lösungen. Rätsel mit mehr als 400 Punkten unter dem Zielwert überspringen wir. Für den Titel Experte zählen Rätsel ab 1600. Fünf davon müssen nach Abzug der Hilfen je mindestens 2000 Punkte bringen. Ein neues Rätsel kann ein älteres aus den 20 verdrängen. Bis du den Titel erreichst, kann dein Fortschritt daher schwanken.",
+            "Dein Verlauf bleibt auf diesem Gerät. Du kannst die Wertung ausblenden und weiter Lösungen speichern oder den Verlauf separat löschen. Es gibt kein Konto und keine Rangliste. Bisher haben wir die Regel nur mit simulierten Spielern getestet."
+          ]
+        },
+        {
+          "heading": "Nutze sie in deinem Projekt",
+          "paragraphs": [
+            "Der Code ist freie Software unter der GPL, Version 3, und so geschrieben, dass andere ihn übernehmen können. Die Engine braucht sonst nichts von sudokUI. Wenn sie dir gefällt, nutze sie. Gibst du ein Programm weiter, in dem dieser Code steckt, muss auch das Programm unter der GPL stehen, mit seinem Quelltext. Bitte gib dazu an, aus welcher Version deine Zahlen stammen. Diese hier ist 1.0."
+          ],
+          "points": [
+            "Die Engine in TypeScript: {engine}",
+            "Dieselbe Engine in Python, mit denselben Zahlen: {python}",
+            "Das Rezept Schritt für Schritt, mit Sudokus zum Testen, zum Nachbauen in jeder Programmiersprache: {recipe}",
+            "Die persönliche Wertung: {personal}",
+            "Die simulierten Spieler, an denen wir sie ausprobiert haben: {simulation}",
+            "Am meisten hilft uns ein Sudoku, bei dem die Zahl eindeutig falsch ist. Melde es uns auf {issues}."
+          ]
+        }
+      ],
+      "cta": "Bewerte dein eigenes Sudoku",
+      "related": [
+        "So funktioniert die HoDoKu-Bewertung",
+        "Über HoDoKu",
+        "Alle Techniken erklärt"
       ]
     }
   },
@@ -1811,7 +1919,7 @@ const de: LearnLocale = {
         "Schrittpunkte",
         "Punkte einer Technik"
       ],
-      "definition": "Der Punktwert einer einzelnen Anwendung einer Technik. HoDoKu addiert die Punkte der Schritte auf dem Lösungsweg für die Bewertung, von 4 für einen Nackten Single bis 10.000 für Brute Force. Der Leitfaden zeigt auch die eigenen Werte von sudokUI. Der Löser von sudokUI kann einen anderen Weg gehen."
+      "definition": "Der Punktwert einer einzelnen Anwendung einer Technik. HoDoKu addiert die Punkte der Schritte auf dem Lösungsweg für die Bewertung, von 4 für einen Nackten Single bis 10000 für Brute Force. Der Leitfaden zeigt auch die eigenen Werte von sudokUI. Der Löser von sudokUI kann einen anderen Weg gehen."
     },
     "solve-path": {
       "term": "Lösungsweg",
@@ -1834,7 +1942,7 @@ const de: LearnLocale = {
         "HoDoKu-Bewertung",
         "Schwierigkeitsbewertung"
       ],
-      "definition": "Die Schwierigkeit eines Sudokus als Zahl, HoDoKu-Bewertung genannt: die Summe der Technikpunkte aller Schritte auf dem Lösungsweg von HoDoKu selbst, berechnet mit einer getreuen Kopie des Lösers von HoDoKu, also dieselbe Zahl, die HoDoKu angibt. Die Schritte in sudokUI folgen dem eigenen Löser von sudokUI, der einen anderen Weg nehmen kann, deshalb ergeben ihre Punkte nicht immer die Bewertung. Eine eigene Bewertung von sudokUI kommt später."
+      "definition": "Die Schwierigkeit eines Sudokus als Zahl, HoDoKu-Bewertung genannt: die Summe der Technikpunkte aller Schritte auf dem Lösungsweg von HoDoKu selbst, berechnet mit einer getreuen Kopie des Lösers von HoDoKu, also dieselbe Zahl, die HoDoKu angibt. Die Schritte in sudokUI folgen dem eigenen Löser von sudokUI, der einen anderen Weg nehmen kann, deshalb ergeben ihre Punkte nicht immer die Bewertung. Die eigene Bewertung von sudokUI gibt es als Vorabversion in den Einstellungen."
     },
     "difficulty-band": {
       "term": "Schwierigkeitsstufe",
@@ -1842,7 +1950,7 @@ const de: LearnLocale = {
         "Stufe",
         "Schwierigkeitsgrad"
       ],
-      "definition": "Eine der fünf Schwierigkeitsstufen von HoDoKu: Leicht, Mittel, Schwer, Unfair und Extrem. Die Stufe eines Sudokus ist die höchste Stufe einer Technik auf seinem Lösungsweg und wird Stufe um Stufe angehoben, solange seine Gesamtpunktzahl über der Grenze der Stufe liegt: 800, 1.000, 1.600 und 1.800, wie in HoDoKu. Unter Neues Spiel gibt es außerdem Anfänger, die Sudokus der Stufe Leicht mit 400 Punkten oder weniger, und Albtraum, die Sudokus der Stufe Extrem mit über 3.000 Punkten."
+      "definition": "Eine der fünf Schwierigkeitsstufen von HoDoKu: Leicht, Mittel, Schwer, Unfair und Extrem. Die Stufe eines Sudokus ist die höchste Stufe einer Technik auf seinem Lösungsweg und wird Stufe um Stufe angehoben, solange seine Gesamtpunktzahl über der Grenze der Stufe liegt: 800, 1000, 1600 und 1800, wie in HoDoKu. Unter Neues Spiel gibt es außerdem Anfänger, die Sudokus der Stufe Leicht mit 400 Punkten oder weniger, und Albtraum, die Sudokus der Stufe Extrem mit über 3000 Punkten."
     },
     "brute-force": {
       "term": "Brute Force",
@@ -1852,7 +1960,7 @@ const de: LearnLocale = {
         "Versuch und Irrtum",
         "Raten"
       ],
-      "definition": "Lösen durch Ausprobieren: eine Ziffer versuchen, weitermachen und zurückgehen, wenn ein Widerspruch auftaucht. In sudokUI prüft sie, ob ein Sudoku eine eindeutige Lösung hat, und sie ist der letzte Ausweg des Lösers, mit 10.000 Punkten."
+      "definition": "Lösen durch Ausprobieren: eine Ziffer versuchen, weitermachen und zurückgehen, wenn ein Widerspruch auftaucht. In sudokUI prüft sie, ob ein Sudoku eine eindeutige Lösung hat, und sie ist der letzte Ausweg des Lösers, mit 10000 Punkten."
     },
     "hodoku": {
       "term": "HoDoKu",
@@ -2261,10 +2369,10 @@ const de: LearnLocale = {
     "Open in the app": "In der App öffnen",
     "All techniques": "Alle Techniken",
     "Sudoku difficulty rating checker: how hard is your puzzle?": "Sudoku-Schwierigkeit prüfen: Wie schwer ist dein Sudoku?",
-    "Free sudoku difficulty checker: paste any puzzle to see its level, from Easy to Extreme, and its HoDoKu rating, and save the gauge as a picture.": "Prüfe kostenlos, wie schwer ein Sudoku ist: Füge es ein, sieh seine Stufe von Leicht bis Extrem und seine HoDoKu-Bewertung und speichere die Anzeige als Bild.",
+    "Free sudoku difficulty checker: paste any puzzle to see its sudokUI, SE and HoDoKu ratings and its level, and save each rating as a picture.": "Prüfe kostenlos, wie schwer ein Sudoku ist: Füge es ein, sieh seine Stufe und die Bewertungen von sudokUI, SE und HoDoKu und speichere jede als Bild.",
     "Sudoku difficulty rating": "Sudoku-Schwierigkeit",
     "Sudoku difficulty checker": "Sudoku-Schwierigkeit prüfen",
-    "See the level and HoDoKu score. Save the gauge or play the puzzle.": "Sieh dir die Stufe und die HoDoKu-Bewertung an. Speichere die Anzeige oder spiele das Sudoku.",
+    "See three ratings of one puzzle: sudokUI’s own, SE and HoDoKu’s, which also gives the level. Save each as a picture, copy them as text or play the puzzle.": "Sieh dir drei Bewertungen für ein Sudoku an: die eigene von sudokUI, SE und die von HoDoKu, die auch die Stufe angibt. Speichere jede als Bild, kopiere sie als Text oder spiele das Sudoku.",
     "Paste a puzzle or link": "Sudoku oder Link einfügen",
     "Input formats": "Formate",
     "Rate your own sudoku": "Bewerte dein eigenes Sudoku",
@@ -2274,7 +2382,7 @@ const de: LearnLocale = {
     "This box needs JavaScript. You can also {open} and choose Import.": "Dieses Eingabefeld braucht JavaScript. Du kannst auch {open} und Importieren wählen.",
     "open sudokUI": "sudokUI öffnen",
     "A puzzle needs exactly 81 cells. This one has {n}.": "Ein Sudoku braucht genau 81 Felder. Dieses hat {n}.",
-    "Your puzzle stays on this device. We count ratings shown and pictures saved or shared. See our {privacy}.": "Dein Sudoku bleibt auf deinem Gerät. Wir zählen angezeigte Bewertungen sowie gespeicherte oder geteilte Bilder. Mehr dazu unter {privacy}.",
+    "Your puzzle stays on this device. We count ratings shown and pictures saved or shared. See our {privacy}.": "Dein Sudoku bleibt auf deinem Gerät. Wir zählen angezeigte Bewertungen sowie gespeicherte oder geteilte Bilder. Mehr dazu auf der {privacy}.",
     "{open} and choose {new} → {type} to enter digits by hand.": "{open} und wähle {new} → {type}, um die Ziffern von Hand einzugeben.",
     "privacy page": "Datenschutzseite",
     "Open sudokUI": "Öffne sudokUI",

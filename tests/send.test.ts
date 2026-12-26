@@ -30,7 +30,7 @@ function device(opts: { touch: boolean; share?: (d: ShareData) => Promise<void>;
 }
 const abort = () => Promise.reject(Object.assign(new Error('closed'), { name: 'AbortError' }));
 const refuse = () => Promise.reject(Object.assign(new Error('no activation'), { name: 'NotAllowedError' }));
-const TEXT = 'sudokUI Daily #15 · Hard (1520) · 9:41 · https://sudokui.app/daily/2026-10-21';
+const TEXT = 'sudokUI Daily #15 · Hard (HoDoKu 1520) · 9:41 · https://sudokui.app/daily/2026-10-21';
 
 beforeEach(() => {
   shared = [];

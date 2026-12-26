@@ -18,7 +18,7 @@ import { tilesIn, pointsOf, SIZES } from '../content/hintGeometry';
 import type { ArrowShape, HintDrawing } from '../content/hintGeometry';
 import { SIZE, M, candX, candY, boardDrawing } from './boardLayout';
 import { HintOutline } from './HintLocator';
-import { pencilLayout, inRows, type CornerStyle, PERIMETER, GRID_SIZE, EDGE_SIZE, LINE_SIZE, LINE_Y, longLineSize, LONG_LINE_Y, KEPT_SIZE, keptSpot, rowSpot, markFrame, keptRingSide, KEPT_RING_DASH_OFFSET } from '../content/pencilLayout';
+import { pencilLayout, inRows, type CornerStyle, PERIMETER, GRID_SIZE, EDGE_SIZE, centreLineMetrics, KEPT_SIZE, keptSpot, rowSpot, markFrame, keptRingSide, KEPT_RING_DASH_OFFSET } from '../content/pencilLayout';
 import { MARK } from '../content/hintPalette';
 import { frameMarks, isShade } from '../content/hintMarks';
 import type { BarStyle } from '../content/hintMarks';
@@ -382,8 +382,7 @@ function HintMark({ x, y, kind, inside, part }: { x: number; y: number; kind: st
  * - hint highlights on the cell → everything promotes to the 3×3 grid so the
  *   highlight circles sit exactly on the digits (corner-sourced digits stay
  *   bold, centre-sourced regular);
- * - centre marks only → a centred line while it reads like a note (≤4
- *   digits), the 3×3 grid once it is an exhaustive list (5+);
+ * - centre marks → a single centred line, smaller from five digits;
  * - corner marks, by the player's "Corner marks" (Settings): with 3×3, the
  *   default, alone at their digit-bound 3×3 positions, and beside centre
  *   marks round the cell's perimeter while the centre line keeps the
@@ -536,15 +535,10 @@ export function renderMarks(
 
   // (a hint's mark on a digit leaves the line's highlight off, as hl does)
   const lineHl = hlDigit && !marks?.has(hlDigit) ? hlDigit : 0;
-  const centerLine =
-    centerDs.length > 0 && centerDs.length <= 4 ? (
-      <CentreLine key="cl" x={x + SIZE / 2} y={y + LINE_Y} fontSize={LINE_SIZE} fontWeight={pair ? 600 : undefined} ds={centerDs} hlDigit={lineHl} frame={frame} />
-    ) : null;
-
-  // beside corner marks, the line of up to four as it is alone, a longer one smaller: the same
-  // round the edge and between the two kept rows
-  const lineBeside = () =>
-    !centerDs.length ? null : centerLine ?? <CentreLine key="cl2" x={x + SIZE / 2} y={y + LONG_LINE_Y} fontSize={longLineSize(centerDs.length)} ds={centerDs} hlDigit={lineHl} frame={frame} />;
+  const { size, baseline } = centreLineMetrics(centerDs.length);
+  const centerLine = centerDs.length ? (
+    <CentreLine key="cl" x={x + SIZE / 2} y={y + baseline} fontSize={size} fontWeight={pair ? 600 : undefined} ds={centerDs} hlDigit={lineHl} frame={frame} />
+  ) : null;
 
   // the layout the picture a player shares draws by too (src/content/pencilLayout.ts)
   const layout = pencilLayout(cell.corner, cell.center, style);
@@ -572,7 +566,7 @@ export function renderMarks(
               </React.Fragment>
             );
           })}
-          {lineBeside()}
+          {centerLine}
         </>
       );
     case 'edge':
@@ -604,16 +598,13 @@ export function renderMarks(
               </text>
             </React.Fragment>
           ))}
-          {lineBeside()}
+          {centerLine}
         </>
       );
     case 'grid':
       return <>{cornerDs.map((d) => gridText(d, true))}</>;
-    // centre only: line while it reads like a note, grid once it's a full list
     case 'line':
       return centerLine;
-    case 'list':
-      return <>{centerDs.map((d) => gridText(d, false))}</>;
     case 'none':
       return null;
   }

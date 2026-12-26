@@ -5,12 +5,12 @@ import { gameOnBoard } from './ready';
 test.use({ serviceWorkers: 'block' });
 
 const HEADINGS = {
-  // the owner's regrouping of 19 December 2026: Engine and Hints, Practice, Data and Privacy
-  en: ['Appearance', 'Playing', 'Highlights', 'Pencil marks', 'Engine and Hints', 'Practice', 'Data and Privacy'],
-  nb: ['Utseende', 'Under spillet', 'Fremheving', 'Notater', 'Motor og hint', 'Øving', 'Data og personvern'],
-  es: ['Aspecto', 'Durante la partida', 'Resaltado', 'Anotaciones', 'Motor y pistas', 'Práctica', 'Datos y privacidad'],
-  de: ['Aussehen', 'Beim Spielen', 'Hervorhebungen', 'Notizen', 'Engine und Hinweise', 'Üben', 'Daten und Datenschutz'],
-  fr: ['Apparence', 'En jeu', 'Surbrillance', 'Notes', 'Moteur et indices', 'Entraînement', 'Données et confidentialité']
+  // Rating preferences have their own page, separate from how hints are found.
+  en: ['Appearance', 'Playing', 'Ratings', 'Highlights', 'Pencil marks', 'Hints and Steps', 'Practice', 'Data and Privacy'],
+  nb: ['Utseende', 'Under spillet', 'Ratinger', 'Fremheving', 'Notater', 'Hint og steg', 'Øving', 'Data og personvern'],
+  es: ['Aspecto', 'Durante la partida', 'Puntuaciones', 'Resaltado', 'Anotaciones', 'Pistas y pasos', 'Práctica', 'Datos y privacidad'],
+  de: ['Aussehen', 'Beim Spielen', 'Bewertungen', 'Hervorhebungen', 'Notizen', 'Hinweise und Schritte', 'Üben', 'Daten und Datenschutz'],
+  fr: ['Apparence', 'En jeu', 'Évaluations', 'Surbrillance', 'Notes', 'Indices et étapes', 'Entraînement', 'Données et confidentialité']
 };
 const SETTINGS = { en: 'Settings', nb: 'Innstillinger', es: 'Ajustes', de: 'Einstellungen', fr: 'Paramètres' };
 type Lang = keyof typeof HEADINGS;
@@ -35,7 +35,7 @@ async function openSettings(page: Page, lang: Lang = 'en', settings: Record<stri
   return dialog;
 }
 
-const parts = ['appearance', 'playing', 'highlights', 'pencil', 'hints', 'practice', 'data'] as const;
+const parts = ['appearance', 'playing', 'ratings', 'highlights', 'pencil', 'hints', 'practice', 'data'] as const;
 test.describe('Settings in parts', () => {
   for (const lang of Object.keys(HEADINGS) as Lang[]) {
     for (const width of [1366, 390, 320, 160]) {

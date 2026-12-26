@@ -1954,8 +1954,10 @@ export function arrowShapes(links: ChainLink[], layout: Layout, obstacles: CellD
       for (let k = 0; k + 1 < p.length; k++) if (toPath(mul(add(p[k], p[k + 1]), 0.5), q) < touch) run += len(sub(p[k + 1], p[k]));
       return run;
     };
-    const alongIn = (lines: (Point[] | null)[], i: number, j: number) =>
-      !!lines[i] && !!lines[j] && Math.max(runAlong(lines[i]!, lines[j]!), runAlong(lines[j]!, lines[i]!)) > 0.3 * c;
+    const sharedRun = (lines: (Point[] | null)[], i: number, j: number) => {
+      const [a, b] = [lines[i], lines[j]];
+      return a && b ? Math.max(runAlong(a, b), runAlong(b, a)) : 0;
+    };
     // or whose heads lie within a head's width of each other, one head
     // seeming to end two arrows
     const tipOf = (x: ArrowShape) => (x.kind === 'arrow' && x.head?.length ? x.head[0] : null);
@@ -1964,7 +1966,8 @@ export function arrowShapes(links: ChainLink[], layout: Layout, obstacles: CellD
       return p && q ? len(sub(p, q)) : Infinity;
     };
     const headWidth = SIZES.headWidth * c;
-    const together = (i: number, j: number) => alongIn(chosen, i, j) || tipGap(shapes, i, j) < headWidth;
+    const runLimit = 0.3 * c;
+    const together = (i: number, j: number, run = sharedRun(chosen, i, j)) => run > runLimit || tipGap(shapes, i, j) < headWidth;
     const pairs: [number, number][] = [];
     links.forEach((_, i) => {
       for (let j = i + 1; j < links.length; j++) if (directed(i) && directed(j) && groupOf[j] !== groupOf[i] && together(i, j)) pairs.push([i, j]);
@@ -1979,14 +1982,21 @@ export function arrowShapes(links: ChainLink[], layout: Layout, obstacles: CellD
         const [was, then, shape] = [chosen[k], kept[k], shapes[k]];
         shapes[k] = draw(links[k], k, false, true);
         const apart = tipGap(shapes, k, other) >= Math.min(tipGap(plain, k, other), headWidth) - 0.5;
-        if (kept[k].run <= 0.3 * c && apart && kept[k].room >= Math.min(then.room, need) - 0.01) return true;
+        if (kept[k].run <= runLimit && apart && kept[k].room >= Math.min(then.room, need) - 0.01) return true;
         chosen[k] = was;
         kept[k] = then;
         shapes[k] = shape;
         return false;
       };
       for (const [i, j] of pairs) {
-        if (!together(i, j) || alongIn(plainLines, i, j) || (!alongIn(chosen, i, j) && tipGap(plain, i, j) <= tipGap(shapes, i, j) + 1)) continue;
+        // Earlier redraws may have separated this pair.
+        const now = sharedRun(chosen, i, j);
+        if (!together(i, j, now)) continue;
+        // Even if the plain arrows already overlap, a group can push one
+        // much further along the other. Retry if it adds another 0.3 cell.
+        const before = sharedRun(plainLines, i, j);
+        if (before > runLimit && now <= before + runLimit) continue;
+        if (now <= runLimit && tipGap(plain, i, j) <= tipGap(shapes, i, j) + 1) continue;
         const order = moved(i) && !moved(j) ? [i, j] : [j, i];
         if (!redrawAlong(order[0], order[1])) redrawAlong(order[1], order[0]);
       }

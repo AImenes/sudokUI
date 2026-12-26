@@ -13,13 +13,15 @@ import { LANGS, useT, langRoot, msg, rich, type Translator } from '../content/i1
 import { Modal } from './Dialogs';
 import { HomeScreenHelp } from './HomeScreenHelp';
 import { SettingsFrame, type Section } from './SettingsFrame';
-import { Presets, Preview, MarkChoice, ButtonChoice, HeaderSample } from './Appearance';
+import { Presets, Preview, MarkChoice, ButtonChoice } from './Appearance';
 import { ButtonHelp, Chevron, useUntilFound } from './buttonHelp';
 import type { LearnTarget } from './Learn';
 import { BandTable } from './BandTable';
+import { HelpQuestion } from './HelpQuestion';
+import { RatingPreferences } from './RatingChoice';
 import { RATING_SUMMARY } from '../content/rating';
 import { useLearnLocale } from './useLearnLocale';
-import { PRIVACY_URL } from '../content/staticRoutes';
+import { OUR_RATING_URL, PRIVACY_URL } from '../content/staticRoutes';
 import { WHY, WHY_URL } from '../content/why';
 import { YOUTUBERS, CREATORS, DEVELOPER_CHANNEL, CONTACT, creatorLine, mailto, nameParts } from '../content/youtubers';
 import { PALETTE, colourName, renderMarks } from './Grid';
@@ -28,6 +30,9 @@ import { tellDoorLook } from './theme';
 import { lookAvailable } from '../content/season';
 import { softHyphens, nameIfBroken } from '../content/softHyphens';
 import { headingWords, nameIfHeadingBroken } from './headingWords';
+import { openYou } from '../state/you';
+import { Next } from './YourRating';
+import { Toggle } from './Toggle';
 import { useTabRow } from './tabRow';
 
 // The rating summary in the chosen language. English is at hand; a
@@ -37,45 +42,6 @@ import { useTabRow } from './tabRow';
 // reads in English.
 function useRatingSummary(): string {
   return useLearnLocale()?.rating.summary ?? RATING_SUMMARY;
-}
-
-function Toggle({
-  label,
-  hint,
-  value,
-  onChange,
-  disabled = false,
-  sub = false
-}: {
-  label: string;
-  hint?: string;
-  value: boolean;
-  onChange: (v: boolean) => void;
-  disabled?: boolean;
-  /** a part of the setting above it, drawn indented under it */
-  sub?: boolean;
-}) {
-  // a long word may break at its syllables on a narrow phone; the switch is
-  // still named by the plain words, as the label around it would name it
-  const broken = !!nameIfBroken(label) || (!!hint && !!nameIfBroken(hint));
-  return (
-    <label className={['setting-row', sub && 'sub', disabled && 'disabled'].filter(Boolean).join(' ')}>
-      <div className="setting-text">
-        <span>{softHyphens(label)}</span>
-        {hint && <small>{softHyphens(hint)}</small>}
-      </div>
-      <button
-        role="switch"
-        aria-label={broken ? [label, hint].filter(Boolean).join(' ') : undefined}
-        aria-checked={value}
-        disabled={disabled}
-        className={`switch ${value ? 'on' : ''}`}
-        onClick={() => onChange(!value)}
-      >
-        <span className="knob" />
-      </button>
-    </label>
-  );
 }
 
 /** the corner marks each choice's drawing shows: a few, a 5 among them, which 3×3 puts in the middle */
@@ -151,20 +117,6 @@ function Group({ title, children }: { section: Section; title: string; children:
 // Family names are the same in every language. Both controls share DM Sans.
 const DM_SANS = 'DM Sans';
 
-function HelpQuestion({ label, expanded, controls, onClick }: {
-  label: string; expanded: boolean; controls: string; onClick: () => void;
-}) {
-  return (
-    <button type="button" className="hint-order-help" aria-label={label}
-      aria-expanded={expanded} aria-controls={controls} onClick={onClick}>
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="12" r="9" />
-        <path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1.1-1.5 2.3M12 16.5v.1" />
-      </svg>
-    </button>
-  );
-}
-
 function EraseHistory() {
   const t = useT();
   const [help, setHelp] = React.useState(false);
@@ -186,11 +138,11 @@ function EraseHistory() {
         <HelpQuestion label={t('What does erasing play history remove?')} expanded={help}
           controls="erase-note" onClick={() => setHelp(!help)} />
       </div>
-      <p id="erase-note" hidden={!help}>{t('Your games and personal records live in this browser. Erasing them keeps your settings, privacy choices and offline access. Other devices are unaffected.')}</p>
+      <p id="erase-note" hidden={!help}>{t('Your games and personal records live in this browser. Erasing them keeps your settings, privacy choices and offline access. Other devices, and copies you have saved, are unaffected.')}</p>
       {(help || ask) && <p id="erase-server">{t('Daily and Advent times already sent and anonymous counts stay on the server.')}</p>}
       <div id="erase-confirm" hidden={!ask}>
         <strong>{t('Erase play history in this browser?')}</strong>
-        <p id="erase-loss">{t('This permanently removes current and saved games, practice records, streaks, S puzzle progress, best times and unsent results. The app will reopen with a fresh puzzle.')}</p>
+        <p id="erase-loss">{t('This permanently removes current and saved games and everything under You: solves and times by level, streaks, dailies, Advent doors, S puzzles, techniques, your rating and title with the list of puzzles you have finished, and what came in with a copy. Unsent results go too. The app will reopen with a fresh puzzle.')}</p>
         {failed && <p role="alert">{t('Could not erase history. Check that this tab can play and use browser storage.')}</p>}
         <div className="erase-buttons">
           <button type="button" ref={cancel} onClick={() => { setAsk(false); trigger.current?.focus(); }}>{t('Cancel')}</button>
@@ -213,9 +165,6 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
   // the switch for a door's look: in the look's season, and while a door is
   // on the board after it (a door game under way in January)
   const door = useGame((g) => !!g.info?.adventDoor);
-  // the game on the board keeps its difficulty secret by its own mark (Surprise me: gameStore.ts, GameInfo.secret)
-  const secret = useGame((g) => !!g.info?.secret);
-  const revealRating = useGame((g) => g.revealRating);
   const t = useT();
   // the Christmas choice gone with the focus on it (midnight on 31
   // December, the dialog open): the focus goes to the theme now chosen,
@@ -393,32 +342,10 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
         />
       </Group>
       <Group section="playing" title={t('Playing')}>
-        <HeaderSample hidden={s.hideRating || secret} />
         <Toggle
           label={t('Show timer')}
           value={s.showTimer}
           onChange={(v) => s.set({ showTimer: v })}
-        />
-        <Toggle
-          label={t('Show rating gauge')}
-          hint={t('Appears after the rating when there is room')}
-          value={s.showGauge}
-          onChange={(v) => s.set({ showGauge: v })}
-        />
-        <Toggle
-          label={t('Hide difficulty while playing')}
-          hint={t(
-            "No badge and no HoDoKu rating until you solve the puzzle. '{surprise}' in {newGame} hides them for that one game: switch this off to see them",
-            { surprise: t('Surprise me'), newGame: t('New game') }
-          )}
-          // on for a game whose level Surprise me keeps secret too: off
-          // then shows that game's level and rating and leaves the
-          // player's own setting off, as it was
-          value={s.hideRating || secret}
-          onChange={(v) => {
-            s.set({ hideRating: v });
-            if (!v) revealRating();
-          }}
         />
         <Toggle
           label={t('Scroll by swiping over the board')}
@@ -469,6 +396,9 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
             'Paint two groups of cells in two colours (Colour mode), and a line under the board counts the cells and the placed digits in each, says which digits placed in one the other still needs, and tells you whether they must hold the same digits, proved by counting rows, columns and boxes the way Phistomefel’s ring is proved. Only placed digits count, not corner or centre marks. A cell in both colours counts in neither and shows no colour, so four rows against four columns needs no cleanup. It reads only your own board, never the solution, so it does not count as help'
           ))}</small>
         </details>
+      </Group>
+      <Group section="ratings" title={t('Ratings')}>
+        <RatingPreferences />
       </Group>
       <Group section="highlights" title={t('Highlights')}>
         <Toggle
@@ -577,7 +507,7 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
           (docs/hodoku-rater.md, 3.76; the owner's decisions of 19 December
           2026): the techniques they take and the uniqueness setting, side
           by side, which work together; the rating is HoDoKu's either way */}
-      <Group section="hints" title={t('Engine and Hints')}>
+      <Group section="hints" title={t('Hints and Steps')}>
         <div className="setting-row stack choice-row" role="group" aria-label={t('Hints and Steps use')}>
           <div className="setting-text hint-order-heading">
             <span>{t('Hints and Steps use')}</span>
@@ -666,6 +596,13 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
           value={s.dontCount}
           onChange={(v) => s.set(v ? { dontCount: true, countPlays: false } : { dontCount: false })}
         />
+        <button type="button" className="pref-you" aria-label={nameIfHeadingBroken(`${t('Back up and restore')} ${t('Save your progress in a file, or bring one in')}`)} onClick={() => openYou('copy')}>
+          <span>
+            {headingWords(t('Back up and restore'))}
+            <small>{headingWords(t('Save your progress in a file, or bring one in'))}</small>
+          </span>
+          <Next />
+        </button>
         <EraseHistory />
         <p className="dialog-note">
           <a href={`${t.lang === 'en' ? '' : `/${t.lang}`}${PRIVACY_URL}`} target="_blank" rel="noreferrer">
@@ -685,8 +622,8 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
               {s.developerMode && (
                 <Toggle
                   sub
-                  label={t('Show sudokUI rating')}
-                  hint={t('The comparison uses the original givens. HoDoKu remains the official rating.')}
+                  label={t('Show path cost')}
+                  hint={t('Path cost adds up sudokUI’s own points for each step of its solution, from the original givens. HoDoKu’s rating is the app’s default.')}
                   value={s.showDevRating}
                   onChange={v => s.set({ showDevRating: v })}
                 />
@@ -1094,6 +1031,11 @@ export function InfoDialog({
               <button className="learn-link" aria-label={nameIfBroken(t('How the HoDoKu rating works, in full'))} onClick={() => onLearn({ tab: 'rating' })}>
                 {softHyphens(t('How the HoDoKu rating works, in full'))}
               </button>
+            </li>
+            <li>
+              <a className="learn-link" href={`${langRoot(t.lang)}${OUR_RATING_URL.slice(1)}`} target="_blank" rel="noopener" aria-label={nameIfBroken(t('How the sudokUI rating works'))}>
+                {softHyphens(t('How the sudokUI rating works'))}
+              </a>
             </li>
           </ul>
           <BandTable />

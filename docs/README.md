@@ -4,12 +4,19 @@ Start here. Every decision a session reaches is written into one of these
 and committed, so a new branch or a new session starts from the repository,
 not from a chat. Where two disagree, the newer one wins, and should be fixed.
 
+## Finding your way around 2.2
+
+- [Player guide](../README.md#your-rating-at-your-pace) · [You and local backups](you.md)
+- [Try the rating in TypeScript or Python](../src/sudokuiRating/README.md) · [Read the definition](sudokui-rating-definition.md)
+- [Puzzle ratings, personal credit and titles](sudokui-rating-app.md) · [Evidence and limits](sudokui-rating-evidence.md)
+- [Test a build on dev](dev.md) · [Protect local progress during rollback](rollback/README.md)
+
 ## Standing rules
 
 - **Search is part of every change** (the owner, 2 November 2026). Anything
   a visitor should be able to find is a static page as well as whatever the
   app shows: words a dialog shows come from one copy that also builds a page
-  (src/content/learnPages.ts), in all three languages, with a title of 60
+  (src/content/learnPages.ts), in all five languages, with a title of 60
   characters or fewer and a description of 160 or fewer that leads with the
   teaching, language alternates, a sitemap entry and a link from every
   footer. A change to any page's content goes with `npm run lastmod`, so
@@ -81,10 +88,10 @@ not from a chat. Where two disagree, the newer one wins, and should be fixed.
 - [architecture.md](architecture.md): how the app is put together; the
   rule that one page of the app plays at a time (every other open tab or
   window is a view behind a cover with Play here, writing nothing); and
-  the rule that a game under way is never lost (links, Import, the daily,
-  Back and Forward, custom entry, the set-aside slot and the error
-  screen), with what happens when the one slot must let a game go: the
-  toast says which.
+  the rule that a game under way is never lost (New and practice, links,
+  Import, the daily, Back and Forward, custom entry, the set-aside slot
+  and the error screen), with what happens when the one slot must let a
+  game go: the player is asked, or the toast says which.
 - [candidates-2026-11.md](candidates-2026-11.md): auto candidates and the
   two mark layers: the owner's report and the hunt of November 2026, what
   was fixed (undo, strikes, erase, Check, the chain trainer), Gather and the
@@ -111,8 +118,15 @@ not from a chat. Where two disagree, the newer one wins, and should be fixed.
   eight sections as rows that open on a tap, and a chip to each under
   the title; what a tap opens, what find-in-page still reaches, and how
   it fits a phone (the owner's decision of December 2026).
-- [Settings](settings.md) covers the seven sections, presets, accessibility,
+- [Settings](settings.md) covers the eight sections, presets, accessibility,
   privacy choices and erasing local play history.
+- [you.md](you.md): You, the one home of the player's own progress (25
+  December 2026): what it is for, the ways in, the pages, the shortcut in
+  the top bar, what "Show my progress" hides and what is kept all the
+  same, and the decisions with their reasons. The file that takes the
+  history to another device, with its exact format, the rules for joining
+  two and the known limits, is in
+  [sudokui-rating-app.md](sudokui-rating-app.md), section 5.
 - [import.md](import.md): the Import dialog, drawn by the New game menu's
   hand: the doors it shares with the menu, Paste and the clipboard, the
   chips for what its box reads, the board it draws before Load, where the
@@ -124,7 +138,8 @@ not from a chat. Where two disagree, the newer one wins, and should be fixed.
   device has a share sheet, what is counted, and where each line it
   dropped is still told.
 - [New game](new-game.md) covers the daily and seasonal doors, generated
-  levels, the numbered S collection, aiming for a rating and importing a puzzle.
+  levels, the numbered S collection, aiming for a rating, importing a
+  puzzle, and what becomes of the game you were in.
 - [app-hunt-2026-11.md](app-hunt-2026-11.md): the app-wide hunt of 11 and 12
   November 2026: games kept when a link, Import, the Daily button or custom
   entry opens another; the win screen and the clock; the keyboard and screen
@@ -144,6 +159,25 @@ not from a chat. Where two disagree, the newer one wins, and should be fixed.
   two technique sets compared (HoDoKu's default Finned Franken X-Wing and
   Swordfish are missing here); what a true "HoDoKu mode" would take; and
   scripts/compare-hodoku.ts to run it again.
+- [se-rating.md](se-rating.md): the SE rating, Sudoku Explainer's, ported
+  in December 2026 for those who choose our own rating and want to see the
+  others beside it. What it is, what the port was checked against, how fast
+  it is, how the LGPL lets us have it under the GPL, and how to run the
+  comparison again. The port is in
+  [src/explainer](../src/explainer/README.md).
+- [sudokui-rating.md](sudokui-rating.md): our own rating, version 1.0
+  (December 2026). One number for how much work a puzzle is for a person.
+  A preview that a player can choose in Settings. HoDoKu stays the default.
+  The engine is in [src/sudokuiRating](../src/sudokuiRating/README.md), for
+  others to use too. Its parts:
+  [the exact recipe](sudokui-rating-definition.md),
+  [the evidence](sudokui-rating-evidence.md),
+  [the app side](sudokui-rating-app.md) (what is built,
+  the player's own rating, the file with the player's history, and what is
+  not built yet), [how it will be tested](sudokui-rating-next.md),
+  [how the title rule was chosen](title-rule-options.md), and
+  [the review with Astra](sudokui-rating-review.md), with the owner’s
+  decisions.
 - [advent-calendar.md](advent-calendar.md): the advent calendar of
   December 2026 (the owner's decisions of 12 and 15 November): 24 doors,
   door n opening on n December, a gentle climb from about 100 to about
@@ -158,9 +192,10 @@ not from a chat. Where two disagree, the newer one wins, and should be fixed.
   how to make next year's doors or redraw a door's picture.
 - [technique-stats.md](technique-stats.md): what the player has done,
   technique by technique, from their own play, and where it shows: the
-  win screen, Why not?, and Learn's practice list (the owner's decision
+  win screen, Why not?, Learn's practice list (the owner's decision
   of 1 December 2026: one list of every technique that can be practised,
-  no course, the record at the bottom).
+  no course) and You, where the record moved on 25 December 2026 from the
+  bottom of that list.
 - [learn.md](learn.md): Learn as it is drawn, Practice and Theory, by
   the New game menu's hand: the top's two rows, a level's box of rows, the
   techniques' cards, the reading pages' rhythm, and what was cut or moved.
@@ -180,6 +215,8 @@ not from a chat. Where two disagree, the newer one wins, and should be fixed.
 ## Running it
 
 - [deployment.md](deployment.md): Cloudflare, deploys from main.
+- [rollback/](rollback/README.md): the patch 2.1.1 needs if the release with
+  the personal rating has to be taken back, and what it still gets wrong.
 - [connect-the-analytics.md](connect-the-analytics.md),
   [connect-the-database.md](connect-the-database.md),
   [connect-the-feedback.md](connect-the-feedback.md): the owner's one-time

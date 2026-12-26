@@ -489,8 +489,11 @@ describe('what the third review of phase 1 found', () => {
     expect([1, 2, 3].map((d) => digitShown(cell([1, 3], []), d, null))).toEqual([true, false, true]);
     // a short centre line runs through the cell: every place is taken
     expect([1, 5, 9].map((d) => digitShown(cell([], [3, 7]), d, null))).toEqual([true, true, true]);
-    // five or more centre marks go on the 3×3
-    expect([1, 2, 6].map((d) => digitShown(cell([], [1, 3, 5, 7, 9]), d, null))).toEqual([true, false, false]);
+    // A longer centre line reserves the same space. A hint on the cell
+    // temporarily moves the candidates back to their individual places.
+    const long = cell([], [1, 3, 5, 7, 9]);
+    expect([1, 2, 6].map((d) => digitShown(long, d, null))).toEqual([true, true, true]);
+    expect([1, 2, 6].map((d) => digitShown(long, d, null, new Set([7])))).toEqual([true, false, false]);
     // corner marks round the edge with a centre line: every place is taken
     expect(digitShown(cell([9], [4]), 1, null)).toBe(true);
     // with auto candidates on, or in a cell the hint marks, the 3×3
@@ -1612,6 +1615,18 @@ describe('what the second review of phase 4 found: an arrow a bar pushes onto an
     expect(along(seven)).toEqual([]);
     // each was drawn apart without the bars, as main drew it
     for (const d of [two, loop, eight, seven]) expect(linesAlong(arrowShapes(d.step.links!, d.layout, d.marks), 4)).toEqual([]);
+  });
+
+  it('keeps the incoming and outgoing arrows distinct when a group extends a short overlap in the bottom row', () => {
+    // The bar bent the incoming arrow back over 60% of the outgoing one.
+    // The same two arrows already ran together briefly without the bar.
+    const d = at('...4...3...3..5..8.8......95...9.417...2.....8...1..2..9..34.6.14...2.......7....', 36, 'AIC_GROUPED');
+    expect(d.step.tech).toBe('AIC_GROUPED');
+    expect(along(d)).toEqual([]);
+    expect(linesAlong(d.shapes, PHONE)).toEqual([]);
+    const outgoing = lineOf(d.shapes[6]);
+    expect(outgoing.length).toBeGreaterThan(1);
+    expect(Math.max(...outgoing.map((p) => p.y)) + PHONE / 2).toBeLessThan(900);
   });
 
   it("puts a bar on the side no straight arrow of the hint, head and the clearance the arrows keep, comes nearer than that: the hard path's Grouped X-Cycles whose link 1 leaves the 5s of r789c7", () => {

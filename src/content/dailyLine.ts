@@ -44,7 +44,9 @@ export function fieldPhrase(t: Translator, stats: PublicStats): string | null {
 
 /**
  * A daily's share line, the spoiler-free line of docs/online-goals.md:
- * the day's number, band, score and time, assisted or unassisted, and the
+ * the day's number, band, HoDoKu rating (by its name: sudokUI has a rating
+ * of its own too, and what is shared is HoDoKu's whatever the player has
+ * chosen to see) and time, assisted or unassisted, and the
  * day's count (from ten times, with the rounded typical time) once that very time
  * is among the day's (an assisted time is in nobody's statistics, and a
  * later solve's time is not the one the server holds). Built from the solve as the device keeps it
@@ -63,16 +65,16 @@ export function dailyLine(t: Translator, no: number, played: PlayedDaily, stats:
     standing: standing ?? '',
     link: SITE + dailyPath(t.lang, played.date, played.untimed ? undefined : played.seconds)
   };
-  if (played.untimed) return t('sudokUI Daily #{no} · {level} ({score}) · {link}', vars);
-  if (played.assisted) return t('sudokUI Daily #{no} · {level} ({score}) · {time} · assisted · {link}', vars);
+  if (played.untimed) return t('sudokUI Daily #{no} · {level} (HoDoKu {score}) · {link}', vars);
+  if (played.assisted) return t('sudokUI Daily #{no} · {level} (HoDoKu {score}) · {time} · assisted · {link}', vars);
   return standing
-    ? t('sudokUI Daily #{no} · {level} ({score}) · {time} · unassisted · {standing} · {link}', vars)
-    : t('sudokUI Daily #{no} · {level} ({score}) · {time} · unassisted · {link}', vars);
+    ? t('sudokUI Daily #{no} · {level} (HoDoKu {score}) · {time} · unassisted · {standing} · {link}', vars)
+    : t('sudokUI Daily #{no} · {level} (HoDoKu {score}) · {time} · unassisted · {link}', vars);
 }
 
 /**
  * A door of the advent calendar's share line, spoiler-free as the daily's:
- * the door, the time, the band and the rating, assisted or unassisted, and
+ * the door, the time, the band and HoDoKu's rating, assisted or unassisted, and
  * the door's count (from ten times, with the rounded typical time) once that very
  * time is among the door's. The link
  * is the door's address, with the time to beat; a solve the solution was
@@ -94,9 +96,9 @@ export function doorLine(
     standing: standing ?? '',
     link: SITE + adventPath(t.lang, door.year, door.door, played.untimed ? undefined : played.seconds)
   };
-  if (played.untimed) return t('I opened door {door} of the sudokUI advent calendar · {level} ({score}) · {link}', vars);
-  if (played.assisted) return t('I opened door {door} of the sudokUI advent calendar in {time} · {level} ({score}) · assisted · {link}', vars);
+  if (played.untimed) return t('I opened door {door} of the sudokUI advent calendar · {level} (HoDoKu {score}) · {link}', vars);
+  if (played.assisted) return t('I opened door {door} of the sudokUI advent calendar in {time} · {level} (HoDoKu {score}) · assisted · {link}', vars);
   return standing
-    ? t('I opened door {door} of the sudokUI advent calendar in {time} · {level} ({score}) · unassisted · {standing} · {link}', vars)
-    : t('I opened door {door} of the sudokUI advent calendar in {time} · {level} ({score}) · unassisted · {link}', vars);
+    ? t('I opened door {door} of the sudokUI advent calendar in {time} · {level} (HoDoKu {score}) · unassisted · {standing} · {link}', vars)
+    : t('I opened door {door} of the sudokUI advent calendar in {time} · {level} (HoDoKu {score}) · unassisted · {link}', vars);
 }

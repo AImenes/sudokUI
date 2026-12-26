@@ -16,10 +16,13 @@ import './ui/controls.css';
 import './ui/season.css';
 import './ui/finish.css';
 import './ui/menus.css';
-import { useGame, asRead } from './state/gameStore';
+import './ui/you.css';
+import { useGame, asRead, keepHelp } from './state/gameStore';
 import type { SavedGame, SetAside } from './state/gameStore';
 import { useStats } from './state/stats';
 import { useDailyStats, takePlayMarker, putPlayMarkerBack } from './state/dailyStats';
+import { noteUntold, useRatingHistory, workOut } from './state/ratingHistory';
+import { countHere, mend, useHistory } from './state/history';
 import { historyErasedElsewhere } from './state/eraseHistory';
 import { play, startPlay, acted, clearing, SAVES } from './state/play';
 import { useAppStatus, reloadIntoLatest } from './state/appStatus';
@@ -149,7 +152,9 @@ window.addEventListener('vite:preloadError', (event) => {
 const STORES: Record<string, { persist: { rehydrate: () => unknown } }> = {
   'sudokui-game-v1': useGame,
   'sudokui-stats-v1': useStats,
-  'sudokui-daily-v1': useDailyStats
+  'sudokui-daily-v1': useDailyStats,
+  'sudokui-rating-v1': useRatingHistory,
+  'sudokui-history-v1': useHistory
 };
 const GAME = SAVES[0];
 
@@ -220,6 +225,32 @@ function inPlace(): boolean {
   return true;
 }
 
+/** once the saves are read as they now stand: this device's counts under a name for today, and the engine's work left undone */
+const takeStock = () => {
+  countHere();
+  workOut();
+};
+
+/**
+ * The saves that another page has changed, read again before this one has
+ * started. (The storage is read at once, so each save comes in within the
+ * call.) The game's comes last: as it comes in, the help in it is noted in
+ * the dailies' save, and the help noted there marks it, so that save must be
+ * the one just read, and with nothing left in it from before an erase in an
+ * older build, which the stock is taken of.
+ */
+const readAgain = () => {
+  const changed = play.changedSaves();
+  for (const key of changed) if (key !== GAME) void STORES[key]?.persist.rehydrate();
+  takeStock();
+  if (changed.includes(GAME)) void STORES[GAME]?.persist.rehydrate();
+  // a daily helped under a build from before that was noted, under way in
+  // the saves as they stand: noted now, before anything can clear it. And so
+  // for the player's own rating, whatever puzzle it was
+  keepHelp();
+  noteUntold();
+};
+
 play.hooks = {
   give: () => {
     useGame.getState().setAway(true);
@@ -229,17 +260,18 @@ play.hooks = {
   taken: (changed, back) => {
     // a page that came up hidden in a link's language has it from now
     arrive();
+    // a copy that a page left half in when it died goes out first of all
+    const mended = mend();
     // (and the error screen's Clear, which reloads by itself once it has
     // cleared the board in the save: src/ui/ErrorBoundary.tsx)
     if (!acted() || clearing()) {
-      // (the storage is read at once, so each save comes in within the call)
-      for (const key of play.changedSaves()) void STORES[key]?.persist.rehydrate();
+      readAgain();
       // come back by Back or Forward before it ever started: its start
       // follows the rule of Back and Forward (src/ui/App.tsx)
       if (back && !acted()) cameBack();
       return;
     }
-    if (!changed || inPlace()) return;
+    if ((!changed && !mended) || inPlace()) return takeStock();
     play.leave();
     // into the saves as they are, the way every page starts. A page come
     // back by Back or Forward (from the back-forward cache) keeps its
@@ -253,7 +285,9 @@ play.hooks = {
     // player is in (Play.boot); one Play here brought takes it as a page
     // that starts does, so a window beside it that took the play while it
     // reloaded gives it back
-    const mark = entryState({ sudokuiReload: { again: true, ...(back ? { back: true } : {}), ...(play.hereAsked ? { here: true } : {}) } });
+    // (a hash that Back or Forward led to while it was a view is no new link either)
+    const led = back || (!!window.location.hash && !!(window.history.state as { sudokuiReload?: { back?: boolean } } | null)?.sudokuiReload?.back);
+    const mark = entryState({ sudokuiReload: { again: true, ...(led ? { back: true } : {}), ...(play.hereAsked ? { here: true } : {}) } });
     try {
       if (back) window.history.replaceState(mark, '');
       else window.history.replaceState(mark, '', langRoot(useSettings.getState().lang) + window.location.hash);
@@ -288,9 +322,13 @@ play.hooks = {
 rateAhead(readAppLink(window.location));
 const claimed = Promise.race([startPlay(!!reloadMark.again, !!reloadMark.here), new Promise<void>((done) => setTimeout(done, 4000))])
   .catch(() => {})
-  // (a page the browser refused a lock plays alone: its link's language now)
+  // (a page the browser refused a lock plays alone: its link's language
+  // now, and the help in its game noted, as a page given the play does)
   .then(() => {
-    if (play.role === 'solo') arrive();
+    if (play.role !== 'solo') return;
+    arrive();
+    mend();
+    readAgain();
   });
 Promise.all([startLocales().catch(() => {}), claimed]).finally(() => {
   ReactDOM.createRoot(document.getElementById('root')!).render(

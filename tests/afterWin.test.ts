@@ -6,8 +6,9 @@
  * the winning digit, or a Steps jump off a solved board, puts the board
  * back in play, the clock going on from the winning time, and solving it
  * again is the same solve, recorded once. A daily solved again keeps its
- * first solve as the day's result, unless that one had help and the new
- * one had none. And the clock is saved when it matters: a pause comes back
+ * first solve as the day's result, with help or without
+ * (tests/helpedDaily.test.ts holds the help to it). And the clock is saved
+ * when it matters: a pause comes back
  * after a reload, the time the page is hidden does not count, and a game
  * under way pauses then (src/state/gameStore.ts, setAway; src/ui/App.tsx).
  */
@@ -74,7 +75,7 @@ beforeEach(() => {
   useSettings.setState({ autoSendDaily: false, dontCount: true, confirmAssist: true });
   useTelemetry.setState({ track: () => {} } as never);
   useStats.setState({ bands: {}, dailyDays: [] });
-  useDailyStats.setState({ tokens: {}, submitted: {}, pending: {}, stats: {}, played: {}, inFlight: {} });
+  useDailyStats.setState({ tokens: {}, submitted: {}, pending: {}, stats: {}, played: {}, helped: {}, inFlight: {} });
   useGame.setState({ info: null, counted: false, solved: false, won: false, paused: false, away: false, history: [], future: [] });
 });
 afterEach(() => {
@@ -288,19 +289,22 @@ describe('a daily solved again', () => {
     expect(posts).toEqual([]);
   });
 
-  it('takes an unassisted replay in place of a first solve with help, which never went in', async () => {
+  it('keeps a first solve with help too: a replay without any of its own takes nothing from it, and nothing is sent', async () => {
     startDaily();
     useGame.getState().markAssisted();
     solveAll();
-    expect(useDailyStats.getState().played[no].assisted).toBe(true);
+    const first = useDailyStats.getState().played[no];
+    expect(first.assisted).toBe(true);
     useSettings.setState({ autoSendDaily: true });
     useGame.getState().restart();
+    vi.advanceTimersByTime(20_000);
     solveAll();
     await settle();
-    const kept = useDailyStats.getState().played[no];
-    expect(kept.assisted).toBe(false);
-    expect(kept.seconds).toBe(Math.floor(useGame.getState().elapsedMs() / 1000));
-    expect(posts.map((p) => p.seconds)).toEqual([kept.seconds]);
+    expect(useGame.getState().dailyKept).toBe(false);
+    expect(useDailyStats.getState().played[no]).toEqual(first);
+    expect(dailyResultOf(useGame.getState())?.unassisted).toBe(false);
+    expect(posts).toEqual([]);
+    expect(useDailyStats.getState().pending).toEqual({});
   });
 
   it('a solve undone and solved again is still the day’s own: its time is the one kept, and its win screen names no solve before', async () => {

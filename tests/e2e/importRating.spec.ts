@@ -51,6 +51,7 @@ import { solve, countSolutions } from '../../src/engine/bruteForce';
 import { compressToBase64 } from '../../src/content/lzString';
 import { TECHS } from '../../src/engine/ratings';
 import { SETTLE_MS } from '../../src/ui/send';
+import { holdWork } from './holdWork';
 import { gameOnBoard } from './ready';
 
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
@@ -296,7 +297,7 @@ test("for a player without uniqueness, the puzzle's figure as for everyone, unma
   await expect(figure(page)).not.toHaveAttribute('title');
   await expect(spoken(page)).toHaveText('Extreme · HoDoKu 3376');
   const [download] = await Promise.all([page.waitForEvent('download'), saveLink(page).click()]);
-  expect(download.suggestedFilename()).toBe('sudokui-rating-extreme-3376.png');
+  expect(download.suggestedFilename()).toBe('hodoku-rating-extreme-3376.png');
   const png = await pngOf(download);
   expect({ width: png.width, height: png.height }).toEqual(sizeOf({ level: 'Extreme', score: 3376, line: 'Extreme · HoDoKu 3376', site: true }));
   await loadButton(page).click();
@@ -461,30 +462,55 @@ test('A then B: whenever the stack shows a rating it is the one of what the box 
 
 test('closing the dialog, or loading the puzzle, while its rating is worked out counts nothing for it', async ({ page }) => {
   const { lines } = await watchApi(page);
+  const again = ESCARGOT.replace(/[1-9]/g, (d) => String((Number(d) % 9) + 1));
+  const original = await holdWork(page, ESCARGOT);
+  const renamed = await holdWork(page, again);
   await start(page);
   await openImport(page);
   await reveal(page, WAPO);
   await expect.poll(() => ratedOnly(lines).length).toBe(1);
   await box(page).fill(ESCARGOT);
   await expect(figure(page)).toHaveText('Rating…', { timeout: 5_000 });
+  await original.asked();
   await page.keyboard.press('Escape');
   await expect(dialog(page)).toBeHidden();
+  await original.go();
   await page.waitForTimeout(2500);
   expect(ratedOnly(lines)).toEqual([ratedLine('Extreme')]);
   // again, Load pressed while it is worked out: the puzzle loads, and nothing is counted for its rating. A
   // puzzle not rated before on this page (its digits renamed): the worker's answer for AI Escargot is kept
   // since it came (src/state/rateOff.ts), and would show at once
-  const again = ESCARGOT.replace(/[1-9]/g, (d) => String((Number(d) % 9) + 1));
   await openImport(page);
   await reveal(page, WAPO);
   await box(page).fill(again);
   await expect(figure(page)).toHaveText('Rating…', { timeout: 5_000 });
+  await renamed.asked();
   await loadButton(page).click();
+  await expect(loadButton(page)).toHaveAttribute('aria-busy', 'true');
+  await renamed.go();
   await expect(dialog(page)).toBeHidden({ timeout: 10_000 });
   await page.waitForTimeout(2500);
   expect(ratedOnly(lines)).toEqual([ratedLine('Extreme')]);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('sudokui-game-v1') ?? '{}').state?.info?.puzzle)).toBe(again);
 });
+
+test('a second figure shown before Load counts once for each of the two puzzles', async ({ page }) => {
+  const { lines } = await watchApi(page);
+  const rating = await holdWork(page, ESCARGOT);
+  await start(page);
+  await openImport(page);
+  await reveal(page, WAPO);
+  await expect.poll(() => ratedOnly(lines).length).toBe(1);
+  await box(page).fill(ESCARGOT);
+  await rating.asked();
+  await expect(figure(page)).toHaveText('Rating…', { timeout: 5_000 });
+  await rating.go();
+  await expect(figure(page)).toHaveText(/Extreme.*HoDoKu/, { timeout: 15_000 });
+  await loadButton(page).click();
+  await expect(dialog(page)).toBeHidden({ timeout: 10_000 });
+  await expect.poll(() => ratedOnly(lines)).toEqual([ratedLine('Extreme'), ratedLine('Extreme')]);
+});
+
 
 test('a language switched while a rating is worked out: the stack says it in the new language', async ({ page }) => {
   await watchApi(page);
@@ -548,7 +574,7 @@ test('keyboard: the box, Reveal rating, then Load, as they stand; Enter or Space
     await expect(saveLink(page)).toBeFocused();
     // the link works from the keyboard too
     const [download] = await Promise.all([page.waitForEvent('download'), page.keyboard.press(key)]);
-    expect(download.suggestedFilename()).toBe('sudokui-rating-extreme-3376.png');
+    expect(download.suggestedFilename()).toBe('hodoku-rating-extreme-3376.png');
     await page.keyboard.press('Escape');
     await expect(dialog(page)).toBeHidden();
     expect(await page.evaluate(() => document.activeElement !== document.body)).toBe(true);
@@ -732,7 +758,7 @@ for (const { name, use, how } of DOUBLES) {
       await pressTwice(page, saveLink(page), how);
       await expect(dialog(page).getByRole('button', { name: L.en.saved })).toBeVisible();
       await page.waitForTimeout(1000);
-      expect(downloads).toEqual(['sudokui-rating-extreme-3376.png']);
+      expect(downloads).toEqual(['hodoku-rating-extreme-3376.png']);
       expect(lines.filter((l) => l.event === 'shared')).toHaveLength(1);
       // once "✓ Saved" has gone, the link saves again
       await expect(saveLink(page)).toBeVisible({ timeout: 4_000 });
@@ -872,7 +898,7 @@ test('keyboard: Enter pressed twice on Reveal rating, or held, reveals and saves
   await page.keyboard.press('Shift+Tab');
   await expect(saveLink(page)).toBeFocused();
   await Promise.all([page.waitForEvent('download'), page.keyboard.press('Enter')]);
-  expect(downloads).toEqual(['sudokui-rating-extreme-3376.png']);
+  expect(downloads).toEqual(['hodoku-rating-extreme-3376.png']);
   await expect.poll(() => lines.filter((l) => l.event === 'shared').length).toBe(1);
 });
 
@@ -1005,7 +1031,7 @@ test('the picture: a PNG made on the device, its sudokui.app bigger and whole, c
   const room = (await saveLink(page).boundingBox())!;
   const tickAt = await tick(page).boundingBox();
   const [download] = await Promise.all([page.waitForEvent('download'), saveLink(page).click()]);
-  expect(download.suggestedFilename()).toBe('sudokui-rating-extreme-3376.png');
+  expect(download.suggestedFilename()).toBe('hodoku-rating-extreme-3376.png');
   const png = await pngOf(download);
   // the size the app makes it, at least 1200 pixels wide; transparent round the gauge, nothing cut at any edge
   const withSite = sizeOf({ level: 'Extreme', score: 3376, line: 'Extreme · HoDoKu 3376', site: true });
@@ -1279,7 +1305,7 @@ test.describe('on a phone whose share sheet takes files', () => {
     page.on('download', (d) => downloads.push(d));
     await share.tap();
     const size = sizeOf({ level: 'Extreme', score: 3376, line: 'Extreme · HoDoKu 3376', site: true });
-    await expect.poll(() => page.evaluate(() => (window as any).__shared)).toEqual([{ name: 'sudokui-rating-extreme-3376.png', type: 'image/png', ...size }]);
+    await expect.poll(() => page.evaluate(() => (window as any).__shared)).toEqual([{ name: 'hodoku-rating-extreme-3376.png', type: 'image/png', ...size }]);
     await expect.poll(() => lines.length).toBe(2);
     expect(lines).toEqual([ratedLine('Extreme'), { ...ratedLine('Extreme'), event: 'shared', what: 'gauge', via: 'sheet' }]);
     // the sheet closed without a choice: nothing saved behind the player's back, nothing counted
@@ -1343,7 +1369,7 @@ for (const { name, use } of [
       await expect(figure(page)).toHaveText('Extreme · HoDoKu 3376');
       // the link's own words save, once
       const [download] = await Promise.all([page.waitForEvent('download'), use.hasTouch ? saveLink(page).tap() : saveLink(page).click()]);
-      expect(download.suggestedFilename()).toBe('sudokui-rating-extreme-3376.png');
+      expect(download.suggestedFilename()).toBe('hodoku-rating-extreme-3376.png');
       await expect.poll(() => lines.length).toBe(2);
       expect(lines[1]).toEqual({ ...ratedLine('Extreme'), event: 'shared', what: 'gauge', via: 'save' });
     });
@@ -1780,7 +1806,7 @@ async function walk(page: Page, lang: Lang, { sheet = false, zoomed = false } = 
   const linkAt = (await link.boundingBox())!;
   if (!sheet) {
     const [download] = await Promise.all([page.waitForEvent('download'), link.click()]);
-    expect(download.suggestedFilename()).toBe('sudokui-rating-extreme-3376.png');
+    expect(download.suggestedFilename()).toBe('hodoku-rating-extreme-3376.png');
     const done = modal.getByRole('button', { name: L[lang].saved });
     await expect(done).toBeVisible();
     expect(await loadAt(modal)).toEqual(load0);

@@ -722,7 +722,7 @@ const fr: LearnLocale = {
     "Medium": "candidats verrouillés et sous-ensembles",
     "Hard": "poissons, wings, cerfs-volants et rectangles uniques",
     "Unfair": "chaînes, ALS et poissons à aileron",
-    "Extreme": "chaînes ou réseaux forcés ou plus de 1 800 points",
+    "Extreme": "chaînes ou réseaux forcés ou plus de 1800 points",
     "Nightmare": "aucune technique particulière requise"
   },
   "rating": {
@@ -738,19 +738,19 @@ const fr: LearnLocale = {
       },
       {
         "title": "Comment Indice et Étapes choisissent un coup",
-        "text": "Par défaut, Indice et Étapes essaient d’abord les techniques de HoDoKu. Si aucune ne convient, ils essaient les autres techniques de sudokUI. Ils peuvent repérer le même motif ailleurs sur la grille et suivre un chemin différent de celui de l’évaluation. Dans les Paramètres, vous pouvez choisir l’ordre de recherche complet de sudokUI, déjà utilisé par Entraînement et Analyser. Si vous désactivez l’unicité, Indice et Étapes écartent les techniques qui en dépendent. Le score reste le même."
+        "text": "Par défaut, Indice et Étapes essaient d’abord les techniques de HoDoKu. Si aucune ne convient, ils essaient les autres techniques de sudokUI. Ils peuvent repérer le même motif ailleurs sur la grille et suivre un chemin différent de celui de l’évaluation. Dans les Paramètres, vous pouvez choisir l’ordre de recherche complet de sudokUI, déjà utilisé par Entraînement et Analyser. Si vous désactivez l’unicité, Indice et Étapes écartent les techniques qui en dépendent. La difficulté de la grille reste la même."
       },
       {
-        "title": "Plus tard, une difficulté propre à sudokUI",
-        "text": "sudokUI aura sa propre difficulté, calculée à partir du temps que mettent les joueurs à résoudre ses grilles, avec le score de HoDoKu parmi ses données. D’ici là, la difficulté HoDoKu est la référence, et vous pouvez la vérifier dans HoDoKu lui-même."
+        "title": "La difficulté propre à sudokUI, en version préliminaire",
+        "text": "La difficulté sudokUI estime l’effort nécessaire pour résoudre une grille. Elle tient compte de la recherche des chiffres et de l’élimination des candidats. Au premier blocage qui exige une étape plus difficile, le modèle ajoute l’effort nécessaire pour trouver comment avancer. Votre temps et vos indices ne changent jamais le score. Le modèle a été réglé sur des temps de résolution de deux autres sites et reste une version préliminaire tant qu’il n’a pas été testé auprès de nouveaux joueurs. Choisissez la version préliminaire sous « Difficulté de la grille » dans les paramètres. HoDoKu reste le choix par défaut et détermine le niveau."
       },
       {
         "title": "Les cinq niveaux de HoDoKu",
-        "text": "Le niveau est fixé comme le fait HoDoKu. Il part du niveau de la technique la plus difficile du chemin de résolution, puis monte d’un niveau à la fois tant que le total dépasse la limite du niveau : 800 pour Facile, 1 000 pour Moyen, 1 600 pour Difficile et 1 800 pour Diabolique. Extrême n’a pas de limite. Un chemin de résolution avec un X-Wing rend une grille au moins Difficile, et un total de plus de 1 800 la rend Extrême."
+        "text": "Le niveau est fixé comme le fait HoDoKu. Il part du niveau de la technique la plus difficile du chemin de résolution, puis monte d’un niveau à la fois tant que le total dépasse la limite du niveau : 800 pour Facile, 1000 pour Moyen, 1600 pour Difficile et 1800 pour Diabolique. Extrême n’a pas de limite. Un chemin de résolution avec un X-Wing rend une grille au moins Difficile, et un total de plus de 1800 la rend Extrême."
       },
       {
         "title": "Débutant et Cauchemar",
-        "text": "Nouvelle partie propose aussi deux choix plus resserrés : Débutant, les grilles de niveau Facile d’une difficulté de 400 ou moins, et Cauchemar, les grilles de niveau Extrême d’une difficulté de plus de 3 000. Ils déterminent les grilles que vous recevez ; le niveau qu’affiche une grille reste l’un des cinq."
+        "text": "Nouvelle partie propose aussi deux choix plus resserrés : Débutant, les grilles de niveau Facile d’une difficulté de 400 ou moins, et Cauchemar, les grilles de niveau Extrême d’une difficulté de plus de 3000. Ils déterminent les grilles que vous recevez ; le niveau qu’affiche une grille reste l’un des cinq."
       },
       {
         "title": "Évaluez n’importe quelle grille",
@@ -908,7 +908,7 @@ const fr: LearnLocale = {
           "heading": "Ce que sudokUI partage avec lui",
           "paragraphs": [
             "sudokUI suit l’ordre des techniques et le barème de HoDoKu 2.2. Sur les 12 472 grilles générées par sudokUI pour le test, sudokUI et HoDoKu ont donné le même niveau, le même score exact et les mêmes étapes de résolution.",
-            "Les cinq niveaux de difficulté sont aussi ceux de HoDoKu, avec les limites de HoDoKu : Facile (800), Moyen (1 000), Difficile (1 600), Diabolique (1 800) et Extrême, sans limite. Le niveau d’une grille est le plus haut niveau des techniques de son chemin de résolution, relevé tant que sa difficulté dépasse la limite, comme dans HoDoKu."
+            "Les cinq niveaux de difficulté sont aussi ceux de HoDoKu, avec les limites de HoDoKu : Facile (800), Moyen (1000), Difficile (1600), Diabolique (1800) et Extrême, sans limite. Le niveau d’une grille est le plus haut niveau des techniques de son chemin de résolution, relevé tant que sa difficulté dépasse la limite, comme dans HoDoKu."
           ]
         },
         {
@@ -916,8 +916,8 @@ const fr: LearnLocale = {
           "paragraphs": [
             "sudokUI est un projet indépendant, sans lien avec HoDoKu.",
             "Pour les indices, les Étapes et l’entraînement, sudokUI utilise son propre solveur. Il ajoute des techniques que HoDoKu n’a pas, comme le WXYZ-Wing, la Chute Remote Pair, la Medusa 3D, Fireworks, Tridagon et l’Exocet, et laisse de côté quelques-unes de celles de HoDoKu, comme les poissons Mutant et Kraken. Le chemin de ses indices peut donc différer de celui de HoDoKu, et les points de ses étapes ne donnent pas toujours la difficulté affichée.",
-            "sudokUI aura sa propre difficulté, calculée à partir du temps que mettent les joueurs à résoudre ses grilles, avec le score de HoDoKu parmi ses données. La difficulté HoDoKu reste : c’est la référence que chacun peut vérifier dans HoDoKu lui-même.",
-            "Nouvelle partie propose aussi deux choix plus resserrés que HoDoKu n’a pas : Débutant, les grilles de niveau Facile d’une difficulté de 400 ou moins, et Cauchemar, les grilles de niveau Extrême d’une difficulté de plus de 3 000. Le niveau d’une grille est toujours l’un des cinq de HoDoKu."
+            "sudokUI a aussi sa propre difficulté, en version préliminaire, que vous pouvez activer dans les Paramètres. Elle estime la quantité de travail qu’une grille demande à une personne et a été réglée sur des temps de résolution venant de deux autres sites. La difficulté HoDoKu reste celle affichée par défaut : c’est la référence que chacun peut vérifier dans HoDoKu lui-même.",
+            "Nouvelle partie propose aussi deux choix plus resserrés que HoDoKu n’a pas : Débutant, les grilles de niveau Facile d’une difficulté de 400 ou moins, et Cauchemar, les grilles de niveau Extrême d’une difficulté de plus de 3000. Le niveau d’une grille est toujours l’un des cinq de HoDoKu."
           ]
         },
         {
@@ -931,7 +931,115 @@ const fr: LearnLocale = {
       "related": [
         "Comment fonctionne la difficulté HoDoKu",
         "Points de chaque technique",
+        "Pourquoi une difficulté sudokUI ?",
         "Le site de HoDoKu"
+      ]
+    },
+    "/sudokui-rating/": {
+      "name": "La difficulté sudokUI",
+      "title": "La difficulté sudokUI : l’effort en un nombre | sudokUI",
+      "description": "Ce que mesure la difficulté sudokUI, ce qu’elle donne face à de vrais temps de résolution, où elle se trompe encore et où trouver le code ouvert.",
+      "h1": "Pourquoi une difficulté sudokUI ?",
+      "lead": "Un nombre pour l’effort qu’un sudoku demande à une personne. Voici comment il fonctionne, ce qu’il a donné dans nos tests et où il se trompe encore.",
+      "sections": [
+        {
+          "heading": "Un nom et un nombre, ce sont deux choses",
+          "paragraphs": [
+            "« Difficile » est un nom. Il vous dit à quel genre de grille vous attendre. « 1730 » est un nombre. Il permet de mettre dans l’ordre deux grilles de niveau Difficile.",
+            "sudokUI ne mélange pas les deux. Les noms, de Facile à Extrême, viennent de HoDoKu, un programme de sudoku gratuit, et vos records et vos temps sont rangés selon ces noms. La difficulté sudokUI n’est qu’un nombre. Si vous la choisissez, aucune grille que vous avez jouée ne change de nom.",
+            "Les deux sont d’accord le plus souvent, mais pas toujours. Une grille de niveau Moyen peut avoir un nombre plus élevé qu’une grille de niveau Difficile."
+          ]
+        },
+        {
+          "heading": "Ce que HoDoKu et SE font bien",
+          "paragraphs": [
+            "HoDoKu additionne le coût des étapes de sa solution. SE évalue l’étape la plus difficile de la sienne. Vous pouvez trouver un autre chemin pour la même grille.",
+            "La difficulté HoDoKu le voit-elle vraiment ? Nous l’avons mise à l’épreuve de temps de résolution réels, relevés sur un site britannique de sudoku. Prenez deux grilles de dates proches, que ce site plaçait au même niveau et dont l’étape la plus difficile a la même difficulté SE. Pour 62 % de ces paires, la difficulté HoDoKu dit quand même laquelle des deux demande le plus de temps. À pile ou face, on aurait 50 %. Elle additionne toutes les étapes, y compris celles qu’une mesure de la seule étape la plus difficile ne peut pas voir.",
+            "Ni l’une ni l’autre n’a jamais été réglée sur des temps de résolution. Beaucoup de joueurs les connaissent bien : nous les affichons donc toutes les deux à côté de notre propre nombre."
+          ]
+        },
+        {
+          "heading": "Ce que mesure notre nombre",
+          "paragraphs": [
+            "Nous ne donnons pas à chaque technique un prix à elle. Nous demandons combien de temps une personne cherche avant de trouver la suite. Trois choses surtout en décident :"
+          ],
+          "points": [
+            "Ce qu’il y a à trouver. Quand neuf chiffres sont prêts à être placés, vous en voyez vite un. Quand il n’y en a qu’un seul, vous parcourez toute la grille.",
+            "À quel point la grille est chargée quand vous êtes bloqué. Un motif est plus difficile à trouver parmi 150 candidats que parmi 60.",
+            "La première fois que vos méthodes habituelles ne suffisent plus. Il faut regarder la grille autrement. Cela coûte cher une fois, et beaucoup moins ensuite. Chercher de longues chaînes compte double, et chercher les étapes les plus dures de toutes, bien plus encore."
+          ]
+        },
+        {
+          "heading": "De l’effort au nombre",
+          "paragraphs": [
+            "Pour estimer l’effort de placement des chiffres, le programme fait la moyenne des recherches de 101 joueurs imaginaires, chacun avec une chance un peu différente. Il ajoute le travail d’élimination et l’effort supplémentaire du premier passage difficile. Dans la plage habituelle, 500 points de plus représentent environ deux à deux fois et demie le travail.",
+            "Deux fois plus d’effort ne veut pas dire deux fois plus de temps. Sur ce site britannique, 1000 points de plus voulaient dire environ deux fois plus de temps entre une grille facile et une grille difficile, et environ une fois et demie le temps entre deux grilles difficiles. Pour les joueurs d’une application chinoise, le temps augmente davantage.",
+            "Un écart de moins de 100 points ne dit pas grand-chose. Entre deux grilles difficiles aussi proches, l’ordre n’est juste qu’un peu plus souvent qu’à pile ou face."
+          ]
+        },
+        {
+          "heading": "Ses résultats",
+          "paragraphs": [
+            "Le site britannique publiait des grilles quotidiennes avec le temps moyen déclaré par ses lecteurs. Nous avons pris des paires de grilles que ce site plaçait au même niveau, parues le même jour de la semaine et à des dates proches. Puis nous avons demandé à chaque mesure laquelle des deux avait pris le plus de temps aux lecteurs."
+          ],
+          "table": {
+            "caption": "Paires mises dans le bon ordre",
+            "columns": [
+              "Toutes les grilles",
+              "Les deux Difficile ou plus"
+            ],
+            "coin": "Le trait marque 50 %, ce que donnerait un tirage à pile ou face. Difficile est le niveau de HoDoKu.",
+            "after": [
+              "Sur les 6403 paires, 1440 réunissaient deux grilles de niveau Difficile ou plus. Les deux grilles de chaque paire ont paru à 91 jours d’écart au maximum. Une égalité de temps ou de difficulté comptait pour moitié. Un point de pourcentage entre SE et HoDoKu au total ne permet pas de trancher. Sur les paires difficiles, les chiffres arrondis donnent onze points d’avance à HoDoKu.",
+              "Notre ligne est la version prudente. Notre mesure a été construite en partie avec des grilles de ce même site, ce qui pourrait lui donner l’avantage du terrain. Trois de ses prix ont été réglés sur des temps de résolution réels, venus pour la plupart de ce site. Pour ce tableau, nous avons réglé ces trois prix à nouveau, uniquement sur les temps de l’application chinoise. La version de sudokUI obtient 81 % et 80 %.",
+              "La comparaison n’est pas tout à fait équitable. La difficulté HoDoKu et la difficulté SE n’ont jamais été réglées sur les temps de vraies personnes, alors que la nôtre l’a été. Une autre mesure ouverte, réglée sur des temps, a obtenu 78 % et 71 % au même test, selon le décompte de l’une des deux IA qui ont conçu la nôtre. Et un modèle de recherche que nous avons construit avec tout ce que savent HoDoKu et SE, réglé sur les temps britanniques, fait aussi bien que la nôtre sur les paires difficiles.",
+              "Tous les tests, avec ce qui a échoué et ce que nous avons abandonné, sont dans {tests}."
+            ]
+          }
+        },
+        {
+          "heading": "Où elle se trompe encore",
+          "paragraphs": [
+            "La difficulté sudokUI est une version préliminaire, et sudokUI affiche celle de HoDoKu tant que vous n’avez pas choisi la nôtre. Voici pourquoi :"
+          ],
+          "points": [
+            "Elle renseigne sur les personnes qui ont terminé. Elle dit peu de chose sur le nombre de celles qui renoncent.",
+            "À partir de 2700, il n’y a presque plus de temps mesurés sur des personnes pour l’appuyer. sudokUI écrit alors le nombre ainsi : ~2720, et les plus élevés ainsi : 3000+. Quelques nombres plus bas portent aussi le ~, quand la courte liste de méthodes sur laquelle elle s’appuie n’a pas suffi.",
+            "Nous avons décidé de ce qu’elle devait compter avec des grilles du site britannique et de l’application chinoise sous les yeux. Elle n’a pas encore été testée sur un site qu’elle n’a jamais vu.",
+            "Elle peut être trop élevée pour une grille dont l’étape la plus difficile est un seul triplet facile.",
+            "Aucun expert du sudoku ne l’a encore vérifiée. Deux IA de sociétés différentes l’ont conçue, et la seconde a refait la plupart des tests avec son propre code."
+          ]
+        },
+        {
+          "heading": "Votre propre cote",
+          "paragraphs": [
+            "Choisissez la difficulté sudokUI dans l’application, sous Paramètres › Évaluations, et vous aurez aussi un nombre à vous. L’idée vient des échecs et de l’escalade : un nombre qui suit ce que vous faites, et des listes de vos meilleurs résultats.",
+            "Votre cote reflète vos réussites. Elle apparaît après dix résolutions admissibles. Jusqu’à la vingtième, votre cinquième meilleur résultat compte. Sans aide, vous marquez la valeur de la grille sur l’échelle sudokUI, dans la limite de 3000 points. Une aide peut coûter des points. Après la vingtième, un résultat supérieur ajoute un dixième de l’écart, au maximum 50 points. Une grille plus facile ne change la cote que si elle est juste sous votre niveau et que vous y consultez une étape. Elle peut alors baisser de 20 points au maximum.",
+            "Résoudre une seule grille à 2200 ne fait pas de vous un joueur à 2200. Résoudre plus vite ne rapporte aucun point supplémentaire. Abandonner une grille ne vous coûte rien. Il existe neuf titres, de Novice à Grand maître. Le premier arrive avec votre cote. Les seuils des autres titres vont de 1000 à 2500. Vous gardez chaque titre obtenu.",
+            "Pour chaque titre, on retient vos 20 dernières grilles comptabilisées en écartant celles qui sont à plus de 400 points sous le seuil. Pour le titre Expert, les grilles à partir de 1600 comptent. Cinq doivent rapporter au moins 2000 points chacune après déduction des aides. Une nouvelle grille peut en remplacer une ancienne parmi les 20. Votre progression peut donc varier avant l’obtention du titre.",
+            "Votre historique reste sur cet appareil. Vous pouvez masquer votre cote et continuer à enregistrer vos résultats ou effacer séparément votre historique. Il n’y a ni compte ni classement. Nous n’avons encore testé la règle qu’avec des joueurs simulés."
+          ]
+        },
+        {
+          "heading": "Dans votre propre projet",
+          "paragraphs": [
+            "Le code est un logiciel libre sous licence GPL, version 3, écrit pour être réutilisé. Le moteur n’a besoin de rien d’autre dans sudokUI. S’il vous convient, utilisez-le. Si vous diffusez un programme qui contient ce code, ce programme doit lui aussi être sous GPL, avec son code source. Merci d’indiquer de quelle version viennent vos nombres. Celle-ci est la 1.0."
+          ],
+          "points": [
+            "Le moteur en TypeScript : {engine}",
+            "Le même moteur en Python, avec les mêmes nombres : {python}",
+            "La recette étape par étape, avec des grilles de test, pour le construire dans n’importe quel langage : {recipe}",
+            "La cote personnelle : {personal}",
+            "Les joueurs simulés sur lesquels nous l’avons essayée : {simulation}",
+            "Ce qui nous aide le plus, c’est une grille dont le nombre est clairement faux. Signalez-la sur {issues}."
+          ]
+        }
+      ],
+      "cta": "Évaluez votre propre sudoku",
+      "related": [
+        "Comment fonctionne la difficulté HoDoKu",
+        "À propos de HoDoKu",
+        "Toutes les techniques expliquées"
       ]
     }
   },
@@ -1701,7 +1809,7 @@ const fr: LearnLocale = {
       "aka": [
         "points d’étape"
       ],
-      "definition": "Le nombre de points attribués à chaque utilisation d’une technique. HoDoKu additionne les points de chaque étape de la résolution retenue pour le calcul du score, de 4 pour un singleton nu à 10 000 pour la force brute. Le guide indique aussi les valeurs propres à sudokUI, dont le solveur peut suivre une autre voie."
+      "definition": "Le nombre de points attribués à chaque utilisation d’une technique. HoDoKu additionne les points de chaque étape de la résolution retenue pour le calcul du score, de 4 pour un singleton nu à 10000 pour la force brute. Le guide indique aussi les valeurs propres à sudokUI, dont le solveur peut suivre une autre voie."
     },
     "solve-path": {
       "term": "chemin de résolution",
@@ -1723,14 +1831,14 @@ const fr: LearnLocale = {
         "difficulté",
         "difficulté de la grille"
       ],
-      "definition": "La difficulté d’une grille exprimée par un nombre, appelée difficulté HoDoKu : la somme des points de technique de toutes les étapes du chemin de résolution de HoDoKu lui-même, calculée par une copie fidèle de son solveur, si bien que c’est le nombre que donne HoDoKu. Les Étapes de sudokUI suivent son propre solveur, qui peut prendre un autre chemin, si bien que leurs points ne font pas toujours la difficulté. Une difficulté propre à sudokUI viendra plus tard."
+      "definition": "La difficulté d’une grille exprimée par un nombre, appelée difficulté HoDoKu : la somme des points de technique de toutes les étapes du chemin de résolution de HoDoKu lui-même, calculée par une copie fidèle de son solveur, si bien que c’est le nombre que donne HoDoKu. Les Étapes de sudokUI suivent son propre solveur, qui peut prendre un autre chemin, si bien que leurs points ne font pas toujours la difficulté. La difficulté propre à sudokUI existe en version préliminaire, dans les Paramètres."
     },
     "difficulty-band": {
       "term": "niveau de difficulté",
       "aka": [
         "niveau"
       ],
-      "definition": "L’un des cinq niveaux de HoDoKu : Facile, Moyen, Difficile, Diabolique et Extrême. Le niveau d’une grille est le plus haut niveau des techniques de son chemin de résolution, relevé d’un niveau à la fois tant que son total de points dépasse la limite du niveau : 800, 1 000, 1 600 et 1 800, comme dans HoDoKu. Nouvelle partie propose aussi Débutant, les grilles Facile à 400 points ou moins, et Cauchemar, les grilles Extrême au-delà de 3 000 points."
+      "definition": "L’un des cinq niveaux de HoDoKu : Facile, Moyen, Difficile, Diabolique et Extrême. Le niveau d’une grille est le plus haut niveau des techniques de son chemin de résolution, relevé d’un niveau à la fois tant que son total de points dépasse la limite du niveau : 800, 1000, 1600 et 1800, comme dans HoDoKu. Nouvelle partie propose aussi Débutant, les grilles Facile à 400 points ou moins, et Cauchemar, les grilles Extrême au-delà de 3000 points."
     },
     "brute-force": {
       "term": "force brute",
@@ -1739,7 +1847,7 @@ const fr: LearnLocale = {
         "retour sur trace",
         "backtracking"
       ],
-      "definition": "La résolution par essais et erreurs : essayer un chiffre, continuer, et revenir en arrière quand une contradiction apparaît. Dans sudokUI, elle vérifie qu’une grille a une solution unique, et c’est le dernier recours du solveur, à 10 000 points."
+      "definition": "La résolution par essais et erreurs : essayer un chiffre, continuer, et revenir en arrière quand une contradiction apparaît. Dans sudokUI, elle vérifie qu’une grille a une solution unique, et c’est le dernier recours du solveur, à 10000 points."
     },
     "hodoku": {
       "term": "HoDoKu",
@@ -2148,10 +2256,10 @@ const fr: LearnLocale = {
     "Open in the app": "Ouvrir dans l’application",
     "All techniques": "Toutes les techniques",
     "Sudoku difficulty rating checker: how hard is your puzzle?": "Niveau de difficulté sudoku : testez votre grille",
-    "Free sudoku difficulty checker: paste any puzzle to see its level, from Easy to Extreme, and its HoDoKu rating, and save the gauge as a picture.": "Testez gratuitement la difficulté d’un sudoku : collez une grille pour voir son niveau, de Facile à Extrême, sa difficulté HoDoKu, et gardez la jauge en image.",
+    "Free sudoku difficulty checker: paste any puzzle to see its sudokUI, SE and HoDoKu ratings and its level, and save each rating as a picture.": "Testez gratuitement la difficulté d’un sudoku : collez une grille, voyez son niveau et trois difficultés, sudokUI, SE et HoDoKu, et gardez chacune en image.",
     "Sudoku difficulty rating": "Difficulté d’un sudoku",
     "Sudoku difficulty checker": "Testez la difficulté d’un sudoku",
-    "See the level and HoDoKu score. Save the gauge or play the puzzle.": "Consultez le niveau et la difficulté HoDoKu. Enregistrez la jauge ou jouez la grille.",
+    "See three ratings of one puzzle: sudokUI’s own, SE and HoDoKu’s, which also gives the level. Save each as a picture, copy them as text or play the puzzle.": "Trois mesures de la difficulté d’une grille : celle de sudokUI, SE et celle de HoDoKu, qui donne aussi le niveau. Enregistrez chacune en image, copiez-les en texte ou jouez la grille.",
     "Paste a puzzle or link": "Collez une grille ou un lien",
     "Input formats": "Formats",
     "Rate your own sudoku": "Évaluez votre propre sudoku",

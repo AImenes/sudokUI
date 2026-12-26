@@ -161,10 +161,10 @@ export const LEARN_STRINGS = [
   'All techniques',
   // static pages: the rating
   'Sudoku difficulty rating checker: how hard is your puzzle?',
-  'Free sudoku difficulty checker: paste any puzzle to see its level, from Easy to Extreme, and its HoDoKu rating, and save the gauge as a picture.',
+  'Free sudoku difficulty checker: paste any puzzle to see its sudokUI, SE and HoDoKu ratings and its level, and save each rating as a picture.',
   'Sudoku difficulty rating',
   'Sudoku difficulty checker',
-  'See the level and HoDoKu score. Save the gauge or play the puzzle.',
+  'See three ratings of one puzzle: sudokUI’s own, SE and HoDoKu’s, which also gives the level. Save each as a picture, copy them as text or play the puzzle.',
   'Paste a puzzle or link',
   'Input formats',
   'Rate your own sudoku',

@@ -708,7 +708,7 @@ const nb: LearnLocale = {
     "Medium": "låste kandidater og delmengder",
     "Hard": "fisk, wings, kites og unike rektangler",
     "Unfair": "kjeder, ALS og fisk med finner",
-    "Extreme": "forcing chains, forcing nets eller over 1 800 poeng",
+    "Extreme": "forcing chains, forcing nets eller over 1800 poeng",
     "Nightmare": "ingen bestemt teknikk kreves"
   },
   "rating": {
@@ -724,11 +724,11 @@ const nb: LearnLocale = {
       },
       {
         "title": "Slik velger Hint og Steg neste trekk",
-        "text": "Som standard prøver Hint og Steg først teknikkene HoDoKu bruker for å beregne poengsummen. Hvis ingen passer, prøver de resten av teknikkene i sudokUI. De kan finne samme mønster et annet sted på brettet. Derfor kan løsningen din avvike fra den som bestemmer poengsummen. I Innstillinger kan du velge den fulle søkerekkefølgen i sudokUI, som Øving og Skann allerede bruker. Slår du av entydighet, hopper Hint og Steg over teknikker som forutsetter én løsning. Poengsummen er den samme."
+        "text": "Som standard prøver Hint og Steg først teknikkene HoDoKu bruker for å beregne poengsummen. Hvis ingen passer, prøver de resten av teknikkene i sudokUI. De kan finne samme mønster et annet sted på brettet. Derfor kan løsningen din avvike fra den som bestemmer poengsummen. I Innstillinger kan du velge den fulle søkerekkefølgen i sudokUI, som Øving og Skann allerede bruker. Slår du av entydighet, hopper Hint og Steg over teknikker som forutsetter én løsning. Vanskelighetsgraden til oppgaven er den samme."
       },
       {
-        "title": "En egen vanskelighetsgrad, senere",
-        "text": "sudokUI skal få en vanskelighetsgrad av sin egen, regnet ut fra hvor lang tid spillere bruker på oppgavene, med HoDoKu-vanskelighetsgraden som én av faktorene. Til da er HoDoKu-vanskelighetsgraden standarden, en du kan sjekke i HoDoKu selv."
+        "title": "sudokUIs egen vanskelighetsgrad, en forhåndsversjon",
+        "text": "sudokUI anslår hvor mye arbeid en oppgave krever. Både det å finne sifre og det å utelukke kandidater teller. Første gang de enkle stegene ikke er nok, legger modellen til ekstra arbeid for å finne veien videre. Tiden din og hintene du bruker, endrer aldri tallet. Modellen er stilt inn etter løsetider fra to andre nettsteder, og er en forhåndsversjon til den er prøvd på nye spillere. Velg forhåndsversjonen under «Vanskelighetsgrad» i Innstillinger. HoDoKu er fortsatt standard og avgjør nivået."
       },
       {
         "title": "HoDoKus fem nivåer",
@@ -902,7 +902,7 @@ const nb: LearnLocale = {
           "paragraphs": [
             "sudokUI er et uavhengig prosjekt og har ingen tilknytning til HoDoKu.",
             "Til hint, Steg og øving bruker sudokUI en løser av sin egen. Den legger til teknikker som HoDoKu ikke har, som WXYZ-Wing, Chute Remote Pair, 3D Medusa, Fireworks, Tridagon og Exocet, og den utelater noen av HoDoKus, som mutantfisk og Kraken-fisk. Stien hintene går, kan derfor avvike fra HoDoKus, og poengene for stegene summerer seg ikke alltid til vanskelighetsgraden.",
-            "sudokUI skal få en vanskelighetsgrad av sin egen, regnet ut fra hvor lang tid spillere bruker på oppgavene, med HoDoKu-vanskelighetsgraden som én av faktorene. HoDoKu-vanskelighetsgraden blir værende: den er standarden alle kan sjekke i HoDoKu selv.",
+            "sudokUI har også en egen vanskelighetsgrad, en forhåndsversjon du kan slå på i Innstillinger. Den anslår hvor mye arbeid en oppgave er for et menneske, og er justert etter løsetider fra to andre nettsteder. HoDoKu-vanskelighetsgraden er fortsatt standard: den er målestokken alle kan sjekke i HoDoKu selv.",
             "Nytt spill har også to smalere valg som HoDoKu ikke har: Nybegynner, oppgavene på Lett med vanskelighetsgrad 400 eller lavere, og Mareritt, oppgavene på Ekstrem med vanskelighetsgrad over 3000. En oppgaves nivå er alltid ett av HoDoKus fem."
           ]
         },
@@ -917,7 +917,115 @@ const nb: LearnLocale = {
       "related": [
         "Slik regnes HoDoKu-vanskelighetsgraden ut",
         "Poeng for hver teknikk",
+        "Hvorfor har sudokUI sin egen vanskelighetsgrad?",
         "HoDoKus egen nettside"
+      ]
+    },
+    "/sudokui-rating/": {
+      "name": "sudokUI-vanskelighetsgraden",
+      "title": "Hvorfor en egen vanskelighetsgrad for sudoku? | sudokUI",
+      "description": "Hva sudokUI-vanskelighetsgraden måler, hvordan den klarte seg mot folks løsetider, hvor den fortsatt tar feil, og hvor du finner den åpne koden.",
+      "h1": "Hvorfor har sudokUI sin egen vanskelighetsgrad?",
+      "lead": "Ett tall for hvor mye arbeid en sudoku er for et menneske. Her står det hvordan det virker, hvordan det klarte seg i testene våre, og hvor det fortsatt tar feil.",
+      "sections": [
+        {
+          "heading": "Et navn og et tall er to forskjellige ting",
+          "paragraphs": [
+            "«Vanskelig» er et navn. Det sier hva slags oppgave du kan vente deg. «1730» er et tall. Med det kan du sette to oppgaver på nivået Vanskelig i rekkefølge.",
+            "sudokUI holder de to fra hverandre. Navnene, fra Lett til Ekstrem, kommer fra HoDoKu, et gratis sudokuprogram, og rekordene og tidene dine føres etter dem. sudokUI-vanskelighetsgraden er bare et tall. Velger du den, får ingen av oppgavene du har spilt, et nytt navn.",
+            "De to er stort sett enige, men ikke alltid. En oppgave på nivået Middels kan få et høyere tall enn en på nivået Vanskelig."
+          ]
+        },
+        {
+          "heading": "Hva HoDoKu og SE er gode på",
+          "paragraphs": [
+            "HoDoKu legger sammen prisen for stegene i sin løsning. SE vurderer det vanskeligste steget i sin løsning. Du kan finne en annen vei gjennom samme oppgave.",
+            "Får HoDoKu virkelig med seg hvor lang en oppgave er? Vi testet HoDoKu-vanskelighetsgraden mot folks løsetider på et britisk nettsted for sudoku. Ta to oppgaver fra omtrent samme tid som nettstedet ga samme nivå, og der det vanskeligste steget har samme SE-vanskelighetsgrad. I 62 % av slike par peker HoDoKu-vanskelighetsgraden likevel ut den folk bruker lengst tid på. Et myntkast ville truffet i 50 %. HoDoKu legger sammen alle stegene, også dem som ikke synes når bare det vanskeligste blir vurdert.",
+            "Ingen av de to er noen gang justert etter folks løsetider. Mange spillere kjenner dem godt, så vi viser begge ved siden av vårt eget tall."
+          ]
+        },
+        {
+          "heading": "Hva vår egen måler",
+          "paragraphs": [
+            "Vi gir ikke hver teknikk sin egen pris. Vi spør hvor lenge et menneske leter etter det neste. Tre ting avgjør det meste av det:"
+          ],
+          "points": [
+            "Hvor mye det er å finne. Når ni sifre er klare til å settes inn, får du fort øye på ett av dem. Er det bare ett, må du lete gjennom hele brettet.",
+            "Hvor fullt brettet er når du står fast. Et mønster er tyngre å finne blant 150 notater enn blant 60.",
+            "Den første gangen de vanlige metodene dine ikke strekker til. Da må du se på brettet på en ny måte. Det koster mye én gang, og mye mindre etterpå. Å lete etter lange kjeder teller dobbelt, og å lete etter de aller vanskeligste stegene mange ganger mer."
+          ]
+        },
+        {
+          "heading": "Fra arbeid til tall",
+          "paragraphs": [
+            "For å anslå arbeidet med å plassere sifre tar programmet gjennomsnittet av søkene til 101 tenkte løsere, hver med litt ulikt hell. Det legger til arbeidet med å fjerne kandidater og en ekstra kostnad ved den første vanskelige overgangen. I det vanlige området betyr 500 poeng mer omtrent to til to og en halv ganger så mye arbeid.",
+            "Dobbelt så mye arbeid er ikke dobbelt så lang tid. På det britiske nettstedet betydde 1000 poeng mer omtrent dobbelt så lang tid fra en lett oppgave til en vanskelig, og omtrent halvannen gang så lang tid mellom to vanskelige. For spillerne i en kinesisk app øker tiden mer.",
+            "En forskjell på under 100 poeng sier lite. Ligger to vanskelige oppgaver så nær hverandre, er rekkefølgen bare litt oftere riktig enn med et myntkast."
+          ]
+        },
+        {
+          "heading": "Hvordan den klarte seg",
+          "paragraphs": [
+            "Det britiske nettstedet la ut daglige oppgaver sammen med gjennomsnittstiden leserne meldte inn. Vi tok par av oppgaver som nettstedet hadde gitt samme nivå, fra samme ukedag og nær hverandre i tid. Så lot vi hvert system peke ut hvilken av de to folk brukte lengst tid på."
+          ],
+          "table": {
+            "caption": "Par satt i riktig rekkefølge",
+            "columns": [
+              "Alle oppgaver",
+              "Begge Vanskelig eller over"
+            ],
+            "coin": "Streken viser 50 %, det et myntkast ville gitt. Vanskelig er nivået til HoDoKu.",
+            "after": [
+              "Det var 6403 par, og i 1440 av dem var begge oppgavene Vanskelig eller over. Oppgavene i hvert par kom med høyst 91 dagers mellomrom. Lik tid eller vanskelighetsgrad ga et halvt poeng. Ett prosentpoeng mellom SE og HoDoKu totalt er for lite til å kåre en vinner. På de vanskelige parene lå HoDoKu elleve prosentpoeng foran i de avrundede tallene.",
+              "Vår rad er den forsiktige. Vanskelighetsgraden er delvis bygd på oppgaver fra det samme nettstedet, og det kunne gitt den hjemmebanefordel. Tre av prisene i den er satt etter folks løsetider, de fleste fra dette nettstedet. Til denne tabellen satte vi de tre på nytt, bare etter tidene fra den kinesiske appen. Versjonen i sudokUI får 81 % og 80 %.",
+              "De tre stiller ikke helt likt. HoDoKu- og SE-vanskelighetsgraden er aldri justert etter folks tider, men det er vår. Et annet åpent system som var justert etter tider, fikk 78 % og 71 % i den samme testen, slik en av de to KI-ene som utformet vår, har regnet det ut. Og en forskningsmodell vi bygde av alt HoDoKu og SE vet, justert etter de britiske tidene, gjør det like bra som vår på de vanskelige parene.",
+              "Alle testene, med det som ikke virket og det vi droppet, står i {tests}."
+            ]
+          }
+        },
+        {
+          "heading": "Hvor den fortsatt tar feil",
+          "paragraphs": [
+            "Vanskelighetsgraden er en forhåndsversjon, og sudokUI viser HoDoKus til du velger vår. Dette er grunnene:"
+          ],
+          "points": [
+            "Den sier noe om dem som ble ferdige. Den sier lite om hvor mange som gir opp.",
+            "Fra 2700 og oppover er det nesten ingen løsetider bak den. Da skriver sudokUI tallet som ~2720, og de høyeste som 3000+. Noen lavere tall får også ~, der den korte listen over metoder som vanskelighetsgraden regner med, ikke strakk til.",
+            "Da vi bestemte hva den skulle telle, hadde vi oppgaver fra både det britiske nettstedet og den kinesiske appen foran oss. Den er ennå ikke testet på et nettsted den aldri har sett.",
+            "Den kan bli for høy for en oppgave der det vanskeligste steget er én lett trippel.",
+            "Ingen ekspert på sudoku har gått gjennom den ennå. To KI-er fra forskjellige selskaper utformet den, og den andre gjentok de fleste testene med sin egen kode."
+          ]
+        },
+        {
+          "heading": "En rating for deg selv",
+          "paragraphs": [
+            "Velg sudokUI-vanskelighetsgraden i appen, under Innstillinger › Ratinger, så får du også et tall som er ditt eget. Ideen kommer fra sjakk og klatring: et tall som følger det du gjør, og lister over det beste du har klart.",
+            "Ratingen viser hva du har fått til. Den vises etter ti tellende løsninger. Til og med den tjuende er det den femte høyeste poengsummen som teller. Uten hjelp får du oppgavens sudokUI-vanskelighetsgrad i poeng, opptil 3000. Hjelp kan gi færre. Etter tjue øker ratingen med en tidel av forskjellen til en høyere poengsum, høyst 50 poeng. En lettere oppgave påvirker den bare hvis den ligger like under nivået ditt og du fikk se et steg. Da kan den synke med opptil 20.",
+            "Du blir ikke en 2200-spiller av å løse én oppgave på 2200. Du får ingen ekstra poeng for å løse raskt, og du taper ingenting på å legge bort en oppgave. Det er ni titler fra Novise til Stormester. Du får den første sammen med ratingen din. Grensene for de andre går fra 1000 til 2500. Du beholder alle titler du har oppnådd.",
+            "For hver tittel ser vi på de siste 20 tellende løsningene. Vi hopper over oppgaver med vanskelighetsgrad mer enn 400 poeng under grensen. For Ekspert teller oppgaver fra 1600. Fem av dem må gi minst 2000 poeng hver etter fratrekk for hjelp. En ny oppgave kan skyve en eldre ut av de 20, så fremgangen kan variere før du får tittelen.",
+            "Historikken blir på denne enheten. Du kan skjule ratingen og fortsatt lagre løsningene, eller slette historikken separat. Det finnes ingen konto eller rangliste. Regelen er prøvd ut med simulerte spillere. Vi må fortsatt teste den med mennesker."
+          ]
+        },
+        {
+          "heading": "Bruk den i ditt eget prosjekt",
+          "paragraphs": [
+            "Koden er fri programvare under GPL, versjon 3, og skrevet for å kunne brukes av andre. Motoren trenger ikke noe annet fra sudokUI. Liker du den, så bruk den. Gir du videre et program med denne koden i, må også programmet være under GPL, med kildekoden. Oppgi gjerne hvilken versjon tallene dine kommer fra. Denne er 1.0."
+          ],
+          "points": [
+            "Motoren i TypeScript: {engine}",
+            "Den samme motoren i Python, med de samme tallene: {python}",
+            "Oppskriften steg for steg, med oppgaver å teste mot, så du kan bygge den i hvilket som helst programmeringsspråk: {recipe}",
+            "Den personlige ratingen: {personal}",
+            "De simulerte spillerne vi prøvde den på: {simulation}",
+            "Mest hjelp får vi av en oppgave der tallet er tydelig feil. Si fra på {issues}."
+          ]
+        }
+      ],
+      "cta": "Vurder din egen sudoku",
+      "related": [
+        "Slik regnes HoDoKu-vanskelighetsgraden ut",
+        "Om HoDoKu",
+        "Alle teknikkene forklart"
       ]
     }
   },
@@ -1663,7 +1771,7 @@ const nb: LearnLocale = {
       "aka": [
         "stegpoeng"
       ],
-      "definition": "Poengverdien for én bruk av en teknikk. HoDoKu summerer poengene for stegene i løsningen det bruker til vurderingen, fra 4 for en naken singel til 10 000 for prøving og feiling. Guiden viser også sudokUIs egne verdier. Løseren i sudokUI kan velge en annen vei."
+      "definition": "Poengverdien for én bruk av en teknikk. HoDoKu summerer poengene for stegene i løsningen det bruker til vurderingen, fra 4 for en naken singel til 10000 for prøving og feiling. Guiden viser også sudokUIs egne verdier. Løseren i sudokUI kan velge en annen vei."
     },
     "solve-path": {
       "term": "løsningssti",
@@ -1685,7 +1793,7 @@ const nb: LearnLocale = {
         "vanskelighetsgrad",
         "vurdering"
       ],
-      "definition": "En oppgaves vanskelighet som et tall, kalt HoDoKu-vanskelighetsgraden: summen av teknikkpoengene for hvert steg i HoDoKus egen løsningssti, regnet ut av en tro kopi av HoDoKus løser, så den er det samme tallet HoDoKu selv gir. Steg i sudokUI følger sudokUIs egen løser, som kan gå en annen vei, så poengene der summerer seg ikke alltid til vanskelighetsgraden. En egen vanskelighetsgrad fra sudokUI kommer senere."
+      "definition": "En oppgaves vanskelighet som et tall, kalt HoDoKu-vanskelighetsgraden: summen av teknikkpoengene for hvert steg i HoDoKus egen løsningssti, regnet ut av en tro kopi av HoDoKus løser, så den er det samme tallet HoDoKu selv gir. Steg i sudokUI følger sudokUIs egen løser, som kan gå en annen vei, så poengene der summerer seg ikke alltid til vanskelighetsgraden. sudokUIs egen vanskelighetsgrad finnes som forhåndsversjon i Innstillinger."
     },
     "difficulty-band": {
       "term": "vanskelighetsnivå",
@@ -1701,7 +1809,7 @@ const nb: LearnLocale = {
         "backtracking",
         "gjetting"
       ],
-      "definition": "Å løse ved prøving og feiling: prøv et tall, fortsett, og gå tilbake når det oppstår en motsigelse. I sudokUI brukes metoden til å sjekke at en oppgave har entydig løsning, og den er løserens siste utvei, verdt 10 000 poeng."
+      "definition": "Å løse ved prøving og feiling: prøv et tall, fortsett, og gå tilbake når det oppstår en motsigelse. I sudokUI brukes metoden til å sjekke at en oppgave har entydig løsning, og den er løserens siste utvei, verdt 10000 poeng."
     },
     "hodoku": {
       "term": "HoDoKu",
@@ -2110,10 +2218,10 @@ const nb: LearnLocale = {
     "Open in the app": "Åpne i appen",
     "All techniques": "Alle teknikker",
     "Sudoku difficulty rating checker: how hard is your puzzle?": "Vanskelighetsgrad i sudoku: sjekk hvor vanskelig din er",
-    "Free sudoku difficulty checker: paste any puzzle to see its level, from Easy to Extreme, and its HoDoKu rating, and save the gauge as a picture.": "Sjekk gratis hvor vanskelig en sudoku er: lim den inn og se nivået, fra Lett til Ekstrem, og HoDoKu-vanskelighetsgraden, og lagre måleren som bilde.",
+    "Free sudoku difficulty checker: paste any puzzle to see its sudokUI, SE and HoDoKu ratings and its level, and save each rating as a picture.": "Sjekk gratis hvor vanskelig en sudoku er: lim den inn og se nivået og vanskelighetsgraden fra sudokUI, SE og HoDoKu, og lagre hver av dem som bilde.",
     "Sudoku difficulty rating": "Vanskelighetsgrad i sudoku",
     "Sudoku difficulty checker": "Sjekk vanskelighetsgraden til en sudoku",
-    "See the level and HoDoKu score. Save the gauge or play the puzzle.": "Se nivå og HoDoKu-vanskelighetsgrad. Lagre måleren eller spill oppgaven.",
+    "See three ratings of one puzzle: sudokUI’s own, SE and HoDoKu’s, which also gives the level. Save each as a picture, copy them as text or play the puzzle.": "Se tre vanskelighetsgrader for samme oppgave: sudokUIs egen, SE og HoDoKus, som også gir nivået. Lagre hver av dem som bilde, kopier dem som tekst eller spill oppgaven.",
     "Paste a puzzle or link": "Lim inn en oppgave eller lenke",
     "Input formats": "Formater",
     "Rate your own sudoku": "Vurder din egen sudoku",

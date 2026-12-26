@@ -9,9 +9,9 @@ permissions:
 on:
   push:
     # Check release candidates first. A push to main deploys independently of CI.
-    branches: [main, 'claude/**', 'ux/release-*']
+    branches: [main, dev, 'claude/**', 'ux/release-*']
   pull_request:
-    branches: [main]
+    branches: [main, dev]
 
 jobs:
   test-and-build:
@@ -29,6 +29,12 @@ jobs:
 
       - name: Typecheck
         run: npx tsc -b
+
+      # tests/personalRatingSimulation.test.ts compares the published
+      # simulation's rule, in Python, with the app's
+      - name: numpy, for the simulation's check
+        run: |
+          python3 -m pip install --user --break-system-packages --only-binary=:all: numpy==2.3.5
 
       - name: Tests (engine, practice, soundness harness)
         run: npm test

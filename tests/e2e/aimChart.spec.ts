@@ -226,11 +226,24 @@ test.describe('the chart behind the ⓘ', () => {
       expect(await asked(page)).toEqual(['aim-chart nearest auto', 'aim-info nearest auto']);
     });
 
-    test('a chart that is in view where it opens moves nothing', async ({ page }) => {
+    test('on a tall phone the chart stays inside the real scrolling menu', async ({ page }) => {
       await page.setViewportSize({ width: 393, height: 1800 });
+      await page.emulateMedia({ reducedMotion: 'reduce' });
       await openApp(page);
-      const { dialog, aim } = await openAim(page);
-      await dialog.evaluate((d) => ((d as HTMLElement).style.maxHeight = 'none'));
+      const { aim } = await openAim(page);
+      await aim.locator('.aim-info').tap();
+      await expect(aim.locator('.aim-chart')).toBeInViewport({ ratio: 1 });
+      const open = await places(page);
+      expect(open.chart!.seenTop).toBeGreaterThanOrEqual(0);
+      expect(open.chart!.seenBottom).toBeGreaterThanOrEqual(0);
+    });
+
+    test('a chart that is in view where it opens moves nothing', async ({ page }) => {
+      // Give the whole menu room, including the extra HoDoKu label. Removing
+      // max-height can put both ends of a centred menu outside the viewport.
+      await page.setViewportSize({ width: 393, height: 3000 });
+      await openApp(page);
+      const { aim } = await openAim(page);
       const before = await places(page);
       await aim.locator('.aim-info').tap();
       await expect(aim.locator('.aim-chart')).toBeVisible();

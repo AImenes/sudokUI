@@ -16,13 +16,15 @@
 // as one window does.
 import { create } from 'zustand';
 import type { StateStorage } from 'zustand/middleware';
+import { useAppStatus } from './appStatus';
+import { quietWrites } from './quietWrites';
 
 /** the lock and the channel the app's pages share */
 export const PLAY_NAME = 'sudokui-play';
 /** where the holder keeps its page name, in this browser's storage */
 export const HOLDER_KEY = 'sudokui-play';
 /** the saves only the page that plays writes */
-export const SAVES = ['sudokui-game-v1', 'sudokui-stats-v1', 'sudokui-daily-v1'] as const;
+export const SAVES = ['sudokui-game-v1', 'sudokui-stats-v1', 'sudokui-daily-v1', 'sudokui-rating-v1', 'sudokui-history-v1'] as const;
 /** how long the holder is given to answer before the play is taken from it */
 export const WAIT_MS = 1500;
 /** how long a page in view waits, once the holder said it closes, before it takes the play: a page reloading takes it back itself within it (twice as long when the view would reload into the saves, Play.heard) */
@@ -120,6 +122,8 @@ export class Play {
   everHeld = false;
   /** Play here was pressed, and its attempt is under way (src/main.tsx: a reload it brings takes the play as a page that starts does) */
   hereAsked = false;
+  /** what must be done before this page writes a save again, once (savesTogether.ts, settleFirst) */
+  first: (() => void) | null = null;
   hooks: PlayHooks = { give: () => {}, taken: () => {}, lost: () => {} };
   /** told whenever role or taking changes (the UI's store) */
   onChange: () => void = () => {};
@@ -236,7 +240,23 @@ export class Play {
       },
       setItem: (name, value) => {
         if (!this.mayWrite()) return;
-        this.deps.storage()?.setItem(name, value);
+        const { first } = this;
+        this.first = null;
+        first?.();
+        const storage = this.deps.storage();
+        if (name === 'sudokui-game-v1') {
+          // A failed save must not stop the move. Keep the warning outside
+          // the persisted game so changing it cannot itself cause a write.
+          const previous = useAppStatus.getState().boardSave;
+          try {
+            storage?.setItem(name, value);
+          } catch (error) {
+            if (!previous) useAppStatus.setState({ boardSave: 'failed' });
+            throw error; // storageInPlay handles the refusal
+          }
+          if (!storage && !previous) useAppStatus.setState({ boardSave: 'failed' });
+          if (storage && previous) useAppStatus.setState({ boardSave: null });
+        } else storage?.setItem(name, value);
         this.read(name, value);
       },
       removeItem: (name) => {
@@ -245,6 +265,15 @@ export class Play {
         this.read(name, null);
       }
     };
+  }
+
+  /**
+   * The same for the saves written in the middle of a move, the game's and
+   * the records': no room for them must not stop the move half way (the
+   * last digit once brought no win).
+   */
+  storageInPlay(): StateStorage {
+    return quietWrites(this.storage());
   }
 
   /**

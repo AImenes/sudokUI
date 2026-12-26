@@ -1,6 +1,7 @@
 import { Fragment, useId, useLayoutEffect, useRef, useState } from 'react';
 import { FIRST_PUZZLE } from '../content/firstPuzzle';
-import { useStats } from '../state/stats';
+import { useProgress } from '../state/history';
+import { useSettings } from '../state/settings';
 import { useGame, useRatingHidden } from '../state/gameStore';
 import { clockOf } from '../content/share';
 import { LOGO_COUNT, logoKey, logoNumber } from '../content/logoPuzzles';
@@ -36,6 +37,8 @@ function LevelGrid({ level, records, onPlay }: {
 }) {
   const t = useT();
   const hidden = useRatingHidden();
+  // the player's own times and counts, where they want to see them (You, Show my progress)
+  const shows = useSettings((s) => s.showProgress);
   const current = useGame((s) => s.info?.level === level && !s.solved && !s.custom &&
     !s.info.fromPosition && !s.info.practiceTech ? logoNumber(level, s.info.puzzle) : undefined);
   const next = numbers.find((n) => records[n - 1] === undefined);
@@ -55,7 +58,7 @@ function LevelGrid({ level, records, onPlay }: {
           return (
             <button key={start} aria-pressed={offset === start} onClick={() => setOffset(start)}>
               {start + 1}–{end}
-              <small>{solved}/{PAGE_SIZE}</small>
+              {shows && <small>{solved}/{PAGE_SIZE}</small>}
             </button>
           );
         })}
@@ -64,9 +67,11 @@ function LevelGrid({ level, records, onPlay }: {
         {numbers.slice(offset, offset + PAGE_SIZE).map((n) => {
           const ms = records[n - 1];
           const time = typeof ms === 'number' ? clockOf(Math.floor(ms / 1000)) : null;
-          const status = time ? 'best' : ms === null ? 'aided' : n === next ? 'next' : 'open';
-          const line = time ?? (ms === null ? t('Aided') : n === next ? t('Next||short label in the numbered S grid') : null);
-          const label = [t.level(level) + ' ' + n, time ? best + ' ' + time : ms === null ? aided : line,
+          // hidden, a puzzle is solved or it is not: one tick, with no time and no word of help
+          const done = !shows && ms !== undefined;
+          const status = done ? 'done' : time ? 'best' : ms === null ? 'aided' : n === next ? 'next' : 'open';
+          const line = done ? '✓' : time ?? (ms === null ? t('Aided') : n === next ? t('Next||short label in the numbered S grid') : null);
+          const label = [t.level(level) + ' ' + n, done ? t('Solved||one S puzzle') : time ? best + ' ' + time : ms === null ? aided : line,
             n === current && t('Resume game')].filter(Boolean).join(' · ');
           return (
             <button key={n} className="logo-cell" data-state={status} aria-label={label}
@@ -77,7 +82,7 @@ function LevelGrid({ level, records, onPlay }: {
           );
         })}
       </div>
-      <div className="logo-key"><span>{best}</span><span>{aided}</span></div>
+      {shows && <div className="logo-key"><span>{best}</span><span>{aided}</span></div>}
       <div className="logo-actions">
         {next ? (
           <button className="logo-next" onClick={() => onPlay(level, next)}>
@@ -100,7 +105,8 @@ export function LogoPuzzles({ card, onPlay }: { card: boolean; onPlay: PlayLogo 
   const id = useId();
   const [open, setOpen] = useState(false);
   const [selected, select] = useState<Level | null>(null);
-  const records = useStats((s) => s.logoRecords);
+  const { logoRecords: records } = useProgress();
+  const shows = useSettings((s) => s.showProgress);
   const box = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     if (!open || !box.current) return;
@@ -147,7 +153,7 @@ export function LogoPuzzles({ card, onPlay }: { card: boolean; onPlay: PlayLogo 
                 onClick={() => select(active ? null : level)}>
                 <span className="level-dot" aria-hidden="true" />
                 <span className="logo-name">{t.level(level)}</span>
-                <small>{t('{solved}/{total} solved · {unaided} unaided', { solved, total: LOGO_COUNT, unaided })}</small>
+                {shows && <small>{t('{solved}/{total} solved · {unaided} unaided', { solved, total: LOGO_COUNT, unaided })}</small>}
                 <Chevron />
               </button>
               {active && <LevelGrid level={level} records={times} onPlay={onPlay} />}
@@ -155,7 +161,7 @@ export function LogoPuzzles({ card, onPlay }: { card: boolean; onPlay: PlayLogo 
           );
         })}
       </div>
-      <div className="logo-local">{t('Progress and personal bests stay on this device.')}</div>
+      {shows && <div className="logo-local">{t('Progress and personal bests are saved on this device.')}</div>}
     </>
   );
 

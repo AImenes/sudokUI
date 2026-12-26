@@ -286,6 +286,12 @@ describe('the words of review round 1 in Norwegian and Spanish (docs/hint-drawin
     }
   });
 
+  it('sets a French sign off with a no-break space, so that no line begins with one', () => {
+    const all = Object.entries({ ...fr.ui, ...fr.engine }).filter(([, text]) => typeof text === 'string');
+    expect(all.length).toBeGreaterThan(500);
+    expect(all.filter(([, text]) => / [:;?!»]/.test(text as string))).toEqual([]);
+  });
+
   it("says the ALS-XY-Wing's two cases in one lead: C holds x or y, so A holds no x or B no y (the readability report's L2 and L3)", () => {
     const ex = EXAMPLES.ALS_XY_WING!;
     const g = { values: Uint8Array.from(ex.values, Number), cands: Uint16Array.from(ex.cands), given: new Uint8Array(81) };

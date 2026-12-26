@@ -1,7 +1,8 @@
 // User preferences, persisted to localStorage. Kept separate from the game
 // store so changing a setting never touches game state or undo history.
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import { quietWrites } from './quietWrites';
 import { lookAvailable, lookAuto, seasonYear } from '../content/season';
 import { localDateKey } from '../content/dailies';
 import type { HintTechniques } from '../engine/hintOrders';
@@ -208,8 +209,33 @@ interface Settings extends ThemeState, Appearance {
    *  season, or the device's light or dark (shownTheme gives the look) */
   theme: ThemeChoice;
   showGauge: boolean;
-  /** Local diagnostics. The solver comparison also needs its own opt-in. */
+  /**
+   * whose number stands beside the level, in the tab and on the win screen
+   * (the owner, 24 December 2026): HoDoKu's, the default, or sudokUI's own,
+   * a preview (src/state/ownRating.ts, docs/sudokui-rating-app.md).
+   * It changes that number, and whether the player's own rating is shown
+   * (showsYourRating), and nothing else. Read it with showsOwnRating:
+   * anything but sudokUI's name is HoDoKu's
+   */
+  ratingShown: 'hodoku' | 'sudokui';
+  /**
+   * The player's own rating (docs/sudokui-rating-app.md, section 3): on
+   * until switched off, and only beside sudokUI's rating of the puzzles
+   * (showsYourRating, below). Off, it is not shown, and neither are the
+   * titles; the puzzles are noted on the device all the same
+   */
+  personalRating: boolean;
+  /**
+   * You, Show my progress (docs/you.md): titles, records, streaks and
+   * everything else that compares with earlier play. Off, it is hidden
+   * everywhere, and results are still kept on the device
+   */
+  showProgress: boolean;
+  /** You, Show my title in the top bar: a way to You beside the timer, where there is room for it */
+  titleInBar: boolean;
+  /** Local diagnostics. The path cost also needs its own opt-in. */
   developerMode: boolean;
+  /** "Show path cost". The key keeps the name it was stored under, so a tester's choice stands. */
   showDevRating: boolean;
   /** The non-seasonal choices to restore after applying a seasonal preset. */
   beforeWinter: Appearance | null;
@@ -354,6 +380,10 @@ export const useSettings = create<Settings>()(
       themeAutoYear: null,
       themeSeason: null,
       showGauge: false,
+      ratingShown: 'hodoku',
+      personalRating: true,
+      showProgress: true,
+      titleInBar: true,
       developerMode: false,
       showDevRating: false,
       beforeWinter: null,
@@ -417,6 +447,8 @@ export const useSettings = create<Settings>()(
     }),
     {
       name: 'sudokui-settings-v1',
+      // (some are written in the middle of a move, or as the win screen is drawn)
+      storage: createJSONStorage(() => quietWrites(localStorage)),
       // No old preference? Use the new identity. For an existing player
       // fill only missing keys with the familiar settings from 1.x.
       merge: (stored, current) => {
@@ -464,6 +496,13 @@ export const useSettings = create<Settings>()(
     }
   )
 );
+
+/**
+ * The player's own rating is shown, and the engine works it out: it builds on
+ * sudokUI's rating of the puzzles, so it rests while HoDoKu's is chosen, and
+ * it is hidden with the rest of their progress
+ */
+export const showsYourRating = (s: Pick<Settings, 'ratingShown' | 'personalRating' | 'showProgress'>): boolean => s.showProgress && s.personalRating && s.ratingShown === 'sudokui';
 
 /**
  * The season's rules applied to the stored theme on the player's local

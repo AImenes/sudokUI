@@ -9,6 +9,8 @@ import { useGame, EntryMode, NumberPress, useResting, digitsDone } from '../stat
 import { bit } from '../engine/board';
 import { useSettings, MarkLayer } from '../state/settings';
 import { stepsWarns } from '../state/timing';
+import { useStillCounts } from '../state/ratingHistory';
+import { CHECK_POINTS, MARKS_POINTS } from '../personalRating/credit';
 import { Modal } from './Dialogs';
 import { PALETTE, colourName } from './Grid';
 import { TapGate } from './keyTap';
@@ -326,8 +328,15 @@ export function Controls({
   // recorded is studied, and a time that counts for nothing already is
   // asked about as any other help
   const stepsAt = useGame(stepsWarns);
-  const stepsGuarded = (run: () => void) => (stepsAt ? () => askAssist('Steps') : guarded('Steps', run));
-  const stepsQuestion = pending === 'Steps' && stepsAt;
+  // and so where only the puzzle's place in the player's own rating is at
+  // stake (src/state/ratingHistory.ts): solved too, where the board opened
+  // part-way, so that only a new start from its givens can count
+  const info = useGame((s) => s.info);
+  const solved = useGame((s) => s.solved);
+  const untimed = useGame((s) => s.untimed);
+  const forRating = useStillCounts(info && { info, assisted, solved, untimed });
+  const stepsGuarded = (run: () => void) => (stepsAt || forRating ? () => askAssist('Steps') : guarded('Steps', run));
+  const stepsQuestion = pending === 'Steps' && (stepsAt || forRating);
   // what each named assist runs once the question is answered; the keyboard
   // asks through the store (H for a hint), so the answer must find its action here
   const actions: Record<string, (() => void) | undefined> = {
@@ -714,7 +723,10 @@ export function Controls({
       {stepsQuestion && !resting && (
         <Modal className="steps-warning" icon="≡" title={t('View the solution?')} onClose={() => askAssist(null)}>
           <p className="dialog-note">{textOf(t, 'Steps')}</p>
-          <p className="dialog-note">{t('Viewing the solution will exclude this time from records and challenges.')}</p>
+          {stepsAt && <p className="dialog-note">{t('Viewing the solution will exclude this time from records and challenges.')}</p>}
+          {forRating && (
+            <p className="dialog-note">{stepsAt ? t('The puzzle will not count for your rating either.') : t('Then the puzzle will not count for your rating.')}</p>
+          )}
           <div className="hint-actions">
             <button onClick={() => use(false)}>{t('View steps')}</button>
             <button className="ghost" onClick={() => askAssist(null)}>
@@ -728,7 +740,11 @@ export function Controls({
         <Modal title={t('Use {name}?', { name: t(pending) })} onClose={() => askAssist(null)}>
           <p className="dialog-note">{textOf(t, pending)}</p>
           <p className="dialog-note">
-            {t('Using it counts as help, so this solve will no longer be unassisted. Everything else stays as it is.')}
+            {t('This solve will count as assisted.')}
+            {forRating && pending === 'Check' && ` ${t('Each check costs up to {n} points of credit for this puzzle.', { n: CHECK_POINTS })}`}
+            {forRating && (pending === 'Hint' || pending === 'Scan') && ` ${t('Naming a technique can cost credit for this puzzle. Seeing the step can cost more.')}`}
+            {forRating && pending === 'Chain' && ` ${t('Opening Chain fills candidates. This costs up to {n} points once per puzzle.', { n: MARKS_POINTS })}`}
+            {forRating && (pending === 'Fill once' || pending === 'Auto candidates') && ` ${t('Filling candidates costs up to {n} points once per puzzle.', { n: MARKS_POINTS })}`}
           </p>
           <div className="hint-actions">
             <button onClick={() => use(false)}>{t('Use {name}', { name: t(pending) })}</button>

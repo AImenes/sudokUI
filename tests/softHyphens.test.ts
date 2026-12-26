@@ -31,7 +31,14 @@ describe('softHyphens', () => {
     expect(shy(softHyphens('En mye brukt vurderingsskala, vurderingsskalaen'))).toBe('En mye brukt vurderings~skala, vurderings~skalaen');
     expect(shy(softHyphens('HoDoKu er referanseverktøyet'))).toBe('HoDoKu er referanse~verktøyet');
     expect(shy(softHyphens('fra delings- eller eksportmenyen; Eksportmeny'))).toBe('fra delings- eller eksport~menyen; Eksport~meny');
-    expect(softHyphens('Dificultad HoDoKu 1420, HoDoKu rating, vanskelighet, løsningsrekkefølgen')).toBe('Dificultad HoDoKu 1420, HoDoKu rating, vanskelighet, løsningsrekkefølgen');
+    // the names of You's pages; the results of any other kind stay whole
+    expect(shy(softHyphens('Sikkerhetskopi, sikkerhetskopier, Dagsoppgaver, dagsoppgavene'))).toBe('Sikkerhets~kopi, sikkerhets~kopier, Dags~opp~gaver, dags~opp~gavene');
+    expect(shy(softHyphens('Resultados por nivel; tus resultados'))).toBe('Resul~tados por nivel; tus resultados');
+    // the titles of a player's rating, and not the words that begin as they do
+    expect(shy(softHyphens('Großmeister, Stormester, Grandmaster, Apprentice, Apprenti, Apprentissage'))).toBe('Groß~meis~ter, Stor~mes~ter, Grand~mas~ter, Ap~pren~tice, Ap~pren~ti, Apprentissage');
+    expect(softHyphens('Dificultad HoDoKu 1420, HoDoKu rating, vanskelighet, tilleggsteknikkene')).toBe('Dificultad HoDoKu 1420, HoDoKu rating, vanskelighet, tilleggsteknikkene');
+    // the public checker's own, and the SE rating known only as "at least"
+    expect(shy(softHyphens('søkerekkefølgen, løsningsrekkefølgen, Suchreihenfolge, Gesamtaufwand, mindestens 11,1'))).toBe('søke~rekke~følgen, løsnings~rekke~følgen, Such~reihen~folge, Gesamt~aufwand, mindes~tens 11,1');
     expect(withoutSoftHyphens(softHyphens('Slik regnes HoDoKu-vanskelighetsgraden ut'))).toBe('Slik regnes HoDoKu-vanskelighetsgraden ut');
     expect(SHY).toBe('\u00AD');
   });
@@ -73,6 +80,9 @@ describe('a heading’s long words', () => {
     expect(shy(headingHyphens('Candidatos bloqueados (reclamante): Rectángulo único'))).toBe('Can~di~da~tos blo~quea~dos (re~cla~mante): Rec~tán~gulo único');
     // with the long words every text breaks
     expect(shy(headingHyphens('HoDoKu-vanskelighetsgrad'))).toBe('HoDoKu-vanske~lig~hets~grad');
+    // the rating page's heading for sudokUI's own rating
+    expect(shy(headingHyphens('en forhåndsversjon'))).toBe('en for~hånds~ver~sjon');
+    expect(shy(headingHyphens('eine Vorabversion'))).toBe('eine Vor~ab~ver~si~on');
     // a longer or a shorter word that holds a listed one is another word, and a word no heading has is left whole
     for (const whole of ['Rectangles', 'Skyscrapers and Kites', 'kandidat', 'Candidato', 'The basics', 'HoDoKu rating', 'Cómo jugar a sudokUI', ''])
       expect(headingHyphens(whole), whole).toBe(whole);

@@ -28,6 +28,7 @@ import { parseDailyUrl, dailyPath, findDaily, dailyNumber, localDateKey, dayToCo
 import type { Daily } from './dailies';
 import { parseAdventUrl, adventPath, findDoor, doorDate, doorDay } from './advent';
 import type { AdventDoor } from './advent';
+import { puzzleFromStart } from '../state/positionCode';
 import { ADVENT_PAGE, adventCardPath, fillAdvent } from './adventPage';
 import * as namesNb from './locales/names.nb';
 import * as namesEs from './locales/names.es';
@@ -107,8 +108,10 @@ export function parseShareUrl(url: { pathname: string; search: string }): ShareP
  * and colours), over the puzzle a share address names; a daily's day
  * (/daily/<date>, or #daily for today's); a puzzle, from a share address
  * (/p/<puzzle>: someone's link) or a bare #p= (mostly the Learn pages'
- * own); each with a challenger's time (?vs=) where one rides along. Null
- * when the address names none of these.
+ * own); each with a challenger's time (?vs=) where one rides along. A
+ * position shared before anything was put on the board is the puzzle from
+ * its start, and is read as the address without it: the day's, the door's
+ * or the puzzle's. Null when the address names none of these.
  */
 export interface AppLink {
   position?: string;
@@ -142,6 +145,11 @@ export function readAppLink(url: { pathname: string; search: string; hash: strin
   // a puzzle string may write its empty cells as zeros; the app writes dots
   const cells = (share?.puzzle ?? params.get('p') ?? '').replace(/[^0-9.]/g, '').replace(/0/g, '.');
   if (cells.length === 81) link.puzzle = share?.vs ? { cells, share: true, vs: share.vs } : { cells, share: !!share };
+  const fresh = position && puzzleFromStart(position);
+  if (fresh && (link.daily || link.advent || !link.puzzle || link.puzzle.cells === fresh)) {
+    delete link.position;
+    if (!link.daily && !link.advent && !link.puzzle) link.puzzle = { cells: fresh, share: true };
+  }
   return link.position || link.daily || link.advent || link.puzzle ? link : null;
 }
 
@@ -262,7 +270,7 @@ export interface ShareCopy {
   titleDailyLocked: string;
   ogTitleDailyLocked: string;
   descriptionDailyLocked: string;
-  /** a door of the advent calendar's tab, headline and description: {door} and {date} (5 December) as well; never a technique */
+  /** a door of the advent calendar's tab, headline and description: {door} and {date} (5 December) as well, its rating under HoDoKu's name; never a technique */
   titleAdvent: string;
   ogTitleAdvent: string;
   /** its headline when a challenger's {time} is set: still the door */
@@ -304,7 +312,7 @@ export const SHARE: Record<Lang, ShareCopy> = {
     titleDailyLocked: 'Daily #{no} opens on {date} | sudokUI',
     ogTitleDailyLocked: 'sudokUI Daily #{no} opens on {date}',
     descriptionDailyLocked: 'The sudokUI daily for {date} opens on its day, at midnight by your own clock. One board for everyone, the same day.',
-    titleAdvent: 'Door {door} · {level} {score} · sudokUI advent calendar',
+    titleAdvent: 'Door {door} · {level} (HoDoKu {score}) · sudokUI advent calendar',
     ogTitleAdvent: 'Door {door} · sudokUI advent calendar',
     ogTitleAdventVs: 'Door {door}: solved in {time}. Can you beat it?',
     descriptionAdvent:
@@ -339,7 +347,7 @@ export const SHARE: Record<Lang, ShareCopy> = {
     titleDailyLocked: 'Dagens sudoku #{no} åpner {date} | sudokUI',
     ogTitleDailyLocked: 'Dagens sudoku #{no} i sudokUI åpner {date}',
     descriptionDailyLocked: 'Dagens sudoku i sudokUI for {date} åpner på dagen sin, ved midnatt etter din egen klokke. Det samme brettet for alle, samme dag.',
-    titleAdvent: 'Luke {door} · {level} {score} · julekalenderen i sudokUI',
+    titleAdvent: 'Luke {door} · {level} (HoDoKu {score}) · julekalenderen i sudokUI',
     ogTitleAdvent: 'Luke {door} · julekalenderen i sudokUI',
     ogTitleAdventVs: 'Luke {door}: løst på {time}. Klarer du å slå det?',
     descriptionAdvent:
@@ -374,7 +382,7 @@ export const SHARE: Record<Lang, ShareCopy> = {
     titleDailyLocked: 'El sudoku del día n.º {no} se abre el {date} | sudokUI',
     ogTitleDailyLocked: 'El sudoku del día n.º {no} de sudokUI se abre el {date}',
     descriptionDailyLocked: 'El sudoku del día de sudokUI para el {date} se abre ese día, a medianoche según tu reloj. El mismo tablero para todos, el mismo día.',
-    titleAdvent: 'Casilla {door} · {level} {score} · calendario de adviento de sudokUI',
+    titleAdvent: 'Casilla {door} · {level} (HoDoKu {score}) · calendario de adviento de sudokUI',
     ogTitleAdvent: 'Casilla {door} · calendario de adviento de sudokUI',
     ogTitleAdventVs: 'Casilla {door}: resuelta en {time}. ¿Puedes superarlo?',
     descriptionAdvent:
@@ -409,7 +417,7 @@ export const SHARE: Record<Lang, ShareCopy> = {
     titleDailyLocked: 'Sudoku des Tages Nr. {no} erscheint am {date} | sudokUI',
     ogTitleDailyLocked: 'Sudoku des Tages Nr. {no} von sudokUI erscheint am {date}',
     descriptionDailyLocked: 'Das Sudoku des Tages von sudokUI für den {date} erscheint an seinem Tag, um Mitternacht nach deiner Uhr. Dasselbe Spielfeld für alle, am selben Tag.',
-    titleAdvent: 'Türchen {door} · {level} {score} · sudokUI-Adventskalender',
+    titleAdvent: 'Türchen {door} · {level} (HoDoKu {score}) · sudokUI-Adventskalender',
     ogTitleAdvent: 'Türchen {door} · sudokUI-Adventskalender',
     ogTitleAdventVs: 'Türchen {door}: Lösungszeit {time}. Schaffst du es schneller?',
     descriptionAdvent:
@@ -444,7 +452,7 @@ export const SHARE: Record<Lang, ShareCopy> = {
     titleDailyLocked: 'La grille du jour n° {no} sera disponible le {date} | sudokUI',
     ogTitleDailyLocked: 'La grille du jour sudokUI n° {no} sera disponible le {date}',
     descriptionDailyLocked: 'La grille du jour de sudokUI pour le {date} sera disponible le jour venu, à minuit selon votre propre horloge. La même grille pour tous, le même jour.',
-    titleAdvent: 'Porte {door} · {level} {score} · calendrier de l’Avent sudokUI',
+    titleAdvent: 'Porte {door} · {level} (HoDoKu {score}) · calendrier de l’Avent sudokUI',
     ogTitleAdvent: 'Porte {door} · calendrier de l’Avent de sudokUI',
     ogTitleAdventVs: 'Porte {door} : résolue en {time}. Ferez-vous mieux ?',
     descriptionAdvent:

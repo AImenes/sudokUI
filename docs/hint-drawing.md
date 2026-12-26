@@ -535,8 +535,8 @@ Every rule is numbered so a commit, a test or a review can cite it.
   it is given the player's own pencil marks too, and lays them out by the
   board's own rule (`src/content/pencilLayout.ts`, which `Grid.tsx`
   renderMarks and the geometry's `digitShown` read): corner marks alone
-  on the 3×3 grid, centre marks a line up to four digits and the grid
-  from five, corner marks round the edge beside a centre line (or where
+  on the 3×3 grid, centre marks on one line at every count, corner
+  marks round the edge beside a centre line (or where
   the player's "Corner marks" puts them, round the edge or in two rows,
   alone too, docs/pencil-marks.md), and a
   cell the hint marks on the grid with the hint's digits; its heads and

@@ -26,7 +26,8 @@ import { describe } from '../engine/hintFrames';
 import { techSlug, slugify } from './slugs';
 import { linkGlossary, techniqueExclusion } from './glossaryLinks';
 import { readerControl, READER_SCRIPT, READER_STYLE } from './readerTheme';
-import { HODOKU_CREDIT, LANDING_PAGES, LandingPage, RATING_URL } from './landing';
+import { RATING_GUIDE, RATING_EXAMPLES } from './ratingGuide';
+import { HODOKU_CREDIT, LANDING_PAGES, LandingPage, PAIRS_IN_ORDER, RATING_URL, OUR_RATING_LINKS, OUR_RATING_URL } from './landing';
 import { PRIVACY, PRIVACY_URL } from './privacy';
 import { WHY, WHY_URL } from './why';
 import { YOUTUBERS, YOUTUBERS_URL, CREATORS, DEVELOPER_CHANNEL, CONTACT, creatorLine, mailto, nameParts } from './youtubers';
@@ -63,7 +64,8 @@ import * as namesDe from './locales/names.de';
 import * as namesFr from './locales/names.fr';
 import { pageWords } from '../ratePage/words';
 import type { PageTables } from '../ratePage/words';
-import { msg } from './i18n';
+import { english, msg } from './i18n';
+import { points } from './points';
 import { hodokuPrice } from '../engine/published';
 
 export const SITE = 'https://sudokui.app';
@@ -225,8 +227,16 @@ const APP_TABLES: Record<Lang, PageTables | undefined> = {
   de: { ui: uiDe, levels: namesDe.levels, techNames: namesDe.techNames },
   fr: { ui: uiFr, levels: namesFr.levels, techNames: namesFr.techNames }
 };
-/** one of those words, written into the page itself: English where the language has none */
-const appWord = (lang: Lang, key: string) => APP_TABLES[lang]?.ui[key] ?? key;
+/**
+ * One of those words, written into the page itself. A language without it
+ * stops the build: the page named a setting by an old key for a while, and
+ * so said its English name in every language without a word about it.
+ */
+function appWord(lang: Lang, key: string): string {
+  const table = APP_TABLES[lang];
+  if (table && !(key in table.ui)) throw new Error(`the app has no "${key}" in ${lang}`);
+  return table?.ui[key] ?? english(key);
+}
 
 /**
  * A word the rating page's script puts on the screen ("Rating…", and why
@@ -341,6 +351,8 @@ ${noscript(lt)}
             var turn = ++request;
             clearTimeout(waiting);
             waiting = setTimeout(function () {
+              // said once, however often Rate is pressed
+              if (result.querySelector('.rated-wait')) return;
               var wait = document.createElement('p');
               wait.className = 'rated-wait';
               wait.textContent = ${shownWord(appWord(lt.lang, 'Rating…'))};
@@ -382,15 +394,67 @@ ${noscript(lt)}
 const keepWhole = (html: string) => html.replace(/[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)+/gu, '<span class="whole">$&</span>');
 
 /** the rating page's own rules: the result under the box, in the page's light and dark */
-const RATED_STYLE = `
+const EXAMPLE_STYLE = `
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+#sudokui{scroll-margin-top:20px}
+.rating-example{margin:24px 0 12px;min-width:0;padding:16px clamp(12px,3vw,24px);border:1px solid var(--line);border-radius:16px;background:var(--soft)}
+.rating-example legend{float:left;width:100%;font-weight:700;line-height:1.3;padding:0;margin-bottom:14px;color:var(--text)}
+.rating-example legend+*{clear:both}
+.rating-example label{display:inline-flex;justify-content:center;align-items:center;vertical-align:middle;border-radius:8px;min-height:44px;width:calc(50% - 4px);color:var(--muted);font-weight:600;cursor:pointer;font-size:15px;text-align:center}
+.rating-example input:checked+label{background:var(--panel);color:var(--accent);box-shadow:inset 0 0 0 1px currentColor}
+.rating-example input:focus-visible+label{outline:2px solid var(--accent);outline-offset:2px}
+#original:checked~div .example-state:last-child,#extra:checked~div .example-state:first-child{display:none}
+.example-state{display:grid;grid-template-columns:minmax(0,41%) minmax(0,1fr);align-items:center;gap:12px 6%;margin-top:20px}
+.example-state p,.example-state>a{grid-column:1/-1;margin:0;font-size:16px;line-height:1.5}
+.example-state>a{justify-self:start;display:flex;align-items:center;min-height:44px;font-weight:600;text-underline-offset:4px}
+.example-state>a::after{content:"";height:7px;width:7px;margin-left:10px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
+.example-grid{display:grid;grid-template:repeat(9,minmax(0,1fr))/repeat(9,minmax(0,1fr));aspect-ratio:1;line-height:1;border:2px solid var(--muted);background:var(--bg);border-radius:6px;overflow:hidden;font:600 clamp(12px,2.7vw,18px)/1 system-ui}
+.example-grid span{display:grid;place-items:center;border:solid var(--line);border-width:0 1px 1px 0}
+.example-grid span:nth-child(3n){border-right:2px solid var(--muted)}
+.example-grid span:nth-child(9n){border-right:none}
+.example-grid span:is(:nth-child(n+19):nth-child(-n+27),:nth-child(n+46):nth-child(-n+54)){border-bottom:2px solid var(--muted)}
+.example-grid span:nth-child(n+73){border-bottom:none}
+.example-grid span:first-child{box-shadow:inset 0 0 0 2px var(--accent);color:var(--accent);background:var(--panel)}
+.example-work strong{font-size:clamp(19px,3.6vw,25px);font-variant-numeric:tabular-nums}
+.example-work dl{margin:12px 0 0;display:grid;gap:12px;font-size:15px;line-height:1.3}
+.example-work dl div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;align-items:center;position:relative;padding-bottom:12px}
+.example-work dl .all{padding-bottom:16px;margin-bottom:4px}
+.example-work dt{margin:0;font-weight:500}
+.example-work dd{font-variant-numeric:tabular-nums;margin:0}
+.example-work dl span,.example-work i{display:block;height:6px;border-radius:6px}
+.example-work dl span{position:absolute;inset:auto 0 0;background:var(--line);print-color-adjust:exact}
+.example-work i{background:var(--accent);print-color-adjust:exact}
+.example-work .all :is(span,i){height:10px}
+.example-work .all :is(dt,dd){font-weight:600}
+main .example-note{color:var(--muted);font-size:15px}
+.example-settings{font-weight:600;font-size:16px}
+@media(max-width:580px){
+ .example-state{grid-template-columns:minmax(0,1fr);margin-top:14px}
+ .example-grid{width:min(100%,176px);margin:auto;font-size:13px}
+ .example-work dl{gap:10px;font-size:14px}
+ .rating-example label{font-size:14px}
+}
+@media(max-width:239.98px){.example-work dl div{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:220px){
+ .rating-example{padding-inline:6px}
+ .example-grid{font-size:9px}
+ .rating-example label{width:100%}
+}
+@media(forced-colors:active){
+ .rating-example input:checked+label{outline:2px solid Highlight}
+ .example-work dl span{border:1px solid CanvasText;box-sizing:border-box}
+ .example-work i{forced-color-adjust:none;background:CanvasText}
+ .example-grid span:first-child{outline:2px solid Highlight;outline-offset:-2px}
+}`.trim();
+const RATED_STYLE = `${EXAMPLE_STYLE}
 main{padding-top:20px}
 h1{font-size:clamp(32px,5.5vw,44px)}
 #rate textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
 #rate .cta:after{content:"";display:inline-block;width:16px;height:9px;border-radius:12px 12px 0 0;border:2px solid currentColor;border-bottom:0;margin-left:12px;background:linear-gradient(125deg,transparent 50%,currentColor 51% 60%,transparent 61%);box-sizing:border-box}
 #how-it-works{border-top:1px solid var(--line);padding-top:26px;font:700 clamp(24px,4vw,30px)/1.18 Georgia,"Iowan Old Style","Palatino Linotype",serif}
 .method-links{font-size:15px}
-#rate-result:has(.rated-gauge){background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 22px 12px;box-shadow:0 4px 10px #191b1210}
-:root[data-reader=light] #rate-result:has(.rated-gauge){--panel:#e7ecdf;--accent:#1c5544;--muted:#40594d;--line:#b6c4b4}
+#rate-result:has(.rated-part){border:0;padding:0}
+:root[data-reader=light] #rate-result:has(.rated-part){--panel:#e7ecdf;--accent:#1c5544;--muted:#40594d;--line:#b6c4b4}
 main>.lead{font-size:16px;color:var(--muted);line-height:1.5;margin-bottom:14px}
 #rate-your-puzzle{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #rate{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center}
@@ -406,11 +470,33 @@ main>.lead{font-size:16px;color:var(--muted);line-height:1.5;margin-bottom:14px}
 #rate-error:not(:empty){margin-top:10px}
 #rate:has(+.rated:not([hidden])) .cta{background:transparent;color:var(--text);box-shadow:inset 0 0 0 1.5px var(--line)}
 #rate-result{margin:18px 0 0;padding:16px 0;border-top:1px solid var(--line)}
-#rate-result:not([hidden]){display:grid;grid-template-columns:minmax(0,36%) minmax(0,1fr);gap:6px 28px;align-items:center}
+#rate-result:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.rated-part{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 28px;align-items:center;align-content:start;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 20px 8px}
+.rated-name{grid-column:1/-1;margin:0;font-size:15px;line-height:1.3;color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
+.rated-own .rated-name{color:var(--text)}
+.rated-preview{font-size:13px;font-weight:600;color:var(--muted)}
+.rated-figure{margin:0;font-size:16px;line-height:1.15;outline-offset:4px}
+.rated-figure strong{font-size:30px;font-weight:750;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.rated-own .rated-figure strong{font-size:clamp(34px,14vw,44px);white-space:nowrap}
+.rated-figure .waits{color:var(--muted)}
+.rated-room{visibility:hidden}
+.rated-figure:has(.waits){min-height:35px}
+.rated-own .rated-figure:has(.waits){min-height:clamp(39px,16.1vw,51px)}
+.rated-scale svg{display:block;width:100%;height:auto;font:600 26px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-anchor:middle}
+.rated-rest{grid-column:1/-1;font-size:15px}
+.rated-rest:empty{display:none}
+.rated .rated-note{margin:2px 0;font-size:14px;line-height:1.45;color:var(--muted)}
+.rated-work{margin:4px 0 0;display:grid;gap:7px;font-size:14px;line-height:1.3}
+.rated-work div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:0 12px;align-items:center}
+.rated-work dt{margin:0;font-weight:500}
+.rated-work dd{margin:0;display:grid;grid-template-columns:minmax(0,1fr) 3.2em;gap:10px;align-items:center;text-align:end;font-variant-numeric:tabular-nums}
+.rated-track{display:block;height:7px;border-radius:7px;background:var(--line);overflow:hidden}
+.rated-track i{display:block;height:100%;border-radius:7px;background:var(--accent);forced-color-adjust:none}
+@media(forced-colors:active){.rated-track{border:1px solid CanvasText;box-sizing:border-box}}
 .checker-note{border-top:1px solid var(--line);padding-top:16px;font-size:15px;color:var(--muted);line-height:1.55}
 .rated-wait,.rated-day,.rated-more,.rated-actions,.rated-crux{grid-column:1/-1;margin:0}
 .rated-wait{color:var(--muted)}
-.rated-gauge svg{display:block;width:100%;height:auto}
+.rated-gauge svg{display:block;width:100%;max-width:250px;height:auto;margin:auto}
 .rated-gauge .hub{fill:var(--panel)}
 @media(prefers-reduced-motion:no-preference){
  .rated-gauge .rotor{animation:read-dial .58s cubic-bezier(.23,.73,.17,1)}
@@ -422,6 +508,8 @@ main>.lead{font-size:16px;color:var(--muted);line-height:1.5;margin-bottom:14px}
 .rated-more,.rated-actions{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;font-size:15px}
 .rated-save,.rated-site,.rated-play,.rated-reveal{min-height:44px}
 .rated-save{background:none;border:none;padding:6px 0;margin:0;font:inherit;color:var(--accent);text-decoration:underline;text-underline-offset:.18em;cursor:pointer;text-align:left}
+.rated-more>*,.rated-actions>*,.rated-links>*{max-width:100%;min-width:0}
+.rated-links{display:flex;flex-wrap:wrap;gap:0 18px}
 .rated-save[aria-disabled]{opacity:.6;cursor:default}
 .rated-site{display:inline-flex;align-items:center;gap:6px;color:var(--muted);cursor:pointer}
 .rated-site input{margin:0;width:16px;height:16px;accent-color:var(--accent)}
@@ -431,43 +519,38 @@ main>.lead{font-size:16px;color:var(--muted);line-height:1.5;margin-bottom:14px}
 .rated-crux{font-size:16px}
 .rated-crux:focus{outline:none}
 .rated-crux:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:4px}
-.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .rate-formats .whole{white-space:nowrap}
-@media(min-width:680px){
- .rated-gauge{grid-row:1/4;align-self:center}
- .rated-line{align-self:end}
- .rated-gauge~.rated-more{grid-column:2;align-self:start}
- .rated-gauge~.rated-actions{grid-column:2}
-}
 @media(max-width:679px){
  main{padding:18px 16px 42px}
  .crumbs{display:none}
  h1{margin-top:0;font-size:clamp(25px,7.55vw,34px)}
- #rate-result:has(.rated-gauge){padding:17px 13px 7px}
- #rate-result:not([hidden]){gap:10px 14px;grid-template-columns:minmax(0,41%) minmax(0,1fr)}
+ .rated-part{padding:12px 13px 6px;gap:4px 14px}
+ .rated-figure,.rated-scale{grid-column:1/-1}
+ .rated-work div{grid-template-columns:minmax(0,1.1fr) minmax(0,1.2fr)}
  .rated-line{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:5px;justify-content:center}
  .rated-dot{display:none}
  .rated-level{width:100%;text-align:center;font-size:clamp(20px,6.5vw,28px)}
  .rated-more,.rated-actions{gap:6px 10px;justify-content:space-between;font-size:14px}
  .rated-play,.rated-reveal{flex:1 1 auto;padding-inline:10px}
- .rated-actions{border-top:1px solid var(--line);padding-top:2px}
+ .rated-actions{border-top:1px solid var(--line);padding:2px 0 6px}
+ .rated-actions .rated-save{font-size:16px}
 }
 @media(max-width:359px){
  #rate{grid-template-columns:1fr}
  #rate label,#rate:has(details[open]) label{grid-area:1/1}
  .rate-formats,.rate-formats[open]{grid-area:2/1}
- .rate-formats summary{padding:6px 0;text-align:left}
- #rate-result:has(.rated-gauge){padding:12px 10px 6px}
+ .rate-formats summary{padding:12px 0;text-align:left}
  .rated-more{flex-direction:column;align-items:stretch}
  .rated-actions{gap:2px 8px}
- #rate-result:not([hidden]){gap:8px 12px}
+ .rated-part{padding:10px 10px 4px;gap:4px 12px}
+ .rated-work div{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:279px){
  #how-it-works{font-size:clamp(18px,9vw,24px)}
- #rate-result:not([hidden]){grid-template-columns:minmax(0,1fr)}
- #rate-result:has(.rated-gauge){padding-inline:0;border:0;box-shadow:none;background:transparent}
- #rate-result:has(.rated-gauge) .hub{fill:var(--bg)}
+ .rated-part{grid-template-columns:minmax(0,1fr);padding-inline:0;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent}
+ .rated-gauge .hub{fill:var(--bg)}
  .rate-formats .whole{white-space:normal}
+ #rate .cta:after{display:none}
  .rated-reveal,.rated-play,#rate .cta{padding-inline:5px}
 }
 `.trim();
@@ -548,6 +631,7 @@ tr.pick td:first-child{padding-left:1.2em}
 .cta{display:inline-block;margin:6px 10px 6px 0;padding:11px 18px;border-radius:10px;background:var(--ink);color:var(--paper);text-decoration:none;font-weight:650;text-align:center;text-wrap:balance}
 .cta.ghost{background:none;border:1px solid var(--line);color:var(--text)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:18px 0}
+@media(max-width:219.98px){.card{padding:12px 8px}.cta{margin-right:0;padding-inline:6px;font-size:15px}}
 .card p:last-child{margin-bottom:0}
 table{border-collapse:collapse;width:100%;font-size:15px}
 .table-scroll{overflow-x:auto}
@@ -866,7 +950,7 @@ ${before}      <p>${esc(text)}</p>
 `;
   const pathHelp = lt.s("In {settings} → {engine}, select “{all}” and turn on “{unique}”. Open the puzzle below and choose {steps}. Expand grouped singles if needed. Viewing the solution excludes this time from your records.", {
     settings: appWord(lt.lang, 'Settings'),
-    engine: appWord(lt.lang, 'Engine and Hints'),
+    engine: appWord(lt.lang, 'Hints and Steps'),
     all: appWord(lt.lang, "All of sudokUI's techniques"),
     unique: appWord(lt.lang, 'Use uniqueness in hints'),
     steps: appWord(lt.lang, 'Steps')
@@ -894,7 +978,7 @@ function techniquePage(lang: Lang, tech: Tech, prev?: Tech, next?: Tech): Page {
   const url = techUrl(tech, lang);
   const level = lt.level(info.level);
   const price = hodokuPrice(tech);
-  const score = lt.num(price ?? info.score);
+  const score = points(price ?? info.score);
   const siblings = ALL_TECHS.filter((t) => TECHS[t].category === info.category && t !== tech);
   const title = fitTitle(lt.s('{name}: sudoku technique explained', { name }), lt.s('{name} in sudoku', { name }), name);
   const description = fitDescription(
@@ -999,7 +1083,7 @@ ${techs
     .join('\n');
   const body = `      <h1>${esc(lt.s('Sudoku solving techniques'))}</h1>
       <p class="lead">${esc(lt.s("All {n} solving techniques in sudokUI's catalogue, grouped by the idea behind them. Each one says what the pattern is, why it works and how to spot it.", { n }))}</p>
-      <p><a class="cta" href="${app(lang)}">${esc(lt.s('Play sudokUI'))}</a><a class="cta ghost" href="${at(lang, INTUITION_URL)}">${esc(lt.s('How they fit together'))}</a><a class="cta ghost" href="${glossaryUrl(lang)}">${esc(lt.s('Glossary'))}</a><a class="cta ghost" href="${at(lang, RATING_URL)}">${esc(lt.s('How the HoDoKu rating works'))}</a></p>
+      <p><a class="cta" href="${app(lang)}">${esc(lt.s('Play sudokUI'))}</a><a class="cta ghost" href="${at(lang, INTUITION_URL)}">${esc(lt.s('How they fit together'))}</a><a class="cta ghost" href="${glossaryUrl(lang)}">${esc(lt.s('Glossary'))}</a><a class="cta ghost" href="${at(lang, RATING_URL)}">${esc(lt.s('How the HoDoKu rating works'))}</a><a class="cta ghost" href="${at(lang, OUR_RATING_URL)}">${esc(lt.landing(OUR_RATING_URL).name)}</a></p>
 ${seasonLine(lang, 'meta season').map((line) => `      ${line}`).join('\n')}
       <h2 id="worth-learning">${esc(lt.s('Worth learning first'))}</h2>
       <p>${esc(lt.rankingNote())}</p>
@@ -1133,6 +1217,44 @@ ${sections}
   };
 }
 
+// Native radios work before any script loads. Only the visible example has
+// a playable link in the tab order. Nothing touches the visitor’s pasted grid.
+function workedRating(lt: LearnText, exampleOnly = false): string {
+  const { lang } = lt;
+  const copy = RATING_GUIDE[lang];
+  const word = (s: string) => esc(appWord(lang, s));
+  const tasks = ['Placing digits', 'Locked candidates and pairs', 'Harder steps'];
+  const row = (name: string, share: number, all = false) =>
+    `<div${all ? ' class="all"' : ''}><dt>${name}</dt><dd>${word('{p}%').replace('{p}', String(share))}<span aria-hidden="true"><i style="width:${share}%"></i></span></dd></div>`;
+  const examples = RATING_EXAMPLES.map(({ grid, rating, work, shares }, i) => {
+    const cells = [...grid].map((d) => `<span>${d === '.' ? '' : d}</span>`).join('');
+    const bars = row(esc(copy.total), work, true) + tasks.map((task, j) => row(word(task), shares[j])).join('');
+    return `<div class="example-state">
+      <div class="example-grid" aria-hidden="true">${cells}</div>
+      <div class="example-work">
+        <strong>sudokUI ${points(rating)}</strong>
+        <dl aria-label="${word('Estimated work')}">${bars}</dl>
+      </div>
+      <p>${esc(copy.readings[i])}</p>
+      <a href="${app(lang, `#p=${grid}`)}">${word('Play this puzzle')}</a>
+    </div>`;
+  }).join('');
+  const path = ['Settings', 'Ratings', 'Puzzle rating||the setting: whose number is shown', 'sudokUI (preview)'].map(word).join(' › ');
+  const example = `<fieldset class="rating-example">
+      <legend>${esc(copy.idea)}</legend>
+      <input class="sr-only" type="radio" id="original" name="example" checked><label for="original">${esc(copy.options[0])}</label>
+      <input class="sr-only" type="radio" id="extra" name="example"><label for="extra">${esc(copy.options[1])}</label>
+      <div aria-live="polite" aria-atomic="true">${examples}</div>
+    </fieldset>
+    <p class="example-note">${esc(copy.limits)}</p>`;
+  if (exampleOnly) return example;
+  return `${example}
+    <h3>${esc(copy.tryIt)}</h3>
+    <p class="example-settings">${path}</p>
+    <p>${esc(copy.action)}</p>
+    <p><a class="cta ghost" href="${app(lang)}">${esc(lt.s('Open in the app'))}</a><a class="cta ghost" href="${at(lang, OUR_RATING_URL)}">${esc(lt.landing(OUR_RATING_URL).h1)}</a></p>`;
+}
+
 function ratingPage(lang: Lang, rateScript: string): Page {
   const lt = TEXT[lang];
   const { rating } = lt.loc;
@@ -1142,7 +1264,7 @@ function ratingPage(lang: Lang, rateScript: string): Page {
   // on the visitor's device, and the gauge saves as a picture
   const title = fitTitle(lt.s('Sudoku difficulty rating checker: how hard is your puzzle?'));
   const description = lt.s(
-    'Free sudoku difficulty checker: paste any puzzle to see its level, from Easy to Extreme, and its HoDoKu rating, and save the gauge as a picture.'
+    'Free sudoku difficulty checker: paste any puzzle to see its sudokUI, SE and HoDoKu ratings and its level, and save each rating as a picture.'
   );
   const h1 = lt.s('Sudoku difficulty checker');
   // HoDoKu's five levels, each narrower pick of New game set in under its level
@@ -1159,7 +1281,7 @@ function ratingPage(lang: Lang, rateScript: string): Page {
 ${techs
   .map((t) => {
     const price = hodokuPrice(t);
-    return `        <tr><td><a href="${techUrl(t, lang)}">${esc(lt.techName(t))}</a></td><td>${esc(lt.level(TECHS[t].level))}</td><td class="n">${price === null ? '&mdash;' : esc(lt.num(price))}</td><td>${esc(lt.frequency(t))}</td></tr>`;
+    return `        <tr><td><a href="${techUrl(t, lang)}">${esc(lt.techName(t))}</a></td><td>${esc(lt.level(TECHS[t].level))}</td><td class="n">${price === null ? '&mdash;' : points(price)}</td><td>${esc(lt.frequency(t))}</td></tr>`;
   })
   .join('\n')}`
     )
@@ -1169,12 +1291,13 @@ ${techs
   // the box is named by the table's heading, and focusable where nothing
   // inside it is, so a keyboard can scroll it too
   const body = `      <h1>${esc(h1)}</h1>
-      <p class="lead">${esc(lt.s('See the level and HoDoKu score. Save the gauge or play the puzzle.'))}</p>
+      <p class="lead">${esc(lt.s('See three ratings of one puzzle: sudokUI’s own, SE and HoDoKu’s, which also gives the level. Save each as a picture, copy them as text or play the puzzle.'))}</p>
       <h2 id="rate-your-puzzle">${esc(lt.s('Rate your own sudoku'))}</h2>
 ${ratingForm(lt, rateScript)}
+      <p class="method-links"><a href="#sudokui">${esc(appWord(lang, 'About the sudokUI rating'))} · ${esc(appWord(lang, 'Preview||the rating is still being tested'))}</a> · <a href="${at(lang, OUR_RATING_URL)}">${esc(lt.landing(OUR_RATING_URL).h1)}</a></p>
       <h2 id="how-it-works">${esc(lt.s('How the HoDoKu rating works'))}</h2>
       <p>${esc(rating.summary)}</p>
-${rating.points.map((p, i) => `      <h2>${esc(p.title)}</h2>\n      <p>${esc(p.text)}</p>${i === 1 ? `
+${rating.points.map((p, i) => `      <h2${i === 3 ? ' id="sudokui"' : ''}>${esc(p.title)}</h2>\n      <p>${esc(p.text)}</p>${i === 3 ? workedRating(lt) : ''}${i === 1 ? `
       <p class="method-links"><a href="https://github.com/AImenes/sudokUI/blob/main/docs/hodoku-rater.md">${esc(lt.s('Test method and replay instructions'))}</a> · <a href="${at(lang, '/hodoku/')}">${esc(lt.s('About HoDoKu'))}</a></p>` : ''}`).join('\n')}
       <h2 id="bands">${esc(lt.s('The five levels and two picks'))}</h2>
       <div class="table-scroll" role="region" aria-label="${esc(lt.s('The five levels and two picks'))}" tabindex="0">
@@ -1218,6 +1341,47 @@ ${scores}
 }
 
 /**
+ * How often each rating puts two puzzles in the order people's times do,
+ * as a table whose cells hold a bar under their figure: ours in green, a
+ * line at the half a coin would get. Every figure is written out, so the
+ * bars are for the eye alone. Where the page is too narrow for its words
+ * (a phone at 200%), the table scrolls in its own box.
+ */
+function pairsTable(copy: NonNullable<LandingPage['sections'][number]['table']>, lang: Lang): string {
+  const percent = appWord(lang, '{p}%');
+  const cell = (share: number) => `<td><span>${esc(percent.replace('{p}', String(share)))}</span><span class="bar" aria-hidden="true"><i style="width:${share}%"></i></span></td>`;
+  return `      <div class="table-scroll" role="region" aria-label="${esc(copy.caption)}" tabindex="0">
+      <table class="pairs">
+        <caption><span>${esc(copy.caption)}</span></caption>
+        <tr><td></td>${copy.columns.map((c) => `<th scope="col">${esc(c)}</th>`).join('')}</tr>
+${PAIRS_IN_ORDER.map(({ name, shares }, i) => `        <tr${i ? '' : ' class="ours"'}><th scope="row">${name}</th>${shares.map(cell).join('')}</tr>`).join('\n')}
+      </table>
+      </div>
+      <p class="pairs-note">${esc(copy.coin)}</p>`;
+}
+
+const OUR_RATING_STYLE = `${EXAMPLE_STYLE}
+main ul{padding-left:22px;margin:0 0 16px}
+main li{margin-bottom:8px}
+main li a,main p a{overflow-wrap:anywhere}
+.pairs{margin:18px 0 6px;table-layout:fixed;min-width:270px}
+.pairs caption{text-align:start;font-weight:700;padding:0 0 8px}
+.pairs caption span{display:block;max-width:calc(100vw - 40px)}
+.pairs :is(th,td){background:none;border:0;padding:7px 14px 7px 0;font-weight:500;line-height:1.3}
+.pairs tr:hover{background:none}
+.pairs th[scope=col]{color:var(--muted);font-size:14px;vertical-align:bottom}
+.pairs tr>:first-child{width:max(5.6em,24%)}
+.pairs td{font-variant-numeric:tabular-nums}
+.pairs .ours :is(th,td){font-weight:700}
+.pairs .bar{display:block;position:relative;height:10px;margin-top:4px;border-radius:0 4px 4px 0;background:var(--line)}
+.pairs .bar i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--muted);forced-color-adjust:none;print-color-adjust:exact}
+.pairs .ours .bar i{background:var(--accent)}
+.pairs .bar:after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--text);box-shadow:0 0 0 1px var(--bg)}
+.pairs-note{font-size:14px;color:var(--muted)}
+@media(max-width:359.98px){.pairs :is(th,td){padding-right:8px}.pairs tr>:first-child{width:5.6em}}
+`.trim();
+
+/**
  * A landing page in a language: its copy from the locale (How the best
  * solve shares its copy with the in-app guide), its addresses and links
  * from landing.ts, each internal one in the page's language.
@@ -1229,6 +1393,8 @@ function landingPage(page: LandingPage, lang: Lang): Page {
   const url = at(lang, page.url);
   const link = (l: { label: string; href: string }) =>
     `<a href="${l.href}"${l.href.startsWith('http') ? ' rel="noopener"' : ''}>${esc(l.label)}</a>`;
+  // the places the article about our rating leads to: a path is its own name in every language
+  const named = page.url === OUR_RATING_URL ? Object.fromEntries(Object.entries(OUR_RATING_LINKS).map(([k, l]) => [k, link(l)])) : {};
   const related = isMethod
     ? [
         { label: lt.s('Every technique explained'), href: at(lang, '/learn/') },
@@ -1243,8 +1409,14 @@ ${page.puzzleBox ? puzzleForm(lt, text.puzzleBox ?? page.puzzleBox) : `      <p>
 ${text.sections
   .map(
     (s, i) =>
-      `      <h2>${esc(s.heading)}</h2>\n${s.paragraphs.map((p) => `      <p>${esc(p)}</p>`).join('\n')}${
-        page.url === '/hodoku/' && i === 0
+      `      <h2>${esc(s.heading)}</h2>\n${s.paragraphs.map((p) => `      <p>${withLinks(p, named)}</p>`).join('\n')}${
+        s.points ? `\n      <ul>\n${s.points.map((p) => `        <li>${withLinks(p, named)}</li>`).join('\n')}\n      </ul>` : ''
+      }${
+        s.table ? `\n${pairsTable(s.table, lang)}\n${s.table.after.map((p) => `      <p>${withLinks(p, named)}</p>`).join('\n')}` : ''
+      }${
+        page.url === OUR_RATING_URL && i === 2
+          ? `\n      ${workedRating(lt, true)}`
+          : page.url === '/hodoku/' && i === 0
           ? `\n      <p class="credit">${withLinks(HODOKU_CREDIT[lang], {
               original: link({ label: 'SourceForge', href: 'https://sourceforge.net/projects/hodoku/' }),
               parent: link({ label: 'yoki123/hodoku', href: 'https://github.com/yoki123/hodoku' }),
@@ -1273,7 +1445,8 @@ ${text.sections
         { name: text.name, url }
       ],
       jsonLd: [article(lang, url, text.h1, text.description)],
-      body
+      body,
+      style: page.url === OUR_RATING_URL ? OUR_RATING_STYLE : undefined
     })
   };
 }
@@ -1593,7 +1766,7 @@ function adventCalendarPage(lang: Lang): Page {
   // the climb as the page says it, from the doors themselves: the rating
   // door 24 aims at, the last Easy door and the first Medium one
   const climb = {
-    top: lt.num(doorTarget(ADVENT_DOORS)),
+    top: points(doorTarget(ADVENT_DOORS)),
     easy: doors.filter((d) => d.level === 'Easy').length,
     medium: doors.findIndex((d) => d.level === 'Medium') + 1
   };

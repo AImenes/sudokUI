@@ -92,9 +92,12 @@ into neither the game's tally nor the record.
   with;
 - the days the daily puzzle was solved, for the streak.
 
-The technique record and find counts stay on the device. Separately,
-the app reports first moves and completions by default when online.
-See [Privacy](https://sudokui.app/privacy/) for the fields and settings.
+The technique record and find counts stay on the device, and in the copy
+of their history a player may save ([You](you.md)). What came in with such
+a copy is kept beside this record, and the places below show the two
+together, but for the win screen's tally of one game. Separately, the app
+reports first moves and completions by default when online. See
+[Privacy](https://sudokui.app/privacy/) for the fields and settings.
 
 ## Surfaces
 
@@ -131,9 +134,6 @@ See [Privacy](https://sudokui.app/privacy/) for the fields and settings.
   label, while “1 in 110” does. A ✓ marks three or more unaided uses
   (`LEARNED_AT`). An expandable list explains why the remaining 20
   catalogue entries have no dedicated practice puzzles.
-  Below the list, the record shows solves, unassisted solves, best
-  and average times per level and the daily streak. “Your record”
-  jumps directly there from the top of the list or the win screen.
   Returning from Theory restores the previous scroll position.
 
   It is not a course (the owner, 1 December 2026: "We are making the
@@ -146,6 +146,18 @@ See [Privacy](https://sudokui.app/privacy/) for the fields and settings.
   disabled buttons. The owner: "I don't understand why only 30-something
   techniques are in your path when we have more techniques in the app
   under practice." The costs live on Theory and the rating page.
+
+- **[You](you.md)** has the record: solves, unassisted solves, best and
+  average times by level, the daily streak, and every technique used.
+  “Your record”, at the top of the practice list and on the win screen,
+  opens it. It moved there on 25 December 2026. That replaces the place
+  the owner chose on 1 December 2026, below the practice list, because
+  the player's own progress was spread over four parts of the app and
+  now has one home. The tags and the ✓ stay in the list.
+
+  While “Show my progress” is off (in You), the tags, the ✓, “Your
+  play”, the order “Learn next” and the band's record on the win screen
+  are hidden. All of it is still kept.
 
 ## Practice: what found means
 

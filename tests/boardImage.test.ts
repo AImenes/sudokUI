@@ -7,8 +7,8 @@
  * but for the walk's numbers on the arrows, which it leaves out; the board
  * as the player sees it: with auto candidates on, the auto candidates, and
  * with them off the player's own pencil marks, laid out as the board lays
- * them out (corner marks alone on the 3×3 grid, a line of up to four centre
- * marks, five or more on the grid, corner marks round the edge beside a
+ * them out (corner marks alone on the 3×3 grid, centre marks in a line
+ * at every length, corner marks round the edge beside a
  * centre line, and a cell the hint marks on the grid with the hint's
  * digits); the player's colours and the footer only when asked; never a
  * technique's name; and nothing a canvas would refuse to export (a link,
@@ -92,7 +92,7 @@ function played(): PictureCell[] {
 const LAYOUTS = {
   grid: { cell: 0, corner: bits(2, 4, 5), center: 0 },
   line: { cell: 1, corner: 0, center: bits(3, 4, 5, 8) },
-  list: { cell: 2, corner: 0, center: bits(1, 2, 3, 4, 5, 7) },
+  longLine: { cell: 2, corner: 0, center: bits(1, 2, 3, 4, 5, 7) },
   edge: { cell: 4, corner: bits(2, 7), center: bits(7, 8) },
   edgeList: { cell: 5, corner: bits(1, 5), center: bits(2, 3, 4, 5, 7, 8) },
   none: { cell: 7, corner: 0, center: 0 }
@@ -259,8 +259,9 @@ describe('a picture of the board', () => {
     // up to four centre marks: one line in the middle, larger than the grid's digits
     expect(at('line').map((t) => t.text)).toEqual(['3458']);
     expect(at('line')[0].size).toBeGreaterThan(grid);
-    // five or more: the 3×3 grid, at the weight of a candidate
-    expect(at('list').map((t) => [t.text, t.weight])).toEqual(['1', '2', '3', '4', '5', '7'].map((d) => [d, 400]));
+    // A long centre line has the same size with and without corner marks.
+    expect(at('longLine').map((t) => [t.text, t.weight])).toEqual([['123457', 400]]);
+    expect(at('longLine')[0].size).toBe(at('edgeList')[2].size);
     // both layers: the corner marks round the edge, smaller, and the centre line between them
     expect(at('edge').map((t) => t.text)).toEqual(['2', '7', '78']);
     expect(at('edge')[0].size).toBeLessThan(grid);
@@ -310,7 +311,7 @@ describe('a picture of the board', () => {
           for (const k of ['edge', 'edgeList'] as const) expect(at(k)).toEqual(was(k));
         }
         // the other layouts as they were
-        for (const k of ['line', 'list', 'none'] as const) expect(at(k)).toEqual(was(k));
+        for (const k of ['line', 'longLine', 'none'] as const) expect(at(k)).toEqual(was(k));
         // and every place, size and weight is the board's own with the same choice, scaled to the picture's cell
         expect(layoutOf(picture, grid)).toEqual(layoutOf(boardTexts(cells), 0.23));
         // with auto candidates on, the auto candidates, whatever the choice
@@ -387,7 +388,7 @@ describe('a picture of the board', () => {
     expect(svgSize(without)).toEqual({ width: BOARD_SIZE, height: BOARD_SIZE });
     expect(without).not.toContain('class="ft"');
     // the level and the rating held together, as the Share dialog writes them
-    const footer = 'sudokui.app · Hard 1288';
+    const footer = 'sudokui.app · Hard · HoDoKu 1288';
     const svg = positionSvg({ cells, autoCandidates: true, footer });
     expect(svgSize(svg)).toEqual({ width: BOARD_SIZE, height: BOARD_SIZE + FOOTER_SIZE });
     expect(svg).toContain(`class="ft">${footer}</text>`);
@@ -401,11 +402,11 @@ describe('a picture of the board', () => {
   it("never prints a technique's name, in any language", () => {
     for (const [tech, ex] of examples) {
       for (const autoCandidates of [true, false]) {
-        const svg = positionSvg({ cells: autoCandidates ? struckOf(ex) : cellsOf(ex), autoCandidates, step: ex.step, footer: 'sudokui.app · Hard 1288' });
+        const svg = positionSvg({ cells: autoCandidates ? struckOf(ex) : cellsOf(ex), autoCandidates, step: ex.step, footer: 'sudokui.app · Hard · HoDoKu 1288' });
         const words = [...printed(svg), /<title>([^<]*)<\/title>/.exec(svg)![1], /aria-label="([^"]*)"/.exec(svg)![1]].join(' ');
         for (const name of [TECHS[tech].name, nbNames[tech], esNames[tech]]) if (name) expect(words, tech).not.toContain(name);
         // the words printed: digits (a centre line among them), the sets' letters and the footer
-        for (const t of printed(svg)) expect(t, tech).toMatch(/^([1-9]+|[A-Z]|sudokui\.app · Hard 1288)$/);
+        for (const t of printed(svg)) expect(t, tech).toMatch(/^([1-9]+|[A-Z]|sudokui\.app · Hard · HoDoKu 1288)$/);
       }
     }
   });

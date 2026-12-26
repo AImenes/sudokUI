@@ -5,6 +5,7 @@
  */
 import { test, expect, Page, Locator } from '@playwright/test';
 import { gameOnBoard } from './ready';
+import { finished, withPast } from './progress';
 import { parseGrid, gridToString, digitsOf, bit } from '../../src/engine/board';
 import { solve } from '../../src/engine/bruteForce';
 import { formatPencilGrid, parsePencilGrid } from '../../src/content/textGrid';
@@ -2525,6 +2526,21 @@ test.describe('the app in Norwegian and Spanish', () => {
       await expect(page.getByText(l.caption)).toBeVisible();
     });
   }
+
+  test('a change of language leaves the board’s rating in the tab’s title', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
+    await page.goto(`/nb/#p=${EASY}`);
+    await gameOnBoard(page, EASY);
+    await expect(page).toHaveTitle('sudokUI | 196');
+    await page.getByRole('button', { name: 'Innstillinger' }).first().click();
+    // (twice: the home pages' titles come late the first time, and at once the second)
+    for (const lang of ['es', 'en']) {
+      await page.locator('.settings-dialog select').first().selectOption(lang);
+      await expect(page.locator('html')).toHaveAttribute('lang', lang);
+      await page.waitForLoadState('networkidle');
+      await expect(page).toHaveTitle('sudokUI | 196');
+    }
+  });
 });
 
 test.describe('a share link', () => {
@@ -2639,7 +2655,7 @@ test.describe('a share link', () => {
     await expect(dialog).toContainText(/Challenge beaten: 9:12 to beat, you took \d+:\d\d/);
     await dialog.getByRole('button', { name: /Challenge a friend/ }).click();
     const text = await copied(page);
-    expect(text).toMatch(/^I solved an? [A-Za-z]+ sudoku \(HoDoKu rating \d+\) in \d+:\d\d/);
+    expect(text).toMatch(/^I solved this [A-Za-z]+ sudoku \(HoDoKu rating \d+\) in \d+:\d\d/);
     // the band, the score and the time to beat, never the techniques: a challenge is about the time
     expect(text).toMatch(new RegExp(`https://sudokui\\.app/p/${escapeRe(EASY)}\\?b=[a-z]+&s=\\d+&vs=\\d+$`));
   });
@@ -2721,7 +2737,7 @@ test.describe('the daily', () => {
     await dialog.getByRole('button', { name: /Challenge a friend/ }).click();
     const text = await copied(page);
     const no = dailies.indexOf(daily) + 1;
-    expect(text.startsWith(`sudokUI Daily #${no} · ${daily.level} (${daily.score}) · `)).toBe(true);
+    expect(text.startsWith(`sudokUI Daily #${no} · ${daily.level} (HoDoKu ${daily.score}) · `)).toBe(true);
     expect(text).toContain(' · unassisted · ');
     const [, time, link] = /· (\d+:\d\d) · unassisted · \d+ unassisted solves? so far(?:, typical time about \d+ min)? · (https:\S+)$/.exec(text) ?? [];
     expect(time).toMatch(/^\d+:\d\d$/);
@@ -2847,7 +2863,7 @@ test.describe('the daily', () => {
     const dialog = page.getByRole('dialog', { name: 'Puzzle solved' });
     await expect(dialog).toBeVisible();
     await expect(dialog).toContainText(/Solved unassisted by \d+ so far(?:, typical time about \d+ min)?|Nobody has sent in a time for this daily yet/);
-    await expect(dialog).toContainText('Only unassisted solves are counted in everyone’s times');
+    await expect(dialog).toContainText('A daily keeps the help used on it, so this time stays out of everyone’s times');
     await expect(dialog.getByRole('button', { name: /^Send my time$/ })).toHaveCount(0);
     await dialog.getByRole('button', { name: /Challenge a friend/ }).click();
     const text = await copied(page);
@@ -3039,10 +3055,10 @@ test.describe('a picture of the board', () => {
     await expect(dialog.getByRole('img', { name: 'The picture as it will be shared' })).toHaveCount(0);
     await expect(dialog.getByRole('checkbox', { name: 'Footer' })).toHaveCount(0);
     await dialog.getByRole('radio', { name: 'Picture' }).check();
-    // the preview, with the line under it shown beside its tick, the level
-    // and the rating held together by a no-break space
+    // the preview, with the line under it shown beside its tick, HoDoKu's
+    // name and its rating held together by a no-break space
     await expect(dialog.getByRole('img', { name: 'The picture as it will be shared' })).toBeVisible();
-    await expect(dialog).toContainText(/sudokui\.app · (Easy|Medium|Hard|Unfair|Extreme)\u00a0\d+/);
+    await expect(dialog).toContainText(/sudokui\.app · (Easy|Medium|Hard|Unfair|Extreme) · HoDoKu\u00a0\d+/);
     const [download] = await Promise.all([page.waitForEvent('download'), dialog.getByRole('button', { name: 'Save image' }).click()]);
     expect(download.suggestedFilename()).toBe('sudokui-board.png');
     // 570 units wide at 2 pixels a unit, with 40 more for the footer
@@ -4345,6 +4361,108 @@ test.describe('the HoDoKu rating in the top bar', () => {
     expect(await misfits(page)).toEqual([]);
     await expect(page.locator('.score-btn strong')).toHaveText('1800');
   });
+
+  /** the player's own title and number beside the timer (src/ui/youChip.ts), the widest there is, with sudokUI's rating of the puzzle */
+  const grandmaster = (page: Page, settings: Record<string, unknown>) =>
+    withPast(page, { settings: { ratingShown: 'sudokui', ...settings }, lines: finished([2550, 2550, 2550, 2550, 2550, 2550, 2550, 2550, 2550, 2550]) });
+  /** the shortcut and what has to stand whole while it is there: every word of it, and the puzzle's level, words and number */
+  const besideChip = (page: Page) =>
+    page.evaluate(() => {
+      const part = (sel: string) => {
+        const e = document.querySelector<HTMLElement>(`.topbar ${sel}`);
+        const r = e?.getBoundingClientRect();
+        if (!e || !r!.width) return 'gone';
+        const under = document.elementFromPoint(r!.left + r!.width / 2, r!.top + r!.height / 2);
+        return e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline' ? 'cut' : under && (e.contains(under) || under.closest('button, a')?.contains(e)) ? 'whole' : 'covered';
+      };
+      const bar = document.querySelector('.topbar')!;
+      const [right, chip] = [document.querySelector('.topbar-right')!.getBoundingClientRect(), document.querySelector('.topbar .you-chip')?.getBoundingClientRect()];
+      return {
+        chip: part('.you-chip'),
+        rest: Object.fromEntries(['.level-badge', '.rating-word', '.score-btn strong'].map((sel) => [sel, part(sel)])),
+        loose: [
+          ...(right.right > innerWidth + 0.5 ? ['the buttons run out of the bar'] : []),
+          ...(chip?.width && document.querySelector('.game-meta')!.getBoundingClientRect().right > chip.left + 0.5 ? ['the rating runs under the shortcut'] : []),
+          ...(new Set([...document.querySelectorAll('.topbar-right > *')].filter((e) => e.getBoundingClientRect().width).map((e) => Math.round((e.getBoundingClientRect().top + e.getBoundingClientRect().bottom) / 6))).size > 1 ? ['the bar has two rows'] : [])
+        ],
+        height: bar.clientHeight
+      };
+    });
+
+  for (const lang of ['en', 'nb'] as const)
+    test(`the player's own title stands beside the timer only while the puzzle's whole rating does, from 861 to 1440 px (${lang})`, async ({ page }) => {
+      test.setTimeout(90_000);
+      const errors = errorsOf(page);
+      // (in Norwegian with the widest level name)
+      const puzzle = lang === 'nb' ? UNFAIR : NIGHTMARE;
+      await grandmaster(page, { lang, langNewsSeen: true });
+      await page.setViewportSize({ width: 1440, height: 800 });
+      const come = async () => {
+        await page.goto(`/#p=${puzzle}`);
+        await gameOnBoard(page, puzzle);
+      };
+      await come();
+      for (const [what, settings, step] of [
+        ['as it is', {}, 10],
+        ['with the developer tools', { developerMode: true }, 20],
+        ['without the timer', { showTimer: false }, 20],
+        ['with the difficulty hidden', { hideRating: true }, 20]
+      ] as const) {
+        await page.evaluate((settings) => {
+          const saved = JSON.parse(localStorage.getItem('sudokui-settings-v1')!);
+          localStorage.setItem('sudokui-settings-v1', JSON.stringify({ ...saved, state: { ...saved.state, developerMode: false, showTimer: true, hideRating: false, ...settings } }));
+        }, settings);
+        await page.reload();
+        await gameOnBoard(page, puzzle);
+        const hidden = 'hideRating' in settings;
+        if (!hidden) await expect(page.locator('.score-btn strong')).toHaveText(/^\d{4}$/, { timeout: 15_000 });
+        await expect(page.locator('.you-chip'), what).toBeVisible();
+        // (sudokUI's own rating has no gauge)
+        const all = hidden ? ['.level-badge'] : ['.level-badge', '.rating-word', '.score-btn strong'];
+        const widths = Array.from({ length: Math.floor((1440 - 861) / step) + 1 }, (_, i) => 1440 - i * step);
+        const there = async (width: number) => {
+          await page.setViewportSize({ width, height: 800 });
+          await twoFrames(page);
+          const seen = await besideChip(page);
+          const at = `${lang}, ${what}, at ${width} px`;
+          expect(await misfits(page), at).toEqual([]);
+          expect(seen.loose, at).toEqual([]);
+          expect(['whole', 'gone'], at).toContain(seen.chip);
+          // it is the first to go: with it, nothing of the rating is missing or short
+          if (seen.chip === 'whole') expect(all.map((sel) => `${sel} ${seen.rest[sel]}`), at).toEqual(all.map((sel) => `${sel} whole`));
+          return seen.chip === 'whole';
+        };
+        const [down, up] = [[] as boolean[], [] as boolean[]];
+        for (const width of widths) down.push(await there(width));
+        for (const width of [...widths].reverse()) up.unshift(await there(width));
+        // narrowed and widened it goes and comes back at the same width, and there is one such width at the most
+        // (one on each side of 1024 px with the developer tools, which go to a row of their own there and leave it their room)
+        expect(up, `${lang}, ${what}`).toEqual(down);
+        expect(down[0], `${lang}, ${what}, at 1440 px`).toBe(true);
+        const turns = widths.filter((width, i) => i && down[i] !== down[i - 1] && !('developerMode' in settings && width < 1024 && widths[i - 1] >= 1024));
+        for (const side of [turns.filter((w) => w >= 1024), turns.filter((w) => w < 1024)]) expect(side.length, `${lang}, ${what}: it turns at ${turns.join(', ')} px`).toBeLessThanOrEqual(1);
+        if (!('developerMode' in settings)) expect(turns.length, `${lang}, ${what}: it turns at ${turns.join(', ')} px`).toBeLessThanOrEqual(1);
+      }
+      // Only the personal badge remains on tablets and phones. The puzzle
+      // still owns the number on the left. Practice has its own line.
+      for (const width of [860, 768, 412, 390]) {
+        await page.setViewportSize({ width, height: 800 });
+        await twoFrames(page);
+        const badge = page.locator('.topbar .you-chip');
+        await expect(badge.locator('.title-icon')).toBeVisible();
+        await expect(badge.locator('strong')).toBeHidden();
+        await expect(badge.locator(':scope > span:not(.title-icon)')).toBeHidden();
+        expect((await besideChip(page)).loose).toEqual([]);
+      }
+      await page.locator('.topbar .you-chip').click();
+      await expect(page.locator('.you-panel[data-page=home]')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await page.setViewportSize({ width: 1440, height: 800 });
+      await page.goto('/#practice=X_WING');
+      await expect(page.locator('.practice-badge')).toBeVisible({ timeout: 15_000 });
+      await expect(page.locator('.you-chip')).toHaveCount(0);
+      expect(errors).toEqual([]);
+    });
 
   test('gives a practice badge its room before the gauge and the words', async ({ page }) => {
     const errors = errorsOf(page);

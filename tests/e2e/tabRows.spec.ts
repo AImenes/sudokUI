@@ -139,9 +139,15 @@ test('Learn’s tabs: Left and Right choose the neighbour, around the ends, Home
   const texts: string[] = [];
   await walk(page, row, names, async (name) => {
     await expect(panel.locator(first[name]).first()).toBeVisible();
-    texts.push(`${name}: ${(await panel.innerText()).slice(0, 60)}`);
+    // The current puzzle's PNG becomes available asynchronously. Reading
+    // the whole rating panel can catch “Check another puzzle” on one visit
+    // and “Save rating as PNG” on the next. Compare the explainer itself.
+    const content = name === 'HoDoKu rating' ? panel.locator('.learn-points') : panel;
+    const sample = (await content.innerText()).trim().slice(0, 60);
+    expect(sample).not.toBe('');
+    texts.push(sample);
   });
-  // five tabs, five different panels' worth
+  // Five distinct bodies, even without prefixing them with the tab names.
   expect(new Set(texts).size).toBe(names.length);
   await oneStop(page, row, names, 'Techniques');
   // a press chooses as before, and the tab pressed is the row's stop

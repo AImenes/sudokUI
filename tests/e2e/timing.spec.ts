@@ -151,12 +151,12 @@ test.describe('a time that counts, or not', () => {
     for (const cell of await emptyNow(page)) await enter(page, cell, solution[cell]);
     const won = winScreen(page);
     await expect(won).toContainText('Untimed');
-    await expect(won).toContainText('Only unassisted solves are counted in everyone’s times');
+    await expect(won).toContainText('A daily keeps the help used on it, so this time stays out of everyone’s times');
     await expect(won.getByRole('button', { name: /Send my time/ })).toHaveCount(0);
     await won.getByRole('button', { name: /Share puzzle/ }).click();
     await expect.poll(() => copied(page)).toHaveLength(1);
     const [line] = await copied(page);
-    expect(line).toMatch(/^sudokUI Daily #\d+ · \w+ \(\d+\) · https:\/\/sudokui\.app\/daily\/\d{4}-\d\d-\d\d$/);
+    expect(line).toMatch(/^sudokUI Daily #\d+ · \w+ \(HoDoKu \d+\) · https:\/\/sudokui\.app\/daily\/\d{4}-\d\d-\d\d$/);
     // a moment for anything the switch would send
     await page.waitForTimeout(1000);
     expect(requests.filter((r) => r.method() === 'POST' && /\/api\/daily\/\d+\/(?:send|result)/.test(r.url())).map((r) => r.url())).toEqual([]);

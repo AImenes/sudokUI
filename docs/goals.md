@@ -95,7 +95,9 @@ double the engine and teach nothing the mission needs.
 - The player's record: every unaided move credited with the easiest
   technique that justifies it, the game summed up at the end, mastery
   per technique in the guide and a "learn next" order, the band records
-  and the daily streak. On the device only.
+  and the daily streak, all in one place, [You](you.md). It is on the
+  device only, and in a file the player may save and bring in on another
+  device.
 - Scan shows one example per matching technique and supports searching
   by name.
 - The guide sorted by family, difficulty, frequency or worth, with every

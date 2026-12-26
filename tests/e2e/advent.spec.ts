@@ -21,6 +21,9 @@ import { gameOnBoard } from './ready';
 const doors: AdventDoor[] = JSON.parse(new TextDecoder().decode(readFileSync('src/content/advent.json')));
 const door = (n: number) => doors.find((d) => d.date === `2026-12-${String(n).padStart(2, '0')}`)!;
 
+/** the number a door's solve is kept under (src/content/advent.ts, adventNo; its module imports JSON, which Playwright's loader does not take) */
+const adventNo = (year: number, n: number) => 100000 + year * 100 + n;
+
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
 
 /** the device's date and time, as the player's clock says (local time) */
@@ -123,15 +126,35 @@ test.describe('the advent calendar', () => {
     // every door with its level and rating, once the doors' list has loaded: door 24, Medium by its
     // techniques, is Hard by HoDoKu's score (1018, over Medium's 1000)
     await expect.poll(() => calendar.locator('button.advent-door .advent-rating span:first-child').allTextContents()).toEqual([...Array(18).fill('Easy'), ...Array(5).fill('Medium'), 'Hard']);
-    const ratings = (await calendar.locator('button.advent-door .advent-rating span:last-child').allTextContents()).map(Number);
-    expect(ratings).toEqual(doors.map((d) => d.score));
-    expect(ratings[23]).toBe(1018);
-    for (const n of [1, 18, 19, 24]) await expect(calendar.getByRole('button', { name: `Door ${n}, ${n} December, ${door(n).level} ${door(n).score}` })).toBeEnabled();
+    // each number under HoDoKu's name: sudokUI has a rating of its own too (24 December 2026)
+    const ratings = await calendar.locator('button.advent-door .advent-rating span:last-child').allTextContents();
+    expect(ratings).toEqual(doors.map((d) => `HoDoKu ${d.score}`));
+    expect(ratings[23]).toBe('HoDoKu 1018');
+    for (const n of [1, 18, 19, 24]) await expect(calendar.getByRole('button', { name: `Door ${n}, ${n} December, ${door(n).level} (HoDoKu ${door(n).score})` })).toBeEnabled();
     // and the last door opens on the board
-    await calendar.getByRole('button', { name: `Door 24, 24 December, ${door(24).level} ${door(24).score}` }).click();
+    await calendar.getByRole('button', { name: `Door 24, 24 December, ${door(24).level} (HoDoKu ${door(24).score})` }).click();
     await expect(calendar).toHaveCount(0);
     await expect.poll(() => saved(page)).toMatchObject({ puzzle: door(24).puzzle, door: 24 });
     await expect.poll(() => path(page)).toBe('/advent/2026/24');
+  });
+
+  test('with the difficulty hidden a door tells its level once it is solved, on its face and in its name', async ({ page }) => {
+    await page.addInitScript((no) => {
+      if (localStorage.getItem('sudokui-settings-v1')) return;
+      localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: { hideRating: true, dontCount: true, langNewsSeen: true }, version: 3 }));
+      localStorage.setItem('sudokui-daily-v1', JSON.stringify({ state: { tokens: {}, submitted: {}, pending: {}, summaries: {}, played: { [no]: { date: '2026-12-03', level: 'Easy', score: 176, seconds: 300, assisted: false } } }, version: 2 }));
+    }, String(adventNo(2026, 3)));
+    // door 24 is on the board, unsolved
+    await open(page, '2026-12-24', '/advent/2026/24');
+    await opened(page, door(24).puzzle);
+    await page.locator('.topbar .hidden-rating').click();
+    await page.locator('.new-dialog .today-card.advent').click();
+    const calendar = page.locator('.advent-dialog');
+    // the one solved says it, which also says that the doors have loaded
+    await expect(calendar.locator('.advent-rating')).toHaveText([`${door(3).level}HoDoKu ${door(3).score}`]);
+    await expect(calendar.getByRole('button', { name: `Door 3, 3 December, ${door(3).level} (HoDoKu ${door(3).score}), solved` })).toBeVisible();
+    await expect(calendar.getByRole('button', { name: 'Door 24, 24 December, in progress', exact: true })).toBeVisible();
+    expect(await calendar.locator('.advent-door:not(.solved)').evaluateAll((all) => all.filter((el) => /HoDoKu|Easy|Medium|Hard/.test(el.outerHTML)).length)).toBe(0);
   });
 
   test('on 1 December door 1 is open and door 2 locked; door 1 opens on the board at its own address', async ({ page }) => {
@@ -140,7 +163,7 @@ test.describe('the advent calendar', () => {
     await dialog.getByRole('button', { name: /Advent calendar/ }).click();
     const calendar = page.getByRole('dialog', { name: 'Advent calendar' });
     await expect(calendar).toBeVisible();
-    const first = calendar.getByRole('button', { name: `Door 1, 1 December, ${door(1).level} ${door(1).score}` });
+    const first = calendar.getByRole('button', { name: `Door 1, 1 December, ${door(1).level} (HoDoKu ${door(1).score})` });
     await expect(first).toBeEnabled();
     await expect(calendar.getByRole('button', { name: 'Door 2, opens on 2 December' })).toBeDisabled();
     await expect(calendar.getByRole('button', { name: 'Door 24, opens on 24 December' })).toBeDisabled();
@@ -165,8 +188,44 @@ test.describe('the advent calendar', () => {
     await share.getByRole('button', { name: 'Copy link' }).click();
     await expect.poll(() => page.evaluate(() => (window as any).__shared[0] as string | undefined)).toBe(`${new URL(page.url()).origin}/advent/2026/1`);
     await share.getByRole('radio', { name: 'Picture' }).check();
-    await expect(share.getByText(`sudokui.app · Advent door 1 · ${door(1).level}\u00a0${door(1).score}`)).toBeVisible();
+    await expect(share.getByText(`sudokui.app · Advent door 1 · ${door(1).level} · HoDoKu\u00a0${door(1).score}`)).toBeVisible();
   });
+
+  for (const lang of ['en', 'nb', 'es', 'de', 'fr'])
+    test(`a door says HoDoKu and its number whole on a 320 px phone, solved, in progress or today’s, in ${lang}`, async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 568 });
+      await page.addInitScript(
+        ([lang, no]) => {
+          localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: { lang, dontCount: true, langNewsSeen: true }, version: 3 }));
+          // door 3 solved on this device; door 24 in progress, by its address
+          localStorage.setItem('sudokui-daily-v1', JSON.stringify({ state: { tokens: {}, submitted: {}, pending: {}, summaries: {}, played: { [no]: { date: '2026-12-03', level: 'Easy', score: 176, seconds: 300, assisted: false } } }, version: 2 }));
+        },
+        [lang, String(adventNo(2026, 3))]
+      );
+      await open(page, '2026-12-24', `${lang === 'en' ? '' : `/${lang}`}/advent/2026/24`);
+      await opened(page, door(24).puzzle);
+      // New, then the calendar, whatever the language calls them
+      await page.locator('.topbar .level-chip').click();
+      await page.locator('.new-dialog .today-card.advent').click();
+      const calendar = page.locator('.advent-dialog');
+      await expect(calendar.locator('.advent-rating')).toHaveCount(24);
+      await expect(calendar.locator('.advent-door.solved')).toHaveCount(1);
+      await expect(calendar.locator('.advent-state')).toHaveCount(1);
+      const faces = await calendar.locator('.advent-door').evaluateAll((all) =>
+        all.map((el) => {
+          const box = el.getBoundingClientRect();
+          const whole = [...el.querySelectorAll('.advent-rating > span:first-child, .advent-rating small, .advent-rating b, .advent-state')].every((part) => {
+            const range = document.createRange();
+            range.selectNodeContents(part);
+            const lines = [...range.getClientRects()];
+            // one line each, inside the door
+            return new Set(lines.map((l) => Math.round(l.top))).size === 1 && lines.every((l) => l.left >= box.left && l.right <= box.right && l.top >= box.top && l.bottom <= box.bottom);
+          });
+          return { whole, over: el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1, rating: el.querySelector('.advent-rating > span:last-child')!.textContent };
+        })
+      );
+      expect(faces).toEqual(doors.map((d) => ({ whole: true, over: false, rating: `HoDoKu ${d.score}` })));
+    });
 
   test('a locked door asked for by its address is refused with a toast, and nothing goes over the game under way', async ({ page }) => {
     await open(page, '2026-12-01', `/#p=${EASY}`);
@@ -307,7 +366,7 @@ test.describe('the advent calendar', () => {
         navigator.clipboard.writeText = async (text: string) => void (window as any).__shared.push(text);
       });
       await win.getByRole('button', { name: /Challenge a friend/ }).click();
-      const line = new RegExp(`^I opened door 5 of the sudokUI advent calendar in \\d+:\\d\\d · Easy \\(\\d+\\) · unassisted · ${phrase} · .*\\/advent\\/2026\\/5(\\?vs=\\d+)?$`);
+      const line = new RegExp(`^I opened door 5 of the sudokUI advent calendar in \\d+:\\d\\d · Easy \\(HoDoKu \\d+\\) · unassisted · ${phrase} · .*\\/advent\\/2026\\/5(\\?vs=\\d+)?$`);
       await expect.poll(() => page.evaluate(() => (window as any).__shared[0] as string | undefined)).toMatch(line);
       await expect.poll(() => lines.filter((l) => l.event === 'shared')).toEqual([expect.objectContaining({ event: 'shared', what: 'door', door: 5, via: 'copy', band: 'Easy', bucket: 0 })]);
       // and the Share dialog, after the win screen, asks afresh and says the same

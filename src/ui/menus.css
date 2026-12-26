@@ -1,7 +1,7 @@
 /* Give the common game dialogs the same heading and exit as Settings.
    The button's extra hit area fits in the padding around the title. */
 .modal { overscroll-behavior: contain; }
-.modal:is(.new-dialog,.import-dialog,.share-dialog,.learn-dialog,.info-dialog,.restart-dialog,.steps-warning,.advent-dialog) {
+.modal:is(.new-dialog,.import-dialog,.share-dialog,.learn-dialog,.info-dialog,.restart-dialog,.steps-warning,.keep-dialog,.advent-dialog) {
   --menu-rule: var(--edge, #88899e59);
   box-shadow: inset 0 0 0 1px var(--menu-rule), 0 14px 48px #0004;
 }
@@ -76,7 +76,7 @@
 @media (max-width: 279px) {
   .modal-head .close-btn { margin-right: -6px; }
 }
-:is(.restart-dialog, .steps-warning) { width: min(410px, calc(100vw - 24px)); }
+:is(.restart-dialog, .steps-warning, .keep-dialog) { width: min(410px, calc(100vw - 24px)); }
 :is(.restart-dialog, .steps-warning) .dialog-note { font-size: 15px; line-height: 1.5; margin-block: 18px; }
 :is(.restart-dialog, .steps-warning) .hint-actions { gap: 8px; }
 :is(.restart-dialog, .steps-warning) .hint-actions button {
@@ -98,6 +98,20 @@
 }
 .steps-warning .hint-actions button:first-child { color: var(--text); }
 .steps-warning .dialog-note + .dialog-note { color: var(--text); }
+/* Which of two games to keep: the two choices weigh the same, as neither
+   is the app's to recommend, and Cancel stands apart under them, a quiet
+   button of its own the width of the dialog. The dialog takes the height
+   it needs, so on a small phone Cancel is in sight with the two games. */
+.modal.keep-dialog { max-height: calc(100% - 32px); }
+.keep-dialog .dialog-note { font-size: 15px; margin-block: 14px; }
+.keep-dialog .level-btn {
+  min-height: 56px;
+  text-align: start;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.keep-dialog .level-btn span { font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.keep-dialog .hint-actions button { min-height: 46px; flex: 1; font-size: 15px; font-weight: 600; }
 .pause-card::before { opacity: 1; backdrop-filter: none; }
 .pause-card h3 { letter-spacing: -.025em; }
 .pause-card .resume-btn { font-size: 17px; box-shadow: none; min-height: 48px; }
@@ -320,7 +334,8 @@
   border-color: color-mix(in srgb, var(--best) 29%, var(--bg-soft));
 }
 .logo-cell[data-state="best"] small { color: color-mix(in srgb, var(--best) 70%, var(--text)); }
-.logo-cell[data-state="aided"] { background: color-mix(in srgb, var(--text) 4%, var(--bg-soft)); }
+.logo-cell[data-state="done"] small { color: var(--text); }
+.logo-cell:is([data-state="aided"], [data-state="done"]) { background: color-mix(in srgb, var(--text) 4%, var(--bg-soft)); }
 .logo-cell[data-state="next"] {
   border-color: var(--next);
   background: color-mix(in srgb, var(--next) 11%, var(--bg-soft));
@@ -472,10 +487,69 @@
   .current-rating .import-save-row { gap: 0 8px; font-size: var(--size-label); }
   .learn-checker .import-figure { font-size: 13px; }
 }
+/* sudokUI's own rating in the same card, and the other systems' under it */
+.own-rating {
+  margin-block: 10px 0;
+  padding-block: 12px 10px;
+  border-top: 1px solid var(--menu-rule);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.learn-label + .own-rating { border-top: 0; margin-top: 0; padding-top: 6px; }
+.current-rating .own-rating p, .current-rating .other-ratings p { margin: 0; }
+.current-rating .own-rating p + p { margin-top: 8px; }
+/* One chart for the work. The two reference scales have no shared axis. */
+.own-rating-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; }
+.own-rating-value { font-size: 20px; line-height: 1.3; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); }
+.own-rating-preview { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 12px; color: var(--accent); border: 1px solid var(--menu-rule); }
+.current-rating .own-rating-note { margin-top: 4px; color: var(--muted); }
+.own-rating .learn-link, .other-ratings .learn-link { min-height: 40px; text-align: start; }
+.own-rating-work { display: grid; gap: 10px; margin: 16px 0 0; }
+.own-rating-work div { display: grid; grid-template-columns: minmax(0, 14em) minmax(94px, 1fr); gap: 10px; align-items: center; }
+.own-rating-work dt { margin: 0; font-weight: 400; color: var(--text); }
+.own-rating-work dd { display: grid; grid-template-columns: minmax(0, 1fr) 48px; align-items: center; margin: 0; font-variant-numeric: tabular-nums; text-align: end; }
+.own-rating-track, .own-rating-bar { display: block; height: 6px; border-radius: 3px; }
+.own-rating-track { background: var(--menu-rule); background: color-mix(in srgb, var(--text) 16%, transparent); }
+.own-rating-bar { background: var(--accent); }
+.own-rating-about { margin-top: 10px; color: var(--muted); }
+.own-rating-about summary { min-height: 40px; display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--text); cursor: pointer; list-style: none; }
+.own-rating-about summary::-webkit-details-marker { display: none; }
+.own-rating-about summary::after { content: ''; width: 6px; height: 6px; flex: none; margin: 0 3px 0 auto; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.own-rating-about[open] summary::after { transform: rotate(225deg); }
+.own-rating .work-disclosure {
+  border-block: 1px solid var(--menu-rule);
+  margin-top: 14px;
+  padding-block: 8px;
+}
+.work-disclosure summary { min-height: 44px; line-height: 1.4; }
+.work-disclosure small { display: block; margin-top: 2px; color: var(--muted); font-size: 0.92em; font-weight: 400; }
+.work-disclosure .own-rating-work { margin: 12px 0 8px; gap: 14px; }
+.work-disclosure + .own-rating-about { margin-top: 4px; }
+.own-rating-source { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 10px; margin-top: 4px; font-size: 13px; }
+.own-rating-source a { display: flex; align-items: center; color: var(--accent); min-height: 44px; text-underline-offset: 3px; }
+.other-ratings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 20px; padding: 14px 0 16px; border-top: 1px solid var(--menu-rule); font-size: 13px; line-height: 1.45; }
+.current-rating .other-ratings-title { grid-column: 1 / -1; color: var(--muted); font-weight: 600; }
+.other-rating { font-weight: 600; font-size: 14px; font-variant-numeric: tabular-nums; color: var(--text); }
+@media (pointer: coarse) {
+  .own-rating .learn-link, .other-ratings .learn-link, .own-rating-about summary { min-height: 44px; }
+}
+@media (max-width: 520px) {
+  .other-ratings { grid-template-columns: minmax(0, 1fr); }
+  .own-rating-work div { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; }
+  .own-rating-work dd { display: contents; }
+  .own-rating-work dd > :last-child { grid-area: 1 / 2; }
+  .own-rating-track { grid-area: 2 / 1 / auto / span 2; }
+}
 @media (max-width: 220px) {
   .learn-check svg, .learn-check::after { display: none; }
   .current-rating .import-site { white-space: normal; }
   .current-rating .import-site span { min-width: 0; }
+  .own-rating-value { font-size: 15px; }
+}
+@media (forced-colors: active) {
+  .own-rating-track { border: 1px solid CanvasText; box-sizing: border-box; }
+  .own-rating-bar { forced-color-adjust: none; height: 100%; background: CanvasText; }
+  .titles [aria-current] { outline: 2px solid Highlight; outline-offset: -2px; }
 }
 
 /* Keep instructions distinct from a pasted puzzle. Formats are labels. */
@@ -634,6 +708,18 @@
     border: 0;
   }
 }
+/* sudokUI's own number under HoDoKu's, where the player has chosen it.
+   The place keeps its height, so the gauge gives the line its room */
+.import-also { min-height: 1.3em; font-size: 13px; line-height: 1.3; color: var(--muted); font-variant-numeric: tabular-nums; }
+.import-dialog .import-stack.with-also { gap: 2px; }
+.import-dialog .with-also .rated-gauge { max-width: 104px; }
+@media (max-width: 359px) {
+  .import-also { font-size: 11px; }
+  .import-dialog .with-also .rated-gauge { max-width: 88px; }
+}
+@media (max-height: 620px) {
+  .import-dialog:not(.learn-checker) .with-also .rated-gauge { max-width: 64px; }
+}
 /* Keep the title off the source buttons, even as their text wraps. */
 .modal.import-dialog:not(.learn-checker) .modal-head { margin-bottom: 22px; }
 .current-rating { font-size: var(--size-name); }
@@ -649,6 +735,8 @@
 }
 .erase-title, .erase-buttons { display: flex; align-items: center; gap: 8px; }
 .erase-title { justify-content: space-between; }
+/* (one under the other where a button's word would be cut) */
+.erase-buttons { flex-wrap: wrap; }
 .erase-history p { margin: 4px 0 10px; color: var(--muted); font-size: 14px; }
 .erase-open, .erase-buttons button {
   min-height: 44px;
@@ -664,7 +752,7 @@
 .erase-open:hover { text-decoration: underline; text-underline-offset: 3px; }
 #erase-confirm { padding-block: 8px; }
 .erase-buttons button {
-  flex: 1;
+  flex: 1 1 8em;
   text-align: center;
   border: 1px solid var(--muted);
   color: var(--text);
@@ -687,21 +775,23 @@
 /* A 320 px phone at 200% zoom. Keep the 44 px close target and let
    the title use the rest of the line in the confirmation dialogs. */
 @media (max-width: 259.98px) {
-  .modal:is(.restart-dialog, .steps-warning) {
+  .modal:is(.restart-dialog, .steps-warning, .keep-dialog) {
     width: calc(100vw - 8px);
     padding: 14px 8px;
   }
-  :is(.restart-dialog, .steps-warning) .modal-head .close-btn { margin-inline: 0 -8px; }
+  :is(.restart-dialog, .steps-warning, .keep-dialog) .modal-head .close-btn { margin-inline: 0 -8px; }
   .modal:is(.new-dialog, .import-dialog, .share-dialog, .learn-dialog, .info-dialog) .modal-head .close-btn { margin-inline: 0 -12px; }
-  .dialog-symbol + h3 {
+  .dialog-symbol + h3,
+  .keep-dialog .modal-head h3 {
     font-size: clamp(14px, 8vw, 18px);
     line-height: 1.3;
   }
 }
 
 @media (max-width: 179.98px) {
-  :is(.restart-dialog, .steps-warning) .dialog-note { font-size: 14px; letter-spacing: -.025em; overflow-wrap: anywhere; }
-  :is(.restart-dialog, .steps-warning) .hint-actions button { font-size: 14px; padding-inline: 4px; }
+  :is(.restart-dialog, .steps-warning, .keep-dialog) .dialog-note { font-size: 14px; letter-spacing: -.025em; overflow-wrap: anywhere; }
+  :is(.restart-dialog, .steps-warning, .keep-dialog) .hint-actions button { font-size: 14px; padding-inline: 4px; }
+  .keep-dialog .level-btn { padding-inline: 8px; }
 }
 
 /* At high zoom the title has a row of its own. Keep language and Done
@@ -720,4 +810,133 @@
   .settings-dialog .pref-language select { min-width: 0; min-height: 44px; padding-inline: 0; }
   .settings-dialog .pref-index > .pref-sections button, .pref-index .home-screen-help summary { gap: 6px; }
   .pref-index .pref-sections button svg:first-child, .pref-index .home-screen-help summary svg { display: none; }
+}
+
+/* The player's own rating, a card like the puzzle's above it. */
+.your-rating {
+  padding: 16px 16px 4px;
+  margin-block: 16px 20px;
+  background: var(--bg-soft);
+  border: 1px solid var(--menu-rule);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.your-rating .learn-label { margin: 0 0 6px; }
+.your-rating-body { font-size: 14px; line-height: 1.45; }
+.your-rating-body p { margin: 0; }
+.your-rating-body p + p { margin-top: 8px; }
+.your-rating-body .own-rating-note { margin-top: 4px; color: var(--muted); }
+.your-rating-body .own-rating-about + .own-rating-about { margin-top: 0; border-top: 1px solid var(--menu-rule); }
+.your-rating-body .own-rating-about[open] { padding-bottom: 12px; }
+.your-rating .learn-link { min-height: 40px; text-align: start; }
+.help-points .learn-link { text-align: start; }
+/* the highest title reached, and all nine: a sudoku box of them, or a list where the names need the room */
+.your-title { display: inline-flex; align-items: center; gap: 8px; font-size: 20px; line-height: 1.3; font-weight: 700; color: var(--text); }
+/* The same ink for an earned badge in play, in You and at the finish.
+   Charcoal borrows the gold from the selected cell. */
+:root[data-theme='charcoal'] { --title-ink: var(--sel-border); }
+.title-icon { flex: none; display: inline-block; width: 24px; height: 24px; color: var(--title-ink, var(--accent-text)); }
+.title-icon svg { display: block; width: 100%; height: 100%; }
+.your-rating-body .own-rating-track { margin-top: 10px; }
+.titles-room { container-type: inline-size; }
+.titles { list-style: none; margin: 2px 0 10px; padding: 0; border: 1px solid var(--menu-rule); border-radius: 10px; overflow: hidden; font-variant-numeric: tabular-nums; }
+.titles li { display: grid; grid-template-columns: 1em 24px minmax(0, 1fr) auto; gap: 0 10px; align-items: center; min-height: 44px; padding: 4px 12px; box-sizing: border-box; color: var(--muted); }
+.titles li + li { border-top: 1px solid var(--menu-rule); }
+.titles .title-icon { color: inherit; }
+.titles strong { font-weight: 600; }
+.titles small { font-size: 13px; }
+.titles .title-reached strong, .titles .title-reached .title-icon { color: var(--text); }
+.titles [aria-current] {
+  color: var(--text);
+  background: color-mix(in srgb, var(--title-ink, var(--accent)) 10%, transparent);
+  outline: 1px solid var(--title-ink, var(--accent-text));
+  outline-offset: -1px;
+}
+.titles [aria-current] .title-icon { color: var(--title-ink, var(--accent-text)); }
+@media (forced-colors: active) {
+  .titles [aria-current] { outline: 2px solid Highlight; outline-offset: -2px; }
+}
+.titles li:first-child { border-radius: 9px 9px 0 0; }
+.titles li:last-child { border-radius: 0 0 9px 9px; }
+@container (max-width: 270px) {
+  .titles li { padding: 5px 10px; grid-template-columns: 1em 24px minmax(0, 1fr); }
+  .titles li small { grid-column: 3; }
+  .titles li .title-no, .titles li .title-icon { grid-row: 1 / 3; }
+}
+@container (min-width: 160.02px) and (max-width: 270px) {
+  .titles li { gap: 0 8px; padding: 5px 6px; }
+}
+@container (max-width: 160px) {
+  .titles li { padding: 6px 4px; grid-template-columns: 1em minmax(0, 1fr); }
+  .titles li strong, .titles li small { grid-column: 1 / -1; font-size: 12px; letter-spacing: -0.01em; }
+  .titles li .title-no, .titles li .title-icon { grid-row: auto; }
+}
+@media (max-width: 259.98px) {
+  .your-title { flex-wrap: wrap; font-size: 15px; }
+}
+@container (min-width: 420px) {
+  .titles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .titles li { position: relative; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: center; text-align: center; min-height: 104px; gap: 2px; padding: 12px 6px 10px; border: 0 solid var(--menu-rule); }
+  .titles li + li { border-top-width: 0; }
+  .titles li:nth-child(n + 4) { border-top-width: 1px; }
+  .titles li:not(:nth-child(3n)) { border-inline-end-width: 1px; }
+  .titles li:first-child { border-radius: 9px 0 0 0; }
+  .titles li:last-child { border-radius: 0 0 9px 0; }
+  .titles li:nth-child(3) { border-radius: 0 9px 0 0; }
+  .titles li:nth-child(7) { border-radius: 0 0 0 9px; }
+  .titles .title-no { position: absolute; inset: 6px auto auto 9px; font-size: 12px; }
+  .titles .title-icon { width: 34px; height: 34px; margin-bottom: 4px; }
+}
+.best-five, .help-prices { margin: 0 0 8px; display: grid; gap: 10px; font-variant-numeric: tabular-nums; }
+.best-five dt, .help-prices dt { margin: 0; font-weight: 400; color: var(--text); }
+.best-five dd, .help-prices dd { margin: 0; }
+.help-prices dd, .best-five strong { flex: none; white-space: nowrap; }
+.best-five div { display: grid; grid-template-columns: minmax(0, 9em) minmax(0, 1fr); gap: 0 10px; align-items: baseline; }
+.best-five dd { display: flex; flex-wrap: wrap; gap: 0 14px; }
+.best-five strong { color: var(--text); min-width: 3em; }
+.help-prices { gap: 4px; margin-block: 8px; }
+.help-prices div { display: flex; justify-content: space-between; gap: 10px; max-width: 24em; }
+.rating-copy { margin-top: 12px; }
+.rating-copy-row { display: flex; flex-wrap: wrap; gap: 0 18px; }
+.rating-copy-ask { border-top: 1px solid var(--menu-rule); padding-top: 10px; }
+.your-rating .rating-copy-said:empty { margin: 0; }
+@media (pointer: coarse) {
+  .your-rating .learn-link { min-height: 44px; }
+}
+@media (max-width: 520px) {
+  .your-rating { padding: 12px 10px 4px; }
+}
+@media (max-width: 380px) {
+  .best-five div { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Text-only zoom can enlarge the type without changing the viewport.
+   Keep the normal row heights as minima and let long labels reflow. */
+:is(.learn-dialog, .new-dialog) .modal-head h3 { line-height: max(24px, 1.15em); }
+.learn-dialog .hub-tabs { grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.6em), 1fr)); }
+/* A long tab can fill the row at large text sizes. Its full name must
+   also fit inside the button, including the Norwegian compound. */
+.learn-dialog .learn-tabs button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: max(18px, 1.25em);
+}
+.learn-dialog .learn-tabs button,
+.own-rating-preview {
+  text-wrap: balance;
+  -webkit-hyphens: manual;
+  hyphens: manual;
+}
+.learn-dialog .hub-tabs button,
+.learn-dialog .learn-points dt { line-height: max(1.33em, 20px); overflow-wrap: anywhere; }
+.learn-dialog .learn-label,
+.new-dialog :is(.new-heading, .level-tag) { line-height: max(1.25em, 16px); }
+.learn-panel .band-table { overflow-wrap: anywhere; }
+.learn-panel .band-table td { line-height: 1.4; }
+.learn-panel .band-table .level-badge { max-width: 100%; white-space: normal; line-height: 1.35; overflow-wrap: anywhere; }
+.new-dialog :is(.today-text strong, .level-name, .level-range, .aim-find, .own-tile strong) { line-height: max(20px, 1.3em); }
+.new-dialog :is(.today-text span, .new-note, .surprise-face, .level-line, .aim-chip-name) { line-height: max(18px, 1.28em); }
+.new-dialog :is(.own-tile strong, .level-name strong, .level-line, .new-note, .today-text span, .surprise-face) { overflow-wrap: anywhere; }
+@media (min-width: 280px) and (max-width: 599.98px) {
+  .new-dialog .own-tiles { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(7em, 50% - var(--gap-2))), 1fr)); }
 }

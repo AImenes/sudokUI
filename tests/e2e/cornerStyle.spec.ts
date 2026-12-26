@@ -160,6 +160,41 @@ test.describe('the choice in Settings, on a phone', () => {
   }
 });
 
+test('centre marks stay in one line from four through nine and after the last corner disappears', async ({ page }) => {
+  await open(page);
+  await select(page, 0);
+  for (let d = 1; d <= 9; d++) {
+    await page.keyboard.press(`Control+Digit${d}`);
+    if (d < 4) continue;
+    const marks = await marksIn(page, 0);
+    expect(marks.map((m) => m.text)).toEqual(['123456789'.slice(0, d)]);
+    expect(marks[0].x).toBe(50);
+    if (d === 5) {
+      await page.keyboard.press('Shift+Digit9');
+      const mixed = await marksIn(page, 0);
+      expect(mixed.map((m) => m.text)).toEqual(['9', '12345']);
+      expect(mixed[1]).toEqual(marks[0]);
+      await page.keyboard.press('Shift+Digit9');
+      expect(await marksIn(page, 0)).toEqual(marks);
+    }
+  }
+});
+
+test('Fill once writes long centre lines in cells with and without corner marks', async ({ page }) => {
+  // r4c8 and r4c9 have identical candidates. Only r4c9 has a corner 3.
+  const cells: CellState[] = [...EASY].map((c, i) => ({
+    given: c !== '.', value: Number(c) || 0, corner: i === 35 ? 1 << 2 : 0, center: 0, excluded: 0, colors: []
+  }));
+  await open(page, `#s=${encodePosition(cells, false)}`, { materializeLayer: 'center' });
+  await page.getByRole('button', { name: 'Fill once', exact: true }).click();
+  const alone = await marksIn(page, 34);
+  const mixed = await marksIn(page, 35);
+  expect(alone.map((m) => m.text)).toEqual(['34567']);
+  expect(mixed.map((m) => m.text)).toEqual(['3', '34567']);
+  expect(mixed[1]).toEqual(alone[0]);
+  expect((await marksIn(page, 37)).map((m) => m.text)).toEqual(['123459']);
+});
+
 test.describe('the board in each choice', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 

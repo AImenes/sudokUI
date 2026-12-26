@@ -702,7 +702,7 @@ test.describe('the states kept', () => {
     await expect(button(page, '✓ Copied')).toBeVisible();
     expect(await button(page, '✓ Copied').boundingBox()).toEqual(box);
     const line = (await copied(page))[0];
-    expect(line.startsWith(`sudokUI Daily #${no} · ${daily.level} (${daily.score}) · 6:52 · unassisted · `)).toBe(true);
+    expect(line.startsWith(`sudokUI Daily #${no} · ${daily.level} (HoDoKu ${daily.score}) · 6:52 · unassisted · `)).toBe(true);
     expect(line.endsWith(`https://sudokui.app/daily/${today}?vs=412`)).toBe(true);
     await expect.poll(() => count.shares()).toEqual(['daily/copy']);
     // the two steps are there under it, as ever

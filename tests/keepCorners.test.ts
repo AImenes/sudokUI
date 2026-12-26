@@ -6,13 +6,12 @@
  * in two rows, each digit at one spot of its own (1 2 3 4 5 along the top,
  * 6 7 8 9 along the bottom), and beside centre marks the centre line
  * between them exactly as with 3×3, so no corner mark moves as marks come
- * and go. With 3×3, the default, the board and the picture of it are drawn
- * exactly as before. ("The setting on" below is Two rows, "off" 3×3;
+ * and go. With 3×3, the default, the corner marks keep their original places. ("The setting on" below is Two rows, "off" 3×3;
  * tests/cornerStyle.test.ts holds Corners first and the three together.) Here: the layout's rule, each
  * digit's spot whatever else the cell holds, the line the setting leaves
  * alone, no two boxes of a cell overlapping for any combination of marks,
  * the frames on their own digits, the board and its picture with the
- * setting off as main drew them, and the setting itself.
+ * setting off, and the setting itself.
  */
 import { describe, it, expect } from 'vitest';
 import React from 'react';
@@ -84,7 +83,7 @@ const BOARDS = {
   // with the setting off: the spread's cells cut to their lowest six, and six beside every line
   mixedSix: boardOf((k) => ({ corner: sixOf(((k * 37) % 511) + 1), center: ((k * 91 + 13) % 511) + 1 })),
   windowsSix: boardOf((k) => (k < WINDOWS.length ? { corner: bitsOf([1, 3, 4, 6, 8, 9]), center: bitsOf(WINDOWS[k]) } : { corner: bitsOf([1, 9]), center: bitsOf([4, 5]) })),
-  // a cell of each layout: corner marks alone, centre marks alone (a line, a list), both, none
+  // a cell of each layout: corner marks alone, centre marks alone (a short line, a long line), both, none
   each: boardOf((k) => [{ corner: bitsOf([2, 4, 5]), center: 0 }, { corner: 0, center: bitsOf([3, 8]) }, { corner: 0, center: bitsOf([1, 2, 3, 4, 5, 7]) }, { corner: bitsOf([2, 7]), center: bitsOf([7, 8]) }, { corner: 0, center: 0 }][k % 5])
 };
 const given = (d: number) => [...EASY].indexOf(String(d));
@@ -160,7 +159,7 @@ describe('the layout of a cell’s marks', () => {
         // off: round the edge, up to six at its corners and the middle of its top and bottom, seven or
         // more in two rows along them (tests/pencilLayout.test.ts); the rest of the rule as it was
         const edge = digitsOf(corner).length <= 6 ? 'edge' : 'rows';
-        expect(off).toBe(corner && center ? edge : corner ? 'grid' : center ? (digitsOf(center).length <= 4 ? 'line' : 'list') : 'none');
+        expect(off).toBe(corner && center ? edge : corner ? 'grid' : center ? 'line' : 'none');
       }
   });
 
@@ -529,7 +528,9 @@ describe('a kept cell, for every combination of marks', () => {
  * the most (`mixedSix`, `windowsSix`), hashed again on the drawing of
  * 80bf07c, which the whole boards' hashes still matched, the commit
  * before seven or more corner marks took their two rows (3b489ae). Those
- * rows are held below, mark by mark
+ * rows are held below, mark by mark. Only the `each` fixture contains a
+ * long centre line without corner marks. Its snapshots reflect the new
+ * single line in place of the former grid for five or more centre digits.
  */
 const MAIN = {
   'mixedSix 0': '02a67c5e3178a32a',
@@ -548,18 +549,18 @@ const MAIN = {
   'windowsSix 5 frames off': '9c8c50c1029fe329',
   'windowsSix 8': 'dc11e6e05e2e279b',
   'windowsSix 8 frames off': 'a8b678705e36e0ab',
-  'each 0': 'ea14877eaac682c8',
-  'each 0 frames off': 'ea14877eaac682c8',
-  'each 1': 'df0c8b51f76279f2',
-  'each 1 frames off': '0a0d8c7debfe953c',
-  'each 5': 'f8acec7a2e2357ad',
-  'each 5 frames off': '7cd36a7ee3287cc7',
-  'each 8': '78e87435e4edc872',
-  'each 8 frames off': '7967008cc3ccd1c4',
-  'each rings': '0dff277b58f214d8',
+  'each 0': '53747dcc05729901',
+  'each 0 frames off': '53747dcc05729901',
+  'each 1': 'd2133c331d18f215',
+  'each 1 frames off': 'b44bf8a6c43718cf',
+  'each 5': '097644c86b08cae7',
+  'each 5 frames off': '1937fccefc9e973b',
+  'each 8': '6d189375565d735b',
+  'each 8 frames off': '13915cbf177f8f3a',
+  'each rings': '8e0dd3db15d81300',
   'mixedSix picture': '020538d08c11b60b',
   'windowsSix picture': 'f7c1d4f1eda0a9b1',
-  'each picture': '678396d8d2f1fb0a'
+  'each picture': '39507e0503899610'
 };
 
 describe('a cell a hint marks', () => {
@@ -604,7 +605,7 @@ describe('a cell a hint marks', () => {
 });
 
 describe('with the setting off', () => {
-  it('draws every cell of up to six corner marks, on the board and in its picture, exactly as main did', () => {
+  it('keeps the board and picture snapshots for up to six corner marks and short and long centre lines', () => {
     const out: Record<string, string> = {};
     // every cell of up to six corner marks, which is every cell of these three boards
     const SIX = { mixedSix: BOARDS.mixedSix, windowsSix: BOARDS.windowsSix, each: BOARDS.each };

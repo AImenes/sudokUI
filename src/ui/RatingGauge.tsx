@@ -22,6 +22,20 @@ const point = (deg: number, r = R) => {
 const arc = (i: number) => `M ${point(i * SEG + GAP / 2)} A ${R} ${R} 0 0 1 ${point((i + 1) * SEG - GAP / 2)}`;
 
 /**
+ * Whether a badge shows all its words. scrollWidth and clientWidth are
+ * rounded, and half a pixel too few is already an ellipsis over the last
+ * letters ("Vansk…" at 340 px), so the words are measured as they are.
+ */
+const whole = (badge: HTMLElement) => {
+  if (badge.scrollWidth > badge.clientWidth) return false;
+  const words = document.createRange();
+  words.selectNodeContents(badge);
+  const { paddingLeft, paddingRight, borderLeftWidth, borderRightWidth } = getComputedStyle(badge);
+  const room = [paddingLeft, paddingRight, borderLeftWidth, borderRightWidth].reduce((w, edge) => w - (parseFloat(edge) || 0), badge.getBoundingClientRect().width);
+  return words.getBoundingClientRect().width <= room + 0.02;
+};
+
+/**
  * How much of the rating the top bar has room for, measured rather than
  * guessed from the width, since the room depends on the language, the
  * device's fonts and what else the bar shows: the gauge, the words
@@ -36,10 +50,10 @@ export function useRatingFit(ref: React.RefObject<HTMLElement>, deps: unknown[])
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const fits = () =>
-      el.scrollWidth <= el.clientWidth &&
-      Array.from(el.querySelectorAll<HTMLElement>('.practice-badge, .level-badge')).every((b) => b.scrollWidth <= b.clientWidth);
-    // the gauge goes first, then the words; then, where even the level and
+    const fits = () => el.scrollWidth <= el.clientWidth && Array.from(el.querySelectorAll<HTMLElement>('.practice-badge, .level-badge')).every(whole);
+    // Keep the title badge after its name and number step aside. Then the
+    // badge goes before any information about the puzzle, followed by the
+    // gauge, then the words; then, where even the level and
     // the number are short of room (a wide system font: DejaVu Sans, which
     // a Linux desktop without the app's faces falls back to, needs 3 px more
     // at 580 px than the bar has), the brand's name beside its mark steps
@@ -47,13 +61,15 @@ export function useRatingFit(ref: React.RefObject<HTMLElement>, deps: unknown[])
     // back to the score before shortening any words.
     const bar = el.closest<HTMLElement>('.topbar');
     const step = (f: number) => {
-      el.dataset.fit = String(Math.min(f, 2));
+      el.dataset.fit = String(Math.min(Math.max(f, 0), 2));
       if (!bar) return;
+      if (f === -2) delete bar.dataset.you;
+      else bar.dataset.you = f === -1 ? 'badge' : 'out';
       if (f > 2) bar.dataset.brand = f === 3 ? 'mark' : 'compact';
       else delete bar.dataset.brand;
     };
     const fit = () => {
-      let f = 0;
+      let f = bar?.querySelector('.you-chip') ? (bar.clientWidth > 860 ? -2 : -1) : 0;
       for (; f < 4; f++) {
         step(f);
         if (fits()) break;
@@ -70,10 +86,12 @@ export function useRatingFit(ref: React.RefObject<HTMLElement>, deps: unknown[])
     });
     watch.observe(el);
     for (const child of Array.from(el.children)) watch.observe(child);
+    if (bar) watch.observe(bar);
     return () => {
       watch.disconnect();
       cancelAnimationFrame(frame);
-      if (bar) delete bar.dataset.brand;
+      delete bar?.dataset.brand;
+      delete bar?.dataset.you;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);

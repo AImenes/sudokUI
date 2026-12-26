@@ -8,7 +8,7 @@
  * offers it. A friend's position nobody touched is no work of the
  * player's, so a second link keeps the daily. New, then Daily puzzle, with
  * today's daily under way goes on with it, from behind a puzzle being
- * typed in too. Type it in opened twice, then Cancel, brings back the
+ * typed in too. Type it in opened twice goes on with the digits typed, and Cancel brings back the
  * game from before the first; Share there says why there is no link yet,
  * and Restart clears the typed digits. Import of a Position link keeps its
  * entries and marks. After a crash, the error screen's Clear the board
@@ -21,6 +21,8 @@ import { gameOnBoard } from './ready';
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
 /** a puzzle rated Hard 1348 when written, by sudokUI's engine; HoDoKu's Unfair 1398 since 19 December 2026 */
 const HARD = '...6..9.1..95....4....4985..241....5....3....9....546..7549....3....12..1.2..3...';
+/** a third, where two games are under way already: rated Hard 1730 when written, by sudokUI's engine */
+const THIRD = '..6.....3.5.4...7..7.2...61.3.81.6..5.......7..8.59.4.12...4.8..4...8.3.6.....1..';
 
 const welcomed = () => localStorage.setItem('sudokui-welcomed', '1');
 const note = (page: Page) => page.getByRole('note').filter({ hasText: 'Your game in progress is kept.' });
@@ -267,7 +269,7 @@ for (const [name, use] of [
       await expect.poll(() => saved(page)).toMatchObject({ dailyKey: today, entries: 3, custom: false });
     });
 
-    test('custom entry opened twice, then Cancel, brings back the game from before the first', async ({ page }) => {
+    test('Type it in opened twice goes on with the digits typed, and Cancel brings back the game from before the first', async ({ page }) => {
       await page.goto(`/#p=${EASY}`);
       await gameOnBoard(page, EASY);
       await enter(page, phone, 3);
@@ -275,10 +277,11 @@ for (const [name, use] of [
         await press(phone, page.locator('.menu-row button', { hasText: 'New' }));
         await press(phone, page.getByRole('dialog', { name: 'New game' }).getByRole('button', { name: /^Type it in/ }));
         await expect(page.locator('.hint-panel', { hasText: 'Custom puzzle' })).toBeVisible();
-        const { x, y } = await cellPoint(page, 0);
+        const { x, y } = await cellPoint(page, k);
         if (phone) await page.touchscreen.tap(x, y);
         else await page.mouse.click(x, y);
-        await page.keyboard.press('Digit5');
+        await page.keyboard.press(`Digit${k + 5}`);
+        await expect.poll(async () => (await saved(page)).typed).toBe(k + 1);
       }
       await press(phone, page.locator('.hint-panel', { hasText: 'Custom puzzle' }).getByRole('button', { name: 'Cancel', exact: true }));
       await expect.poll(() => saved(page)).toMatchObject({ puzzle: EASY, entries: 3, custom: false });
@@ -312,6 +315,194 @@ for (const [name, use] of [
     });
   });
 }
+
+test.describe('Back while a hash link is loading', () => {
+  test.use({ serviceWorkers: 'block' });
+
+  /** a file of the app's own held back until it is released */
+  async function hold(page: Page, file: RegExp) {
+    let release = () => {};
+    const held = new Promise<void>((done) => (release = done));
+    await page.route(file, async (route) => {
+      await held;
+      await route.continue();
+    });
+    return release;
+  }
+  const DAILIES = /\/assets\/dailies-[^/]*\.js$/;
+
+  test('a daily chosen in New goes on loading: only the address was left', async ({ page }) => {
+    await page.addInitScript(welcomed);
+    await page.goto(`/#p=${EASY}`);
+    await gameOnBoard(page, EASY);
+    await page.evaluate((p) => (location.hash = `#p=${p}`), HARD);
+    await gameOnBoard(page, HARD);
+    const release = await hold(page, DAILIES);
+    const requested = page.waitForRequest(DAILIES);
+    await page.locator('.menu-row button', { hasText: 'New' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: /Daily puzzle/ }).click();
+    await requested;
+    await page.goBack();
+    release();
+    await expect.poll(async () => (await saved(page)).dailyKey).toBe(localDateKey());
+  });
+
+  test('with no game on the board yet, the address Back leads to opens', async ({ page }) => {
+    await page.addInitScript(welcomed);
+    const release = await hold(page, DAILIES);
+    const requested = page.waitForRequest(DAILIES);
+    await page.goto('/daily/2026-12-01');
+    await requested;
+    await page.evaluate(() => (location.hash = '#daily'));
+    await page.goBack();
+    release();
+    await gameOnBoard(page);
+    expect((await saved(page)).dailyKey).toBe('2026-12-01');
+  });
+
+  test('and Forward then opens the link that was left', async ({ page }) => {
+    await page.addInitScript(welcomed);
+    await page.goto(`/p/${EASY}`);
+    await expect(page.locator('svg.board')).toBeVisible();
+    await page.evaluate((p) => (location.hash = `#p=${p}`), HARD);
+    await page.goBack();
+    await gameOnBoard(page, EASY);
+    await page.goForward();
+    await gameOnBoard(page, HARD);
+    expect(await saved(page)).toMatchObject({ puzzle: HARD });
+  });
+
+  test('Back to a link left before it opened lets no game go: with one on the board and one kept, both stay', async ({ page }) => {
+    await page.addInitScript(welcomed);
+    await page.goto(`/p/${EASY}`);
+    await gameOnBoard(page, EASY);
+    await enter(page, false, 1);
+    await page.evaluate((p) => (location.hash = `#p=${p}`), HARD);
+    await page.evaluate((p) => (location.hash = `#p=${p}`), THIRD);
+    await gameOnBoard(page, THIRD);
+    await enter(page, false, 1);
+    const both = { puzzle: THIRD, entries: 1, aside: { puzzle: EASY, entries: 1 } };
+    await expect.poll(() => saved(page)).toMatchObject(both);
+    await page.goBack();
+    // (long enough for the link's puzzle to be rated and open, had it been followed)
+    await page.waitForTimeout(2500);
+    expect(await saved(page)).toMatchObject(both);
+    expect(new URL(page.url()).pathname + new URL(page.url()).hash).toBe(`/p/${THIRD}`);
+    // a link newly followed still opens, over the older of the two
+    await page.evaluate((p) => (location.hash = `#p=${p}`), HARD);
+    await gameOnBoard(page, HARD);
+  });
+
+  test('a link pressed twice before it opens is still a link, with one game on the board and one kept', async ({ page }) => {
+    await page.addInitScript(welcomed);
+    await page.goto(`/p/${EASY}`);
+    await gameOnBoard(page, EASY);
+    await enter(page, false, 1);
+    await page.evaluate((p) => (location.hash = `#p=${p}`), THIRD);
+    await gameOnBoard(page, THIRD);
+    await enter(page, false, 1);
+    await expect.poll(() => saved(page)).toMatchObject({ entries: 1, aside: { puzzle: EASY, entries: 1 } });
+    await page.evaluate((p) => {
+      const a = Object.assign(document.createElement('a'), { href: `#p=${p}`, textContent: 'a link' });
+      a.style.cssText = 'position:fixed;inset:0 auto auto 0;z-index:9999;background:#fff;padding:9px';
+      document.body.append(a);
+    }, HARD);
+    await page.getByRole('link', { name: 'a link', exact: true }).dblclick();
+    await gameOnBoard(page, HARD);
+  });
+
+  test('Forward to a link left before it opened brings back the kept game it names', async ({ page }) => {
+    await page.addInitScript(welcomed);
+    await page.goto(`/p/${EASY}`);
+    await gameOnBoard(page, EASY);
+    await enter(page, false, 1);
+    const release = await hold(page, DAILIES);
+    const requested = page.waitForRequest(DAILIES);
+    await page.evaluate(() => (location.hash = '#daily'));
+    await requested;
+    await page.goBack();
+    release();
+    await page.locator('.menu-row button', { hasText: 'New' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: /Daily puzzle/ }).click();
+    await expect.poll(async () => (await saved(page)).dailyKey).toBe(localDateKey());
+    await enter(page, false, 1);
+    await page.getByRole('button', { name: 'Back to it' }).click();
+    const daily = { dailyKey: localDateKey(), entries: 1 };
+    await expect.poll(() => saved(page)).toMatchObject({ puzzle: EASY, entries: 1, aside: daily });
+    await page.goForward();
+    await expect.poll(() => saved(page)).toMatchObject({ ...daily, aside: { puzzle: EASY, entries: 1 } });
+  });
+
+  test('a first visit in December whose doors cannot be had asks for them once, and opens an easy puzzle', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-05T10:00:00'));
+    let asked = 0;
+    await page.route(/\/assets\/advent-[^/]*\.js$/, (r) => (asked++, r.abort()));
+    await page.goto('/');
+    await gameOnBoard(page);
+    expect(asked).toBe(1);
+  });
+
+  test('a level chosen in New while the door loads comes, though its puzzle takes longer than the door', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-05T10:00:00'));
+    const doors = await hold(page, /\/assets\/advent-[^/]*\.js$/);
+    const seeds = await hold(page, /\/assets\/seeds-[^/]*\.js$/);
+    const requested = page.waitForRequest(/\/assets\/advent-[^/]*\.js$/);
+    await page.goto('/');
+    await requested;
+    await page.locator('.menu-row button', { hasText: 'New' }).click();
+    const asked = page.waitForRequest(/\/assets\/seeds-[^/]*\.js$/);
+    await page.getByRole('dialog', { name: 'New game' }).locator('.level-row[data-level="Extreme"]').click();
+    await asked;
+    doors();
+    await page.waitForTimeout(500);
+    expect((await saved(page)).puzzle ?? null).toBeNull();
+    seeds();
+    await gameOnBoard(page);
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('sudokui-game-v1')!).state.info)).toMatchObject({ level: 'Extreme' });
+  });
+
+  test('a game chosen while today’s door is loading stays, on a first visit in December', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-05T10:00:00'));
+    const release = await hold(page, /\/assets\/advent-[^/]*\.js$/);
+    const requested = page.waitForRequest(/\/assets\/advent-[^/]*\.js$/);
+    await page.goto('/');
+    await requested;
+    await page.evaluate((p) => (location.hash = `#p=${p}`), HARD);
+    await gameOnBoard(page, HARD);
+    release();
+    await page.waitForTimeout(500);
+    expect(await saved(page)).toMatchObject({ puzzle: HARD, aside: null });
+  });
+
+  test('leaving #daily before the list arrives keeps both games', async ({ page }) => {
+    test.setTimeout(60_000);
+    await page.addInitScript(welcomed);
+    await page.goto(`/#p=${EASY}`);
+    await gameOnBoard(page, EASY);
+    await enter(page, false, 6);
+    await page.evaluate((p) => (location.hash = `#p=${p}`), HARD);
+    await gameOnBoard(page, HARD);
+    await enter(page, false, 5);
+    const both = { puzzle: HARD, entries: 5, aside: { puzzle: EASY, entries: 6 } };
+    await expect.poll(() => saved(page)).toMatchObject(both);
+
+    const release = await hold(page, DAILIES);
+    const requested = page.waitForRequest(DAILIES);
+    await page.evaluate(() => (location.hash = '#daily'));
+    const url = (await requested).url();
+    await page.goBack();
+    expect(new URL(page.url()).hash).toBe('');
+    release();
+    // Wait for the app's pending module and its continuations to finish.
+    await page.evaluate(async (url) => {
+      await import(url);
+      await new Promise<void>((done) => requestAnimationFrame(() => done()));
+    }, url);
+    expect(await saved(page)).toMatchObject(both);
+    await expect(page.locator('.toast', { hasText: 'is gone' })).toHaveCount(0);
+  });
+});
 
 test.describe('Back and Forward, phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
@@ -646,7 +837,8 @@ test.describe('links and Import, laptop', () => {
   test('with a game kept and another under way, a third opened by a link lets one go and the toast, read to a screen reader, says which', async ({ page }) => {
     await page.addInitScript(welcomed);
     await openDaily(page);
-    await enter(page, false, 3);
+    // (five digits are real work, one is not: which one stays hangs on no second played longer)
+    await enter(page, false, 5);
     await page.goto(`/p/${EASY}/`);
     await expect(note(page)).toBeVisible();
     await enter(page, false, 1);
@@ -658,7 +850,7 @@ test.describe('links and Import, laptop', () => {
     const told = 'Only one game in progress is kept at a time: your game on a shared puzzle (HoDoKu rating 196) is gone, today’s daily is kept';
     await expect(page.getByRole('status').filter({ hasText: told })).toBeVisible();
     await expect(page.locator('.toast')).toHaveText(told);
-    expect(await saved(page)).toMatchObject({ puzzle: HARD, aside: { dailyKey: localDateKey(), entries: 3 } });
+    expect(await saved(page)).toMatchObject({ puzzle: HARD, aside: { dailyKey: localDateKey(), entries: 5 } });
     await expect(note(page)).toBeVisible();
     // a puzzle typed in, opened right away: the toast does not stand over its empty board
     await page.locator('.menu-row button', { hasText: 'New' }).click();

@@ -387,7 +387,7 @@ describe('a time an older build queued, sent after the update', () => {
       if (sentBefore) await handleDailyApi(post('result', { ...result, token: token(1) }), u.store, { now: NOW });
       // the update: the new build reads what the old one saved
       // (a fresh page: nothing in memory; setting it writes, so before the old save is put back)
-      useDailyStats.setState({ tokens: {}, submitted: {}, pending: {}, stats: {}, played: {}, inFlight: {} });
+      useDailyStats.setState({ tokens: {}, submitted: {}, pending: {}, stats: {}, played: {}, helped: {}, inFlight: {} });
       storage.set(KEY, JSON.stringify({ state: keptByOld(), version: 1 }));
       await useDailyStats.persist.rehydrate();
       expect(useDailyStats.getState().pending[NO]).toEqual(result);
@@ -449,6 +449,24 @@ describe('the privacy page', () => {
         fr: 'Effacer l’historique des parties supprime les deux'
       }[lang]);
       expect(automatic.join(' '), lang).toContain(cancel);
+    }
+  });
+
+  it('says in five languages that a first solve always stands, that a daily and a door keep their help, and that counts turned on again in a game report it as started', () => {
+    const says = {
+      en: ['keeps your first solve as its result, and no other time of yours goes in for it.', 'no time is sent or offered for it, even if you restart it and solve it without help', 'Advent doors work the same way', 'erasing play history clears it', 'Turn it off again in the middle of a game, and the app reports that game as started at that moment'],
+      nb: ['står den første løsningen din som resultatet, og ingen annen tid fra deg sendes inn for den.', 'sendes eller tilbys ingen tid for den, selv om du starter den på nytt og løser den uten hjelp', 'Det samme gjelder kalenderlukene', 'slettes når du sletter spillhistorikken', 'Slår du den av igjen midt i et spill, melder appen fra om at spillet er påbegynt i det øyeblikket'],
+      es: ['tu primera partida sigue siendo su resultado y no se envía ningún otro tiempo tuyo para él.', 'no se envía ni se ofrece enviar ningún tiempo para él, aunque lo reinicies y lo resuelvas sin ayuda', 'Con las casillas de adviento ocurre lo mismo', 'se elimina al borrar el historial', 'Si lo apagas de nuevo en mitad de una partida, la app comunica en ese momento que la partida ha empezado'],
+      de: ['bleibt deine erste Lösung sein Ergebnis, und keine andere Zeit von dir geht dafür ein.', 'wird dafür keine Zeit gesendet oder zum Senden angeboten, auch wenn du neu startest und ohne Hilfe löst', 'Für Adventstürchen gilt dasselbe', 'wird mit dem Spielverlauf gelöscht', 'Schaltest du sie mitten in einem Spiel wieder aus, meldet die App dieses Spiel in dem Moment als begonnen'],
+      fr: ['votre première résolution reste son résultat, et aucun autre de vos temps n’est envoyé pour elle.', 'aucun temps n’est envoyé ni proposé pour elle, même si vous la recommencez et la résolvez sans aide', 'Il en va de même pour les portes de l’Avent', 'disparaît quand vous effacez l’historique des parties', 'Si vous le désactivez en cours de partie, l’application signale à ce moment-là que cette partie est commencée']
+    };
+    for (const lang of ['en', 'nb', 'es', 'de', 'fr'] as const) {
+      const [stands, keeps, doors, erased, midGame] = says[lang];
+      const times = PRIVACY[lang].sections[3].paragraphs.join(' ');
+      for (const phrase of [stands, keeps, doors, erased]) expect(times, `${lang}: ${phrase}`).toContain(phrase);
+      expect(PRIVACY[lang].sections[2].paragraphs.join(' '), lang).toContain(midGame);
+      // the numbers the device keeps (src/state/dailyStats.ts)
+      expect(times.split(/\s/u).filter((w) => w === '48'), lang).toHaveLength(1);
     }
   });
 

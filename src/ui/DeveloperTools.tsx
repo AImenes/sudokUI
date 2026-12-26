@@ -51,31 +51,29 @@ export function DeveloperButton({ rating, compare, onOpen }: { rating: Result; c
   return (
     <button type="button" className="dev-button" onClick={onOpen} aria-haspopup="dialog" title={t('Puzzle details')}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18" /></svg>
-      {compare ? <span>sudokUI <strong>{scoreText(rating)}</strong> {dev}</span> : t('Developer tools')}
+      {compare ? <span>{t('Path cost')} <strong>{scoreText(rating)}</strong> {dev}</span> : t('Developer tools')}
     </button>
   );
 }
 
+// Path cost is the sum of sudokUI's own points for each step of its
+// solution: a figure for the engine's work, never called a sudokUI rating.
+// That name belongs to the rating the player can choose in Settings
+// (src/sudokuiRating/). The two numbers stand side by side and are never
+// subtracted: they add up different prices over different solutions.
 export function DeveloperDialog({ info, rating, compare, onClose }: {
   info: GameInfo; rating: Result; compare: boolean; onClose: () => void;
 }) {
   const t = useT();
   const ms = (n: number) => t('{n} ms', { n: n.toLocaleString(t.locale, { maximumFractionDigits: 1 }) });
   const generation = info.generation;
-  const difference = rating && rating.score - info.score;
   return (
     <Modal className="dev-dialog" title={t('Puzzle details')} onClose={onClose}>
       {compare && (
         <div className="dev-comparison" role="status">
           <div>HoDoKu<strong>{info.score}</strong></div>
-          <div>sudokUI {dev}<strong>{scoreText(rating)}</strong></div>
-          {difference != null && (
-            <div className="dev-delta">
-              <span>sudokUI − HoDoKu</span>
-              <b>{difference.toLocaleString(t.locale, { signDisplay: 'exceptZero', useGrouping: false })}</b>
-            </div>
-          )}
-          {rating === null && <div className="dev-delta">{t('No sudokUI rating available')}</div>}
+          <div>{t('Path cost')} {dev}<strong>{scoreText(rating)}</strong></div>
+          {rating === null && <div className="dev-none">{t('No path cost available')}</div>}
         </div>
       )}
       <dl>
@@ -87,11 +85,11 @@ export function DeveloperDialog({ info, rating, compare, onClose }: {
         {compare && rating && (
           <>
             <div><dt>{t('sudokUI steps')}</dt><dd>{rating.steps}</dd></div>
-            <div><dt>{t('sudokUI rating time')}</dt><dd>{ms(rating.ms)}</dd></div>
+            <div><dt>{t('Path cost time')}</dt><dd>{ms(rating.ms)}</dd></div>
           </>
         )}
       </dl>
-      {compare && <p>{t('The comparison uses the original givens. HoDoKu remains the official rating.')}</p>}
+      {compare && <p>{t('Path cost adds up sudokUI’s own points for each step of its solution, from the original givens. HoDoKu’s rating is the app’s default.')}</p>}
     </Modal>
   );
 }

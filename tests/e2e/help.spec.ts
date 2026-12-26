@@ -26,6 +26,7 @@
  */
 import { test, expect, Page, Locator, devices } from '@playwright/test';
 import { gameOnBoard } from './ready';
+import { finished, RATING } from './progress';
 
 test.use({ serviceWorkers: 'block' });
 
@@ -388,6 +389,38 @@ test.describe('the help at a desk', () => {
     }
   });
 
+  test('the shortcut to You shows the rating on desktop and just the badge on a narrow screen', async ({ page }) => {
+    await page.addInitScript(([key, lines]) => {
+      localStorage.setItem(key as string, JSON.stringify({ version: 1, state: { engine: '1.0', rule: 2, lines, notes: {}, title: null } }));
+    }, [RATING, finished([1500, 1600, 1550, 1200, 1400, 1650, 1610, 1620, 1000, 1100])]);
+    const dialog = await openHelp(page, 'en', { ratingShown: 'sudokui' });
+    const names = dialog.getByRole('group', { name: 'At the top of the screen', exact: true }).locator('.legend-name');
+    await expect(names).toHaveText(['Level and rating', 'You', 'Timer and pause', 'Presets', 'How to play', 'Settings']);
+    const [copy, real] = [entryOf(dialog, 'You').locator('.you-chip'), page.locator('.topbar .you-chip')];
+    // (the list's pictures have no room for the title's name: its drawing and the number)
+    await expect(copy).toHaveText('1550');
+    await expect(real).toHaveText('Knight1550');
+    const look = (el: Locator) =>
+      el.evaluate((e) => {
+        const [s, r] = [getComputedStyle(e), e.getBoundingClientRect()];
+        return [s.color, s.backgroundColor, s.borderTopLeftRadius, s.fontSize, s.fontWeight, Math.round(r.height), e.querySelector('svg')!.innerHTML];
+      });
+    expect(await look(copy)).toEqual(await look(real));
+    await expect(entryOf(dialog, 'You').locator('.legend-line')).toHaveText('Your title and your rating. Opens your records, your progress and backups.');
+    await entryOf(dialog, 'You').getByRole('button', { name: 'You', exact: true }).click();
+    await expect(entryOf(dialog, 'You').locator('.legend-more p')).toHaveText('It steps aside when the bar is short of room. Settings has the same page, under You.');
+    const seen = await shown(dialog);
+    expect(seen.loose).toEqual([]);
+    expect(seen.sideways).toEqual({ page: 0, dialog: 0 });
+    // The badge stays on the phone, without a second score.
+    await page.setViewportSize({ width: 412, height: 800 });
+    await expect(names).toHaveText(['Level and rating', 'You', 'Timer and pause', 'How to play', 'Settings']);
+    await expect(real.locator('.title-icon')).toBeVisible();
+    await expect(copy.locator('.title-icon')).toBeVisible();
+    await expect(copy.locator('strong')).toHaveCount(0);
+    await expect(entryOf(dialog, 'You').locator('.legend-line')).toHaveText('Your title badge opens your progress, records and backups.');
+  });
+
   test('a copy cannot be pressed and is not read out: assistive technology gets the name, and Tab goes from row to row', async ({ page }) => {
     const dialog = await openHelp(page);
     const copies = await dialog.locator('.key-copy').evaluateAll((all) =>
@@ -473,7 +506,8 @@ test.describe('the help at a desk', () => {
       'sudokUI adds up the points for each step in HoDoKu’s solution.',
       'The score and the hardest technique determine the level.',
       'Your hints may follow a different path.',
-      'How the HoDoKu rating works, in full'
+      'How the HoDoKu rating works, in full',
+      'How the sudokUI rating works'
     ]);
     await expect(page.locator('svg.board')).toBeVisible();
     expect(errors).toEqual([]);
@@ -589,7 +623,8 @@ test.describe('the help at a desk', () => {
       'sudokUI adds up the points for each step in HoDoKu’s solution.',
       'The score and the hardest technique determine the level.',
       'Your hints may follow a different path.',
-      'How the HoDoKu rating works, in full'
+      'How the HoDoKu rating works, in full',
+      'How the sudokUI rating works'
     ]);
     await expect(rating.locator('table.band-table tr')).toHaveCount(7);
     await expect(rating.locator('table.band-table tr').last()).toBeVisible();
