@@ -78,7 +78,7 @@ const LONG_WORDS: [RegExp, string][] = [
     .map(brokenWord)
 ];
 /** everyday words that are wider than a switch's text on the narrowest screens: broken there alone, not in the pages' running text */
-const SWITCH_WORDS = 'Inn·stil·lin·ger inn·stil·lin·ge·ne Bild·schir·men Per·son·lig Pun·tua·ción per·sön·li·che Ein·stel·lun·gen per·son·nelle pa·ra·mètres'.split(' ').map(brokenWord);
+const SWITCH_WORDS = 'Inn·stil·lin·ger inn·stil·lin·ge·ne Bild·schir·men Per·son·lig Pun·tua·ción pun·tua·ción Pun·tua·cio·nes Be·wer·tun·gen Éva·lua·tions per·sön·li·che Ein·stel·lun·gen per·son·nelle pa·ra·mètres'.split(' ').map(brokenWord);
 // (a function, as the list above is made with it)
 function brokenWord(word: string): [RegExp, string] {
   return [new RegExp(`${word.replace(/·/g, '')}(?![a-zà-ÿ])`, 'g'), word.replace(/·/g, SHY)];

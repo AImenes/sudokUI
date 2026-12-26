@@ -14,6 +14,7 @@
 import { readFileSync } from 'node:fs';
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import { TOLD_FROM } from '../../src/personalRating/number';
+import { SEEDED_LEVELS, type StoredSeeds } from '../../src/content/seeds';
 import { dailyNumber } from '../../src/content/dailies';
 import { gameOnBoard } from './ready';
 import { band, cut, DAILY, enter, enterFresh, finished, GAME, HISTORY, RATING, save, SETTINGS, solveBoard, STATS, withPast, WORKED, type Past } from './progress';
@@ -575,10 +576,22 @@ const OTHER: Past = {
 };
 
 test.describe('a copy', () => {
+  // Comparing every stored key catches accidental writes during preview or undo.
+  // Start with the three idle pools stocked so the independent four-second
+  // top-up cannot race either snapshot. Keep the pools in the comparison.
+  async function openForCopy(page: Page, past: Past = PAST) {
+    const seeds = JSON.parse(readFileSync(new URL('../../src/content/seeds.json', import.meta.url), 'utf8')) as StoredSeeds;
+    const pools = Object.fromEntries(SEEDED_LEVELS.map((level) => [`level:${level}`, [seeds[level]![0]]]));
+    await page.addInitScript((value) => {
+      if (!localStorage.getItem('sudokui-pools-v15')) localStorage.setItem('sudokui-pools-v15', value);
+    }, JSON.stringify(pools));
+    await open(page, past);
+  }
+
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
   test('goes to another device: seen first, brought in beside what is there, the same again changes nothing, and it can be taken out', async ({ page, browser }) => {
-    await open(page);
+    await openForCopy(page);
     const asked: string[] = [];
     // (the app fetches its own code when it is idle, whatever is open: that alone is passed over, and the file itself)
     const listen = (p: Page) => p.on('request', (r) => !/^blob:|^http:\/\/localhost:\d+\/assets\/[\w-]+\.js$/.test(r.url()) && asked.push(r.url()));
@@ -593,7 +606,7 @@ test.describe('a copy', () => {
 
     const second = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
     const other = await second.newPage();
-    await open(other, OTHER);
+    await openForCopy(other, OTHER);
     // a digit in, so that there is a game under way to leave alone
     const box = (await other.locator('svg.board').boundingBox())!;
     await other.touchscreen.tap(box.x + box.width / 18, box.y + box.height / 18);
@@ -651,13 +664,13 @@ test.describe('a copy', () => {
   });
 
   test('brought in, it can be taken out until You closes', async ({ page, browser }) => {
-    await open(page);
+    await openForCopy(page);
     await openYou(page);
     await row(page, 'copy').click();
     const copy = await savedCopy(page);
     const second = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
     const other = await second.newPage();
-    await open(other, OTHER);
+    await openForCopy(other, OTHER);
     const dialog = await openYou(other);
     const home = await dialog.locator('.you-panel').innerText();
     await row(other, 'copy').click();
@@ -686,7 +699,7 @@ test.describe('a copy', () => {
   });
 
   test('a file that is something else, damaged or from a newer version is not taken, and the page says which', async ({ page }) => {
-    await open(page);
+    await openForCopy(page);
     const dialog = await openYou(page);
     await row(page, 'copy').click();
     const copy = await savedCopy(page);
@@ -713,13 +726,13 @@ test.describe('a copy', () => {
   });
 
   test('where the browser has no room it brings in nothing, and says so', async ({ page, browser }) => {
-    await open(page);
+    await openForCopy(page);
     await openYou(page);
     await row(page, 'copy').click();
     const copy = await savedCopy(page);
     const second = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
     const other = await second.newPage();
-    await open(other, OTHER);
+    await openForCopy(other, OTHER);
     const dialog = await openYou(other);
     const home = await dialog.locator('.you-panel').innerText();
     await row(other, 'copy').click();
@@ -767,13 +780,13 @@ test.describe('a copy', () => {
 
   test('a page that dies half-way leaves nothing of the copy behind, and one that dies at the end leaves all of it', async ({ page, browser }) => {
     test.setTimeout(60_000);
-    await open(page);
+    await openForCopy(page);
     await openYou(page);
     await row(page, 'copy').click();
     const copy = await savedCopy(page);
     const second = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
     const other = await second.newPage();
-    await open(other, OTHER);
+    await openForCopy(other, OTHER);
     const dialog = await openYou(other);
     const home = await dialog.locator('.you-panel').innerText();
     await row(other, 'copy').click();
@@ -821,7 +834,7 @@ test.describe('a copy', () => {
   });
 
   test('a browser set to save nothing for the site: the page says so before anything is asked, and the game goes on', async ({ page, browser }) => {
-    await open(page);
+    await openForCopy(page);
     await openYou(page);
     await row(page, 'copy').click();
     const copy = await savedCopy(page);
@@ -865,7 +878,7 @@ test.describe('a copy', () => {
   });
 
   test('a copy with help on more unfinished puzzles than the app remembers: it says how many are left out, also the second time', async ({ page }) => {
-    await open(page);
+    await openForCopy(page);
     const dialog = await openYou(page);
     await row(page, 'copy').click();
     const copy = JSON.parse(await savedCopy(page));

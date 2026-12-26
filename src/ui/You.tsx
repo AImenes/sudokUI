@@ -373,9 +373,9 @@ function Options({ go }: { go: (page: YouPage) => void }) {
       <ProgressToggle />
       <TitleToggle />
       {shows && (
-        <button type="button" className="you-row" data-to="ratings" onClick={() => go('ratings')}>
+        <button type="button" className="you-row" data-to="ratings" aria-label={t('Ratings')} onClick={() => go('ratings')}>
           <SplitS />
-          <span>{t('Ratings')}</span>
+          <span>{switchHyphens(t('Ratings'))}</span>
           <Next />
         </button>
       )}

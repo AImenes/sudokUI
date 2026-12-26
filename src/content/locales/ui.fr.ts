@@ -753,7 +753,7 @@ const ui: Dictionary = {
   "sudokUI checks that your puzzle has exactly one solution and rates it before you play. A photo must show a printed puzzle": "sudokUI vérifie que votre grille a exactement une solution et calcule sa difficulté avant que vous jouiez. Une photo doit montrer une grille imprimée",
   "Generating a surprise puzzle": "Création d’une grille surprise",
   "No puzzle could be found this time. Please try again": "Aucune grille n’a été trouvée cette fois. Réessayez",
-  "See the level and rating at the finish. For one game, choose “{surprise}” in {newGame}.": "Le niveau et la cote apparaissent à la fin. Pour une seule grille, choisissez « {surprise} » dans {newGame}.",
+  "See the level and rating at the finish. For one game, choose “{surprise}” in {newGame}.": "Le niveau et la cote apparaissent à la fin. Pour une seule grille, choisissez « {surprise} » dans {newGame}.",
   "Difficulty hidden: opens {newGame}": "Difficulté masquée : ouvre {newGame}",
   "{level}: opens {newGame}": "{level} : ouvre {newGame}",
   "Tap the level to open New game.": "Touchez le niveau pour ouvrir « Nouvelle partie ».",
