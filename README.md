@@ -22,7 +22,7 @@ see it drawn on your board, or follow the reasoning one step at a time.
 
 No ads. No account. Works offline after the first load.
 
-**New in 2.2** · [Compare three ratings](#what-makes-a-puzzle-hard) · [Find your title](#your-rating-at-your-pace) · [Take your progress with you](#moving-to-another-device)
+**[▶ What's new in 2.2 on YouTube](https://youtu.be/gwS4R4n3wL8)** · [Compare three ratings](#what-makes-a-puzzle-hard) · [Find your title](#your-rating-at-your-pace) · [Take your progress with you](#moving-to-another-device)
 
 ## Put it on your home screen
 

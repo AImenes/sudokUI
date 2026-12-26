@@ -2,6 +2,8 @@
 
 One number for how much work a sudoku is for a person. Version 1.0, a preview.
 
+**[▶ Watch the sudokUI 2.2 rating video on YouTube](https://youtu.be/gwS4R4n3wL8)** · [Try the one-clue example](https://sudokui.app/sudoku-difficulty-rating/#sudokui) · [Read the evidence](../../docs/sudokui-rating-evidence.md)
+
 This folder is the whole engine. It imports nothing from the rest of the app,
 needs no package, reads no clock and draws no random numbers. The same puzzle
 gives the same answer in every program that follows the definition, and so

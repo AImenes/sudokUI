@@ -120,7 +120,7 @@ import { readingOf, towardOf, towardSection, verdictLine } from './adminGoal';
 import { renderCheck, runChecks, runDatabaseChecks, type DatabaseCheck, type QueryCheck } from './adminCheck';
 import { allTimeBlock, allTimeOf, daysToKeep, gameDaysQuery, loadGameDays, readGameDays, storeGameDays, writeGameDays, type AllTimeState, type GameDay } from './gameDays';
 import { pageText, pageTextBlock } from './adminText';
-import { weekOverview, levelFocus, practiceActivity, releaseActivity, sourceComparison } from './adminInsights';
+import { weekOverview, platformActivity, levelFocus, practiceActivity, releaseActivity, sourceComparison } from './adminInsights';
 import { version as BUILD } from '../package.json';
 
 export const ADMIN_PATH = '/admin';
@@ -222,6 +222,7 @@ const emptyDay = (day: string): DayRow => ({
   pageChecks: 0,
   pageChecksBy: {},
   startsBy: {},
+  startsByPlatform: {},
   completedBy: {},
   startsByLang: {},
   completedByLang: {}
@@ -257,6 +258,8 @@ function countRow(d: DayRow, r: Row): void {
   const practice = r.kind === 'practice';
   if (r.event === 'started' && !practice) {
     d.starts += r.n;
+    const platform = r.source === 'tab' || r.source === 'pwa' || r.source === 'play' ? r.source : 'unknown';
+    add(d.startsByPlatform, platform, r.n);
     d.startsOptin += r.optin;
     d.startsReturning += r.optin_returning;
   } else if (r.event === 'completed' && !practice) {
@@ -552,7 +555,7 @@ export interface AdminExtras {
   soFar?: SoFar | null;
   christmas?: { html: string; inSeason: boolean };
   more?: MoreBlocks;
-  breakdowns?: Pick<MoreMetrics, 'levels' | 'practice' | 'times' | 'versions'>;
+  breakdowns?: Pick<MoreMetrics, 'levels' | 'newLevels' | 'practice' | 'times' | 'versions'>;
   landingDays?: Block;
   dailySent?: Block | null;
   comparison?: Block;
@@ -683,6 +686,7 @@ export function renderAdmin(m: Metrics, extras: AdminExtras = {}): string {
       '    <h2>The week in detail</h2>',
       '    <h3>Games</h3>',
       tiles(games),
+      platformActivity(m.days),
       '    <h3>Landings and shares</h3>',
       tiles(reach),
       '    <h3>Starts from opted-in devices</h3>',

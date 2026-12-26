@@ -40,6 +40,29 @@ To review the layout offline after `npm ci`, run
 `npx vite-node scripts/admin-preview.ts /tmp/sudokui-insights.html`
 with a new filename outside the site. The preview uses only test data.
 
+### Installed play and puzzle levels
+
+**Where games start** counts first moves outside practice. The app
+reports whether it opened in a browser, as a standalone web app or
+through Google Play. Starts with no recognised platform still count
+towards the total. Expand the four-week view to see whether installed
+web app play is spread over many days. The dates are when reports
+arrived, so games sent after time offline can appear together.
+
+One installation can produce many starts or none. The report has no
+installation events or persistent player IDs. For store installs, use
+the store's own reports once the app is available there.
+
+**Games outside practice** groups games by their HoDoKu level even
+when the player displays the sudokUI rating. Expand **New and imported
+puzzles only** to set aside the scheduled Daily and Advent selection.
+That group also includes the S collection and Learn examples. It
+excludes shared links and games of unknown origin. **No help** divides
+unassisted finishes by finishes that reported help status. Percentages
+appear from ten such reports. These totals describe puzzle activity.
+The report cannot tell how many people hold each title or personal
+rating. Both stay on the player's device.
+
 ### Reading the rating comparison
 
 Under **Play**, the comparison asks which puzzle in a pair took longer
