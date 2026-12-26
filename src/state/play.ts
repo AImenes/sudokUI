@@ -253,6 +253,27 @@ export class Play {
   }
 
   /**
+   * The same for the saves written in the middle of a move, the game's and
+   * the records': a browser with no room for them, or one closed to the
+   * page, must not stop the move half way (the last digit once brought no
+   * win). It stands on this page, and the next write that finds room has
+   * it all.
+   */
+  storageInPlay(): StateStorage {
+    const storage = this.storage();
+    return {
+      ...storage,
+      setItem: (name, value) => {
+        try {
+          storage.setItem(name, value);
+        } catch {
+          /* (as above) */
+        }
+      }
+    };
+  }
+
+  /**
    * At start-up, before the first render. A page in view takes the play
    * (the player opened it: a new tab, a link from a chat app, a reload),
    * from the holder if another page has it. A page that comes up hidden

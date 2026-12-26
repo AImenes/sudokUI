@@ -10,9 +10,14 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 
 const store = new Map<string, string>();
+/** the browser has no room for anything more */
+let full = false;
 (globalThis as any).localStorage = {
   getItem: (k: string) => store.get(k) ?? null,
-  setItem: (k: string, v: string) => void store.set(k, v),
+  setItem: (k: string, v: string) => {
+    if (full) throw new DOMException('full', 'QuotaExceededError');
+    store.set(k, v);
+  },
   removeItem: (k: string) => void store.delete(k)
 };
 
@@ -252,6 +257,45 @@ describe('the pages kept for offline use', () => {
     const urls = new Set(buildLearnPages().map((p) => p.url));
     expect(OFFLINE_PAGES).toEqual(['/privacy/', '/nb/privacy/', '/es/privacy/', '/de/privacy/', '/fr/privacy/']);
     for (const url of OFFLINE_PAGES) expect(urls.has(url), url).toBe(true);
+  });
+});
+
+describe('a browser with no room left', () => {
+  it('the game goes on, on this page: every digit, Undo, Hint and Check, and the win is a win', async () => {
+    const { useGame } = await import('../src/state/gameStore');
+    const { useStats } = await import('../src/state/stats');
+    const g = useGame.getState;
+    g().startGame('..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..', 200, 'Easy');
+    const stored = store.get('sudokui-game-v1');
+    full = true;
+    try {
+      const { solution } = g().info!;
+      g().requestHint();
+      expect(g().hint).not.toBeNull();
+      expect(g().assisted).toBe(true);
+      g().dismissHint();
+      g().check();
+      for (let i = 0; i < 81; i++) if (!g().cells[i].value) {
+        g().select([i], false);
+        g().input(Number(solution[i]));
+        if (g().won) break;
+        g().undo();
+        expect(g().cells[i].value).toBe(0);
+        g().redo();
+      }
+      expect(g()).toMatchObject({ won: true, solved: true, solvedAssisted: true });
+      expect(useStats.getState().bands.Easy?.solves).toBe(1);
+      // what was last written is still there
+      expect(store.get('sudokui-game-v1')).toBe(stored);
+      g().restart();
+      expect(g()).toMatchObject({ won: false, solved: false, assisted: false });
+    } finally {
+      full = false;
+    }
+    // room again: the next move writes the whole game
+    g().select([0], false);
+    g().input(1);
+    expect(store.get('sudokui-game-v1')).not.toBe(stored);
   });
 });
 

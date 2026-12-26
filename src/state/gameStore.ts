@@ -3722,7 +3722,7 @@ export const useGame = create<GameStore>()(
     {
       name: 'sudokui-game-v1',
       // written only by the page that holds the play (src/state/play.ts)
-      storage: createJSONStorage(() => play.storage()),
+      storage: createJSONStorage(() => play.storageInPlay()),
       partialize: (s) => ({
         info: s.info,
         cells: s.cells,
