@@ -4,6 +4,13 @@ Start here. Every decision a session reaches is written into one of these
 and committed, so a new branch or a new session starts from the repository,
 not from a chat. Where two disagree, the newer one wins, and should be fixed.
 
+## Finding your way around 2.2
+
+- [Player guide](../README.md#your-rating-at-your-pace) · [You and local backups](you.md)
+- [Try the rating in TypeScript or Python](../src/sudokuiRating/README.md) · [Read the definition](sudokui-rating-definition.md)
+- [Puzzle ratings, personal credit and titles](sudokui-rating-app.md) · [Evidence and limits](sudokui-rating-evidence.md)
+- [Test a build on dev](dev.md) · [Protect local progress during rollback](rollback/README.md)
+
 ## Standing rules
 
 - **Search is part of every change** (the owner, 2 November 2026). Anything
