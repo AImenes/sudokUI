@@ -95,9 +95,11 @@ export function TitleToggle() {
   return (
     <Toggle
       label={t('Show my title in the top bar')}
-      hint={enabled
-        ? t('Once you earn a title, its badge opens You. It appears when there’s room beside the timer.')
-        : t('Available with Personal rating in Ratings.')}
+      hint={!s.showProgress
+        ? t('Turn on Show my progress first.')
+        : enabled
+          ? t('Once you earn a title, its badge opens You. It appears when there’s room beside the timer.')
+          : t('Available with Personal rating in Ratings.')}
       sub
       disabled={!enabled}
       value={enabled && s.titleInBar}

@@ -739,7 +739,8 @@ export function Controls({
           <p className="dialog-note">
             {t('This solve will count as assisted.')}
             {forRating && pending === 'Check' && ` ${t('Each check costs up to {n} points of credit for this puzzle.', { n: CHECK_POINTS })}`}
-            {forRating && pending === 'Hint' && ` ${t('Revealing a step can reduce the credit for this puzzle.')}`}
+            {forRating && (pending === 'Hint' || pending === 'Scan') && ` ${t('Naming a technique can cost credit for this puzzle. Seeing the step can cost more.')}`}
+            {forRating && pending === 'Chain' && ` ${t('Opening Chain fills candidates. This costs up to {n} points once per puzzle.', { n: MARKS_POINTS })}`}
             {forRating && (pending === 'Fill once' || pending === 'Auto candidates') && ` ${t('Filling candidates costs up to {n} points once per puzzle.', { n: MARKS_POINTS })}`}
           </p>
           <div className="hint-actions">

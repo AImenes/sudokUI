@@ -149,6 +149,19 @@ test.describe('without a service worker', () => {
       expect(await won.locator('.new-title').evaluate((e) => getComputedStyle(e).animationName !== 'none')).toBe(moves);
     });
 
+  test('Chain and Scan disclose costs before giving any help', async ({ page }) => {
+    await open(page, { ratingShown: 'sudokui', confirmAssist: true });
+    for (const [button, message] of [
+      ['Chain', 'Opening Chain fills candidates. This costs up to 100 points once per puzzle.'],
+      ['Scan', 'Naming a technique can cost credit for this puzzle. Seeing the step can cost more.']
+    ]) {
+      await page.getByRole('button', { name: button, exact: true }).first().click();
+      const dialog = page.getByRole('dialog');
+      await expect(dialog).toContainText(message);
+      await dialog.getByRole('button', { name: 'Cancel' }).click();
+    }
+  });
+
   test('the first Check explains the credit for this puzzle before any help is used', async ({ page }) => {
     await open(page, { ratingShown: 'sudokui', confirmAssist: true });
     await page.getByRole('button', { name: 'Check', exact: true }).first().click();
@@ -156,7 +169,7 @@ test.describe('without a service worker', () => {
     await expect(dialog).toContainText('Each check costs up to 10 points of credit for this puzzle.');
     await dialog.getByRole('button', { name: 'Cancel' }).click();
     await page.getByRole('button', { name: 'Hint', exact: true }).first().click();
-    await expect(page.getByRole('dialog')).toContainText('Revealing a step can reduce the credit for this puzzle.');
+    await expect(page.getByRole('dialog')).toContainText('Naming a technique can cost credit for this puzzle. Seeing the step can cost more.');
     await page.getByRole('button', { name: 'Use Hint', exact: true }).click();
     await page.locator('.hint-panel').getByRole('button', { name: 'Show me', exact: true }).click();
     const body = page.locator('.hint-panel .hint-body');

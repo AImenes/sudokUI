@@ -480,6 +480,7 @@ test('a player can hide all progress or only the personal rating without repeate
   await at(page, 'options');
   await expect(dashboard.locator('.you-rating, .you-discover, .you-figures')).toHaveCount(0);
   await expect(progress).not.toBeChecked();
+  await expect(dashboard).toContainText('Turn on Show my progress first.');
   await progress.click();
   await at(page, 'home');
   await expect(dashboard.locator('.you-figures')).toContainText('Solved36');
