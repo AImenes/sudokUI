@@ -485,7 +485,7 @@ The finished puzzles, the help on unfinished ones and the title are part of the 
 
 **Your usual time** is Astra's idea. One line for each of HoDoKu's levels, from your last 20 solves there without hints. Sort the times, drop a quarter of them from each end, rounded down, and show the shortest and longest of the rest to the nearest minute. Show it from 8 solves. Solves with Auto candidates have a line of their own, for each level. A puzzle you started over or had solved before is left out. Example: 31, 18, 22, 25, 19, 24, 45, 17, 21, 23, 20, 28, 16, 22, 26, 19, 24, 33, 20 and 21 minutes give "20 to 25 minutes". The minutes never become points.
 
-**The price before the first hint,** in the question the app asks before it helps: "On this puzzle a hint costs about 10 points for a digit, 40 for a simple step and 480 for a hard one." The questions before Check, Hint and Fill now say what that one help costs on this puzzle. All the prices together are still only under the puzzle's card in Learn.
+**The price before the first hint,** in the question the app asks before it helps: "On this puzzle a hint costs about 10 points for a digit, 40 for a simple step and 480 for a hard one." The questions before Check, Chain, Fill once and Auto candidates now say the most that help can cost, which is the same for every puzzle: 10 points for a check, 100 for the pencil marks. The one before Hint and Scan says only that it can cost credit. The prices on this puzzle are still only under its card in Learn.
 
 ## 4. New game keeps the puzzle you are in
 
@@ -714,7 +714,7 @@ The rating sends nothing new. A study that promises to send nothing must run on 
 |---|---|---|
 | Done | New game keeps your puzzle. A daily keeps its help. The engine, with a Python version. The setting and the card, with the SE rating. Your rating. [You](you.md), the page with your progress, and a copy of your whole history. The article and the checker with three ratings | |
 | 1 | "Harder than 38% of our puzzles" | The fixed set of 2,500 puzzles |
-| 2 | All the prices together before the first hint. What the help asked for costs is built, in the questions before Check, Hint and Fill | |
+| 2 | The prices on this puzzle, before the first hint. The most that a check or the pencil marks can cost is told already, in the questions before them | |
 
 HoDoKu stays the default until the owner is happy, and the gate in [sudokui-rating-next.md](sudokui-rating-next.md) is passed.
 

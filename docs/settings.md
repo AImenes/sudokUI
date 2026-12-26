@@ -193,8 +193,10 @@ right. The Learn button and its keyboard shortcut still open the guides.
 ## Implementation and tests
 
 - [SettingsFrame](../src/ui/SettingsFrame.tsx) handles section navigation.
-  [SettingsInfo](../src/ui/SettingsInfo.tsx) owns the actual controls, but
-  for the two in [You](../src/ui/You.tsx). All of them draw a switch with
+  [SettingsInfo](../src/ui/SettingsInfo.tsx) owns the controls, except those
+  for the ratings and the progress. These are in
+  [RatingChoice](../src/ui/RatingChoice.tsx), which Settings and
+  [You](../src/ui/You.tsx) both draw. All of them draw a switch with
   [Toggle](../src/ui/Toggle.tsx).
 - [Appearance](../src/ui/Appearance.tsx) defines the combinations.
   [The settings store](../src/state/settings.ts) supplies the defaults,

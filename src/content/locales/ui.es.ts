@@ -660,7 +660,7 @@ const ui: Dictionary = {
   "Turn off. The candidates are written into your centre marks, and Ctrl+Z reverts": "Desactivar. Los candidatos se escriben como notas centrales, y Ctrl+Z lo deshace",
   "Maintain candidates automatically (keeps your centre-mark eliminations); strike digits with pencil input": "Mantener los candidatos al día automáticamente (conserva las eliminaciones de tus notas centrales); tacha números anotándolos",
   "Use {name}?": "¿Usar «{name}»?",
-  "This solve will count as assisted.": "La solución contará como asistida.",
+  "This solve will count as assisted.": "Este sudoku contará como resuelto con ayuda.",
   "Opening Chain fills candidates. This costs up to {n} points once per puzzle.": "Al abrir el entrenador de cadenas se rellenan los candidatos. Cuesta hasta {n} puntos una sola vez por sudoku.",
   "Filling candidates costs up to {n} points once per puzzle.": "Rellenar los candidatos resta hasta {n} puntos una sola vez por sudoku.",
   "Naming a technique can cost credit for this puzzle. Seeing the step can cost more.": "Saber el nombre de una técnica puede restarte puntos en este sudoku. Ver el paso puede costar más.",
