@@ -47,6 +47,8 @@ const { VERSION } = await import('../src/sudokuiRating/parameters');
 const { fixedForm } = await import('../src/sudokuiRating/fixedForm');
 const { gridToString, parseGrid } = await import('../src/engine/board');
 const { solve: solutionOf } = await import('../src/engine/bruteForce');
+const { encodePosition } = await import('../src/state/positionCode');
+const solutionTo = (puzzle: string) => gridToString(solutionOf(parseGrid(puzzle)!)!);
 
 const WORKED = '..6.....3.5.4...7..7.2...61.3.81.6..5.......7..8.59.4.12...4.8..4...8.3.6.....1..';
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
@@ -180,6 +182,32 @@ describe('what counts', () => {
     expect(kept().lines).toHaveLength(0);
     // and the win screen says why
     expect(freshCredit(kept(), WORKED)).toBe('begun');
+  });
+
+  it('a position link counts when it holds the puzzle from its start, and not with anything put on it', async () => {
+    const plain = () => [...WORKED].map((sign) => ({ given: sign !== '.', value: Number(sign) || 0, corner: 0, center: 0, excluded: 0, colors: [] as number[] }));
+    const open = WORKED.indexOf('.');
+    for (const [what, change, auto] of [
+      ['nothing', {}, false],
+      ['a colour', { colors: [3] }, false],
+      ['a digit', { value: 3 }, false],
+      ['a corner mark', { corner: 4 }, false],
+      ['a centre mark', { center: 4 }, false],
+      ['a strike', { excluded: 1 }, true],
+      ['auto candidates', {}, true]
+    ] as const) {
+      eraseRating();
+      const cells = plain();
+      cells[open] = { ...cells[open], ...change } as (typeof cells)[number];
+      if ('value' in change) cells[open].value = Number(solutionTo(WORKED)[open]);
+      expect(await g().loadPosition(encodePosition(cells, auto))).toBe(true);
+      const counts = what === 'nothing';
+      expect(!!g().info?.fromPosition, what).toBe(!counts);
+      await finish();
+      expect(kept().lines, what).toHaveLength(counts ? 1 : 0);
+      if (counts) expect(freshCredit(kept(), WORKED), what).toMatchObject({ credit: 1730 });
+      else expect(freshCredit(kept(), WORKED), what).toBe('begun');
+    }
   });
 
   it('not a puzzle beyond the rating, and the win screen says so once that is known', async () => {
@@ -633,6 +661,35 @@ describe('a title', () => {
       await settle();
       expect(now()).toMatchObject({ number: 1850, title: 5, waiting: 0 });
     }
+  });
+
+  it('new on the win screen is still told there when the progress is hidden and shown again', async () => {
+    useRatingHistory.setState({ lines: had([...times(16, 1390), ...times(4, 1500)]) });
+    await finish();
+    const told = freshCredit(kept(), WORKED);
+    expect(told).toMatchObject({ title: 3 });
+    useSettings.getState().set({ showProgress: false });
+    useSettings.getState().set(SHOWN);
+    expect(freshCredit(kept(), WORKED)).toEqual(told);
+    expect(inBrowser().title).toBe(2);
+  });
+
+  it('is not written by a tab whose save another tab has written since: there, without Web Locks, every tab writes', () => {
+    const lines = had(times(12, 1850));
+    useRatingHistory.setState({ lines: lines.slice(0, 11), title: null });
+    // the other tab solves one more, and there the rating is hidden and shown again, which this tab hears of
+    const save = JSON.parse(storage.get(RATING_KEY)!);
+    const theirs = JSON.stringify({ ...save, state: { ...save.state, lines: lines.map(lineText) } });
+    storage.set(RATING_KEY, theirs);
+    useSettings.getState().set({ personalRating: false });
+    useSettings.getState().set(SHOWN);
+    expect(storage.get(RATING_KEY)).toBe(theirs);
+    // the tab that wrote it does write the title
+    useRatingHistory.setState({ lines });
+    useSettings.getState().set({ personalRating: false });
+    useSettings.getState().set(SHOWN);
+    expect(inBrowser()).toMatchObject({ title: 5 });
+    expect(inBrowser().lines).toHaveLength(12);
   });
 
   it('tells which way the last puzzle moved the number, and nothing while one is worked out', () => {

@@ -430,7 +430,9 @@ describe('what help a puzzle has had', () => {
   it('a step shown is free when a part of it has been done, and when Undo brings a part back', () => {
     const once = acts(shown(wing));
     expect(once).toMatchObject({ hard: 2, shown: true });
-    expect(afterHelp(afterHelp(once, named(part)), shown(part))).toBe(once);
+    const again = afterHelp(once, named(part));
+    expect(costs(again)).toEqual(costs(once));
+    expect(afterHelp(afterHelp(again, shown(part)), shown(wing))).toBe(again);
     const small = acts(shown(part));
     expect(costs(afterHelp(small, shown(wing)))).toEqual(costs(small));
   });
@@ -462,9 +464,14 @@ describe('what help a puzzle has had', () => {
     const [free, bigger] = [step('SKYSCRAPER', [[1, 2], [5, 2]]), step('SKYSCRAPER', [[1, 2], [5, 2], [7, 2]])];
     const once = acts(shown(wing), shown(free));
     expect(costs(afterHelp(once, shown(bigger)))).toEqual(costs(once));
-    // its name alone, told while all of it was known, is half of what it is once it has grown
-    expect(acts(shown(wing), named(free))).toMatchObject({ hard: 2 });
-    expect(acts(shown(wing), named(free), shown(bigger))).toMatchObject({ hard: 3 });
+    // its name alone, told while all of it was known, tells nothing new either
+    expect(costs(acts(shown(wing), named(free), shown(bigger)))).toEqual(costs(once));
+    // and by the technique's own name: a part of what was shown, then grown another way
+    const [part, other] = [step('X_WING', [[1, 2]]), step('X_WING', [[1, 2], [8, 2]])];
+    expect(acts(shown(wing), shown(other))).toMatchObject({ hard: 4 });
+    expect(acts(shown(wing), shown(part), shown(other))).toMatchObject({ hard: 2 });
+    // (what it grew by was only named, so another step with it is still to be paid for)
+    expect(acts(shown(wing), shown(part), named(other), shown(step('SKYSCRAPER', [[8, 2]])))).toMatchObject({ hard: 4 });
   });
 
   it('a step that puts down many digits gives only those the player had not', () => {

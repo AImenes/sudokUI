@@ -402,7 +402,8 @@ export function RatingExplainer() {
       <CurrentRating />
       {/* the way from the number in the top bar to the article about our own rating, with either of the two chosen (asked for by the owner, 26 December 2026) */}
       <p className="learn-acts learn-between">
-        <a className="learn-act" href={`${langPrefix(lt.lang)}${OUR_RATING_URL}`} target="_blank" rel="noopener">
+        {/* (the address in the language of the words: Learn's own texts may still be on their way) */}
+        <a className="learn-act" href={`${langPrefix(t.lang)}${OUR_RATING_URL}`} target="_blank" rel="noopener" aria-label={nameIfBroken(t('How the sudokUI rating works'))}>
           {softHyphens(t('How the sudokUI rating works'))}
         </a>
       </p>
