@@ -106,6 +106,30 @@ const dropNote = (): boolean => put({ [UNDO_KEY]: null }, play.storage());
  * to end with them.
  */
 export function writeTogether(texts: Texts, back = false): Written {
+  const written = tryTogether(texts, back);
+  settleFirst();
+  return written;
+}
+
+/**
+ * A note that could not go, or whose end could not be reached: this page has
+ * that end in its memory. So before it writes any save again, the others are
+ * brought there too. Else one it wrote since would tell the next page
+ * nothing, and the rest could stay at the other end.
+ */
+function settleFirst(): void {
+  try {
+    if (localStorage.getItem(UNDO_KEY) !== null)
+      play.first = () => {
+        undoHalfWritten();
+        settleFirst();
+      };
+  } catch {
+    /* closed: there is nothing to settle */
+  }
+}
+
+function tryTogether(texts: Texts, back: boolean): Written {
   const no = (): Written => (keepsSaves() ? 'full' : 'closed');
   if (!play.mayWrite()) return no();
   undoHalfWritten();
@@ -123,8 +147,9 @@ export function writeTogether(texts: Texts, back = false): Written {
       dropNote();
       return 'in';
     }
-    // (where this page has lost the play, the note stays for the one that has it)
-    if (!put(was, play.storage())) return no();
+    // Neither end can be reached: another page has taken the play, or the storage takes nothing now. The note stays, and
+    // its end is where the next page goes, and this one (settleFirst). It is without the copy: a no on the way in, a yes on the way out
+    if (!put(was, play.storage())) return back ? 'in' : no();
   }
   dropNote();
   return no();

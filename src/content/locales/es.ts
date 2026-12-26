@@ -1052,7 +1052,7 @@ const es: LearnLocale = {
           "paragraphs": [
             "Elige la dificultad sudokUI en la app y tendrás también un número tuyo. La idea viene del ajedrez y de la escalada: un número que sigue lo que haces y listas de lo mejor que has conseguido.",
             "Tu puntuación refleja tus logros. Aparece tras diez resoluciones válidas. Hasta la vigésima cuenta tu quinto mejor resultado. La ayuda puede restar puntos. Después, un resultado superior suma una décima parte de la diferencia, hasta 50 puntos. Un sudoku más fácil solo influye si ves un paso en uno justo por debajo de tu nivel. En ese caso puedes bajar hasta 20 puntos.",
-            "Resolver uno de 2200 no te convierte en jugador de 2200. El reloj no cuenta, y un sudoku que dejas no cuesta nada. Nueve títulos marcan el camino, de Principiante a Gran maestro. El primero llega con tu número. Cada uno de los demás tiene un límite, de 1000 a 2500, y pide cinco sudokus que hayan contado al menos tanto. El título que alcanzas lo conservas.",
+            "Resolver uno de 2200 no te convierte en jugador de 2200. El reloj no cuenta, y un sudoku que dejas no cuesta nada. Nueve títulos marcan el camino, de Principiante a Gran maestro. El primero llega con tu número. Cada uno de los demás tiene un límite, de 1000 a 2500, y pide cinco sudokus que hayan contado al menos tanto, entre los últimos veinte cuya dificultad no queda más de 400 puntos por debajo. El título que alcanzas lo conservas.",
             "El historial se queda en este dispositivo. Puedes ocultar la puntuación y seguir guardando resultados, o borrar el historial por separado. No hay cuentas ni clasificación. De momento solo hemos probado la regla con jugadores simulados."
           ]
         },

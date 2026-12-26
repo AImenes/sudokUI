@@ -1000,7 +1000,7 @@ const nb: LearnLocale = {
           "paragraphs": [
             "Velg sudokUI-vanskelighetsgraden i appen, så får du også et tall som er ditt eget. Ideen kommer fra sjakk og klatring: et tall som følger det du gjør, og lister over det beste du har klart.",
             "Ratingen viser hva du har fått til. Den vises etter ti tellende løsninger. Til og med den tjuende er det den femte høyeste poengsummen som teller. Hjelp kan gi færre poeng. Etter tjue øker ratingen med en tidel av forskjellen til en høyere poengsum, høyst 50 poeng. En lettere oppgave påvirker den bare hvis den ligger like under nivået ditt og du fikk se et steg. Da kan den synke med opptil 20.",
-            "Du blir ikke en 2200-spiller av å løse én på 2200. Klokken teller ikke, og en oppgave du går fra, koster ingenting. Ni titler viser hvor langt du har kommet, fra Novise til Stormester. Den første kommer sammen med tallet. Hver av de andre har en grense, fra 1000 til 2500, og krever fem oppgaver som telte minst så mye. En tittel du har nådd, beholder du.",
+            "Du blir ikke en 2200-spiller av å løse én på 2200. Klokken teller ikke, og en oppgave du går fra, koster ingenting. Ni titler viser hvor langt du har kommet, fra Novise til Stormester. Den første kommer sammen med tallet. Hver av de andre har en grense, fra 1000 til 2500, og krever fem oppgaver som telte minst så mye, blant de siste tjue med vanskelighetsgrad høyst 400 under. En tittel du har nådd, beholder du.",
             "Historikken blir på denne enheten. Du kan skjule ratingen og fortsatt lagre løsningene, eller slette historikken separat. Det finnes ingen konto eller resultatliste. Regelen er prøvd ut med simulerte spillere. Vi må fortsatt teste den med mennesker."
           ]
         },
