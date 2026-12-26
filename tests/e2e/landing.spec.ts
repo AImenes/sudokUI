@@ -490,3 +490,13 @@ test('a shared puzzle nobody can play brings a first game of the page’s own, w
   await page.waitForTimeout(500);
   await holds(page, [HARD, 0]);
 });
+
+test('a link to a puzzle nobody can play, shared before anything was put on the board, says so in the tab too, and the game stays', async ({ page }) => {
+  await page.goto(`/#p=${HARD}`);
+  await holds(page, [HARD, 0]);
+  const position = encodePosition([...BROKEN].map((c) => ({ given: c !== '.', value: c === '.' ? 0 : +c, colors: [], corner: 0, center: 0, excluded: 0 })), false);
+  await follow(page, `s=${position}`);
+  await expect(page.locator('.toast')).toContainText('The shared puzzle could not be opened.');
+  await holds(page, [HARD, 0]);
+  expect(hash(page)).toBe('');
+});

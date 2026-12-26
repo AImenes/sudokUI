@@ -85,6 +85,7 @@ import { sharePath, readAppLink } from '../content/share';
 import type { AppLink } from '../content/share';
 import { dailyPath, pastDailyOn, dayName } from '../content/dailies';
 import { playDaily, playDoor, startTodaysDoor, openAppLink, backToKept, holds, backTo, traversed, leaveAddress, markStarted, markEntry, wasHere, entryState } from './links';
+import type { LinkOpened } from './links';
 import { adventPath } from '../content/advent';
 import { AdventDialog } from './Advent';
 import { closeYou, openYou, useYou } from '../state/you';
@@ -231,7 +232,9 @@ function boardAddress(): string | null {
  * Says whether a game opened
  */
 async function openHashLink(link: AppLink, from: 'tab' | 'history'): Promise<boolean> {
-  const { opened, elsewhere } = await openAppLink(link, from);
+  const did = await openAppLink(link, from);
+  const { opened, elsewhere } = did;
+  sayRefused(link, did);
   if (elsewhere || !play.acts()) return opened;
   try {
     window.history.replaceState(entryState(), '', boardAddress() ?? window.location.pathname + window.location.search);
@@ -239,6 +242,12 @@ async function openHashLink(link: AppLink, from: 'tab' | 'history'): Promise<boo
     /* an origin that allows no path of its own: the hash stays */
   }
   return opened;
+}
+
+/** someone shared a puzzle the app cannot play: the toast says so, and why */
+function sayRefused(link: AppLink, { refused, dropped }: LinkOpened): void {
+  if (dropped || refused === undefined || !link.puzzle?.share) return;
+  useGame.setState({ notice: translator()('The shared puzzle could not be opened. {reason}', { reason: refused }).trim() });
 }
 
 /** a line as a sentence of its own: ended with a full stop, unless it ends with one (or a question mark, an exclamation mark, an ellipsis) already */
@@ -951,18 +960,15 @@ export default function App() {
       return void firstGame();
     }
     if (!link) return void firstGame(true, !learn && !window.location.hash);
-    void openAppLink(link, 'boot').then(({ opened, refused, dropped }) => {
-      if (opened) return;
+    void openAppLink(link, 'boot').then((did) => {
+      if (did.opened) return;
       // a share page promised a puzzle the app cannot play: say so, then
       // go on as with no link. What any other link's refusal said stays as
       // well: a daily or a door whose day has not come, a door of a
       // calendar that has closed, a list that could not be loaded
       // (src/ui/links.ts). The first game of a new player, which starts in
       // its place, comes under the line that says why (openUnderNotice)
-      if (!dropped && refused !== undefined && link.puzzle?.share) {
-        const t = translator();
-        useGame.setState({ notice: t('The shared puzzle could not be opened. {reason}', { reason: refused }).trim() });
-      }
+      sayRefused(link, did);
       // (dropped: another address, or a game the player asked for, came first. Should nothing come of that either, there is still a first game)
       void firstGame();
     });

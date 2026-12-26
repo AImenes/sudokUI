@@ -38,8 +38,8 @@ export interface RatingHistory {
   /** the help of puzzles that are not finished yet, by their fixed form; the latest last */
   notes: Record<string, Account>;
   /**
-   * The highest title reached before a copy came in, or the engine or the
-   * rule changed: a title is kept once it is reached, also where the lines
+   * The highest title reached before a copy came in, the engine or the rule
+   * changed, or a hidden rating was shown again: a title is kept once it is reached, also where the lines
    * would now come to less. Null: none, or none the lines do not come to
    * themselves
    */
@@ -67,11 +67,15 @@ interface Kept {
   title: number | null;
 }
 
+/** a change that stays on this page (keepOwn) */
+let onlyHere = false;
+const browser = play.storage();
+
 export const useRatingHistory = create<RatingHistory>()(
   persist<RatingHistory, [], [], Kept>((): RatingHistory => ({ lines: [], notes: {}, title: null, fresh: null }), {
     name: RATING_KEY,
     version: 1,
-    storage: createJSONStorage<Kept>(() => play.storage()),
+    storage: createJSONStorage<Kept>(() => ({ ...browser, setItem: (key, text) => (onlyHere ? undefined : browser.setItem(key, text)) })),
     partialize: ({ lines, notes, title }): Kept => ({ engine: VERSION, rule: RULE, lines: lines.map(lineText), notes, title }),
     merge: (stored, current) => {
       const { engine, rule, lines, notes, title } = (stored ?? {}) as Partial<Kept>;
@@ -95,15 +99,6 @@ export const useRatingHistory = create<RatingHistory>()(
   })
 );
 
-/**
- * Without Web Locks every open tab writes (play.ts). What another tab has
- * written since is read before this one adds to it, or its older history
- * would take the place of the newer one.
- */
-function readNewer(): void {
-  if (play.role === 'solo' && play.changedSaves().includes(RATING_KEY)) void useRatingHistory.persist.rehydrate();
-}
-
 /** the player's own rating is shown (Settings, Ratings, Personal rating; and You, Show my progress) */
 export const useShowsYourRating = (): boolean => useSettings(showsYourRating);
 
@@ -120,6 +115,18 @@ function keep(change: (s: RatingHistory) => Partial<RatingHistory>): boolean {
   } catch {
     return false;
   }
+}
+
+/**
+ * A change nobody here asked for: the engine's answers, or the title kept as
+ * the rating is shown again in another tab. Without Web Locks every open tab
+ * writes (play.ts), and one that nobody touches must not put its older
+ * history over what another tab has written since. It then stays on this page.
+ */
+function keepOwn(change: (s: RatingHistory) => Partial<RatingHistory>): void {
+  onlyHere = play.changedSaves().includes(RATING_KEY);
+  keep(change);
+  onlyHere = false;
 }
 
 /** practice, and a board that opened with more than its givens (digits, or only pencil marks), are not counted */
@@ -177,7 +184,6 @@ export function boardWord(cells: readonly CellState[]): string {
  */
 export function noteHelp({ info, assisted }: { info: GameInfo | null; assisted: boolean }, ...acts: Act[]): void {
   if (!info || !acts.length || !countsForRating(info)) return;
-  readNewer();
   const form = formOf(info);
   const { lines, notes } = useRatingHistory.getState();
   if (lines.some((line) => line.puzzle === form)) return;
@@ -192,7 +198,6 @@ export function noteHelp({ info, assisted }: { info: GameInfo | null; assisted: 
 
 /** the game on the board was solved, for the first time in this game (gameStore.ts, recordWin) */
 export function noteSolved({ info, assisted, autoCandidates, ms }: { info: GameInfo; assisted: boolean; autoCandidates: boolean; ms: number }): void {
-  readNewer();
   // (told once)
   if (useRatingHistory.getState().fresh) keep(() => ({ fresh: null }));
   if (!countsForRating(info)) {
@@ -288,8 +293,7 @@ function writeAnswers(): void {
   if (!answers.size) return;
   const got = new Map(answers);
   answers.clear();
-  readNewer();
-  keep(({ lines }) => ({ lines: lines.map((line) => (line.parts === undefined && got.has(line.puzzle) ? { ...line, parts: got.get(line.puzzle) } : line)) }));
+  keepOwn(({ lines }) => ({ lines: lines.map((line) => (line.parts === undefined && got.has(line.puzzle) ? { ...line, parts: got.get(line.puzzle) } : line)) }));
 }
 
 export function workOut(): void {
@@ -324,10 +328,9 @@ export function workOut(): void {
 // as its win screen may be open and tell it
 useSettings.subscribe((now, before) => {
   if (!showsYourRating(now) || showsYourRating(before)) return;
-  readNewer();
   const had = useRatingHistory.getState();
   const title = highestOf({ lines: had.lines.filter(({ id }) => id !== had.fresh?.id), title: had.title });
-  if (title !== had.title) keep(() => ({ title }));
+  if (title !== had.title) keepOwn(() => ({ title }));
   workOut();
 });
 // and what failed offline is tried again once there is a connection

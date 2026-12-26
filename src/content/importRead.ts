@@ -41,8 +41,8 @@ export function readImportText(text: string, host: string): ImportText {
  * The puzzle Load puzzle would open for a text, dots for its empty cells,
  * and whether Load may bring back a game of it the page holds instead of
  * opening it afresh (keptGame): a position drawn as text, or a position
- * link (#s=), always opens a new game (importText, loadPosition); a
- * puzzle's string or link brings back the game kept of it.
+ * link (#s=) with something put on the board, always opens a new game
+ * (importText, loadPosition); a puzzle's string or link brings back the game kept of it.
  */
 export interface ImportTarget {
   puzzle: string;
