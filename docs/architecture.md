@@ -389,10 +389,10 @@ board ([tests/e2e/ready.ts](../tests/e2e/ready.ts)).
   left it by then.
 - **Limits.** Without Web Locks (an old browser) there is no cover and no
   hand-over: every page plays as one window does, and two of them write
-  over each other's saves, the last write winning. (The rating's save is
-  read first when another page has written it since: `readNewer` in
-  ratingHistory.ts.) Where the browser
-  refuses the lock (the site may keep no data: its storage cannot be
+  over each other's saves, the last write winning. (What a page does to the
+  rating by itself, the engine's answers and a title, stays on that page
+  when another has written the save since: `keepOwn` in ratingHistory.ts.)
+  Where the browser refuses the lock (the site may keep no data: its storage cannot be
   read either) a page plays alone in the same way, with no cover, and
   keeps its game only while it is open. A daily time on its way as the play goes is in the
   dailies' save as one to send later until its answer comes, so if the
@@ -694,7 +694,8 @@ that is gone.
   rating belongs to the puzzle the text opens (`importTarget`), not to the
   text: an edit that leaves the same puzzle keeps it, and an answer for
   any other is dropped. A position shared on a day's address is rated as
-  Load opens it, by its givens, unless the day has not come (`linkLock`);
+  Load opens it, by its givens, unless the day has not come (`linkLock`) or
+  nothing was put on the board yet (that is the day's own address);
   a position whose givens Load refuses, by the puzzle in its address.
   What Load refuses (its reason shows under Load's row), a daily's or a
   door's own address, and a game whose difficulty is hidden show nothing,

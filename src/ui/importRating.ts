@@ -53,8 +53,9 @@ export type { ImportText, ImportTarget } from '../content/importRead';
  * The puzzle Load would open for the text, or null when it would open
  * none: unread, refused by its site, a daily or a door whose day has not
  * come or whose calendar has closed (linkLock), or a daily's or a door's
- * address without a position, which names a day. A position shared on a
- * day's address (the Share dialog writes /daily/<date>#s=…) opens as a
+ * address without a position, which names a day (as a position with nothing
+ * put on it yet does: readAppLink). Any other position shared on a day's
+ * address (the Share dialog writes /daily/<date>#s=…) opens as a
  * game of its own givens, as on any other address; if those cannot be
  * played, Load opens the day's puzzle, which shows nothing here. Read as
  * the rating page reads it (src/content/importRead.ts), the lock aside.

@@ -674,40 +674,42 @@ describe('a title', () => {
     expect(inBrowser().title).toBe(2);
   });
 
-  it('of a tab whose save another tab has written since: that one is read first, as without Web Locks every tab writes', async () => {
+  it('of a tab whose save another tab has written since stays on that page, and so do the engine’s answers: without Web Locks every tab writes', async () => {
     const lines = had(times(12, 1850));
     const bare = lines.map(({ parts: _, ...line }) => line);
+    let theirs = '';
     /** this tab holds the first eleven, and the other tab has written the twelfth (`meanwhile`: as the engine works here) */
     const behind = (its: typeof bare, meanwhile = () => {}) => {
       useSettings.getState().set({ personalRating: false });
       useRatingHistory.setState({ lines: its.slice(0, 11), title: null });
       meanwhile();
       const save = JSON.parse(storage.get(RATING_KEY)!);
-      storage.set(RATING_KEY, JSON.stringify({ ...save, state: { ...save.state, lines: its.map(lineText) } }));
+      storage.set(RATING_KEY, (theirs = JSON.stringify({ ...save, state: { ...save.state, lines: its.map(lineText) } })));
     };
     // the rating is chosen in the other tab, and this one hears of it: there is a title to keep
     behind(lines);
     useSettings.getState().set(SHOWN);
-    expect(inBrowser()).toMatchObject({ title: 5 });
+    expect(storage.get(RATING_KEY)).toBe(theirs);
+    expect(kept()).toMatchObject({ title: 5 });
+    // or the engine is to work them out, or is at work already
+    for (const meanwhile of [undefined, () => useSettings.getState().set(SHOWN)]) {
+      behind(bare, meanwhile);
+      useSettings.getState().set(SHOWN);
+      await settle();
+      expect(storage.get(RATING_KEY)).toBe(theirs);
+      expect(kept().lines).toHaveLength(11);
+      expect(kept().lines.every((line) => line.parts !== undefined)).toBe(true);
+    }
+    // the save read as it now stands, they are written
+    useRatingHistory.setState({ lines: bare });
+    workOut();
+    await settle();
     expect(inBrowser().lines).toHaveLength(12);
-    // or the engine is to work them out
-    behind(bare);
+    expect(inBrowser().lines).toEqual(kept().lines.map(lineText));
+    useRatingHistory.setState({ lines });
+    useSettings.getState().set({ personalRating: false });
     useSettings.getState().set(SHOWN);
-    await settle();
-    expect(inBrowser().lines).toHaveLength(12);
-    expect(kept().lines.every((line) => line.parts !== undefined)).toBe(true);
-    behind(bare, () => useSettings.getState().set(SHOWN));
-    await settle();
-    expect(inBrowser().lines).toHaveLength(12);
-    expect(kept().lines.every((line) => line.parts !== undefined)).toBe(true);
-    // help is asked for here, or a puzzle solved
-    behind(bare);
-    g().check();
-    expect(inBrowser().lines).toHaveLength(12);
-    expect(Object.keys(inBrowser().notes)).toHaveLength(1);
-    behind(bare);
-    await finish();
-    expect(inBrowser().lines).toHaveLength(13);
+    expect(inBrowser()).toMatchObject({ title: 5 });
   });
 
   it('tells which way the last puzzle moved the number, and nothing while one is worked out', () => {
