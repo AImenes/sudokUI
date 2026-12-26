@@ -161,7 +161,7 @@ const ui: Dictionary = {
   "Forcing chains, forcing nets or a long solution": "Cadenas o redes forzadas, o una solución larga",
   "HoDoKu sets the level. The sudokUI score varies by puzzle.": "HoDoKu determina el nivel. La puntuación de sudokUI depende del sudoku.",
   "Puzzles in rating history": "Sudokus del historial de puntuación",
-  "The earlier solve counts. You would have fewer than five qualifying puzzles, so your rating of {here} would be hidden. You keep your title.": "Cuenta la primera resolución. Te quedarían menos de cinco sudokus válidos y tu puntuación de {here} dejaría de mostrarse. Conservas tu título.",
+  "The earlier solve counts. You would have fewer than {n} qualifying puzzles, so your rating of {here} would be hidden. You keep your title.": "Cuenta la primera resolución. Te quedarían menos de {n} sudokus válidos y tu puntuación de {here} dejaría de mostrarse. Conservas tu título.",
   "{n} of the solves in the copy is already here.": "{n} de los sudokus resueltos de la copia ya está aquí.",
   "{n} of the solves in the copy are already here.": "{n} de los sudokus resueltos de la copia ya están aquí.",
   "Everything in this copy is already here.": "Todo lo que hay en esta copia ya está aquí.",

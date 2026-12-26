@@ -193,7 +193,7 @@ const ui: Dictionary = {
   "Forcing chains, forcing nets or a long solution": "Anspruchsvolle Ketten, Forcing Nets oder ein langer Lösungsweg",
   "HoDoKu sets the level. The sudokUI score varies by puzzle.": "HoDoKu bestimmt die Stufe. Die sudokUI-Wertung hängt vom jeweiligen Rätsel ab.",
   "Puzzles in rating history": "Sudokus im Wertungsverlauf",
-  "The earlier solve counts. You would have fewer than five qualifying puzzles, so your rating of {here} would be hidden. You keep your title.": "Die frühere Lösung zählt. Es würden weniger als fünf Sudokus zählen. Deine Wertung von {here} wäre dann ausgeblendet. Dein Titel bleibt.",
+  "The earlier solve counts. You would have fewer than {n} qualifying puzzles, so your rating of {here} would be hidden. You keep your title.": "Die frühere Lösung zählt. Es würden weniger als {n} Sudokus zählen. Deine Wertung von {here} wäre dann ausgeblendet. Dein Titel bleibt.",
   "What": "Was",
   "Here": "Hier",
   "New||in a copy of the history": "Neu",

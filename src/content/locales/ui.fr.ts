@@ -193,7 +193,7 @@ const ui: Dictionary = {
   "Forcing chains, forcing nets or a long solution": "Chaînes ou réseaux forcés, ou résolution longue",
   "HoDoKu sets the level. The sudokUI score varies by puzzle.": "HoDoKu détermine le niveau. La cote sudokUI varie selon la grille.",
   "Puzzles in rating history": "Grilles de l’historique de cote",
-  "The earlier solve counts. You would have fewer than five qualifying puzzles, so your rating of {here} would be hidden. You keep your title.": "La première résolution compte. Avec moins de cinq grilles admissibles, votre cote de {here} ne serait plus affichée. Vous gardez votre titre.",
+  "The earlier solve counts. You would have fewer than {n} qualifying puzzles, so your rating of {here} would be hidden. You keep your title.": "La première résolution compte. Avec moins de {n} grilles admissibles, votre cote de {here} ne serait plus affichée. Vous gardez votre titre.",
   "What": "Élément",
   "Here": "Ici",
   "New||in a copy of the history": "Nouvelles",

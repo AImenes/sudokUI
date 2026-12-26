@@ -1130,11 +1130,11 @@ test.describe('under a finger', () => {
   });
 });
 
-// Same five puzzles, but another device has an earlier finish with help.
+// Same qualifying puzzles, but another device has an earlier finish with help.
 // The number of records is unchanged even when the rating itself changes.
 for (const zero of [false, true])
-  test(`an overlapping copy previews ${zero ? 'a lost fifth credit' : 'a rating drop'} with zero puzzles added`, async ({ page }) => {
-    const lines = finished([1850, 1850, 1850, 1850, 1850]);
+  test(`an overlapping copy previews ${zero ? 'a lost qualifying solve' : 'a rating drop'} with zero puzzles added`, async ({ page }) => {
+    const lines = finished(Array(TOLD_FROM).fill(1850));
     await open(page, { settings: { ratingShown: 'sudokui' }, lines });
     const dialog = await openYou(page);
     await row(page, 'copy').click();
@@ -1148,8 +1148,8 @@ for (const zero of [false, true])
     });
     await choose(page, JSON.stringify(earlier));
     await at(page, 'found');
-    expect(await gains(page)).toContain('Puzzles in rating history 5 0 5');
-    await expect(dialog).toContainText(zero ? 'fewer than five qualifying puzzles' : 'about 1750');
+    expect(await gains(page)).toContain(`Puzzles in rating history ${TOLD_FROM} 0 ${TOLD_FROM}`);
+    await expect(dialog).toContainText(zero ? `fewer than ${TOLD_FROM} qualifying puzzles` : 'about 1750');
     await expect(dialog).toContainText('about 1850');
     // Text-only zoom leaves the viewport at 320px. Check the nested
     // scroll area too, otherwise the last column can be out of sight.

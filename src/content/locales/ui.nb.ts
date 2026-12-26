@@ -164,7 +164,7 @@ const ui: Dictionary = {
   "Forcing chains, forcing nets or a long solution": "Krevende kjeder, forcing nets eller en lang løsningsvei",
   "HoDoKu sets the level. The sudokUI score varies by puzzle.": "HoDoKu bestemmer nivået. Poengsummen i sudokUI varierer fra oppgave til oppgave.",
   "Puzzles in rating history": "Oppgaver i ratinghistorikken",
-  "The earlier solve counts. You would have fewer than five qualifying puzzles, so your rating of {here} would be hidden. You keep your title.": "Den første løsningen teller. Du ville fått færre enn fem tellende oppgaver, så ratingen din på {here} ville blitt skjult. Du beholder tittelen.",
+  "The earlier solve counts. You would have fewer than {n} qualifying puzzles, so your rating of {here} would be hidden. You keep your title.": "Den første løsningen teller. Du ville fått færre enn {n} tellende oppgaver, så ratingen din på {here} ville blitt skjult. Du beholder tittelen.",
   "{n} of the solves in the copy is already here.": "{n} av de løste oppgavene i kopien er her allerede.",
   "{n} of the solves in the copy are already here.": "{n} av de løste oppgavene i kopien er her allerede.",
   "Everything in this copy is already here.": "Alt i denne kopien er her allerede.",
