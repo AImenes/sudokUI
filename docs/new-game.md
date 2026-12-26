@@ -202,12 +202,11 @@ rows at 360 px too (the test runner's is 10% wider): they fall back the
 same way. Under 360 px the range breaks in two before it runs into the
 name.
 
-**With sudokUI's own rating in the top bar** (Settings, Playing, Puzzle rating)
-one quiet line, "HoDoKu rating", stands over the ranges, and a screen
-reader hears it in Beginner's and Nightmare's rows. The limits are
-HoDoKu's points there too, and the tag "sudokUI" beside "above 3000"
-would otherwise read as a promise about the other number: such a puzzle
-shows about 2500 of ours.
+**With sudokUI's own rating in the top bar** (Settings → Ratings → Puzzle rating),
+the level names and their origins stay. The menu hides the numeric ranges
+and explains that HoDoKu sets the level and the sudokUI score varies by puzzle.
+The Aim field always uses HoDoKu points and names that scale beside the field.
+An S collection sorted by rating also names HoDoKu.
 
 ### Surprise me keeps the level secret
 

@@ -85,7 +85,7 @@ test('developer details stay out of hidden and Surprise games', async ({ page })
   await expect(dev).toHaveCount(0);
   expect(await page.evaluate(() => sessionStorage.getItem('compared'))).toBeNull();
   await page.locator('.topbar .gear').click();
-  await page.locator('[data-section="playing"]').click();
+  await page.locator('[data-section="ratings"]').click();
   await page.getByRole('switch', { name: /^Hide difficulty while playing/ }).click();
   await page.locator('.pref-done').click();
   await expect(dev).toContainText('214');

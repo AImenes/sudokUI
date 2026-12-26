@@ -72,8 +72,9 @@ for (const [what, last, line] of [
     const dialog = await openYou(page);
     // the first page and the top bar say the two and no more
     const told = () => dialog.locator('.own-rating-line').evaluate((e) => e.textContent!.replace(/\u00ad/g, '').replace(/\s+/g, ' ').trim());
-    await expect.poll(told).toMatch(/^(Knight|Tactician)about \d{4}$/);
-    await expect(dialog.locator('.rating-named, .rating-moved')).toHaveCount(0);
+    await expect.poll(told).toMatch(/^Highest title (Knight|Tactician)Rating now about \d{4}$/);
+    await expect(dialog.locator('.rating-named')).toHaveCount(2);
+    await expect(dialog.locator('.rating-moved')).toHaveCount(0);
     await row(page, 'rating').click();
     await expect.poll(told).toMatch(/^Highest title (Knight|Tactician)Rating now about \d{4}$/);
     if (line) await expect(dialog.locator('.rating-moved')).toHaveText(line);

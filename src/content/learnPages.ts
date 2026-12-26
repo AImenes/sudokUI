@@ -950,7 +950,7 @@ ${before}      <p>${esc(text)}</p>
 `;
   const pathHelp = lt.s("In {settings} → {engine}, select “{all}” and turn on “{unique}”. Open the puzzle below and choose {steps}. Expand grouped singles if needed. Viewing the solution excludes this time from your records.", {
     settings: appWord(lt.lang, 'Settings'),
-    engine: appWord(lt.lang, 'Engine and Hints'),
+    engine: appWord(lt.lang, 'Hints and Steps'),
     all: appWord(lt.lang, "All of sudokUI's techniques"),
     unique: appWord(lt.lang, 'Use uniqueness in hints'),
     steps: appWord(lt.lang, 'Steps')
@@ -1239,7 +1239,7 @@ function workedRating(lt: LearnText, exampleOnly = false): string {
       <a href="${app(lang, `#p=${grid}`)}">${word('Play this puzzle')}</a>
     </div>`;
   }).join('');
-  const path = ['Settings', 'Playing', 'Puzzle rating||the setting: whose number is shown', 'sudokUI (preview)'].map(word).join(' › ');
+  const path = ['Settings', 'Ratings', 'Puzzle rating||the setting: whose number is shown', 'sudokUI (preview)'].map(word).join(' › ');
   const example = `<fieldset class="rating-example">
       <legend>${esc(copy.idea)}</legend>
       <input class="sr-only" type="radio" id="original" name="example" checked><label for="original">${esc(copy.options[0])}</label>

@@ -22,7 +22,7 @@
 .you-panel .setting-row { padding-block: 14px; gap: 10px; }
 .you-panel .setting-text > span { font-size: 15px; font-weight: 500; }
 .you-panel .setting-text small { display: block; margin-top: 4px; font-size: 13px; line-height: 1.45; color: var(--muted); }
-.you-panel svg, .you-foot svg, .row-next, .pref-you svg {
+.you-panel svg:where(:not(.rating-preferences svg)), .you-foot svg, .row-next, .pref-you svg {
   flex: none;
   width: 20px;
   height: 20px;
@@ -35,7 +35,7 @@
 .you-panel .title-icon svg { width: 100%; height: 100%; }
 
 /* what is pressed: the whole row, its name beside its drawing, its figure and the arrow at the end */
-.you-dialog :where(.you-row, .you-foot, button.you-rating), .pref-you, .your-rating-open {
+.you-dialog :where(.you-row, .you-foot, button.you-rating, button.you-discover), .pref-you, .your-rating-open {
   display: flex;
   align-items: center;
   width: 100%;
@@ -59,6 +59,36 @@
 
 /* the title, the number and the way on */
 .you-dialog .you-panel .you-rating { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; box-sizing: border-box; width: 100%; padding: 14px 16px; margin: 0 0 14px; border: 1px solid var(--rule); border-radius: 12px; background: var(--bg-soft); }
+.you-dialog .you-panel button.you-discover {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 13px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  text-align: start;
+  background: var(--bg-soft);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.you-discover > span { min-width: 0; }
+.you-discover strong { display: block; font-size: 16px; }
+.you-discover small { display: block; color: var(--muted); font-size: 13px; margin-top: 3px; }
+.you-discover .split-s { width: 26px; height: 26px; color: var(--accent-text); }
+.you-dialog .you-panel button.you-discover:is(:hover,:focus-visible) { border-color: var(--text); }
+.rating-calibration { display: flex; gap: 4px; margin: 2px 0; }
+.rating-calibration span { flex: 1; height: 6px; border-radius: 4px; background: var(--menu-rule); }
+.rating-calibration .earned { background: var(--accent); }
+@media (forced-colors: active) {
+  .rating-calibration span { border: 1px solid CanvasText; }
+  .rating-calibration .earned { background: Highlight; forced-color-adjust: none; }
+}
+@media (max-width: 260px) {
+  .you-dialog .you-panel button.you-discover { padding: 10px; gap: 6px; }
+  .you-discover .split-s { display: none; }
+}
 .you-rating .own-rating-track { grid-area: auto; }
 .rating-named { display: grid; justify-items: start; gap: 1px; }
 .rating-named + .rating-named { justify-items: end; text-align: end; }

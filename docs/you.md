@@ -68,27 +68,25 @@ line.
 | Your techniques | Each technique used, on one's own and from a hint |
 | Back up and restore | Save a copy, Send a copy, Bring in a copy, and what is in the file |
 | Bring in a copy | What a file would bring, before anything changes. Then the way to take it out again |
-| What is shown | The two switches, and that hiding keeps everything |
+| What is shown | Progress and title switches, a link to Ratings when progress is visible, and what hiding keeps |
 
 Back up and restore stands at the foot of the first page. What is shown is
 the button with two sliders in its header.
 
-A row stands only when there is something on its page. Someone who has
-solved nothing sees one sentence, "No finished games yet", and the way to
-a copy: a new device is where a copy is brought in. (With sudokUI's rating
-chosen, "0 of 5" stands over it.)
+A new player can restore a copy straight away. With sudokUI's preview
+selected, the first page shows the calibration count. With HoDoKu selected,
+**Discover your rating** opens the same Ratings controls as Settings, inside
+You. Back returns to the player's records. Switching on the preview replaces
+the invitation with the rating card. Turning off Personal rating or Show my
+progress removes the invitation.
 
-**With HoDoKu's rating chosen** there is no title, no number and no row
-for them. Everything else in You works as ever. The only word of it is the
-line under the switch for the top bar, in What is shown: "It comes with
-your personal rating: Settings, Playing." The pages for a copy are the
-exception, and they are so with the progress hidden too: they tell all that
-a file holds and would bring, the title and the "Puzzles for your rating"
-among it, since nothing should come in unseen. The puzzles still count for the
-rating, and the number is worked out the day sudokUI's rating is chosen.
+**With HoDoKu's rating chosen** the personal number and title stay hidden.
+Eligible puzzles still count. A backup preview still describes all the
+records the file would bring in, even with progress hidden.
 
-**Before there is a number**, the first page says how many of the five
-puzzles are done ("3 of 5"), and the top bar says nothing. While the
+**Before there is a number**, the first page shows the number of qualifying
+puzzles finished against the target in `TOLD_FROM`. The top bar stays clear.
+While the
 engine works, it says "Working it out…". Where the records hold solves
 and the rating knows of no puzzle yet, the rating's page says that it
 starts with the puzzles finished from now on.
@@ -132,7 +130,7 @@ reached meanwhile.
 while progress is hidden or the personal rating is not shown, and keeps
 its value.
 
-*Personal rating*, in Settings under Playing, is a third switch and a
+*Personal rating*, in Settings under Ratings, is a third switch and a
 smaller one: it hides the number and the titles alone. While progress is
 hidden it is greyed out too, and says why.
 

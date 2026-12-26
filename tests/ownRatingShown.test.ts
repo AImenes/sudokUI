@@ -275,7 +275,7 @@ describe('the setting', () => {
     // ours has no mark: one logo in the bar is enough
     expect(own).not.toContain('hodoku-mark');
     expect(own.split('brand-mark')).toHaveLength(2);
-    expect(own).toContain('960');
+    expect(own).toContain('770');
     expect(own).not.toContain('234');
     expect(own).not.toContain('rating-gauge');
   });
@@ -301,8 +301,7 @@ describe('a number to look at, and nothing else', () => {
       'src/ui/Dialogs.tsx',
       'src/ui/Learn.tsx',
       'src/ui/RatingChoice.tsx',
-      'src/ui/SettingsInfo.tsx',
-      // (its switch for the title in the bar rests beside HoDoKu's rating)
+      // You offers the direct path to the rating choices when HoDoKu is selected.
       'src/ui/You.tsx',
       'src/ui/buttonHelp.tsx'
     ]);
@@ -331,9 +330,11 @@ describe('a number to look at, and nothing else', () => {
     expect(html).toContain('<span class="sr-only" role="status"></span>');
   });
 
-  it('an aim is on HoDoKu’s scale, and says so to a player whose top bar holds the other number', () => {
+  it('an aim names the HoDoKu scale with either puzzle rating selected', () => {
     const aim = () => createElement(AimSection, { onPlay: () => {} });
-    expect(wordsOf(drawn(aim, WORKED))).not.toContain('HoDoKu');
+    const standard = drawn(aim, WORKED);
+    expect(wordsOf(standard)).toContain('HoDoKu rating');
+    expect(standard).toMatch(/aria-describedby="[^"]*aim-scale"/);
     const html = drawn(aim, WORKED, { ratingShown: 'sudokui' });
     expect(wordsOf(html)).toContain('HoDoKu rating');
     expect(html).toContain('aria-label="HoDoKu rating"');

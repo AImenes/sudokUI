@@ -215,7 +215,7 @@ describe('the article in every language', () => {
 describe('the checker’s way to the setting', () => {
   it.each(LANGS)('%s: names each step as the app does', (lang) => {
     const table = { en: undefined, nb: uiNb, es: uiEs, de: uiDe, fr: uiFr }[lang];
-    const keys = ['Settings', 'Playing', 'Puzzle rating||the setting: whose number is shown', 'sudokUI (preview)'];
+    const keys = ['Settings', 'Ratings', 'Puzzle rating||the setting: whose number is shown', 'sudokUI (preview)'];
     // the setting's own code asks for that name (src/ui), so a new name there must come here too
     expect(readFileSync('src/ui/RatingChoice.tsx', 'utf8')).toContain(`'${keys[2]}'`);
     if (table) for (const key of keys) expect(Object.keys(table), key).toContain(key);

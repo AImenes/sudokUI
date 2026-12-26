@@ -136,10 +136,11 @@ export function HeaderSample({ hidden }: { hidden: boolean }) {
   const t = useT();
   return (
     <div aria-hidden="true" className="pref-header-sample">
+      <small className="sample-caption">{t('Example header')}</small>
       <span className="brand-mark" />
       {hidden ? <span className="level-badge level-hidden">{t('hidden||the difficulty, until the puzzle is solved')}</span> : <>
         <span className="level-badge level-easy">{t.level('Easy')}</span>
-        {own ? <strong>960</strong> : <strong><HodokuMark />234</strong>}
+        {own ? <strong>770</strong> : <strong><HodokuMark />234</strong>}
         {s.showGauge && !own && <RatingGauge level="Easy" score={234} puzzle="preview" />}
       </>}
       {s.showTimer && <span className="timer">6:42</span>}

@@ -39,10 +39,10 @@ async function solveIt(page: Page) {
   return page.locator('.victory[role=dialog]');
 }
 
-/** the switch in Settings, Playing, right under the choice it depends on */
+/** the switch in Settings, Ratings, right under the choice it depends on */
 async function settings(page: Page) {
   await page.locator('.topbar .gear').click();
-  await page.locator('[data-section="playing"]').click();
+  await page.locator('[data-section="ratings"]').click();
   return page.getByRole('switch', { name: 'Personal rating' });
 }
 const done = (page: Page) => page.locator('.pref-done').click();
@@ -54,7 +54,7 @@ test.describe('without a service worker', () => {
     await open(page);
     const toggle = await settings(page);
     await expect(toggle).toBeDisabled();
-    await expect(toggle).toHaveAttribute('aria-checked', 'true');
+    await expect(toggle).toHaveAttribute('aria-checked', 'false');
     await done(page);
     await guide(page);
     await expect(page.locator('.current-rating')).toBeVisible();

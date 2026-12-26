@@ -716,8 +716,9 @@ export function SolutionPathDialog({ onClose }: { onClose: () => void }) {
   return (
     <Modal title={t('Solution path')} onClose={onClose}>
       <p className="dialog-note">
-        {t('These steps follow sudokUI’s search order for this game. Click a step to see the position just before it. The crux, the single most expensive step, is highlighted.')}
-        {' '}{t('These are sudokUI step values. Only steps on HoDoKu’s rating path count towards the puzzle’s score.')}
+        {practice || hintTechniques === 'all' ? t('This path uses sudokUI’s search order.') : t('HoDoKu’s techniques come first.')}
+        {' '}{t('Select a step to see the board just before it. The most expensive step is highlighted.')}
+        {' '}{t('These step values describe the techniques. They do not add up to the sudokUI rating. HoDoKu scores its own solution.')}
         {!studying && <> {t('This solve is now untimed. Its time is kept out of records and challenges.')}</>}
       </p>
       {!steps ? (
@@ -1006,7 +1007,7 @@ export function ScanDialog({ onClose, lookFor, typed }: { onClose: () => void; l
               )}
               {shown.length > 0 && (
                 <p className="dialog-note">
-                  {t('These are sudokUI step values. Only steps on HoDoKu’s rating path count towards the puzzle’s score.')}
+                  {t('These step values describe the techniques. They do not add up to the sudokUI rating. HoDoKu scores its own solution.')}
                 </p>
               )}
               {shown.length > 0 && (

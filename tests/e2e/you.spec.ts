@@ -13,6 +13,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { test, expect, type Locator, type Page } from '@playwright/test';
+import { TOLD_FROM } from '../../src/personalRating/number';
 import { dailyNumber } from '../../src/content/dailies';
 import { gameOnBoard } from './ready';
 import { band, cut, DAILY, enter, enterFresh, finished, GAME, HISTORY, RATING, save, SETTINGS, solveBoard, STATS, withPast, WORKED, type Past } from './progress';
@@ -299,10 +300,10 @@ test.describe('Show my progress', () => {
     await shut(page);
 
     // Settings: the rating of one's own rests with the rest, and says why
-    await page.locator('[data-section=playing]').click();
+    await page.locator('[data-section=ratings]').click();
     const personal = page.getByRole('switch', { name: 'Personal rating' });
     await expect(personal).toBeDisabled();
-    await expect(page.locator('.setting-row', { has: personal })).toContainText('Hidden together with your progress. Show your progress again under You');
+    await expect(page.locator('.setting-row', { has: personal })).toContainText('Turn on Show my progress to see your rating.');
     await page.keyboard.press('Escape');
     await expect(page.locator('.you-chip')).toHaveCount(0);
 
@@ -367,7 +368,7 @@ test.describe('Show my progress', () => {
     await shows.click();
     await at(page, 'home');
     await expect(dialog.locator('.you-figures')).toHaveText('Solved37Unassisted30Daily streak3 days');
-    await expect(dialog.locator('.own-rating-line')).toHaveText('Tacticianabout 1600');
+    await expect(dialog.locator('.own-rating-line')).toHaveText('Highest title TacticianRating now about 1600');
     await shut(page);
     await page.keyboard.press('Escape');
     await expect(page.locator('.you-chip')).toBeVisible();
@@ -385,6 +386,73 @@ test.describe('Show my progress', () => {
   });
 });
 
+test('Ratings in You uses the same choices as Settings without losing the game or the way back', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await open(page, { ...PAST, settings: { showGauge: true } });
+  await page.locator('.topbar .gear').click();
+  await page.locator('[data-section=ratings]').click();
+  const prefs = page.locator('.settings-dialog:not(.you-dialog) .rating-preferences');
+  const dashboard = you(page);
+  await page.locator('.pref-index > .pref-you').click();
+  await row(page, 'ratings').click();
+  await at(page, 'ratings');
+  const choice = dashboard.locator('.rating-choice button');
+  const gauge = dashboard.getByRole('switch', { name: /Show rating gauge/ });
+  const personal = dashboard.getByRole('switch', { name: /^Personal rating/ });
+  await expect(choice.last()).toHaveAttribute('aria-pressed', 'true');
+  await expect(gauge).toBeChecked();
+  await expect(personal).toBeDisabled();
+  await expect(personal).not.toBeChecked();
+  await dashboard.getByRole('button', { name: 'About the two ratings' }).click();
+  await expect(dashboard.locator('#you-rating-choice-note')).toBeVisible();
+  await expect(prefs.locator('#rating-choice-note')).toBeHidden();
+  await choice.first().click();
+  await expect(gauge).toBeDisabled();
+  await expect(gauge).not.toBeChecked();
+  await expect(personal).toBeChecked();
+  await choice.last().click();
+  await expect(gauge).toBeChecked();
+  await choice.first().click();
+  await page.keyboard.press('Escape');
+  await at(page, 'home');
+  await expect(row(page, 'rating')).toBeFocused();
+  await expect(row(page, 'ratings')).toHaveCount(0);
+  await expect(dashboard.locator('.you-figures')).toHaveText('Solved36Unassisted29Daily streak2 days');
+  await shut(page);
+  await expect(prefs.locator('.rating-choice button').first()).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Escape');
+  await gameOnBoard(page, WORKED);
+});
+
+test('a player can hide all progress or only the personal rating without repeated invitations', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await open(page, { ...PAST, settings: {} });
+  const dashboard = await openYou(page);
+  await row(page, 'ratings').click();
+  const progress = dashboard.getByRole('switch', { name: /^Show my progress/ });
+  await progress.click();
+  await page.keyboard.press('Escape');
+  await at(page, 'options');
+  await expect(dashboard.locator('.you-rating, .you-discover, .you-figures')).toHaveCount(0);
+  await expect(progress).not.toBeChecked();
+  await progress.click();
+  await at(page, 'home');
+  await expect(dashboard.locator('.you-figures')).toContainText('Solved36');
+  await row(page, 'ratings').click();
+  const choices = dashboard.locator('.rating-choice button');
+  await choices.first().click();
+  await dashboard.getByRole('switch', { name: /^Personal rating/ }).click();
+  await choices.last().click();
+  await page.keyboard.press('Escape');
+  await at(page, 'home');
+  await expect(dashboard.locator('.you-rating, .you-discover')).toHaveCount(0);
+  await expect(dashboard.locator('.you-figures')).toContainText('Solved36');
+  await row(page, 'options').click();
+  await row(page, 'ratings').click();
+  await choices.first().click();
+  await expect(dashboard.getByRole('switch', { name: /^Personal rating/ })).not.toBeChecked();
+});
+
 test('with HoDoKu’s rating chosen there is no number and no title, the rest works, and what is solved meanwhile counts later', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await open(page, { ...PAST, settings: {} });
@@ -393,11 +461,12 @@ test('with HoDoKu’s rating chosen there is no number and no title, the rest wo
   await expect(dialog.locator('.you-rating, [data-to=five]')).toHaveCount(0);
   await expect(dialog.locator('.you-figures')).toHaveText('Solved36Unassisted29Daily streak2 days');
   await expect.poll(() => rows(page)).toEqual(['Records by level', 'Daily puzzles3 solved', 'S collection3 of 250', 'Your techniques2']);
-  await expect(dialog).not.toContainText(/rating|Knight|sudokUI’s/);
+  await expect(dialog).not.toContainText(/Knight|about 1550/);
+  await expect(row(page, 'ratings')).toContainText('Eligible solves already count.');
   await row(page, 'options').click();
   const title = dialog.getByRole('switch', { name: 'Show my title in the top bar' });
   await expect(title).toBeDisabled();
-  await expect(dialog.locator('.setting-row').nth(1)).toContainText('It comes with your personal rating: Settings, Playing.');
+  await expect(dialog.locator('.setting-row').nth(1)).toContainText('Available with Personal rating in Ratings.');
   await shut(page);
   await page.keyboard.press('Escape');
 
@@ -410,7 +479,7 @@ test('with HoDoKu’s rating chosen there is no number and no title, the rest wo
   expect((await save(page, RATING)).lines).toHaveLength(7);
   // chosen, the engine works out what was solved without it
   await page.locator('.topbar .gear').click();
-  await page.locator('[data-section=playing]').click();
+  await page.locator('[data-section=ratings]').click();
   await page.getByRole('button', { name: 'sudokUI (preview)' }).click();
   await page.locator('.pref-index > .pref-you').click();
   await expect(dialog.locator('.own-rating-value')).toHaveText('about 1600');
@@ -432,12 +501,13 @@ test('it says plainly where there is little or nothing: nothing solved, under fi
   const lines = (lines: string[]) => ({ [RATING]: { state: { engine: '1.0', lines, notes: {}, title: null }, version: 1 } });
 
   await openYou(page);
-  await expect(dialog.locator('.own-rating-line')).toHaveText('Your rating0 of 5');
+  await expect(dialog.locator('.own-rating-line')).toHaveText(`Your rating0 of ${TOLD_FROM}`);
+  await expect(dialog.locator('.rating-calibration .earned')).toHaveCount(0);
   await expect(dialog.locator('.you-figures, .you-row')).toHaveCount(0);
   await expect(dialog).toContainText('No finished games yet.');
   await expect(dialog.locator('.you-foot')).toBeVisible();
   await row(page, 'rating').click();
-  await expect(dialog).toContainText('Finish five different puzzles with some credit left to see your rating. Take your time. You can use hints.');
+  await expect(dialog).toContainText(`Finish ${TOLD_FROM} different puzzles with some credit left to see your rating. Take your time. You can use hints.`);
   await expect(dialog.locator('.titles [aria-current], .title-reached')).toHaveCount(0);
   await expect(dialog.getByRole('button', { name: 'Start over' })).toHaveCount(0);
 
@@ -445,7 +515,9 @@ test('it says plainly where there is little or nothing: nothing solved, under fi
   await become({ ...lines(finished([1500, 1600, 1550])), [STATS]: { state: { techs, game, bands: { Easy: band(3, 3) }, dailyDays: ['2026-12-20'], logoRecords: {} }, version: 0 } });
   await expect(page.locator('.you-chip')).toHaveCount(0);
   await openYou(page);
-  await expect(dialog.locator('.own-rating-line')).toHaveText('Your rating3 of 5');
+  await expect(dialog.locator('.own-rating-line')).toHaveText(`Your rating3 of ${TOLD_FROM}`);
+  await expect(dialog.locator('.rating-calibration > span')).toHaveCount(TOLD_FROM);
+  await expect(dialog.locator('.rating-calibration .earned')).toHaveCount(3);
   // one day is no streak, and one that broke is not brought up
   await expect(dialog.locator('.you-figures')).toHaveText('Solved3Unassisted3Daily puzzles1');
   await expect(dialog).not.toContainText(/streak/i);
@@ -561,7 +633,7 @@ test.describe('a copy', () => {
     await expect(dialog.getByRole('button', { name: 'Bring it in' })).toHaveCount(0);
     await dialog.getByRole('button', { name: 'Back up and restore' }).click();
     await dialog.getByRole('button', { name: 'You', exact: true }).click();
-    await expect(dialog.locator('.own-rating-line')).toHaveText('Knightabout 1550');
+    await expect(dialog.locator('.own-rating-line')).toHaveText('Highest title KnightRating now about 1550');
     await expect(dialog.locator('.you-figures')).toHaveText('Solved44Unassisted37Daily streak2 days');
     await expect.poll(() => rows(other)).toEqual(['Your best five1540 without help', 'Records by level', 'Daily puzzles4 solved', 'S collection3 of 250', 'Your techniques2']);
     // each result the better of the two

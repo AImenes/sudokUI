@@ -46,7 +46,7 @@ const own = (page: Page) => {
 
 async function choose(page: Page, name: string) {
   await page.locator('.topbar .gear').click();
-  await page.locator('[data-section="playing"]').click();
+  await page.locator('[data-section="ratings"]').click();
   await page.getByRole('group', { name: 'Puzzle rating', exact: true }).getByRole('button', { name, exact: true }).click();
   await page.locator('.pref-done').click();
 }
@@ -306,7 +306,7 @@ for (const lang of ['en', 'nb', 'es', 'de', 'fr'])
     expect(await over('.current-rating')).toBeLessThanOrEqual(1);
     await page.keyboard.press('Escape');
     await page.locator('.topbar .gear').click();
-    await page.locator('[data-section="playing"]').click();
+    await page.locator('[data-section="ratings"]').click();
     await page.locator('.hint-order-help:visible').first().click();
     await expect(page.locator('#rating-choice-note')).toBeVisible();
     expect(await over('.settings-dialog')).toBeLessThanOrEqual(1);
@@ -317,7 +317,7 @@ test('the setting is the two marks side by side, sudokUI’s to the left and HoD
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page, WORKED);
   await page.locator('.topbar .gear').click();
-  await page.locator('[data-section="playing"]').click();
+  await page.locator('[data-section="ratings"]').click();
   const group = page.getByRole('group', { name: 'Puzzle rating', exact: true });
   const ours = group.getByRole('button', { name: 'sudokUI (preview)', exact: true });
   const hodoku = group.getByRole('button', { name: 'HoDoKu', exact: true });

@@ -11,6 +11,7 @@ import { TestersNote } from './testersNote';
 
 const icons = {
   appearance: 'M13 21a9 9 0 1 1 8-9c0 5-5 2-7 4s3 5-1 5ZM8 9h.3M12 6h.3M16 8h.3M6 13h.3',
+  ratings: 'M4 19v-4h3v4zM10.5 19V9h3v10zM17 19V4h3v15z',
   playing: 'M3 3h18v18H3ZM3 10h18M13 10v11',
   highlights: 'M19 12a7 7 0 1 1-14 0 7 7 0 1 1 14 0M12 2v5m0 10v5M2 12h5m10 0h5',
   pencil: 'M4 15 16.5 2.5 21.5 7.5 9 20 3 21ZM13.5 5.5 18.5 10.5',
@@ -61,7 +62,8 @@ export function SettingsFrame({ onClose, links, children }: {
   const opened = items.find(p => p.props.section === active);
   const descriptions: Record<Section, string> = {
     appearance: t('Theme, buttons and typefaces'),
-    playing: t('Timer, rating and board gestures'),
+    playing: t('Timer, scrolling and cell selection'),
+    ratings: t('Puzzle difficulty, progress and titles'),
     highlights: t('Matching digits, cells and conflicts'),
     pencil: t('Position and automatic candidates'),
     hints: t('Techniques, uniqueness and assist prompts'),

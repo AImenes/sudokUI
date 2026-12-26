@@ -10,7 +10,7 @@ import { useT, type Translator } from '../content/i18n';
 import { points } from '../content/points';
 import { nameIfBroken, softHyphens } from '../content/softHyphens';
 import { prices, type Help } from '../personalRating/credit';
-import type { Best } from '../personalRating/number';
+import { TOLD_FROM, type Best } from '../personalRating/number';
 import { wayToNext } from '../personalRating/titles';
 import type { Parts } from '../sudokuiRating';
 import { countsForRating, helpOf, startOver, useRatingHistory, useYourRating, type YourRating } from '../state/ratingHistory';
@@ -21,19 +21,18 @@ import { titleNames, TitleIcon } from './titles';
 
 /** "about 1750", or where the number stands while there is none */
 export const ratingWord = (t: Translator, { number, waiting, finished }: YourRating): string =>
-  number !== null ? t('about {n}', { n: points(number) }) : waiting ? t('Working it out…') : t('{n} of 5', { n: finished });
+  number !== null ? t('about {n}', { n: points(number) }) : waiting ? t('Working it out…') : t('{n} of {total}', { n: finished, total: TOLD_FROM });
 
 /**
- * The title, the number, and the way to the next title. `full`: on the page
- * of its own, where a title that is kept and a number that moves are told
- * apart by name.
+ * Name the earned title and the current number separately, including on
+ * the summary card. Calibration uses the engine’s target, not the list size.
  */
-export function RatingHead({ you, full = false }: { you: YourRating; full?: boolean }) {
+export function RatingHead({ you }: { you: YourRating }) {
   const t = useT();
   const { number, title } = you;
   const next = number !== null && title !== null ? wayToNext(number, title) : null;
   const named = (name: string, what: React.ReactElement) =>
-    full && title !== null ? (
+    title !== null ? (
       <span className="rating-named">
         <small>{softHyphens(name)}</small> {what}
       </span>
@@ -56,6 +55,11 @@ export function RatingHead({ you, full = false }: { you: YourRating; full?: bool
         )}
         {named(t('Rating now'), <span className="own-rating-value">{ratingWord(t, you)}</span>)}
       </span>
+      {number === null && !you.waiting && (
+        <span className="rating-calibration" aria-hidden="true">
+          {Array.from({ length: TOLD_FROM }, (_, i) => <span key={i} className={i < you.finished ? 'earned' : undefined} />)}
+        </span>
+      )}
       {next && title !== null && (
         <>
           <span className="own-rating-track" aria-hidden="true">
@@ -98,7 +102,7 @@ export function RatingNote({ you: { number, waiting }, before }: { you: YourRati
           ? t('Your rating reflects the puzzles you’ve finished and the help you used. You lose nothing by taking a break or leaving a puzzle.')
           : waiting
           ? t('Puzzles still to be worked out: {n}', { n: waiting })
-          : t('Finish five different puzzles with some credit left to see your rating. Take your time. You can use hints.')}
+          : t('Finish {n} different puzzles with some credit left to see your rating. Take your time. You can use hints.', { n: TOLD_FROM })}
       </p>
       {number !== null && waiting > 0 && <p>{t('Puzzles still to be worked out: {n}', { n: waiting })}</p>}
       {number === null && !waiting && before && <p>{t('It starts with the puzzles you finish from now on. Your earlier solves are in your records.')}</p>}
