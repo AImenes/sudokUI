@@ -2,9 +2,9 @@
 // things people actually search for. Every sentence describes behaviour
 // that exists in the app; when a feature changes, change it here too.
 import { TECHS, ALL_TECHS, PRACTICE_TECHS } from '../engine/ratings';
-import { RATING_URL } from './staticRoutes';
+import { OUR_RATING_URL, RATING_URL } from './staticRoutes';
 
-export { RATING_URL };
+export { OUR_RATING_URL, RATING_URL };
 
 /** Project lineage from the upstream READMEs and GitHub fork relationship.
  * These are links to HoDoKu projects, separate from the sudokUI rater. */
@@ -26,9 +26,6 @@ export interface LandingSection {
   /** the article about our rating: the tests' table under these paragraphs, and what is said below it (learnPages.ts, pairsTable) */
   table?: { caption: string; columns: [string, string]; coin: string; after: string[] };
 }
-
-/** the article about sudokUI's own rating, asked for by the owner on 24 December 2026 (docs/sudokui-rating-app.md, section 8) */
-export const OUR_RATING_URL = '/sudokui-rating/';
 
 /** where the article's {names} lead: the code and the documents, on GitHub */
 const REPO = 'https://github.com/AImenes/sudokUI';
@@ -196,6 +193,7 @@ export const LANDING_PAGES: LandingPage[] = [
     related: [
       { label: 'How the HoDoKu rating works', href: RATING_URL },
       { label: 'Score of every technique', href: `${RATING_URL}#scores` },
+      { label: 'Why the sudokUI rating?', href: OUR_RATING_URL },
       { label: 'HoDoKu’s own site', href: 'https://hodoku.sourceforge.net/' }
     ]
   },
@@ -275,7 +273,7 @@ export const LANDING_PAGES: LandingPage[] = [
         heading: 'A rating of your own',
         paragraphs: [
           'Choose the sudokUI rating in the app, and you get a number of your own too. The idea comes from chess and climbing: a number that follows what you do, and lists of your best.',
-          'The number says roughly how hard a puzzle you can manage. It moves slowly, a little like a moving average. Your first twenty puzzles set it: it is what you have managed five times, and you see it from the tenth on. After that, a finished puzzle worth more than your number pulls it up by a tenth of the gap, 50 points at most. An easier one changes nothing. With help, a puzzle counts as the part you did yourself. The number hardly ever falls, and then only a little, after you were shown a step.',
+          'The number says roughly how hard a puzzle you can manage. It moves slowly, a little like a moving average. Your first twenty puzzles set it: it is what you have managed five times, and you see it from the tenth on. After that, a finished puzzle worth more than your number pulls it up by a tenth of the gap, 50 points at most. An easier one changes nothing. Without help, a puzzle counts as its rating, and with help as the part you did yourself. The number hardly ever falls, and then only a little, after you were shown a step.',
           'Solving one 2200 does not make you a 2200 player. There is no clock in it, and a puzzle you leave costs nothing. Nine titles mark the way, from Novice to Grandmaster. The first comes with your number. Each of the others has a limit, from 1000 to 2500, and takes five puzzles that counted for at least that much, among your last twenty rated at most 400 under it. A title you have reached is yours to keep.',
           'All of it stays on your device. There is no account and no ranking, and you can turn it off. We chose the rule by trying it on simulated players, so it still has to prove itself on real ones.'
         ]

@@ -12,7 +12,7 @@ import { afterHelp, joinAccounts, newAccount, readAccount, type Account, type Ac
 import { firstRuleTitle } from '../personalRating/firstRule';
 import { gameOf, joinLines, lineText, nextPlace, readLine, type Line } from '../personalRating/history';
 import { bestFive, lastMove, numberAfter, told, TOLD_FROM, type Best, type Game } from '../personalRating/number';
-import { TITLE_FROM, titleAfter, wayTo, type Way } from '../personalRating/titles';
+import { nearestAbove, TITLE_FROM, titleAfter, type Way } from '../personalRating/titles';
 import { fixedForm, inFixedForm, type InFixedForm } from '../sudokuiRating/fixedForm';
 import { VERSION } from '../sudokuiRating/parameters';
 import type { Parts } from '../sudokuiRating';
@@ -46,10 +46,11 @@ export interface RatingHistory {
   title: number | null;
   /**
    * What the last solve on this page came to, for its win screen; not kept.
-   * `id`: the line it wrote. `again`: it has one from before. Neither: help
-   * it had keeps the puzzle from counting
+   * `id`: the line it wrote. `again`: it has one from before. `begun`: the
+   * board opened with more than its givens. None of them: help it had keeps
+   * the puzzle from counting
    */
-  fresh: { puzzle: string; id?: string; again?: true } | null;
+  fresh: { puzzle: string; id?: string; again?: true; begun?: true } | null;
 }
 
 export const RATING_KEY = 'sudokui-rating-v1';
@@ -183,7 +184,10 @@ export function noteHelp({ info, assisted }: { info: GameInfo | null; assisted: 
 export function noteSolved({ info, assisted, autoCandidates, ms }: { info: GameInfo; assisted: boolean; autoCandidates: boolean; ms: number }): void {
   // (told once)
   if (useRatingHistory.getState().fresh) keep(() => ({ fresh: null }));
-  if (!countsForRating(info)) return;
+  if (!countsForRating(info)) {
+    if (!info.practiceTech) keep(() => ({ fresh: { puzzle: info.puzzle, begun: true } }));
+    return;
+  }
   if (ms < FASTEST_MS * info.puzzle.replace(/[1-9]/g, '').length) return;
   const form = formOf(info);
   const { lines, notes } = useRatingHistory.getState();
@@ -212,7 +216,9 @@ const randomName = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), 
  * Start over: the player's rating thrown away, on this device alone; the
  * puzzles then count anew. The help on puzzles not finished yet stays: the
  * game on the board would otherwise count for nothing, or, once restarted,
- * as solved without help.
+ * as solved without help. (A daily or a door that had help before it was
+ * finished does not count anew: the app remembers that it had some, and how
+ * much it was goes with its line, as the question before this says.)
  */
 export function startOver(): boolean {
   return keep(() => ({ lines: [], title: null, fresh: null }));
@@ -230,7 +236,8 @@ export const highestOf = ({ lines, title }: Pick<RatingHistory, 'lines' | 'title
 
 /** the rating's history with a copy's put to it: each puzzle once, the larger account of help, the higher title */
 export function joinCopy(here: Pick<RatingHistory, 'lines' | 'notes' | 'title'>, copy: { engine: string; title: number | null; lines: Line[]; notes: Record<string, Account> }): Pick<RatingHistory, 'lines' | 'notes' | 'title'> {
-  const lines = joinLines(here.lines, ofThisEngine(copy.engine, copy.lines));
+  const theirs = joinLines(ofThisEngine(copy.engine, copy.lines));
+  const lines = joinLines(here.lines, theirs);
   const finished = new Set(lines.map((line) => line.puzzle));
   // (this device's own last, and after them those of the games in hand, wherever they come from: they are the last to be forgotten)
   const notes: [string, Account][] = [
@@ -240,7 +247,8 @@ export function joinCopy(here: Pick<RatingHistory, 'lines' | 'notes' | 'title'>,
   return {
     lines,
     notes: Object.fromEntries(toKeep(notes.filter(([form]) => !finished.has(form)))),
-    title: highest(highestOf(here), copy.title)
+    // (what the copy's own puzzles come to too: a file made elsewhere may not say it)
+    title: highest(highestOf(here), highestOf({ lines: theirs, title: copy.title }))
   };
 }
 
@@ -298,9 +306,15 @@ export function workOut(): void {
   look();
 }
 // what was left undone goes on when a page takes the play, once it has read
-// the saves another page wrote (main.tsx), and when the rating is shown again
+// the saves another page wrote (main.tsx), and when the rating is shown again.
+// The title that was told before is kept then: it stands while the puzzles
+// finished meanwhile wait for the engine
 useSettings.subscribe((now, before) => {
-  if (showsYourRating(now) && !showsYourRating(before)) workOut();
+  if (!showsYourRating(now) || showsYourRating(before)) return;
+  const had = useRatingHistory.getState();
+  const title = highestOf(had);
+  if (title !== had.title) keep(() => ({ title }));
+  workOut();
 });
 // and what failed offline is tried again once there is a connection
 if (typeof window !== 'undefined')
@@ -316,7 +330,7 @@ export interface YourRating {
   number: number | null;
   /** the highest title reached: a place in TITLE_FROM (src/personalRating/titles.ts) */
   title: number | null;
-  /** the title after that one, and how many of the puzzles it takes are there; null where there is none, or no number yet */
+  /** the nearest title above that one, and how many of the puzzles it takes are there; null where there is none, or no number yet */
   nextTitle: Way | null;
   /** the puzzles that count, and how many more it takes for a number */
   finished: number;
@@ -361,7 +375,7 @@ export function ratingFrom(lines: readonly Line[], kept: number | null = null): 
   return {
     number: number === null ? null : told(number),
     title,
-    nextTitle: number === null || title === null ? null : wayTo(title + 1, settled),
+    nextTitle: number === null || title === null ? null : nearestAbove(title, settled),
     finished: games.length,
     missing: Math.max(0, TOLD_FROM - games.length - waiting),
     waiting,
@@ -431,14 +445,17 @@ export function unmetLast(puzzles: string[]): string[] {
  * the number when this puzzle was the one that brought the first, and the
  * title when it was the one that reached it.
  * 'none' when help it had keeps it from counting, 'again' when it had been
- * finished before. Null when there is nothing to say of it, or it is still
+ * finished before, 'begun' when its board opened with more than its givens,
+ * and 'beyond' when the engine has no rating for it. Null when there is nothing to say of it, or it is still
  * being worked out.
  */
-export function freshCredit({ lines, title: kept, fresh }: Pick<RatingHistory, 'lines' | 'title' | 'fresh'>, puzzle: string): { credit: number; alone: boolean; first: number | null; title: number | null } | 'none' | 'again' | null {
+export function freshCredit({ lines, title: kept, fresh }: Pick<RatingHistory, 'lines' | 'title' | 'fresh'>, puzzle: string): { credit: number; alone: boolean; first: number | null; title: number | null } | 'none' | 'again' | 'begun' | 'beyond' | null {
   if (fresh?.puzzle !== puzzle) return null;
   if (fresh.again) return 'again';
+  if (fresh.begun) return 'begun';
   if (!fresh.id) return 'none';
   const line = lines.find(({ id }) => id === fresh.id);
+  if (line?.parts === null) return 'beyond';
   if (!line?.parts) return null;
   const game = gameOf(line);
   if (!game) return 'none';

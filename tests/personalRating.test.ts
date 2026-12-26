@@ -8,7 +8,7 @@ import { gameOf, joinLines, lineText, nextPlace, readLine, type Line } from '../
 import { bestFive, lastMove, numberAfter, told, type Game } from '../src/personalRating/number';
 import { copyText, readCopy, type Copy } from '../src/progress/copy';
 import { firstRuleTitle } from '../src/personalRating/firstRule';
-import { TITLE_FROM, titleAfter, wayTo } from '../src/personalRating/titles';
+import { nearestAbove, TITLE_FROM, titleAfter, wayTo } from '../src/personalRating/titles';
 
 /** the puzzle worked by hand in docs/sudokui-rating.md, rated 1730 */
 const WORKED = '..6.....3.5.4...7..7.2...61.3.81.6..5.......7..8.59.4.12...4.8..4...8.3.6.....1..';
@@ -359,6 +359,22 @@ describe('the nine titles (docs/sudokui-rating-app.md, section 3, "Nine titles")
     expect(wayTo(1, times(12, alone(1500)))).toMatchObject({ done: 5 });
     expect(wayTo(9, easy)).toBeNull();
   });
+
+  it('the next title is the nearest one: a higher one that comes first is the one to tell of', () => {
+    // five of 2300 among twenty easier ones of 1500 to 1700: Master (2250) comes before Strategist and Expert
+    const strong = [...times(16, alone(1650)), ...times(4, alone(2300))];
+    expect(titleAfter(strong)).toBe(4);
+    expect([5, 6, 7, 8].map((title) => wayTo(title, strong)!.done)).toEqual([4, 4, 4, 0]);
+    // as many done: the lowest of them
+    expect(nearestAbove(4, strong)).toEqual({ title: 5, done: 4, takes: 5 });
+    expect(titleAfter([...strong, alone(2300)])).toBe(7);
+    // two of the four fall out of the last twenty for the lower title, and not for the higher one
+    const later = [...strong, ...times(18, alone(1650))];
+    expect([5, 6, 7].map((title) => wayTo(title, later)!.done)).toEqual([2, 2, 4]);
+    expect(nearestAbove(4, later)).toEqual({ title: 7, done: 4, takes: 5 });
+    expect(titleAfter([...later, alone(2300)])).toBe(7);
+    expect(nearestAbove(8, strong)).toBeNull();
+  });
 });
 
 describe('the title a tester had by the first rule (firstRule.ts)', () => {
@@ -408,14 +424,15 @@ describe('what help a puzzle has had', () => {
   const named = (s: Step): Act => ({ act: 'named', step: s });
   const wing = step('X_WING', [[1, 2], [3, 2], [5, 2]]);
   const part = step('X_WING', [[3, 2]]);
+  /** what an account costs, whatever it remembers having shown */
+  const costs = ({ seen: _, ...all }: Account) => all;
 
   it('a step shown is free when a part of it has been done, and when Undo brings a part back', () => {
     const once = acts(shown(wing));
     expect(once).toMatchObject({ hard: 2, shown: true });
     expect(afterHelp(afterHelp(once, named(part)), shown(part))).toBe(once);
     const small = acts(shown(part));
-    const { seen, ...costs } = small;
-    expect(afterHelp(small, shown(wing))).toMatchObject(costs);
+    expect(costs(afterHelp(small, shown(wing)))).toEqual(costs(small));
   });
 
   it('a name told is half, however much of the step is left when it is shown', () => {
@@ -425,7 +442,7 @@ describe('what help a puzzle has had', () => {
 
   it('a step that tells nothing new is free under any name, and one that tells more is not', () => {
     const once = acts(shown(wing));
-    expect(afterHelp(once, shown(step('SKYSCRAPER', [[1, 2], [5, 2]])))).toBe(once);
+    expect(costs(afterHelp(once, shown(step('SKYSCRAPER', [[1, 2], [5, 2]]))))).toEqual(costs(once));
     expect(afterHelp(once, shown(step('SKYSCRAPER', [[1, 2], [7, 2]])))).toMatchObject({ hard: 4 });
     // its name alone gave none of it away
     expect(acts(named(wing), shown(step('SKYSCRAPER', [[1, 2]])))).toMatchObject({ hard: 3 });
@@ -441,6 +458,15 @@ describe('what help a puzzle has had', () => {
     expect(acts(shown(left), named(both), shown(right))).toMatchObject({ simple: 3 });
   });
 
+  it('a step that was free is a step shown all the same: it stays free when it grows', () => {
+    const [free, bigger] = [step('SKYSCRAPER', [[1, 2], [5, 2]]), step('SKYSCRAPER', [[1, 2], [5, 2], [7, 2]])];
+    const once = acts(shown(wing), shown(free));
+    expect(costs(afterHelp(once, shown(bigger)))).toEqual(costs(once));
+    // its name alone, told while all of it was known, is half of what it is once it has grown
+    expect(acts(shown(wing), named(free))).toMatchObject({ hard: 2 });
+    expect(acts(shown(wing), named(free), shown(bigger))).toMatchObject({ hard: 3 });
+  });
+
   it('a step that puts down many digits gives only those the player had not', () => {
     const [few, more] = [step('CELL_FORCING_CHAIN', [], [[1, 2], [3, 4]]), step('UNIT_FORCING_CHAIN', [], [[1, 2], [3, 4], [5, 6]])];
     expect(acts(shown(few), shown(more))).toMatchObject({ digits: 3 });
@@ -449,7 +475,7 @@ describe('what help a puzzle has had', () => {
   it('a digit given is one digit, whatever single it is called when it comes back', () => {
     const once = acts(shown(step('HIDDEN_SINGLE', [], [[9, 4]])));
     expect(once).toMatchObject({ digits: 1, simple: 0, hard: 0, shown: false });
-    expect(afterHelp(once, shown(step('FULL_HOUSE', [], [[9, 4]])))).toBe(once);
+    expect(costs(afterHelp(once, shown(step('FULL_HOUSE', [], [[9, 4]]))))).toEqual(costs(once));
     expect(afterHelp(once, shown(step('FULL_HOUSE', [], [[9, 5]])))).toMatchObject({ digits: 2 });
   });
 

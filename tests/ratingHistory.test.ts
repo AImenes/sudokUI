@@ -24,12 +24,15 @@ let full = false;
 const { report } = await import('../src/sudokuiRating');
 /** the engine's worker, answering at once, or not at all; and what it was asked */
 let deaf = false;
+/** a puzzle it has no rating for */
+let tooHard = '';
 let asked: string[] = [];
 (globalThis as any).Worker = class {
   onmessage: ((e: MessageEvent) => void) | null = null;
   postMessage(puzzle: string) {
     asked.push(puzzle);
-    if (!deaf) queueMicrotask(() => this.onmessage?.({ data: report(puzzle) } as MessageEvent));
+    const answer = puzzle === tooHard ? { ...report(puzzle), answer: { version: VERSION, status: 'beyond' }, parts: null } : report(puzzle);
+    if (!deaf) queueMicrotask(() => this.onmessage?.({ data: answer } as MessageEvent));
   }
   terminate() {}
 };
@@ -78,6 +81,7 @@ const inBrowser = () => JSON.parse(storage.get(RATING_KEY)!).state;
 
 beforeEach(async () => {
   full = deaf = false;
+  tooHard = '';
   await settle();
   eraseRating();
   useSettings.getState().set({ ...SHOWN, useUniqueness: true });
@@ -174,7 +178,21 @@ describe('what counts', () => {
     expect(g().info?.fromPosition).toBeUndefined();
     await finish();
     expect(kept().lines).toHaveLength(0);
-    expect(kept().fresh).toBeNull();
+    // and the win screen says why
+    expect(freshCredit(kept(), WORKED)).toBe('begun');
+  });
+
+  it('not a puzzle beyond the rating, and the win screen says so once that is known', async () => {
+    const its = unseen();
+    const puzzle = givens(its.puzzle);
+    tooHard = givens(its.fixedForm);
+    start(puzzle);
+    await finish();
+    const [{ parts, ...line }] = kept().lines;
+    expect(parts).toBeNull();
+    expect(freshCredit(kept(), puzzle)).toBe('beyond');
+    expect(freshCredit({ ...kept(), lines: [line] }, puzzle)).toBeNull();
+    expect(ratingFrom(kept().lines)).toMatchObject({ finished: 0, waiting: 0, missing: 10 });
   });
 
   describe('help while HoDoKu’s rating was chosen', () => {
@@ -601,6 +619,22 @@ describe('a title', () => {
     expect(kept().lines[0]).toMatchObject({ alone: false, no: 1, help: { checks: 1 } });
   });
 
+  it('stands while the puzzles finished with the rating hidden wait for the engine', async () => {
+    useRatingHistory.setState({ lines: had(times(10, 1850)) });
+    expect(now()).toMatchObject({ number: 1850, title: 5 });
+    for (const hidden of [{ showProgress: false }, { personalRating: false }, { ratingShown: 'hodoku' as const }]) {
+      useRatingHistory.setState({ lines: had(times(10, 1850)), title: null });
+      useSettings.getState().set(hidden);
+      const later = had(times(8, 900), { of: RATED.slice(60), day: '2026-12-24' }).map(({ parts: _, ...line }) => line);
+      useRatingHistory.setState(({ lines }) => ({ lines: [...lines, ...later] }));
+      useSettings.getState().set(SHOWN);
+      expect(now()).toMatchObject({ number: null, title: 5, waiting: 8 });
+      expect(inBrowser().title).toBe(5);
+      await settle();
+      expect(now()).toMatchObject({ number: 1850, title: 5, waiting: 0 });
+    }
+  });
+
   it('tells which way the last puzzle moved the number, and nothing while one is worked out', () => {
     const lines = had([...times(20, 1390), 1700]);
     expect(ratingFrom(lines).moved).toBe('up');
@@ -626,6 +660,12 @@ describe('a title', () => {
     expect(now().title).toBe(3);
     expect(freshCredit(kept(), EASY)).toMatchObject({ first: null, title: null });
     expect(freshCredit(kept(), WORKED)).toBeNull();
+  });
+
+  it('of a copy is the one its own puzzles come to, also in a file that names a lower one or none', () => {
+    const lines = had(times(10, 1850)) as never;
+    for (const title of [null, 2]) expect(joinCopy({ ...kept(), lines: [], notes: {} }, { engine: VERSION, title, lines, notes: {} }).title).toBe(5);
+    expect(joinCopy({ ...kept(), lines: [], notes: {} }, { engine: VERSION, title: 7, lines, notes: {} }).title).toBe(7);
   });
 
   it('that had been reached before is not told as new', async () => {

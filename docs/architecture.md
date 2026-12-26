@@ -114,7 +114,9 @@ formula's version and the givens, so a late one can never be shown for
 another puzzle. An attempt that failed is not an answer and is not kept.
 The setting that chooses it, `ratingShown`, changes the number in the
 header, the tab's title, the win line and Import, what the rating card
-shows, and whether the player's own rating below is shown. Nothing else:
+shows, and whether the player's own rating below is shown. Where a number
+of HoDoKu's stays beside it (New game's levels, Aim for a rating), it
+gets HoDoKu's name. Nothing else:
 tests/ownRatingShown.test.ts lists the files that may know of it.
 
 **The player's own rating** ([src/personalRating/](../src/personalRating/)).
@@ -429,9 +431,9 @@ choice of four looks or Match device, which shows Daylight or Dark as the
 device is set, and in its season a fifth, Christmas; [theme.ts](../src/ui/theme.ts) puts the look shown on the
 page and gives the browser's bar the top bar's colour (`--bar-bg`).
 The dialog (`SettingsDialog`, [SettingsInfo.tsx](../src/ui/SettingsInfo.tsx))
-shows them in eight parts, each a card with its heading and its rows:
-Language, Look, Highlights, Pencil marks, Playing, Hints & practice, Daily
-puzzle and Privacy ([settings.md](settings.md)).
+shows them in seven parts, each a card with its heading and its rows:
+Appearance, Playing, Highlights, Pencil marks, Engine and Hints, Practice,
+and Data and Privacy ([settings.md](settings.md)).
 
 **The Christmas season** ([season.ts](../src/content/season.ts); the
 owner's decisions of 12 November 2026). One module says what the season

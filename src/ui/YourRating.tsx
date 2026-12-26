@@ -80,7 +80,7 @@ export function RatingMoved({ you: { moved } }: { you: YourRating }) {
         <svg viewBox="0 0 12 12" aria-hidden="true">
           <path d={moved === 'up' ? 'M6 10V2M2.5 5.5 6 2l3.5 3.5' : 'M6 2v8M2.5 6.5 6 10l3.5-3.5'} />
         </svg>
-        <span>{moved === 'up' ? t('Your last puzzle moved your rating up.') : t('Your last puzzle moved your rating down a little, because you were shown a step.')}</span>
+        <span>{moved === 'up' ? t('The last puzzle that counted moved your rating up.') : t('The last puzzle that counted moved your rating down a little, because you were shown a step.')}</span>
       </p>
     )
   );
@@ -134,7 +134,7 @@ export function HowItWorks() {
   const t = useT();
   return (
     <>
-      <p>{t('Every puzzle you finish counts once, the first time. Without help, it counts as its sudokUI rating. Practice does not count, and neither does a puzzle whose solution you opened with Steps.')}</p>
+      <p>{t('Every puzzle you finish counts once, the first time. Without help, it counts as its sudokUI rating. Practice does not count. Neither does a puzzle whose solution you opened with Steps, or one that opened with digits or pencil marks on the board.')}</p>
       <p>{t('Your first twenty puzzles set the number: it is what you have managed five times, and you see it from the tenth on. After that, a puzzle worth more pulls it up a tenth of the way, 50 points at most. An easier one changes nothing.')}</p>
       <p>{t('It can go down a little, 20 points at most, and only when you were shown a step on a puzzle a little under your number. It is shown rounded down to a whole 50.')}</p>
       <p>{t('Help takes the work it saved you off that one puzzle: a digit very little, a hard step the most.')} {t('Help stays with a puzzle until you finish it, also when you restart it.')}</p>

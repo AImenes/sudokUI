@@ -91,7 +91,7 @@ export function OwnRatingCard({ puzzle }: { puzzle: string }) {
       )}
       {answer?.estimate && (
         <p className="own-rating-note">
-          {t('Experimental score. Few puzzles this hard have human timing data.')}{' '}
+          {answer.rating < ESTIMATE_FROM ? t('Experimental score. The rating’s own short list of methods was not enough for this puzzle.') : t('Experimental score. Few puzzles this hard have human timing data.')}{' '}
           {capped && (
             <OnceButton line={line} onClick={() => setAsked(true)}>{t('Show the experimental score')}</OnceButton>
           )}

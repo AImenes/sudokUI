@@ -738,7 +738,7 @@ const fr: LearnLocale = {
       },
       {
         "title": "Comment Indice et Étapes choisissent un coup",
-        "text": "Par défaut, Indice et Étapes essaient d’abord les techniques de HoDoKu. Si aucune ne convient, ils essaient les autres techniques de sudokUI. Ils peuvent repérer le même motif ailleurs sur la grille et suivre un chemin différent de celui de l’évaluation. Dans les Paramètres, vous pouvez choisir l’ordre de recherche complet de sudokUI, déjà utilisé par Entraînement et Analyser. Si vous désactivez l’unicité, Indice et Étapes écartent les techniques qui en dépendent. Le score reste le même."
+        "text": "Par défaut, Indice et Étapes essaient d’abord les techniques de HoDoKu. Si aucune ne convient, ils essaient les autres techniques de sudokUI. Ils peuvent repérer le même motif ailleurs sur la grille et suivre un chemin différent de celui de l’évaluation. Dans les Paramètres, vous pouvez choisir l’ordre de recherche complet de sudokUI, déjà utilisé par Entraînement et Analyser. Si vous désactivez l’unicité, Indice et Étapes écartent les techniques qui en dépendent. La difficulté de la grille reste la même."
       },
       {
         "title": "La difficulté propre à sudokUI, en version préliminaire",
@@ -931,6 +931,7 @@ const fr: LearnLocale = {
       "related": [
         "Comment fonctionne la difficulté HoDoKu",
         "Points de chaque technique",
+        "Pourquoi une difficulté sudokUI ?",
         "Le site de HoDoKu"
       ]
     },
@@ -1013,7 +1014,7 @@ const fr: LearnLocale = {
           "heading": "Votre propre cote",
           "paragraphs": [
             "Choisissez la difficulté sudokUI dans l’application, et vous aurez aussi un nombre à vous. L’idée vient des échecs et de l’escalade : un nombre qui suit ce que vous faites, et des listes de vos meilleurs résultats.",
-            "Ce nombre dit à peu près la difficulté des grilles que vous savez résoudre. Il bouge lentement, un peu comme une moyenne mobile. Vos vingt premières grilles l’établissent : c’est ce que vous avez réussi cinq fois, et vous le voyez dès la dixième. Ensuite, une grille terminée qui vaut plus que votre nombre le fait monter d’un dixième de l’écart, 50 points au plus. Une grille plus facile ne change rien. Avec de l’aide, une grille compte pour la part que vous avez faite vous-même. Le nombre ne baisse presque jamais, et alors seulement un peu, après qu’une étape vous a été montrée.",
+            "Ce nombre dit à peu près la difficulté des grilles que vous savez résoudre. Il bouge lentement, un peu comme une moyenne mobile. Vos vingt premières grilles l’établissent : c’est ce que vous avez réussi cinq fois, et vous le voyez dès la dixième. Ensuite, une grille terminée qui vaut plus que votre nombre le fait monter d’un dixième de l’écart, 50 points au plus. Une grille plus facile ne change rien. Sans aide, une grille compte pour sa difficulté, et avec de l’aide, pour la part que vous avez faite vous-même. Le nombre ne baisse presque jamais, et alors seulement un peu, après qu’une étape vous a été montrée.",
             "Résoudre une seule grille à 2200 ne fait pas de vous un joueur à 2200. Il n’y a pas de chronomètre, et une grille que vous laissez ne coûte rien. Neuf titres jalonnent le chemin, de Novice à Grand maître. Le premier arrive avec votre nombre. Chacun des autres a un seuil, de 1000 à 2500, et demande cinq grilles qui ont compté au moins autant, parmi vos vingt dernières dont la difficulté ne descend pas plus de 400 points en dessous. Un titre atteint vous reste.",
             "Tout reste sur votre appareil. Il n’y a ni compte ni classement, et vous pouvez désactiver cette cote. Nous avons choisi la règle en l’essayant sur des joueurs simulés : elle doit donc encore faire ses preuves avec de vrais joueurs."
           ]

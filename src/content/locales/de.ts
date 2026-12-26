@@ -1019,6 +1019,7 @@ const de: LearnLocale = {
       "related": [
         "So funktioniert die HoDoKu-Bewertung",
         "Punkte jeder Technik",
+        "Warum eine sudokUI-Bewertung?",
         "Die Website von HoDoKu"
       ]
     },
@@ -1101,7 +1102,7 @@ const de: LearnLocale = {
           "heading": "Deine eigene Wertung",
           "paragraphs": [
             "Wähle in der App die sudokUI-Bewertung, und du bekommst auch selbst eine Zahl. Die Idee kommt aus dem Schach und vom Klettern: eine Zahl, die dem folgt, was du tust, und Listen deiner besten Ergebnisse.",
-            "Die Zahl zeigt ungefähr, wie schwere Sudokus du schaffst. Sie ändert sich langsam, ein wenig wie ein gleitender Durchschnitt. Deine ersten zwanzig Sudokus legen sie fest: Sie ist das, was du fünfmal geschafft hast, und du siehst sie ab dem zehnten. Danach zieht jedes gelöste Sudoku, das mehr wert ist als deine Zahl, sie um ein Zehntel des Abstands nach oben, höchstens um 50 Punkte. Ein leichteres ändert nichts. Mit Hilfe zählt ein Sudoku so viel wie der Teil, den du selbst geschafft hast. Die Zahl sinkt fast nie, und dann nur ein wenig, nachdem dir ein Schritt gezeigt wurde.",
+            "Die Zahl zeigt ungefähr, wie schwere Sudokus du schaffst. Sie ändert sich langsam, ein wenig wie ein gleitender Durchschnitt. Deine ersten zwanzig Sudokus legen sie fest: Sie ist das, was du fünfmal geschafft hast, und du siehst sie ab dem zehnten. Danach zieht jedes gelöste Sudoku, das mehr wert ist als deine Zahl, sie um ein Zehntel des Abstands nach oben, höchstens um 50 Punkte. Ein leichteres ändert nichts. Ohne Hilfe zählt ein Sudoku mit seiner Bewertung, mit Hilfe so viel wie der Teil, den du selbst geschafft hast. Die Zahl sinkt fast nie, und dann nur ein wenig, nachdem dir ein Schritt gezeigt wurde.",
             "Ein einziges gelöstes 2200er macht dich nicht zum 2200er-Spieler. Eine Uhr läuft dabei nicht mit, und ein Sudoku, das du liegen lässt, kostet nichts. Neun Titel markieren den Weg, von Neuling bis Großmeister. Der erste kommt mit deiner Zahl. Jeder weitere hat eine Grenze, von 1000 bis 2500, und verlangt fünf Sudokus, die mindestens so viel gezählt haben. Dabei zählen nur Sudokus, deren Bewertung höchstens 400 Punkte darunter liegt, und davon die letzten zwanzig. Ein erreichter Titel bleibt dir.",
             "Alles bleibt auf deinem Gerät. Es gibt kein Konto und keine Rangliste, und du kannst die Wertung ausschalten. Die Regel haben wir gewählt, indem wir sie an simulierten Spielern ausprobiert haben. Bei echten muss sie sich also erst noch bewähren."
           ]

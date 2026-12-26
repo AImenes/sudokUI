@@ -44,12 +44,28 @@ for an open cell. It trims nothing. It always answers with a `version` and a
 | `several-solutions` | More than one way to finish |
 | `beyond` | One solution, but this version of the recipe can't get there |
 
+A `rated` answer has these too:
+
+| Name | What it is | Unit |
+|---|---|---|
+| `rating` | The number | Points, a multiple of 10 |
+| `estimate` | Few people have been timed on puzzles like it, or a digit had to be tried | true or false |
+| `work` | All the work | Whole seconds |
+| `digits` | Finding the digits | Milliseconds |
+| `rounds` | Every round of eliminations, without the wall | Milliseconds |
+| `wall` | The first time the simple steps were not enough. 0 if they always were | Milliseconds |
+| `numberOfRounds` | How many rounds of eliminations | |
+| `highestRung` | The hardest kind of round: 0 to 4, or `'none'` if there was no round | |
+
 If you stop the work yourself, because of time or because the player moved
 on, say so in your own words. Never turn that into one of these six.
 
 `report(puzzle)` gives the same answer, the puzzle's fixed form (the same 81
 characters for every turned or relabelled copy, so it works as the puzzle's
-name) and the work split into digits, simple rounds and hard rounds.
+name) and the work split into digits, simple rounds and hard rounds, in
+milliseconds. The wall is part of `hard` there. In Python, `answer` gives
+these `parts` with the rest, and `fixed_form(puzzle, solution)` is a function
+of its own.
 
 A typical puzzle takes about 7 milliseconds on a server, and famous monsters
 60 to 350. A puzzle beyond the rating can take over a second, since everything

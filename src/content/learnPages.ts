@@ -1081,7 +1081,7 @@ ${techs
     .join('\n');
   const body = `      <h1>${esc(lt.s('Sudoku solving techniques'))}</h1>
       <p class="lead">${esc(lt.s("All {n} solving techniques in sudokUI's catalogue, grouped by the idea behind them. Each one says what the pattern is, why it works and how to spot it.", { n }))}</p>
-      <p><a class="cta" href="${app(lang)}">${esc(lt.s('Play sudokUI'))}</a><a class="cta ghost" href="${at(lang, INTUITION_URL)}">${esc(lt.s('How they fit together'))}</a><a class="cta ghost" href="${glossaryUrl(lang)}">${esc(lt.s('Glossary'))}</a><a class="cta ghost" href="${at(lang, RATING_URL)}">${esc(lt.s('How the HoDoKu rating works'))}</a></p>
+      <p><a class="cta" href="${app(lang)}">${esc(lt.s('Play sudokUI'))}</a><a class="cta ghost" href="${at(lang, INTUITION_URL)}">${esc(lt.s('How they fit together'))}</a><a class="cta ghost" href="${glossaryUrl(lang)}">${esc(lt.s('Glossary'))}</a><a class="cta ghost" href="${at(lang, RATING_URL)}">${esc(lt.s('How the HoDoKu rating works'))}</a><a class="cta ghost" href="${at(lang, OUR_RATING_URL)}">${esc(lt.landing(OUR_RATING_URL).name)}</a></p>
 ${seasonLine(lang, 'meta season').map((line) => `      ${line}`).join('\n')}
       <h2 id="worth-learning">${esc(lt.s('Worth learning first'))}</h2>
       <p>${esc(lt.rankingNote())}</p>
@@ -1248,7 +1248,7 @@ function workedRating(lt: LearnText): string {
     <h3>${esc(copy.tryIt)}</h3>
     <p class="example-settings">${path}</p>
     <p>${esc(copy.action)}</p>
-    <p><a class="cta ghost" href="${app(lang)}">${esc(lt.s('Open in the app'))}</a></p>`;
+    <p><a class="cta ghost" href="${app(lang)}">${esc(lt.s('Open in the app'))}</a><a class="cta ghost" href="${at(lang, OUR_RATING_URL)}">${esc(lt.landing(OUR_RATING_URL).h1)}</a></p>`;
 }
 
 function ratingPage(lang: Lang, rateScript: string): Page {

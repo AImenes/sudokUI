@@ -60,7 +60,7 @@ line.
 | Page | What it says |
 | --- | --- |
 | You | The title, the number and the way to the next title. Solved, Unassisted, and the daily streak (or how many dailies, below two days). Then a row for each page below that has something in it |
-| Your rating | The same block, with "Highest title" and "Rating now" over its two parts, which way the last puzzle moved the number, what the number is or what it waits for, the nine titles, How your rating works, Start over |
+| Your rating | The same block, with "Highest title" and "Rating now" over its two parts, which way the last puzzle that counted moved the number, what the number is or what it waits for, the nine titles, How your rating works, Start over |
 | Your best five | The five puzzles that counted most, without help and with help |
 | Records by level | Solves, unassisted, best and average by level (`Records.tsx`) |
 | Daily puzzles | The streak, how many, the doors of each year's advent calendar, and the count month by month |
@@ -238,8 +238,8 @@ player meets:
   was right: the number is told in steps of 50 and most moves are
   smaller, so somebody who gets better would see nothing happen for weeks,
   and somebody who sees it fall would not learn why. So the page Your
-  rating says which way the last puzzle moved it, and why when it went
-  down. When it did not move, nothing is said. The first page, the top bar
+  rating says which way the last puzzle that counted moved it, and why when
+  it went down. When it did not move, nothing is said. The first page, the top bar
   and the win screen have no arrow.
 - **The title and the number have a name each** on that page: "Highest
   title" and "Rating now". This was Astra's advice too. Since the day

@@ -62,7 +62,7 @@ import { techSlug } from '../content/slugs';
 import { softHyphens, nameIfBroken } from '../content/softHyphens';
 import { dialSvg, gaugeSvg, gaugeFileName, GAUGE_SCALE } from '../ui/gaugeImage';
 import { ownFileName, scalePicture, scaleSvg, seFileName, SCALES } from '../ui/scaleImage';
-import { ownRatingText, SHOWN_UP_TO, workShares } from '../ui/ownRatingText';
+import { ESTIMATE_FROM, ownRatingText, SHOWN_UP_TO, workShares } from '../ui/ownRatingText';
 import { VERSION } from '../sudokuiRating/parameters';
 import type { Report } from '../sudokuiRating';
 import type { SeRatingAnswer } from '../state/seRatingWorker';
@@ -728,7 +728,7 @@ function ownPart(t: PageTranslator, pictures: Pictures, puzzle: string, told: (l
         }
         return list;
       };
-      if (answer.estimate) rest.append(el('p', 'rated-note', t('Experimental score. Few puzzles this hard have human timing data.')));
+      if (answer.estimate) rest.append(el('p', 'rated-note', answer.rating < ESTIMATE_FROM ? t('Experimental score. The rating’s own short list of methods was not enough for this puzzle.') : t('Experimental score. Few puzzles this hard have human timing data.')));
       const links = el('div', 'rated-links');
       rest.append(links);
       if (over) {

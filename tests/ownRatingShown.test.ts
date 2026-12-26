@@ -186,6 +186,13 @@ describe('the rating card', () => {
     expect(words).toContain(`sudokUI about ${points(TRIAL)}`);
     expect(words).toContain('Experimental score. Few puzzles this hard have human timing data.');
     expect(words).not.toContain('Show the experimental score');
+    // one under 2700 is no estimate for being hard: the rating had to try a digit where its methods ran out
+    const lower = '....5...893.7...1..6....35....89..23..2.1.....7.5...8..5.......3471..8........7..';
+    expect(points(lower)).toBe(2460);
+    const said = wordsOf(drawn(CurrentRating, lower, OWN));
+    expect(said).toContain('sudokUI about 2460');
+    expect(said).toContain('Experimental score. The rating’s own short list of methods was not enough for this puzzle.');
+    expect(said).not.toContain('Few puzzles this hard');
   });
 
   it('keeps the figure over 3000, and what it is made of, until it is asked for', () => {

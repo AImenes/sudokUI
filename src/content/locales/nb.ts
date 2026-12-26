@@ -724,7 +724,7 @@ const nb: LearnLocale = {
       },
       {
         "title": "Slik velger Hint og Steg neste trekk",
-        "text": "Som standard prøver Hint og Steg først teknikkene HoDoKu bruker for å beregne poengsummen. Hvis ingen passer, prøver de resten av teknikkene i sudokUI. De kan finne samme mønster et annet sted på brettet. Derfor kan løsningen din avvike fra den som bestemmer poengsummen. I Innstillinger kan du velge den fulle søkerekkefølgen i sudokUI, som Øving og Skann allerede bruker. Slår du av entydighet, hopper Hint og Steg over teknikker som forutsetter én løsning. Poengsummen er den samme."
+        "text": "Som standard prøver Hint og Steg først teknikkene HoDoKu bruker for å beregne poengsummen. Hvis ingen passer, prøver de resten av teknikkene i sudokUI. De kan finne samme mønster et annet sted på brettet. Derfor kan løsningen din avvike fra den som bestemmer poengsummen. I Innstillinger kan du velge den fulle søkerekkefølgen i sudokUI, som Øving og Skann allerede bruker. Slår du av entydighet, hopper Hint og Steg over teknikker som forutsetter én løsning. Vanskelighetsgraden til oppgaven er den samme."
       },
       {
         "title": "sudokUIs egen vanskelighetsgrad, en forhåndsversjon",
@@ -917,6 +917,7 @@ const nb: LearnLocale = {
       "related": [
         "Slik regnes HoDoKu-vanskelighetsgraden ut",
         "Poeng for hver teknikk",
+        "Hvorfor har sudokUI sin egen vanskelighetsgrad?",
         "HoDoKus egen nettside"
       ]
     },
@@ -999,7 +1000,7 @@ const nb: LearnLocale = {
           "heading": "En rating for deg selv",
           "paragraphs": [
             "Velg sudokUI-vanskelighetsgraden i appen, så får du også et tall som er ditt eget. Ideen kommer fra sjakk og klatring: et tall som følger det du gjør, og lister over det beste du har klart.",
-            "Tallet sier omtrent hvor vanskelige oppgaver du klarer. Det endrer seg langsomt, litt som et glidende gjennomsnitt. De tjue første oppgavene dine bestemmer det: Det er det du har klart fem ganger, og du ser det fra den tiende av. Etter det trekker hver fullført oppgave som er verdt mer enn tallet ditt, det en tidel av veien opp, høyst 50 poeng. En lettere oppgave endrer ingenting. Har du fått hjelp, teller bare den delen du gjorde selv. Tallet går nesten aldri ned, og da bare litt, etter at du fikk vist et steg.",
+            "Tallet sier omtrent hvor vanskelige oppgaver du klarer. Det endrer seg langsomt, litt som et glidende gjennomsnitt. De tjue første oppgavene dine bestemmer det: Det er det du har klart fem ganger, og du ser det fra den tiende av. Etter det trekker hver fullført oppgave som er verdt mer enn tallet ditt, det en tidel av veien opp, høyst 50 poeng. En lettere oppgave endrer ingenting. Uten hjelp teller en oppgave som vanskelighetsgraden sin, og med hjelp som den delen du gjorde selv. Tallet går nesten aldri ned, og da bare litt, etter at du fikk vist et steg.",
             "Du blir ikke en 2200-spiller av å løse én på 2200. Klokken teller ikke, og en oppgave du går fra, koster ingenting. Ni titler viser hvor langt du har kommet, fra Novise til Stormester. Den første kommer sammen med tallet. Hver av de andre har en grense, fra 1000 til 2500, og krever fem oppgaver som telte minst så mye, blant de siste tjue med vanskelighetsgrad høyst 400 under. En tittel du har nådd, beholder du.",
             "Alt blir på enheten din. Det finnes ingen konto og ingen rangliste, og du kan slå det av. Vi valgte regelen ved å prøve den på simulerte spillere, så den må fortsatt vise at den holder for ekte spillere."
           ]
