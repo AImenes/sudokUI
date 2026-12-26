@@ -108,7 +108,8 @@ Two switches that belong to the player's progress stand both here and
 **in You → What is shown**. **Show my progress** (`showProgress`)
 hides titles, records and streaks all over the app, and stops nothing from
 being kept. **Show my title in the top bar** (`titleInBar`) is the
-shortcut to You on a wide screen, and stands here once Personal rating is on. Both are on by default. What each one
+badge shortcut to You in the header, and stands here once
+Personal rating is on. Both are on by default. What each one
 hides, and why, is in [you.md](you.md). Whether the player's number is
 shown is one function, `showsYourRating`.
 

@@ -15,7 +15,7 @@ The owner's wishes, and Astra's advice on how to meet them:
 
 - **It is optional.** Someone who only wants the next puzzle never has to
   see it. Nothing in You asks for anything, and all that points at it are
-  two rows in Settings, a few quiet links and, on a wide screen, the title
+  two rows in Settings, a few quiet links and an optional title badge
   in the top bar.
 - **Progress goes on while it is hidden.** A person can play for years
   without caring about ratings and one day want to know what they have
@@ -25,9 +25,9 @@ The owner's wishes, and Astra's advice on how to meet them:
   the rating in Learn's Theory, the S puzzles in the New game menu, and
   the streak where a daily was won. Nobody could see it together. Now it
   is one page, and the other places point to it.
-- **A discreet shortcut on wide screens.** The title in the top bar opens
-  You with one press. It is the first thing to go when the bar is short of
-  room, and it can be turned off.
+- **A discreet shortcut.** The badge opens You with one press. The title
+  and rating appear beside it when space allows. The shortcut can be
+  turned off.
 - **The history can be moved.** There is no account and no sync. The
   player saves a file and brings it in on the other device.
 
@@ -40,7 +40,7 @@ that somebody opened it or saved a copy is not counted either.
 | --- | --- |
 | Settings, the row "You" after Install app ("Progress, records and backups") | the first page |
 | Settings, Data and Privacy, "Back up and restore" | the copies |
-| The title in the top bar, on a wide screen | the first page |
+| The title badge in the top bar | the first page |
 | Learn, Practice: "Your record", at the top of the list, with the daily streak from two days | Records by level |
 | The win screen: "Your record" | Records by level |
 | Learn, Theory, the rating's page: the line with the title and the number, under the puzzle's card | Your rating |
@@ -76,9 +76,11 @@ the button with two sliders in its header.
 A new player can restore a copy straight away. With sudokUI's preview
 selected, the first page shows the calibration count. With HoDoKu selected,
 **Discover your rating** opens the same Ratings controls as Settings, inside
-You. Back returns to the player's records. Switching on the preview replaces
-the invitation with the rating card. Turning off Personal rating or Show my
-progress removes the invitation.
+You. The invitation gives the calibration target and explains that HoDoKu
+games also count. Choosing sudokUI reveals a link to the personal rating
+right below the choice, so the player can open it without leaving You.
+Back returns to the previous page. The rating card replaces the invitation
+on the first page. Turning off Personal rating or Show my progress hides both.
 
 **With HoDoKu's rating chosen** the personal number and title stay hidden.
 Eligible puzzles still count. A backup preview still describes all the
@@ -86,8 +88,7 @@ records the file would bring in, even with progress hidden.
 
 **Before there is a number**, the first page shows the number of qualifying
 puzzles finished against the target in `TOLD_FROM`. The top bar stays clear.
-While the
-engine works, it says "Working it out…". Where the records hold solves
+While the engine works, it says "Working it out…". Where the records hold solves
 and the rating knows of no puzzle yet, the rating's page says that it
 starts with the puzzles finished from now on.
 
@@ -148,27 +149,27 @@ there when all of this holds:
 3. There is both a title and a number.
 4. The game is not a practice puzzle. There the bar has the
    practice's own line.
-5. The window is wider than 860 px (`you.css`).
-6. The bar has room for everything else beside it.
+5. The bar can fit a badge beside the puzzle and controls.
 
 The last is `useRatingFit` in `RatingGauge.tsx`. The bar is measured in
 steps, from the fullest look to the barest, and the first that fits is
 used:
 
-| Step | What goes |
+| Step | Header layout |
 | --- | --- |
-| -1 | nothing: the title, the gauge and the words all stand |
-| 0 | the player's title (`data-you='out'` on the bar) |
-| 1 | the gauge |
-| 2 | the words of the rating, so the number stands alone |
-| 3 | the name beside the brand's mark |
-| 4 | the divider and some of the space between things |
+| -2 | Full title, badge and number on screens wider than 860 px |
+| -1 | Only the badge, with the full accessible name (`data-you='badge'`) |
+| 0 | Hide the shortcut (`data-you='out'` on the bar) |
+| 1 | Hide the gauge |
+| 2 | Hide the rating label |
+| 3 | Hide the name beside the brand’s mark |
+| 4 | Hide the divider and reduce spacing |
 
-So the shortcut goes whole, never in part, and it goes before anything
-about the puzzle does. Without the shortcut in the bar the steps begin at
-0. They are taken again when the window, the words or the figures change.
+A small screen starts at the badge. It steps aside before the level or
+puzzle rating is shortened. Without the shortcut the steps begin at 0.
+The app measures again when the window, the words or the figures change.
 
-It shows the title's drawing, its name and the number, and a screen reader
+The badge opens You. A screen reader
 hears "You: Tactician, about 1750". The help draws it among the buttons
 ([help.md](help.md)) while the player has one.
 

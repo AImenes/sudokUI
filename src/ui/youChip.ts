@@ -1,4 +1,4 @@
-// The way to You from the top bar of a wide screen: the player's title and
+// The way to You from the top bar: the badge alone, or the title and
 // number beside the timer (App.tsx; when the bar is short of room it is the
 // first to go, RatingGauge.tsx, useRatingFit). The help draws it too
 // (buttonHelp.tsx).

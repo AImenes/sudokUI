@@ -81,6 +81,25 @@ for (const [what, last, line] of [
     else await expect(dialog.locator('.rating-moved')).toHaveCount(0);
   });
 
+test('a rejected save never says the rating was reset successfully', async ({ page }) => {
+  await open(page);
+  const dialog = await openYou(page);
+  await row(page, 'rating').click();
+  await dialog.getByRole('button', { name: /^Start over/ }).click();
+  const before = await save(page, RATING);
+  await page.evaluate((key) => {
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (name, value) {
+      if (name === key) throw new DOMException('Storage unavailable', 'QuotaExceededError');
+      write.call(this, name, value);
+    };
+  }, RATING);
+  await dialog.getByRole('button', { name: 'Remove my rating' }).click();
+  await expect(dialog.locator('.rating-copy-said')).toHaveText('Could not save this reset. Your previous rating may return when you reopen the app.');
+  await expect(dialog.locator('.rating-copy-said')).toBeFocused();
+  expect(await save(page, RATING)).toEqual(before);
+});
+
 // ---- a copy
 
 test.describe('a copy', () => {

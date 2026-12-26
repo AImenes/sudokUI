@@ -425,6 +425,8 @@ export function HintPanel({
   const frames = walkFrames(hint);
   const walking = stage === 'walk';
   const frame = walking ? frames[Math.min(walkIndex, frames.length - 1)] : null;
+  const explanation = stage !== 'tech' && !frame ? panelExplanation(hint, name) : '';
+  const example = showKey && /r([1-9])c([1-9])/.exec(explanation);
   // the legend names what the board draws in the frame shown, and nothing
   // it does not (G23): a role whose every candidate became a removal or a
   // placement lends its words to that entry
@@ -541,10 +543,10 @@ export function HintPanel({
               <p className="hint-walk-text"><HintText>{frame.text}</HintText></p>
             </div>
           ) : (
-            <p><HintText>{panelExplanation(hint, name)}</HintText></p>
+            <p><HintText>{explanation}</HintText></p>
           )}
-          {!frame && showKey && /r\dc\d/.test(hint.description) && (
-            <p className="hint-key"><HintText>{t('r2c3 means row 2, column 3, counted from the top left.')}</HintText></p>
+          {example && (
+            <p className="hint-key"><HintText>{t('{cell} means row {row}, column {column}, counted from the top left.', { cell: example[0], row: example[1], column: example[2] })}</HintText></p>
           )}
           {relies && <p className="hint-relies"><HintText>{relies}</HintText></p>}
           {also && (

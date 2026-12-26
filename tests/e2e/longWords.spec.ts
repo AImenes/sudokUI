@@ -319,7 +319,7 @@ test.describe('the app, in Norwegian', () => {
     await page.locator('[data-section="ratings"]').click();
     const row = page.getByRole('dialog', { name: 'Innstillinger' }).locator('label.setting-row', { hasText: 'Skjul vanskelig' });
     const name = await row.getByRole('switch').getAttribute('aria-label');
-    expect(name).toMatch(/^Skjul vanskelighetsgraden under spillet Verken nivå eller vanskelighetsgrad før du har løst oppgaven\./);
+    expect(name).toBe('Skjul vanskelighetsgraden under spillet Se nivå og rating når du er ferdig. Velg «Overrask meg» i Nytt spill for ett spill.');
     expect(name).not.toContain('\u00AD');
   });
 });

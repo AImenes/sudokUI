@@ -178,6 +178,7 @@ export function YourRatingHere() {
           <span>{softHyphens(line)}</span>
           <Next />
         </button>
+        {asked && !won && !had && <p className="own-rating-note">{t('This puzzle no longer counts toward your rating.')}</p>}
         {parts && had && <Prices parts={parts} had={had} />}
       </div>
     </section>
@@ -196,7 +197,7 @@ function Prices({ parts, had }: { parts: Parts; had: Help }) {
   const t = useT();
   const { digit, simple, hard, marks, check } = prices(parts, had);
   const rows: [string, number | null][] = [
-    [t('A digit'), digit],
+    [t('Revealing a digit'), digit],
     [t('A locked candidate or pair'), simple],
     [t('A harder step'), hard],
     [t('Candidates filled in for you'), marks],
@@ -243,7 +244,12 @@ export function StartOver() {
         <div className="rating-copy-ask">
           <p id={id}>{t('This removes your rating, your title, both lists and the finished puzzles they are made from. Your other records stay. A copy you have saved can bring back what is in it.')}</p>
           <div className="rating-copy-row">
-            <button type="button" className="learn-link" onClick={() => { startOver(); setAsk(false); setSaid(t('Your rating starts over.')); line.current?.focus(); }}>
+            <button type="button" className="learn-link" onClick={() => {
+              const saved = startOver();
+              setAsk(false);
+              setSaid(saved ? t('Your rating starts over.') : t('Could not save this reset. Your previous rating may return when you reopen the app.'));
+              line.current?.focus();
+            }}>
               {t('Remove my rating')}
             </button>
             <button ref={cancel} type="button" className="learn-link" aria-describedby={id} onClick={() => { setAsk(false); button.current?.focus(); }}>{t('Cancel')}</button>

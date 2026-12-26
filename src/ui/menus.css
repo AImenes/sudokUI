@@ -831,7 +831,10 @@
 .your-rating .learn-link { min-height: 40px; text-align: start; }
 /* the highest title reached, and all nine: a sudoku box of them, or a list where the names need the room */
 .your-title { display: inline-flex; align-items: center; gap: 8px; font-size: 20px; line-height: 1.3; font-weight: 700; color: var(--text); }
-.title-icon { flex: none; display: inline-block; width: 24px; height: 24px; color: var(--accent-text); }
+/* The same ink for an earned badge in play, in You and at the finish.
+   Charcoal borrows the gold from the selected cell. */
+:root[data-theme='charcoal'] { --title-ink: var(--sel-border); }
+.title-icon { flex: none; display: inline-block; width: 24px; height: 24px; color: var(--title-ink, var(--accent-text)); }
 .title-icon svg { display: block; width: 100%; height: 100%; }
 .your-rating-body .own-rating-track { margin-top: 10px; }
 .titles-room { container-type: inline-size; }
@@ -842,8 +845,16 @@
 .titles strong { font-weight: 600; }
 .titles small { font-size: 13px; }
 .titles .title-reached strong, .titles .title-reached .title-icon { color: var(--text); }
-.titles [aria-current] { color: var(--text); background: color-mix(in srgb, var(--accent) 14%, transparent); box-shadow: inset 0 0 0 2px var(--accent); }
-.titles [aria-current] .title-icon { color: var(--accent-text); }
+.titles [aria-current] {
+  color: var(--text);
+  background: color-mix(in srgb, var(--title-ink, var(--accent)) 10%, transparent);
+  outline: 1px solid var(--title-ink, var(--accent-text));
+  outline-offset: -1px;
+}
+.titles [aria-current] .title-icon { color: var(--title-ink, var(--accent-text)); }
+@media (forced-colors: active) {
+  .titles [aria-current] { outline: 2px solid Highlight; outline-offset: -2px; }
+}
 .titles li:first-child { border-radius: 9px 9px 0 0; }
 .titles li:last-child { border-radius: 0 0 9px 9px; }
 @container (max-width: 270px) {
@@ -873,7 +884,7 @@
   .titles li:nth-child(3) { border-radius: 0 9px 0 0; }
   .titles li:nth-child(7) { border-radius: 0 0 0 9px; }
   .titles .title-no { position: absolute; inset: 6px auto auto 9px; font-size: 12px; }
-  .titles .title-icon { width: 26px; height: 26px; margin-bottom: 2px; }
+  .titles .title-icon { width: 34px; height: 34px; margin-bottom: 4px; }
 }
 .best-five, .help-prices { margin: 0 0 8px; display: grid; gap: 10px; font-variant-numeric: tabular-nums; }
 .best-five dt, .help-prices dt { margin: 0; font-weight: 400; color: var(--text); }

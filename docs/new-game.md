@@ -153,6 +153,10 @@ it.
 
 ## Pick a level
 
+Beginner and Nightmare are narrower choices within Easy and Extreme.
+Each row names the level that will appear on the board, then gives the
+technique note from Learn.
+
 One list (`ul.level-rows`), a row a level: a dot in the level's colour
 (the top bar's badge colours; in the light looks the gauge's mid tones),
 the name, the range at the right, and under the name the one line the
@@ -302,6 +306,10 @@ start on an easy one. A board nothing has been written on is not under way,
 however long it was open, and is replaced as it always was.
 
 ## Aim for a rating
+
+The target always uses the HoDoKu scale. With the sudokUI preview selected
+the heading reads “Aim for a HoDoKu rating” to distinguish the target
+from the number in the header and the rating of the player.
 
 The owner, December 2026: "a desired rating function that lets you set a
 difficulty wish and rating (within say +-10 in rating or something to get
