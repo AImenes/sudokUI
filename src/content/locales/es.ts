@@ -990,7 +990,7 @@ const es: LearnLocale = {
         {
           "heading": "En qué son buenos HoDoKu y SE",
           "paragraphs": [
-            "HoDoKu pone un precio a cada paso de una solución y suma los precios. Por eso la dificultad HoDoKu refleja lo largo que es un sudoku. SE es otra medida, muy citada por quienes disfrutan con los sudokus muy difíciles. Mira solo el paso más difícil, así que te dice lo que tienes que saber.",
+            "HoDoKu suma el coste de los pasos de su solución. SE puntúa el paso más difícil de la suya. Puede que encuentres otra forma de resolver el mismo sudoku.",
             "¿De verdad lo refleja la dificultad HoDoKu? La pusimos a prueba con los tiempos de resolución de la gente en un sitio británico de sudokus. Toma dos sudokus de fechas cercanas a los que ese sitio dio el mismo nivel y cuyo paso más difícil tenga la misma dificultad SE. Aun así, la dificultad HoDoKu señala cuál de los dos lleva más tiempo en el 62 % de los pares. Una moneda al aire acertaría en el 50 %. HoDoKu suma todos los pasos, también los que no se ven cuando solo se valora el más difícil.",
             "Ninguna de las dos se ajustó nunca a los tiempos de resolución de la gente. Muchos jugadores las conocen bien, así que mostramos ambas junto a nuestro número."
           ]
@@ -1009,7 +1009,7 @@ const es: LearnLocale = {
         {
           "heading": "Del esfuerzo al número",
           "paragraphs": [
-            "El programa resuelve el sudoku en el papel de 101 jugadores imaginarios, cada uno con una suerte algo distinta, y calcula la media de su esfuerzo. Esa media se convierte en el número. 500 puntos más suponen entre dos y dos veces y media el esfuerzo, más o menos.",
+            "Para estimar el esfuerzo de colocar cifras, el programa calcula la media de las búsquedas de 101 jugadores imaginarios. Suma el trabajo de eliminar candidatos y el esfuerzo extra del primer salto de dificultad. En el intervalo habitual, 500 puntos más suponen de dos a dos veces y media el trabajo.",
             "El doble de esfuerzo no es el doble de tiempo. En ese sitio británico, 1000 puntos más supusieron más o menos el doble de tiempo al pasar de un sudoku fácil a uno difícil, y cerca de una vez y media el tiempo entre dos difíciles. En el caso de los jugadores de una app china, el tiempo aumenta más.",
             "Una diferencia de menos de 100 puntos dice poco. Entre dos sudokus difíciles tan cercanos, el orden acierta solo un poco más que una moneda al aire."
           ]
@@ -1027,7 +1027,7 @@ const es: LearnLocale = {
             ],
             "coin": "La línea marca el 50 %, lo que acertaría una moneda al aire. Difícil es el nivel de HoDoKu.",
             "after": [
-              "Fueron 6403 pares, y en 1440 de ellos ambos sudokus eran de nivel Difícil o más. El punto que separa a SE y HoDoKu en el conjunto de los sudokus es solo azar. Los once de los difíciles, no.",
+              "Hubo 6403 pares, y en 1440 ambos sudokus eran de nivel Difícil o superior. Los de cada par se publicaron con un máximo de 91 días de diferencia. Los empates de tiempo o puntuación contaron la mitad. Un punto porcentual de diferencia entre SE y HoDoKu en el total no es concluyente. En los pares difíciles, HoDoKu saca once puntos porcentuales según las cifras redondeadas.",
               "Nuestra fila es la prudente. La dificultad sudokUI se construyó en parte con sudokus de este mismo sitio, y eso podría darle la ventaja de jugar en casa. Tres de sus precios se fijaron con tiempos de resolución de la gente, la mayoría de este sitio. Para esta tabla volvimos a fijar esos tres, solo con los tiempos de la app china. La versión que usa sudokUI obtiene un 81 % y un 80 %.",
               "La comparación no es del todo equilibrada. La dificultad HoDoKu y la dificultad SE nunca se ajustaron a los tiempos de la gente, y la nuestra sí. Otro sistema abierto que también se ajustó a tiempos obtuvo un 78 % y un 71 % en la misma prueba, según el recuento de una de las dos IA que diseñaron la nuestra. Y un modelo de investigación que construimos con todo lo que saben HoDoKu y SE, ajustado a los tiempos británicos, acierta tanto como la nuestra en los pares difíciles.",
               "Todas las pruebas, con lo que falló y lo que descartamos, están en {tests}."
@@ -1051,9 +1051,9 @@ const es: LearnLocale = {
           "heading": "Una puntuación para ti",
           "paragraphs": [
             "Elige la dificultad sudokUI en la app y tendrás también un número tuyo. La idea viene del ajedrez y de la escalada: un número que sigue lo que haces y listas de lo mejor que has conseguido.",
-            "El número dice más o menos lo difíciles que pueden ser los sudokus que resuelves. Cambia despacio, un poco como una media móvil. Sale de tus veinte primeros sudokus: es lo que has conseguido cinco veces, y lo ves desde el décimo. Después, cada sudoku que terminas y que vale más que tu número lo sube una décima parte de la distancia, 50 puntos como mucho. Uno más fácil no cambia nada. Con ayuda, un sudoku cuenta por la parte que hiciste tú. El número casi nunca baja, y entonces solo un poco, después de que la app te haya mostrado un paso.",
+            "Tu puntuación refleja tus logros. Aparece tras diez resoluciones válidas. Hasta la vigésima cuenta tu quinto mejor resultado. La ayuda puede restar puntos. Después, un resultado superior suma una décima parte de la diferencia, hasta 50 puntos. Un sudoku más fácil solo influye si ves un paso en uno justo por debajo de tu nivel. En ese caso puedes bajar hasta 20 puntos.",
             "Resolver uno de 2200 no te convierte en jugador de 2200. El reloj no cuenta, y un sudoku que dejas no cuesta nada. Nueve títulos marcan el camino, de Principiante a Gran maestro. El primero llega con tu número. Cada uno de los demás tiene un límite, de 1000 a 2500, y pide cinco sudokus que hayan contado al menos tanto. El título que alcanzas lo conservas.",
-            "Todo se queda en tu dispositivo. No hay cuenta ni clasificación, y puedes desactivarlo. Elegimos la regla probándola con jugadores simulados, así que aún tiene que demostrar que funciona con jugadores reales."
+            "El historial se queda en este dispositivo. Puedes ocultar la puntuación y seguir guardando resultados, o borrar el historial por separado. No hay cuentas ni clasificación. De momento solo hemos probado la regla con jugadores simulados."
           ]
         },
         {

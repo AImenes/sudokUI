@@ -14,7 +14,7 @@ export function useShownRating(): ShownRating | null {
 }
 
 /**
- * the player has chosen sudokUI's own rating (Settings, Playing, Rating) for
+ * the player has chosen sudokUI's own rating (Settings, Ratings, Rating) for
  * the number beside the level, in the tab and on the win screen. The rating
  * above stays HoDoKu's all the same: the level, records, links and pictures
  * read it, and none of them may change with a preference

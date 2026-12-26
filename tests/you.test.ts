@@ -165,7 +165,8 @@ describe('You', () => {
   it('nothing solved yet: a sentence, the switches and the copies', () => {
     openYou();
     useSettings.setState({ ratingShown: 'hodoku' });
-    expect(you()).toMatchObject({ page: 'home', to: ['options', 'copy'] });
+    expect(you()).toMatchObject({ page: 'home', to: ['options', 'ratings', 'copy'] });
+    expect(you().text).toContain('Discover your rating');
     expect(you().text).toContain('No finished games yet. Your solves by level, best times and the daily streak will show here.');
   });
 
@@ -176,7 +177,12 @@ describe('You', () => {
     expect(you().to).toEqual(['options', 'rating', 'five', 'records', 'daily', 's', 'finds', 'copy']);
     expect(you().text).toContain('Tactician');
     useSettings.setState({ ratingShown: 'hodoku' });
+    expect(you().to).toEqual(['options', 'ratings', 'records', 'daily', 's', 'finds', 'copy']);
+    expect(you().text).toContain('Discover your rating');
+    useSettings.setState({ personalRating: false });
     expect(you().to).toEqual(['options', 'records', 'daily', 's', 'finds', 'copy']);
+    expect(you().text).not.toContain('Discover your rating');
+    useSettings.setState({ personalRating: true });
     expect(you().text).not.toMatch(/Tactician|1700/);
     // and its pages lead to the first one
     for (const page of ['rating', 'five'] as const) {

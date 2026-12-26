@@ -35,7 +35,8 @@ const NO_GAME = { ...useGame.getState() };
 /** the parts in their order, each with its rows in theirs: every row the dialog can show */
 const PARTS: [heading: string, rows: string[]][] = [
   ['Appearance', ['Presets', 'Theme', 'Button style', 'Board typeface', 'App typeface', 'Doors wear the Christmas look', 'Nutella the poodle', 'Celebrate a solved puzzle']],
-  ['Playing', ['Show timer', 'Puzzle rating', 'Personal rating', 'Show rating gauge', 'Hide difficulty while playing', 'Scroll by swiping over the board', 'Track two sets of cells', 'The two colours']],
+  ['Playing', ['Show timer', 'Scroll by swiping over the board', 'Track two sets of cells', 'The two colours']],
+  ['Ratings', ['Puzzle rating', 'Show rating gauge', 'Hide difficulty while playing', 'Show my progress', 'Personal rating']],
   [
     'Highlights',
     [
@@ -52,13 +53,13 @@ const PARTS: [heading: string, rows: string[]][] = [
   // the owner's regrouping of 19 December 2026 (docs/hodoku-rater.md): the
   // engine behind hints and Steps beside uniqueness; Practice a part of its
   // own; the daily's part gone, its row in Data and Privacy
-  ['Engine and Hints', ['Hints and Steps use', 'Use uniqueness in hints', 'Ask before the first assist']],
+  ['Hints and Steps', ['Hints and Steps use', 'Use uniqueness in hints', 'Ask before the first assist']],
   ['Practice', ['Jump to the technique']],
   ['Data and Privacy', ['Send my daily times automatically', 'Help count plays, including offline ones', 'Leave this device out of the counts']]
 ];
 
 /** the rows added since main's dialog: the techniques hints and Steps take (19 December 2026), whose rating is shown (24 December 2026), the player's own (25 December 2026) */
-const ADDED = ['Puzzle rating', 'Personal rating', 'Hints and Steps use', 'App typeface', 'Show rating gauge', 'Button style', 'Presets'];
+const ADDED = ['Show my progress', 'Puzzle rating', 'Personal rating', 'Hints and Steps use', 'App typeface', 'Show rating gauge', 'Button style', 'Presets'];
 
 /**
  * Every row of the dialog on main before the sorting (c8e9513), in the
@@ -153,7 +154,7 @@ afterEach(() => {
 });
 
 describe('Settings in parts', () => {
-  it('seven sections in the owner’s order, each with its rows in theirs', () => {
+  it('eight sections in the owner’s order, each with its rows in theirs', () => {
     const { cards } = full();
     expect(cards.map((c) => [c.heading, c.rows])).toEqual(PARTS);
   });
@@ -222,8 +223,8 @@ describe('Settings in parts', () => {
   it('the headings in Norwegian and Spanish', () => {
     // (Practice's key carries its context, apart from the Practice button's)
     const headings = PARTS.map(([h]) => (h === 'Practice' ? 'Practice||a part of Settings' : h));
-    expect(headings.map((h) => (nb as Record<string, string>)[h])).toEqual(['Utseende', 'Under spillet', 'Fremheving', 'Notater', 'Motor og hint', 'Øving', 'Data og personvern']);
-    expect(headings.map((h) => (es as Record<string, string>)[h])).toEqual(['Aspecto', 'Durante la partida', 'Resaltado', 'Anotaciones', 'Motor y pistas', 'Práctica', 'Datos y privacidad']);
+    expect(headings.map((h) => (nb as Record<string, string>)[h])).toEqual(['Utseende', 'Under spillet', 'Ratinger', 'Fremheving', 'Notater', 'Hint og steg', 'Øving', 'Data og personvern']);
+    expect(headings.map((h) => (es as Record<string, string>)[h])).toEqual(['Aspecto', 'Durante la partida', 'Puntuaciones', 'Resaltado', 'Anotaciones', 'Pistas y pasos', 'Práctica', 'Datos y privacidad']);
     // the headings that went are in neither table
     for (const table of [nb, es] as Record<string, string>[]) {
       for (const old of ['Look', 'Counting plays', 'Practice||the settings heading']) expect(table[old], old).toBeUndefined();

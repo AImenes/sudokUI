@@ -37,6 +37,16 @@ for (const [lang, width, height] of [
     await page.keyboard.press('ArrowLeft');
     await check(0);
     await expect(input).toHaveValue('123');
+    // The same worked example in the article uses only HTML and CSS.
+    await page.goto(root + 'sudokui-rating/');
+    await expect(panel.locator('#original')).toHaveCSS('position', 'absolute');
+    if (width > 220) {
+      const [first, second] = await panel.locator('label').evaluateAll(labels => labels.map(e => e.getBoundingClientRect().top));
+      expect(Math.abs(first - second)).toBeLessThanOrEqual(1);
+    }
+    await check(0);
+    await panel.locator('label[for=extra]').click();
+    await check(1);
     expect(workers).toEqual([]);
   });
 }
@@ -56,6 +66,16 @@ for (const i of [0, 1] as const) {
     await gameOnBoard(page, grid);
     await expect(page.locator('.topbar .score-btn strong')).toHaveText(String(rating));
     await page.locator('.topbar .score-btn').click();
+    const details = page.locator('.work-disclosure summary');
+    await expect(details).toBeVisible();
+    await expect(page.locator('.own-rating-work')).toHaveCount(0);
+    expect(await page.locator('.own-rating').ariaSnapshot()).not.toContain('Placing digits');
+    await details.focus();
+    await page.keyboard.press('Enter');
     await expect(page.locator('.own-rating-work dd')).toHaveText(shares.map(n => n + '%'));
+    await page.keyboard.press('Escape');
+    await page.locator('.topbar .score-btn').click();
+    await expect(details).toBeVisible();
+    await expect(page.locator('.own-rating-work')).toHaveCount(0);
   });
 }

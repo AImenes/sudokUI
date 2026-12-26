@@ -16,6 +16,7 @@ import { COPY_BYTES, type CopyFault } from '../progress/copy';
 import { keepHelp } from '../state/gameStore';
 import { bringIn, historyCopy, keepCopy, openCopy, solvesOf, takeOut, useCanTakeOut, useProgress, type FoundCopy, type Gain, type Progress } from '../state/history';
 import { LOGO_COUNT, logoKey } from '../content/logoPuzzles';
+import { useShowsOwnRating } from '../state/playerRating';
 import { useYourRating, type YourRating } from '../state/ratingHistory';
 import type { Written } from '../state/savesTogether';
 import { useSettings } from '../state/settings';
@@ -23,11 +24,10 @@ import { dailyStreak } from '../state/stats';
 import { closeYou, useYou, type YouPage } from '../state/you';
 import { SplitS } from './SplitS';
 import { Modal } from './Dialogs';
-import { useShowsOwnRating } from '../state/playerRating';
 import { headingWords, nameIfHeadingBroken } from './headingWords';
 import { Records } from './Records';
 import { canShareFile, saveFile, sendFile, type Sent } from './send';
-import { Toggle } from './Toggle';
+import { ProgressToggle, RatingPreferences, TitleToggle } from './RatingChoice';
 import { Titles } from './titles';
 import { useToday } from './useToday';
 import { BestFives, HowItWorks, Next, RatingHead, RatingMoved, RatingNote, StartOver } from './YourRating';
@@ -52,6 +52,7 @@ const Icon = ({ name }: { name: keyof typeof icons }) => (
 const titleOf = (t: Translator, page: YouPage): string =>
   ({
     home: t('You||the page with your own progress'),
+    ratings: t('Ratings'),
     rating: t('Your rating'),
     five: t('Your best five'),
     records: t('Records by level'),
@@ -83,7 +84,7 @@ export function You({ first }: { first: YouPage }) {
    */
   const stands = (page: YouPage): YouPage => {
     if (page === 'found' && !found) return 'copy';
-    if (page === 'copy' || page === 'found' || page === 'options') return page;
+    if (page === 'copy' || page === 'found' || page === 'options' || page === 'ratings') return page;
     if (!shows) return 'options';
     return (page === 'rating' || page === 'five') && !you ? 'home' : page;
   };
@@ -120,7 +121,9 @@ export function You({ first }: { first: YouPage }) {
     cameBack.current = null;
     el.scrollTop = came?.top ?? 0;
     const row = came?.key && el.parentElement?.querySelector<HTMLElement>(`[data-to="${came.key}"]`);
-    (row || el).focus({ preventScroll: true });
+    // When the player just enabled a rating, the invitation is now their card.
+    const card = came?.key === 'ratings' && page === 'home' && el.querySelector<HTMLElement>('[data-to="rating"]');
+    (row || card || el).focus({ preventScroll: true });
   }, [page]);
   // a copy brought in stays once You closes, and help that came with it counts for the game on the board
   React.useEffect(
@@ -158,6 +161,7 @@ export function You({ first }: { first: YouPage }) {
       {/* (tabbed to, it scrolls with the keys: a page of figures has nothing else in it to stand on) */}
       <div className="you-panel" ref={panel} tabIndex={0} role="region" aria-label={title} data-page={page}>
         {page === 'home' && <Home progress={progress} you={you} go={go} />}
+        {page === 'ratings' && <RatingPreferences inYou />}
         {page === 'rating' && you && <Rating you={you} progress={progress} />}
         {page === 'five' && you && <BestFives you={you} />}
         {page === 'records' && (Object.keys(progress.bands).length ? <Records bands={progress.bands} /> : <Nothing />)}
@@ -166,7 +170,7 @@ export function You({ first }: { first: YouPage }) {
         {page === 'finds' && <Finds techs={progress.techs} />}
         {page === 'copy' && <Copies found={(copy) => { setFound(copy); go('found'); }} />}
         {page === 'found' && found && <Found found={found} cancel={back} />}
-        {page === 'options' && <Options />}
+        {page === 'options' && <Options go={go} />}
       </div>
       {(page === 'home' || (page === 'options' && !shows)) && (
         <button type="button" className="you-foot" data-to="copy" aria-label={nameIfHeadingBroken(titleOf(t, 'copy'))} onClick={() => go('copy')}>
@@ -192,6 +196,9 @@ const Nothing = () => {
 function Home({ progress, you, go }: { progress: Progress; you: YourRating | null; go: (page: YouPage) => void }) {
   const t = useT();
   const { solved, alone } = solvesOf(progress.bands);
+  const own = useShowsOwnRating();
+  const enabled = useSettings((s) => s.personalRating && s.showProgress);
+  const discover = enabled && !own;
   // (a new day while it is open)
   useToday();
   const streak = dailyStreak(progress.dailyDays);
@@ -218,6 +225,16 @@ function Home({ progress, you, go }: { progress: Progress; you: YourRating | nul
   ].filter(Boolean);
   return (
     <>
+      {discover && (
+        <button type="button" className="you-discover" data-to="ratings" onClick={() => go('ratings')}>
+          <SplitS />
+          <span>
+            <strong>{t('Discover your rating')}</strong>
+            <small>{softHyphens(t('See your rating and titles with sudokUI. Eligible solves already count.'))}</small>
+          </span>
+          <Next />
+        </button>
+      )}
       {you && (
         <button type="button" className="you-rating" data-to="rating" onClick={() => go('rating')}>
           <RatingHead you={you} />
@@ -249,7 +266,7 @@ function Rating({ you, progress }: { you: YourRating; progress: Progress }) {
   return (
     <>
       <div className="you-rating">
-        <RatingHead you={you} full />
+        <RatingHead you={you} />
         <RatingMoved you={you} />
       </div>
       <RatingNote you={you} before={!you.finished && !you.waiting && solvesOf(progress.bands).solved > 0} />
@@ -348,31 +365,20 @@ function Finds({ techs }: { techs: Progress['techs'] }) {
   );
 }
 
-function Options() {
+function Options({ go }: { go: (page: YouPage) => void }) {
   const t = useT();
-  const settings = useSettings();
-  const own = useShowsOwnRating();
-  const ours = own && settings.personalRating;
+  const shows = useSettings((s) => s.showProgress);
   return (
     <>
-      <Toggle
-        label={t('Show my progress')}
-        hint={t('Turn off to hide titles, records and streaks. New results still save on this device, and help still counts as help.')}
-        value={settings.showProgress}
-        onChange={(v) => settings.set({ showProgress: v })}
-      />
-      <Toggle
-        label={t('Show my title in the top bar')}
-        hint={
-          settings.showProgress && !ours
-            ? t('It comes with your personal rating: Settings, Playing.')
-            : t('A shortcut to You beside the timer, on a wide screen with room for it, once you have a title.')
-        }
-        sub
-        disabled={!settings.showProgress || !ours}
-        value={settings.titleInBar}
-        onChange={(v) => settings.set({ titleInBar: v })}
-      />
+      <ProgressToggle />
+      <TitleToggle />
+      {shows && (
+        <button type="button" className="you-row" data-to="ratings" aria-label={t('Ratings')} onClick={() => go('ratings')}>
+          <SplitS />
+          <span>{switchHyphens(t('Ratings'))}</span>
+          <Next />
+        </button>
+      )}
       <div className="you-box">
         <strong>{t('Saved on this device')}</strong>
         <p>{t('Hiding your progress keeps it. To remove it, use Erase play history in Settings, under Data and Privacy.')}</p>
@@ -529,7 +535,7 @@ function Found({ found, cancel }: { found: FoundCopy; cancel: () => void }) {
       [t('Daily puzzles'), daily],
       [t('Advent doors'), doors],
       [t('S puzzles'), s],
-      [t('Puzzles for your rating'), rated]
+      [t('Puzzles in rating history'), rated]
     ] as [string, Gain][]
   ).filter(([, { here, added }]) => here || added);
   const more = rows.some(([, { added }]) => added);
@@ -578,10 +584,14 @@ function Found({ found, cancel }: { found: FoundCopy; cancel: () => void }) {
       )}
       {news && !more && <p>{t('No new solves, but something else in the copy is not here yet: times, techniques, help or a title.')}</p>}
       {already > 0 && news && <p>{t(already === 1 ? '{n} of the solves in the copy is already here.' : '{n} of the solves in the copy are already here.', { n: t.num(already) })}</p>}
-      {number && rated.added > 0 && (number.waiting || number.then !== null) && (
+      {/* An earlier finish in the copy can replace a later one even if
+          every puzzle is already here. The tenth credit can disappear. */}
+      {number && news && (number.waiting || number.here !== number.then || (rated.added > 0 && number.then !== null)) && (
         <p>
           {number.waiting
             ? t('Your rating is worked out again from all the puzzles together, and may change.')
+            : number.then === null
+            ? t('The earlier solve counts. You would have fewer than ten qualifying puzzles, so your rating of {here} would be hidden. You keep your title.', { here: told(number.here) })
             : number.here === null
             ? t('Your rating, worked out from all the puzzles together: {then}.', { then: told(number.then) })
             : t('Your rating, worked out from all the puzzles together: {then}. So far: {here}. A title you have reached stays.', { then: told(number.then), here: told(number.here) })}

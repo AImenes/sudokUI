@@ -94,7 +94,7 @@ export const useRatingHistory = create<RatingHistory>()(
   })
 );
 
-/** the player's own rating is shown (Settings, Playing, Personal rating; and You, Show my progress) */
+/** the player's own rating is shown (Settings, Ratings, Personal rating; and You, Show my progress) */
 export const useShowsYourRating = (): boolean => useSettings(showsYourRating);
 
 /** another version of the engine may split the work another way: the parts are then worked out afresh */

@@ -1,6 +1,6 @@
 # Settings
 
-Settings has seven sections. The language menu is in the header. Above
+Settings has eight sections. The language menu is in the header. Above
 730 CSS pixels the index sits beside the current section, starting with
 Appearance. On narrower screens the index opens first. Opening a section
 focuses it, and Back returns focus to the section's name in the index.
@@ -14,10 +14,11 @@ here.
 | Section | What it controls |
 | --- | --- |
 | Appearance | Presets, theme, button style, board and app typefaces, logo, seasonal door theme, Nutella, celebrations |
-| Playing | Timer, whose puzzle rating is shown, the personal rating, rating gauge, hidden difficulty, scrolling over the board, tracking two sets of cells and their colours |
+| Playing | Timer, scrolling over the board, tracking two sets of cells and their colours |
+| Ratings | Puzzle rating, gauge, hidden difficulty, progress, personal rating and title shortcut |
 | Highlights | Row, column and box, matching digits, pencil mark frames, cells with two candidates, digit tints and conflicts |
 | Pencil marks | Corner mark layout, where candidates go, whether to keep them when Auto is turned off |
-| Engine and Hints | Technique order, uniqueness and confirmation before a first assist |
+| Hints and Steps | Technique order, uniqueness and confirmation before a first assist |
 | Practice | Whether to jump to the target technique |
 | Data and Privacy | Daily time submission, anonymous play counts, excluding a device, the way to Back up and restore in You, erasing local history, advanced developer tools |
 
@@ -82,8 +83,8 @@ use any other theme too. These changes leave play preferences, personal
 touches and saved games alone. The optional rating gauge follows the score where there
 is space and disappears along with a hidden rating.
 
-**Playing → Puzzle rating** picks whose number is shown: HoDoKu’s, the default, or
-the sudokUI rating, a preview (`ratingShown`). The two marks are the choice,
+**Ratings → Puzzle rating** picks whose number is shown: HoDoKu’s, the default, or
+the sudokUI rating, a preview (`ratingShown`). The example header uses the same S puzzle on both scales (Easy #9). The two marks are the choice,
 sudokUI’s to the left, and the question mark beside the name says what the
 choice changes and what stays (`RatingChoice.tsx`). It changes the number in the
 header, the tab’s title, the win screen and Import. Levels, records, links,
@@ -94,7 +95,7 @@ number shows the SE rating and HoDoKu’s too, small under ours. The gauge belon
 HoDoKu’s score, so its switch rests meanwhile. The
 whole design is in [sudokui-rating-app.md](sudokui-rating-app.md).
 
-**Playing → Personal rating** shows a rating of the player's own, with its
+**Ratings → Personal rating** shows a rating of the player's own, with its
 titles (`personalRating`). It is on by default, and it needs the sudokUI
 rating: with HoDoKu's chosen it is greyed out. So it is while all progress
 is hidden, and then it says that You turns that on again. It only hides.

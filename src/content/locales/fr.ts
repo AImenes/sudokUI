@@ -952,7 +952,7 @@ const fr: LearnLocale = {
         {
           "heading": "Ce que HoDoKu et SE font bien",
           "paragraphs": [
-            "HoDoKu donne un prix à chaque étape d’une solution et additionne ces prix. La difficulté HoDoKu voit donc si une grille est longue. SE est une autre mesure, souvent citée par les amateurs de grilles très difficiles. Elle ne regarde que l’étape la plus difficile, et vous dit donc ce qu’il faut savoir faire.",
+            "HoDoKu additionne le coût des étapes de sa solution. SE évalue l’étape la plus difficile de la sienne. Vous pouvez trouver un autre chemin pour la même grille.",
             "La difficulté HoDoKu le voit-elle vraiment ? Nous l’avons mise à l’épreuve de temps de résolution réels, relevés sur un site britannique de sudoku. Prenez deux grilles de dates proches, que ce site plaçait au même niveau et dont l’étape la plus difficile a la même difficulté SE. Pour 62 % de ces paires, la difficulté HoDoKu dit quand même laquelle des deux demande le plus de temps. À pile ou face, on aurait 50 %. Elle additionne toutes les étapes, y compris celles qu’une mesure de la seule étape la plus difficile ne peut pas voir.",
             "Ni l’une ni l’autre n’a jamais été réglée sur des temps de résolution. Beaucoup de joueurs les connaissent bien : nous les affichons donc toutes les deux à côté de notre propre nombre."
           ]
@@ -971,7 +971,7 @@ const fr: LearnLocale = {
         {
           "heading": "De l’effort au nombre",
           "paragraphs": [
-            "Le programme parcourt la grille comme 101 joueurs imaginaires, chacun avec une chance un peu différente, et prend la moyenne de leur effort. Cette moyenne devient le nombre. 500 points de plus, c’est entre deux fois et deux fois et demie l’effort, à peu près.",
+            "Pour estimer l’effort de placement des chiffres, le programme fait la moyenne des recherches de 101 joueurs imaginaires. Il ajoute le travail d’élimination et l’effort supplémentaire du premier passage difficile. Dans la plage habituelle, 500 points de plus représentent environ deux à deux fois et demie le travail.",
             "Deux fois plus d’effort ne veut pas dire deux fois plus de temps. Sur ce site britannique, 1000 points de plus voulaient dire environ deux fois plus de temps entre une grille facile et une grille difficile, et environ une fois et demie le temps entre deux grilles difficiles. Pour les joueurs d’une application chinoise, le temps augmente davantage.",
             "Un écart de moins de 100 points ne dit pas grand-chose. Entre deux grilles difficiles aussi proches, l’ordre n’est juste qu’un peu plus souvent qu’à pile ou face."
           ]
@@ -989,7 +989,7 @@ const fr: LearnLocale = {
             ],
             "coin": "Le trait marque 50 %, ce que donnerait un tirage à pile ou face. Difficile est le niveau de HoDoKu.",
             "after": [
-              "Il y avait 6403 paires, et dans 1440 d’entre elles, les deux grilles étaient de niveau Difficile ou plus. Le point qui sépare SE et HoDoKu sur l’ensemble des grilles n’est que du hasard. Les onze points sur les grilles difficiles n’en sont pas.",
+              "Sur les 6403 paires, 1440 réunissaient deux grilles de niveau Difficile ou plus. Les deux grilles de chaque paire ont paru à 91 jours d’écart au maximum. Une égalité de temps ou de cote comptait pour moitié. Un point de pourcentage entre SE et HoDoKu au total ne permet pas de trancher. Sur les paires difficiles, les chiffres arrondis donnent onze points d’avance à HoDoKu.",
               "Notre ligne est la version prudente. Notre mesure a été construite en partie avec des grilles de ce même site, ce qui pourrait lui donner l’avantage du terrain. Trois de ses prix ont été réglés sur des temps de résolution réels, venus pour la plupart de ce site. Pour ce tableau, nous avons réglé ces trois prix à nouveau, uniquement sur les temps de l’application chinoise. La version de sudokUI obtient 81 % et 80 %.",
               "La comparaison n’est pas tout à fait équitable. La difficulté HoDoKu et la difficulté SE n’ont jamais été réglées sur les temps de vraies personnes, alors que la nôtre l’a été. Une autre mesure ouverte, réglée sur des temps, a obtenu 78 % et 71 % au même test, selon le décompte de l’une des deux IA qui ont conçu la nôtre. Et un modèle de recherche que nous avons construit avec tout ce que savent HoDoKu et SE, réglé sur les temps britanniques, fait aussi bien que la nôtre sur les paires difficiles.",
               "Tous les tests, avec ce qui a échoué et ce que nous avons abandonné, sont dans {tests}."
@@ -1013,9 +1013,9 @@ const fr: LearnLocale = {
           "heading": "Votre propre cote",
           "paragraphs": [
             "Choisissez la difficulté sudokUI dans l’application, et vous aurez aussi un nombre à vous. L’idée vient des échecs et de l’escalade : un nombre qui suit ce que vous faites, et des listes de vos meilleurs résultats.",
-            "Ce nombre dit à peu près la difficulté des grilles que vous savez résoudre. Il bouge lentement, un peu comme une moyenne mobile. Vos vingt premières grilles l’établissent : c’est ce que vous avez réussi cinq fois, et vous le voyez dès la dixième. Ensuite, une grille terminée qui vaut plus que votre nombre le fait monter d’un dixième de l’écart, 50 points au plus. Une grille plus facile ne change rien. Avec de l’aide, une grille compte pour la part que vous avez faite vous-même. Le nombre ne baisse presque jamais, et alors seulement un peu, après qu’une étape vous a été montrée.",
+            "Votre cote reflète vos réussites. Elle apparaît après dix résolutions admissibles. Jusqu’à la vingtième, votre cinquième meilleur résultat compte. Une aide peut coûter des points. Ensuite, un résultat supérieur ajoute un dixième de l’écart, au maximum 50 points. Une grille plus facile ne change la cote que si vous consultez une étape juste sous votre niveau. Elle peut alors baisser de 20 points au maximum.",
             "Résoudre une seule grille à 2200 ne fait pas de vous un joueur à 2200. Il n’y a pas de chronomètre, et une grille que vous laissez ne coûte rien. Neuf titres jalonnent le chemin, de Novice à Grand maître. Le premier arrive avec votre nombre. Chacun des autres a un seuil, de 1000 à 2500, et demande cinq grilles qui ont compté au moins autant. Un titre atteint vous reste.",
-            "Tout reste sur votre appareil. Il n’y a ni compte ni classement, et vous pouvez désactiver cette cote. Nous avons choisi la règle en l’essayant sur des joueurs simulés : elle doit donc encore faire ses preuves avec de vrais joueurs."
+            "Votre historique reste sur cet appareil. Vous pouvez masquer votre cote et continuer à enregistrer vos résultats ou effacer séparément votre historique. Il n’y a ni compte ni classement. Nous n’avons encore testé la règle qu’avec des joueurs simulés."
           ]
         },
         {

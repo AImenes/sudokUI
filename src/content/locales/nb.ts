@@ -938,7 +938,7 @@ const nb: LearnLocale = {
         {
           "heading": "Hva HoDoKu og SE er gode på",
           "paragraphs": [
-            "HoDoKu gir hvert steg i en løsning en pris og legger sammen prisene. Derfor får HoDoKu-vanskelighetsgraden med seg hvor lang en oppgave er. SE er en annen vanskelighetsgrad, mye brukt av folk som liker svært vanskelige oppgaver. Den ser bare på det vanskeligste steget, så den forteller deg hva du må kunne.",
+            "HoDoKu legger sammen prisen for stegene i sin løsning. SE vurderer det vanskeligste steget i sin løsning. Du kan finne en annen vei gjennom samme oppgave.",
             "Får HoDoKu virkelig med seg hvor lang en oppgave er? Vi testet HoDoKu-vanskelighetsgraden mot folks løsetider på et britisk nettsted for sudoku. Ta to oppgaver fra omtrent samme tid som nettstedet ga samme nivå, og der det vanskeligste steget har samme SE-vanskelighetsgrad. I 62 % av slike par peker HoDoKu-vanskelighetsgraden likevel ut den folk bruker lengst tid på. Et myntkast ville truffet i 50 %. HoDoKu legger sammen alle stegene, også dem som ikke synes når bare det vanskeligste blir vurdert.",
             "Ingen av de to er noen gang justert etter folks løsetider. Mange spillere kjenner dem godt, så vi viser begge ved siden av vårt eget tall."
           ]
@@ -957,7 +957,7 @@ const nb: LearnLocale = {
         {
           "heading": "Fra arbeid til tall",
           "paragraphs": [
-            "Programmet går gjennom oppgaven som 101 tenkte løsere, hver med litt forskjellig flaks, og regner ut gjennomsnittet av arbeidet deres. Det gjennomsnittet gjøres om til tallet. 500 poeng mer betyr omtrent to til to og en halv gang så mye arbeid.",
+            "For å anslå arbeidet med å plassere sifre tar programmet gjennomsnittet av søkene til 101 tenkte løsere. Det legger til arbeidet med å fjerne kandidater og en ekstra kostnad ved den første vanskelige overgangen. I det vanlige området betyr 500 poeng mer omtrent to til to og en halv ganger så mye arbeid.",
             "Dobbelt så mye arbeid er ikke dobbelt så lang tid. På det britiske nettstedet betydde 1000 poeng mer omtrent dobbelt så lang tid fra en lett oppgave til en vanskelig, og omtrent halvannen gang så lang tid mellom to vanskelige. For spillerne i en kinesisk app øker tiden mer.",
             "En forskjell på under 100 poeng sier lite. Ligger to vanskelige oppgaver så nær hverandre, er rekkefølgen bare litt oftere riktig enn med et myntkast."
           ]
@@ -975,7 +975,7 @@ const nb: LearnLocale = {
             ],
             "coin": "Streken viser 50 %, det et myntkast ville gitt. Vanskelig er nivået til HoDoKu.",
             "after": [
-              "Det var 6403 par, og i 1440 av dem var begge oppgavene Vanskelig eller over. Det ene prosentpoenget mellom SE og HoDoKu over alle oppgavene er bare tilfeldigheter. De elleve på de vanskelige er det ikke.",
+              "Det var 6403 par, og i 1440 av dem var begge oppgavene Vanskelig eller over. Oppgavene i hvert par kom med høyst 91 dagers mellomrom. Lik tid eller rating ga et halvt poeng. Ett prosentpoeng mellom SE og HoDoKu totalt er for lite til å kåre en vinner. På de vanskelige parene lå HoDoKu elleve prosentpoeng foran i de avrundede tallene.",
               "Vår rad er den forsiktige. Vanskelighetsgraden er delvis bygd på oppgaver fra det samme nettstedet, og det kunne gitt den hjemmebanefordel. Tre av prisene i den er satt etter folks løsetider, de fleste fra dette nettstedet. Til denne tabellen satte vi de tre på nytt, bare etter tidene fra den kinesiske appen. Versjonen i sudokUI får 81 % og 80 %.",
               "De tre stiller ikke helt likt. HoDoKu- og SE-vanskelighetsgraden er aldri justert etter folks tider, men det er vår. Et annet åpent system som var justert etter tider, fikk 78 % og 71 % i den samme testen, slik en av de to KI-ene som utformet vår, har regnet det ut. Og en forskningsmodell vi bygde av alt HoDoKu og SE vet, justert etter de britiske tidene, gjør det like bra som vår på de vanskelige parene.",
               "Alle testene, med det som ikke virket og det vi droppet, står i {tests}."
@@ -999,9 +999,9 @@ const nb: LearnLocale = {
           "heading": "En rating for deg selv",
           "paragraphs": [
             "Velg sudokUI-vanskelighetsgraden i appen, så får du også et tall som er ditt eget. Ideen kommer fra sjakk og klatring: et tall som følger det du gjør, og lister over det beste du har klart.",
-            "Tallet sier omtrent hvor vanskelige oppgaver du klarer. Det endrer seg langsomt, litt som et glidende gjennomsnitt. De tjue første oppgavene dine bestemmer det: Det er det du har klart fem ganger, og du ser det fra den tiende av. Etter det trekker hver fullført oppgave som er verdt mer enn tallet ditt, det en tidel av veien opp, høyst 50 poeng. En lettere oppgave endrer ingenting. Har du fått hjelp, teller bare den delen du gjorde selv. Tallet går nesten aldri ned, og da bare litt, etter at du fikk vist et steg.",
+            "Ratingen viser hva du har fått til. Den vises etter ti tellende løsninger. Til og med den tjuende er det den femte høyeste poengsummen som teller. Hjelp kan gi færre poeng. Etter tjue øker ratingen med en tidel av forskjellen til en høyere poengsum, høyst 50 poeng. En lettere oppgave påvirker den bare hvis du fikk se et steg like under nivået ditt. Da kan den synke med opptil 20.",
             "Du blir ikke en 2200-spiller av å løse én på 2200. Klokken teller ikke, og en oppgave du går fra, koster ingenting. Ni titler viser hvor langt du har kommet, fra Novise til Stormester. Den første kommer sammen med tallet. Hver av de andre har en grense, fra 1000 til 2500, og krever fem oppgaver som telte minst så mye. En tittel du har nådd, beholder du.",
-            "Alt blir på enheten din. Det finnes ingen konto og ingen rangliste, og du kan slå det av. Vi valgte regelen ved å prøve den på simulerte spillere, så den må fortsatt vise at den holder for ekte spillere."
+            "Historikken blir på denne enheten. Du kan skjule ratingen og fortsatt lagre løsningene, eller slette historikken separat. Det finnes ingen konto eller resultatliste. Regelen er prøvd ut med simulerte spillere. Vi må fortsatt teste den med mennesker."
           ]
         },
         {

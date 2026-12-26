@@ -1040,7 +1040,7 @@ const de: LearnLocale = {
         {
           "heading": "Was HoDoKu und SE gut können",
           "paragraphs": [
-            "HoDoKu gibt jedem Schritt einer Lösung einen Preis und zählt die Preise zusammen. So sieht die HoDoKu-Bewertung, wie lang der Weg durch ein Sudoku ist. SE ist eine andere Bewertung, die Freunde sehr schwerer Sudokus oft nennen. Sie schaut nur auf den schwersten Schritt und sagt dir so, was du können musst.",
+            "HoDoKu zählt die Punkte aller Schritte auf seinem Lösungsweg zusammen. Bei SE zählt der schwierigste Schritt auf dem eigenen Lösungsweg. Vielleicht findest du einen anderen Weg durch dasselbe Sudoku.",
             "Sieht die HoDoKu-Bewertung das wirklich? Wir haben sie an den Lösungszeiten von Menschen auf einer britischen Sudoku-Website überprüft. Nimm zwei Sudokus, die dort in kurzem Abstand erschienen und gleich eingestuft waren und deren schwerster Schritt dieselbe SE-Bewertung hat. Bei 62 % dieser Paare sagt die HoDoKu-Bewertung trotzdem richtig, welches der beiden länger dauert. Ein Münzwurf käme auf 50 %. Sie zählt alle Schritte zusammen, auch die, die eine Bewertung des schwersten Schritts nicht sehen kann.",
             "Keine der beiden wurde je an Lösungszeiten von Menschen angepasst. Viele Spieler kennen sie gut, deshalb zeigen wir beide neben unserer eigenen Zahl."
           ]
@@ -1059,7 +1059,7 @@ const de: LearnLocale = {
         {
           "heading": "Vom Aufwand zur Zahl",
           "paragraphs": [
-            "Das Programm geht das Sudoku als 101 gedachte Spieler durch, jeder mit ein wenig anderem Glück, und nimmt den Durchschnitt ihres Aufwands. Aus diesem Durchschnitt wird die Zahl. 500 Punkte mehr bedeuten etwa den zwei- bis zweieinhalbfachen Aufwand.",
+            "Das Programm mittelt den Suchaufwand von 101 gedachten Personen beim Einsetzen der Ziffern. Dazu kommen die Arbeit beim Streichen von Kandidaten und der Mehraufwand beim ersten schwierigen Übergang. Im üblichen Bereich bedeuten 500 Punkte mehr etwa den zwei- bis zweieinhalbfachen Aufwand.",
             "Doppelter Aufwand heißt nicht doppelte Zeit. Auf der britischen Website bedeuteten 1000 Punkte mehr von einem leichten zu einem schweren Sudoku etwa doppelt so viel Zeit und zwischen zwei schweren etwa anderthalbmal so viel. Bei den Spielern einer chinesischen App wächst die Zeit stärker.",
             "Ein Abstand unter 100 Punkten sagt wenig. Liegen zwei schwere Sudokus so nah beieinander, stimmt die Reihenfolge nur etwas öfter als bei einem Münzwurf."
           ]
@@ -1077,7 +1077,7 @@ const de: LearnLocale = {
             ],
             "coin": "Die Linie steht bei 50 %. So viel schafft ein Münzwurf. Schwer ist die Stufe von HoDoKu.",
             "after": [
-              "Es waren 6403 Paare, und bei 1440 davon hatten beide Sudokus mindestens die Stufe Schwer. Der eine Prozentpunkt zwischen SE und HoDoKu bei allen Sudokus ist nur Zufall. Die elf bei den schweren sind es nicht.",
+              "Es waren 6403 Paare, davon 1440 mit beiden Rätseln ab Stufe Schwer. Zwischen den Rätseln eines Paars lagen höchstens 91 Tage. Gleiche Zeit oder Wertung zählte halb. Ein Prozentpunkt zwischen SE und HoDoKu insgesamt ist zu wenig für ein Urteil. Bei den schweren Paaren lag HoDoKu in den gerundeten Werten elf Prozentpunkte vorn.",
               "Unsere Zeile ist die vorsichtige. Die Bewertung ist zum Teil mit Sudokus genau dieser Website entstanden, und das könnte ihr einen Heimvorteil geben. Drei Preise darin haben wir nach den Lösungszeiten von Menschen festgelegt, und die meisten dieser Zeiten kamen von dieser Website. Für diese Tabelle haben wir die drei neu festgelegt, allein nach den Zeiten der chinesischen App. Die Version in sudokUI kommt auf 81 % und 80 %.",
               "Ganz ausgeglichen ist der Vergleich nicht. Die HoDoKu- und die SE-Bewertung wurden nie an die Zeiten von Menschen angepasst, unsere Bewertung schon. Eine andere offene Bewertung, die an Zeiten angepasst wurde, kam im selben Test auf 78 % und 71 %, ausgezählt von einer der beiden KIs, die unsere entworfen haben. Und ein Forschungsmodell, das wir aus allem gebaut haben, was HoDoKu und SE wissen, und das an die britischen Zeiten angepasst ist, schneidet bei den schweren Paaren so gut ab wie unsere.",
               "Alle Tests, auch was misslungen ist und was wir verworfen haben, stehen in {tests}."
@@ -1101,9 +1101,9 @@ const de: LearnLocale = {
           "heading": "Deine eigene Wertung",
           "paragraphs": [
             "Wähle in der App die sudokUI-Bewertung, und du bekommst auch selbst eine Zahl. Die Idee kommt aus dem Schach und vom Klettern: eine Zahl, die dem folgt, was du tust, und Listen deiner besten Ergebnisse.",
-            "Die Zahl zeigt ungefähr, wie schwere Sudokus du schaffst. Sie ändert sich langsam, ein wenig wie ein gleitender Durchschnitt. Deine ersten zwanzig Sudokus legen sie fest: Sie ist das, was du fünfmal geschafft hast, und du siehst sie ab dem zehnten. Danach zieht jedes gelöste Sudoku, das mehr wert ist als deine Zahl, sie um ein Zehntel des Abstands nach oben, höchstens um 50 Punkte. Ein leichteres ändert nichts. Mit Hilfe zählt ein Sudoku so viel wie der Teil, den du selbst geschafft hast. Die Zahl sinkt fast nie, und dann nur ein wenig, nachdem dir ein Schritt gezeigt wurde.",
+            "Deine Wertung zeigt, was du erreicht hast. Sie erscheint nach zehn gewerteten Lösungen. Bis zur zwanzigsten zählt dein fünfthöchstes Ergebnis. Hilfe kann Punkte kosten. Danach steigt deine Wertung bei einem höheren Ergebnis um ein Zehntel des Abstands, höchstens 50 Punkte. Ein leichteres Rätsel ändert nur etwas, wenn du dir knapp unter deinem Niveau einen Schritt zeigen lässt. Dann kann die Wertung um bis zu 20 Punkte sinken.",
             "Ein einziges gelöstes 2200er macht dich nicht zum 2200er-Spieler. Eine Uhr läuft dabei nicht mit, und ein Sudoku, das du liegen lässt, kostet nichts. Neun Titel markieren den Weg, von Neuling bis Großmeister. Der erste kommt mit deiner Zahl. Jeder weitere hat eine Grenze, von 1000 bis 2500, und verlangt fünf Sudokus, die mindestens so viel gezählt haben. Ein erreichter Titel bleibt dir.",
-            "Alles bleibt auf deinem Gerät. Es gibt kein Konto und keine Rangliste, und du kannst die Wertung ausschalten. Die Regel haben wir gewählt, indem wir sie an simulierten Spielern ausprobiert haben. Bei echten muss sie sich also erst noch bewähren."
+            "Dein Verlauf bleibt auf diesem Gerät. Du kannst die Wertung ausblenden und weiter Lösungen speichern oder den Verlauf separat löschen. Es gibt kein Konto und keine Rangliste. Bisher haben wir die Regel nur mit simulierten Spielern getestet."
           ]
         },
         {

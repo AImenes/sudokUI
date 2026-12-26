@@ -23,15 +23,15 @@ export const ratingWord = (t: Translator, { number, waiting, finished }: YourRat
   number !== null ? t('about {n}', { n: points(number) }) : waiting ? t('Working it out…') : t('{n} of {total}', { n: finished, total: TOLD_FROM });
 
 /**
- * The title, the number, and how many of the five puzzles for the next title
- * there are. `full`: on the page of its own, where a title that is kept and
- * a number that moves are told apart by name.
+ * Name the earned title and the current number separately, including on
+ * the summary card. Calibration uses the engine’s target, not the list size,
+ * and the way to the next title is told by the rule itself (nextTitle).
  */
-export function RatingHead({ you, full = false }: { you: YourRating; full?: boolean }) {
+export function RatingHead({ you }: { you: YourRating }) {
   const t = useT();
-  const { title, nextTitle: next } = you;
+  const { number, title, nextTitle: next } = you;
   const named = (name: string, what: React.ReactElement) =>
-    full && title !== null ? (
+    title !== null ? (
       <span className="rating-named">
         <small>{softHyphens(name)}</small> {what}
       </span>
@@ -54,6 +54,11 @@ export function RatingHead({ you, full = false }: { you: YourRating; full?: bool
         )}
         {named(t('Rating now'), <span className="own-rating-value">{ratingWord(t, you)}</span>)}
       </span>
+      {number === null && !you.waiting && (
+        <span className="rating-calibration" aria-hidden="true">
+          {Array.from({ length: TOLD_FROM }, (_, i) => <span key={i} className={i < you.finished ? 'earned' : undefined} />)}
+        </span>
+      )}
       {next && (
         <>
           <span className="own-rating-track" aria-hidden="true">
@@ -93,10 +98,10 @@ export function RatingNote({ you: { number, waiting }, before }: { you: YourRati
     <>
       <p>
         {number !== null
-          ? t('Roughly how hard a puzzle you can manage. It moves slowly, it hardly ever falls, and a puzzle you leave costs nothing.')
+          ? t('Your rating reflects the puzzles you’ve finished and the help you used. You lose nothing by taking a break or leaving a puzzle.')
           : waiting
           ? t('Puzzles still to be worked out: {n}', { n: waiting })
-          : t('It appears once you have finished ten puzzles, at any speed and with help if you like.')}
+          : t('Finish {n} different puzzles with some credit left to see your rating. Take your time. You can use hints.', { n: TOLD_FROM })}
       </p>
       {number !== null && waiting > 0 && <p>{t('Puzzles still to be worked out: {n}', { n: waiting })}</p>}
       {number === null && !waiting && before && <p>{t('It starts with the puzzles you finish from now on. Your earlier solves are in your records.')}</p>}
@@ -200,7 +205,7 @@ function Prices({ parts, had }: { parts: Parts; had: Help }) {
   return (
     <details className="own-rating-about">
       <summary>{softHyphens(t('What help takes from this puzzle'))}</summary>
-      <p>{t('What the next help would take off this puzzle, in points. The name of a step takes about half, and of a digit nothing:')}</p>
+      <p>{t('Points for a new hint or check. Naming a step costs about half. If you already know its name, revealing it can cost less. Naming a digit is free.')}</p>
       <dl className="help-prices">
         {rows.map(([name, price]) => price !== null && (
           <div key={name}>

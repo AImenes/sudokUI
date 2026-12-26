@@ -46,7 +46,7 @@ const Said = ({ dash, line, words }: { dash: boolean; line: string; words: strin
   );
 
 /** key it by the puzzle: a figure asked for on one puzzle is not told of the next */
-export function OwnRatingCard({ puzzle }: { puzzle: string }) {
+export function OwnRatingCard({ puzzle, won }: { puzzle: string; won: boolean }) {
   const t = useT();
   const rating = useOwnRating(puzzle);
   const [asked, setAsked] = useState(false);
@@ -65,6 +65,30 @@ export function OwnRatingCard({ puzzle }: { puzzle: string }) {
       : text.short;
   const line = useRef<HTMLParagraphElement>(null);
   const shares = report?.parts && (!over || asked) ? workShares(report.parts) : null;
+  // Keep the puzzle's methods out of the document (including Find and
+  // assistive technology) until requested. The parent keys this by puzzle.
+  const [expanded, setExpanded] = useState(false);
+  const breakdown = shares && (
+    <dl className="own-rating-work" aria-label={t('Estimated work')}>
+      {(
+        [
+          [t('Placing digits'), shares.digits],
+          [t('Locked candidates and pairs'), shares.simple],
+          [t('Harder steps'), shares.hard]
+        ] as [string, number][]
+      ).map(([name, share]) => (
+        <div key={name}>
+          <dt>{softHyphens(name)}</dt>
+          <dd>
+            <span className="own-rating-track" aria-hidden="true">
+              <span className="own-rating-bar" style={{ inlineSize: `${share}%` }} />
+            </span>
+            <span>{t('{p}%', { p: share })}</span>
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
   return (
     <div className="own-rating">
       <p className="own-rating-line" ref={line} tabIndex={-1}>
@@ -74,7 +98,7 @@ export function OwnRatingCard({ puzzle }: { puzzle: string }) {
           </span>
           {capped && <span className="sr-only">{t('sudokUI {score}', { score: text.words })}</span>}
         </span>
-        <span className="own-rating-preview">{t('Preview||the rating is still being tested')}</span>
+        <span className="own-rating-preview">{softHyphens(t('Preview||the rating is still being tested'))}</span>
       </p>
       {rating?.state === 'failed' && (
         <p className="own-rating-note">
@@ -97,27 +121,17 @@ export function OwnRatingCard({ puzzle }: { puzzle: string }) {
           )}
         </p>
       )}
-      {shares && (
-        <dl className="own-rating-work" aria-label={t('Estimated work')}>
-          {(
-            [
-              [t('Placing digits'), shares.digits],
-              [t('Locked candidates and pairs'), shares.simple],
-              [t('Harder steps'), shares.hard]
-            ] as [string, number][]
-          ).map(([name, share]) => (
-            <div key={name}>
-              <dt>{softHyphens(name)}</dt>
-              <dd>
-                <span className="own-rating-track" aria-hidden="true">
-                  <span className="own-rating-bar" style={{ inlineSize: `${share}%` }} />
-                </span>
-                <span>{t('{p}%', { p: share })}</span>
-              </dd>
-            </div>
-          ))}
-        </dl>
-      )}
+      {shares && (won ? breakdown : (
+        <details className="own-rating-about work-disclosure" onToggle={(e) => setExpanded(e.currentTarget.open)}>
+          <summary>
+            <span>
+              {softHyphens(t('Puzzle breakdown'))}
+              <small>{softHyphens(t('May reveal how to solve it.'))}</small>
+            </span>
+          </summary>
+          {expanded && breakdown}
+        </details>
+      ))}
       <details className="own-rating-about">
         <summary aria-label={nameIfBroken(t('About the sudokUI rating'))}>{softHyphens(t('About the sudokUI rating'))}</summary>
         <p>{t('It estimates how much work a puzzle is for a person. The bars show each part’s share. A single hard step can take more effort than placing many digits.')}</p>

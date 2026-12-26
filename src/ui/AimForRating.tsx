@@ -291,7 +291,7 @@ export function AimSection({ onPlay }: { onPlay: (entry: PoolEntry) => void }) {
       <div className="aim-set">
         <AimDial level={level} rating={rating} onChange={setRating} label={t('Rating to aim for')} valueText={aimWords(t, level, rating)} />
         <div className="aim-side">
-          {named && <span className="new-note aim-scale">{softHyphens(t('HoDoKu rating'))}</span>}
+          <span id={`${id}aim-scale`} className="new-note aim-scale">{softHyphens(t('HoDoKu rating'))}</span>
           <div className="aim-stepper">
             <button className="aim-step" aria-label={t('{n} lower', { n: AIM_STEP })} aria-disabled={rating <= lo || undefined} onClick={() => rating > lo && setRating(rating - AIM_STEP)}>
               <span aria-hidden="true">−</span>
@@ -306,6 +306,7 @@ export function AimSection({ onPlay }: { onPlay: (entry: PoolEntry) => void }) {
                 enterKeyHint="done"
                 maxLength={5}
                 aria-label={named ? t('HoDoKu rating') : t('Rating||the number field of an aim')}
+                aria-describedby={named ? undefined : `${id}aim-scale`}
                 value={draft ?? String(rating)}
                 onFocus={(e) => e.currentTarget.select()}
                 onChange={(e) => setDraft(e.target.value.replace(/\D/g, ''))}

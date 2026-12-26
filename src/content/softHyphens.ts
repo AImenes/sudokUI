@@ -48,7 +48,7 @@ const LONG_WORDS: [RegExp, string][] = [
   [/(hjemmebane)(fordel)/g, `$1${SHY}$2`],
   [/(program)(merings)(språk)/g, `$1${SHY}$2${SHY}$3`],
   [/(forsknings)(modell)/g, `$1${SHY}$2`],
-  [/(for)(hånds)(ver)(sjon)/g, `$1${SHY}$2${SHY}$3${SHY}$4`],
+  [/([Ff]or)(hånds)(ver)(sjon)/g, `$1${SHY}$2${SHY}$3${SHY}$4`],
   [/(vanskelig)(ste)/g, `$1${SHY}$2`],
   // and in German
   [/(vorher)(zusagen)/g, `$1${SHY}$2`],
@@ -78,7 +78,7 @@ const LONG_WORDS: [RegExp, string][] = [
     .map(brokenWord)
 ];
 /** everyday words that are wider than a switch's text on the narrowest screens: broken there alone, not in the pages' running text */
-const SWITCH_WORDS = 'Inn·stil·lin·ger inn·stil·lin·ge·ne Bild·schir·men Per·son·lig Pun·tua·ción per·sön·li·che Ein·stel·lun·gen per·son·nelle pa·ra·mètres'.split(' ').map(brokenWord);
+const SWITCH_WORDS = 'Inn·stil·lin·ger inn·stil·lin·ge·ne Bild·schir·men Per·son·lig Pun·tua·ción pun·tua·ción Pun·tua·cio·nes Be·wer·tun·gen Éva·lua·tions per·sön·li·che Ein·stel·lun·gen per·son·nelle pa·ra·mètres'.split(' ').map(brokenWord);
 // (a function, as the list above is made with it)
 function brokenWord(word: string): [RegExp, string] {
   return [new RegExp(`${word.replace(/·/g, '')}(?![a-zà-ÿ])`, 'g'), word.replace(/·/g, SHY)];
