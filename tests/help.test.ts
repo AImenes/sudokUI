@@ -322,7 +322,7 @@ describe('the way to You in the top bar', () => {
   const WITHOUT = ['Level and rating', 'Timer and pause', 'Presets', 'How to play', 'Settings'];
 
   it('is explained where the bar has it, beside the timer, and drawn with the icon of the player’s own title and their number', () => {
-    useRatingHistory.setState({ lines: finished(5) });
+    useRatingHistory.setState({ lines: finished(10) });
     const { groups, text } = help({ ratingShown: 'sudokui' });
     expect(groups[0].entries.map((e) => e.name)).toEqual(['Level and rating', 'You', 'Timer and pause', 'Presets', 'How to play', 'Settings']);
     const you = groups[0].entries[1];
@@ -331,7 +331,7 @@ describe('the way to You in the top bar', () => {
       'It steps aside when the bar is short of room. Settings has the same page, under You.'
     ]);
     expect(you.line.length).toBeLessThanOrEqual(80);
-    expect(you.copy.replace(/<svg[^]*?<\/svg>\s*/, '[icon]')).toBe('<span class="you-chip"><span class="title-icon" aria-hidden="true">[icon]</span><strong>1750</strong></span>');
+    expect(you.copy.replace(/<svg[^]*?<\/svg>\s*/, '[icon]')).toBe('<span class="you-chip"><span class="title-icon" aria-hidden="true">[icon]</span><strong>1700</strong></span>');
     // a picture as the others are: nothing in it can be pressed
     expect(you.copy).not.toMatch(/<(button|a|input|select)\b|tabindex|role=|onclick/i);
     expect([you.bar, you.opens, you.note]).toEqual([true, true, null]);
@@ -340,9 +340,9 @@ describe('the way to You in the top bar', () => {
   });
 
   it('is not spoken of while the bar has none: no number yet, HoDoKu’s rating chosen, or something of it switched off', () => {
-    useRatingHistory.setState({ lines: finished(4) });
+    useRatingHistory.setState({ lines: finished(9) });
     expect(names()).toEqual(WITHOUT);
-    useRatingHistory.setState({ lines: finished(5) });
+    useRatingHistory.setState({ lines: finished(10) });
     expect(names()).toContain('You');
     for (const off of [{ ratingShown: 'hodoku' }, { personalRating: false }, { showProgress: false }, { titleInBar: false }]) expect(names(off), JSON.stringify(off)).toEqual(WITHOUT);
   });

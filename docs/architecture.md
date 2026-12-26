@@ -128,7 +128,7 @@ takes only the scale and the steps' types from the rest of the app.
 is chosen and whether the player's own is shown or not. The number is never
 stored: `ratingFrom` works it out from the lines. The highest title is
 stored only when the lines alone may no longer tell of it: when a copy came
-in, or the scale has a new version. `showsYourRating` (settings.ts) says
+in, or when the scale or the rule for the titles has a new version. `showsYourRating` (settings.ts) says
 whether any of it is shown. While it says no, the engine works nothing out
 for it (`workOut`). [YourRating.tsx](../src/ui/YourRating.tsx) draws it, in
 You.
@@ -415,7 +415,8 @@ board ([tests/e2e/ready.ts](../tests/e2e/ready.ts)).
   is gone tells of an erase. A copy brought in changes four saves as one
   ([savesTogether.ts](../src/state/savesTogether.ts)): a page that dies
   half-way leaves a note, `sudokui-undo-v1`, and the next page to take the
-  play puts the old saves back and reads them again (`mend`).
+  play puts the saves as they are without the copy in place and reads them
+  again (`mend`).
 
 A game read from storage comes without the page's undo steps, hint,
 chain trainer and Check marks, which belonged to the board it had

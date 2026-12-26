@@ -418,6 +418,9 @@ def games_of(history):
 # ------------------------------------------------------- what it is compared with
 
 
+ELO_FIRST = 5    # Elo starts with the average of this many
+
+
 def elo(games):
     """
     Elo with the same data. Every finished puzzle is an opponent, and the
@@ -437,7 +440,7 @@ def elo(games):
         expected = 1 / (1 + 0.5 * np.exp((rating - number) / 220))
         moved = number + np.maximum(40, 1200 / (solved + 1)) * (result - expected)
         average = number + (credit - number) / np.maximum(solved, 1)
-        after = np.where(solved <= TOLD_FROM, average, np.where(rating < number - 300, number, moved))
+        after = np.where(solved <= ELO_FIRST, average, np.where(rating < number - 300, number, moved))
         number = np.where(counts, after, number)
         numbers[:, turn] = np.where(solved >= TOLD_FROM, number, np.nan)
     return numbers

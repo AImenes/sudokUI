@@ -1,5 +1,5 @@
 // The player's own rating (docs/sudokui-rating-app.md, section 3), as You
-// tells it (You.tsx): the number and the title it has reached, both lists of
+// tells it (You.tsx): the number and the highest title reached, both lists of
 // best five, how it works, and starting over. In the rating's own page of
 // the guide, under the card of the puzzle on the board, stand one line of it
 // and what help would take off that puzzle. Which way the last puzzle moved
@@ -136,7 +136,7 @@ export function HowItWorks() {
     <>
       <p>{t('Every puzzle you finish counts once, the first time. Without help, it counts as its sudokUI rating. Practice does not count, and neither does a puzzle whose solution you opened with Steps.')}</p>
       <p>{t('Your first twenty puzzles set the number: it is what you have managed five times, and you see it from the tenth on. After that, a puzzle worth more pulls it up a tenth of the way, 50 points at most. An easier one changes nothing.')}</p>
-      <p>{t('It can go down a little, 20 points at most, and only when you were shown a step on a puzzle a little under your number. It is rounded down to a whole 50.')}</p>
+      <p>{t('It can go down a little, 20 points at most, and only when you were shown a step on a puzzle a little under your number. It is shown rounded down to a whole 50.')}</p>
       <p>{t('Help takes the work it saved you off that one puzzle: a digit very little, a hard step the most.')} {t('Help stays with a puzzle until you finish it, also when you restart it.')}</p>
       <p>{t('Your rating is worked out on this device and never sent. You can hide it in Settings, and there is no ranking.')}</p>
     </>

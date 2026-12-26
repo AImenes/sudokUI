@@ -51,8 +51,8 @@ export function Titles({ reached }: { reached: number | null }) {
           ))}
         </ol>
       </div>
-      <p>{t('A title takes five puzzles that counted for that much, among your last twenty rated at most 400 under it. Easier ones take no place among the twenty. With help, a puzzle counts as the part you did yourself.')}</p>
-      <p>{t('It marks how far you have come, not where you stand among others. Once you have reached it, it is yours to keep. Your rating moves slowly and can go down a little, so the two may say different things.')}</p>
+      <p>{t('A title takes five puzzles that counted for that much, among your last twenty rated at most 400 under it. Easier ones take no place among the twenty. With help, a puzzle counts as the part you did yourself.')} {t('Your first title comes with your rating, after ten puzzles.')}</p>
+      <p>{t('A title marks how far you have come, not where you stand among others. Once you have reached it, it is yours to keep. Your rating moves in small steps, up and down, and a title takes five puzzles, so the two may say different things.')}</p>
     </>
   );
 }

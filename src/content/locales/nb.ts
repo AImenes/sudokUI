@@ -1000,7 +1000,7 @@ const nb: LearnLocale = {
           "paragraphs": [
             "Velg sudokUI-vanskelighetsgraden i appen, så får du også et tall som er ditt eget. Ideen kommer fra sjakk og klatring: et tall som følger det du gjør, og lister over det beste du har klart.",
             "Tallet sier omtrent hvor vanskelige oppgaver du klarer. Det endrer seg langsomt, litt som et glidende gjennomsnitt. De tjue første oppgavene dine bestemmer det: Det er det du har klart fem ganger, og du ser det fra den tiende av. Etter det trekker hver fullført oppgave som er verdt mer enn tallet ditt, det en tidel av veien opp, høyst 50 poeng. En lettere oppgave endrer ingenting. Har du fått hjelp, teller bare den delen du gjorde selv. Tallet går nesten aldri ned, og da bare litt, etter at du fikk vist et steg.",
-            "Du blir ikke en 2200-spiller av å løse én på 2200. Klokken teller ikke, og en oppgave du går fra, koster ingenting. Ni titler viser hvor langt du har kommet, fra Novise til Stormester. Hver av dem krever fem oppgaver som telte så mye, og en tittel du har nådd, beholder du.",
+            "Du blir ikke en 2200-spiller av å løse én på 2200. Klokken teller ikke, og en oppgave du går fra, koster ingenting. Ni titler viser hvor langt du har kommet, fra Novise til Stormester. Den første kommer sammen med tallet. Hver av de andre har en grense, fra 1000 til 2500, og krever fem oppgaver som telte minst så mye. En tittel du har nådd, beholder du.",
             "Alt blir på enheten din. Det finnes ingen konto og ingen rangliste, og du kan slå det av. Vi valgte regelen ved å prøve den på simulerte spillere, så den må fortsatt vise at den holder for ekte spillere."
           ]
         },

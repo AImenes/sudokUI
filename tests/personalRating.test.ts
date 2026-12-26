@@ -374,6 +374,10 @@ describe('the title a tester had by the first rule (firstRule.ts)', () => {
     expect(firstRuleTitle(lines(...of(5, 1780)))).toBe(5);
     expect(firstRuleTitle(lines(...of(3, 2500), ...of(10, 900)))).toBe(8);
     expect(firstRuleTitle(lines(...of(10, 900), ...of(3, 2500)))).toBe(1);
+    // the third, not the second, and of ten, not of nine or eleven
+    expect(firstRuleTitle(lines(2500, 2500, 1500, 900, 900))).toBe(3);
+    expect(firstRuleTitle(lines(...of(7, 900), ...of(3, 2500)))).toBe(8);
+    expect(firstRuleTitle(lines(...of(8, 900), ...of(3, 2500)))).toBe(0);
   });
 
   it('was the highest the number had come to, also where the steps shown were weighed the way they first were', () => {
@@ -383,6 +387,16 @@ describe('the title a tester had by the first rule (firstRule.ts)', () => {
     const twice = [...lines(...of(10, 1790)), had(help({ simple: 2, shown: true, digits: 40 })), ...lines(1790, 1790, 1790)];
     expect(firstRuleTitle(twice)).toBe(5);
     expect(firstRuleTitle([...twice, ...lines(...of(30, 900))])).toBe(5);
+    // two such puzzles take the number from 1780 to 1740 as it was measured later, and what was told before stands
+    const steps = [had(help({ shown: true, hard: p.hard })), had(help({ shown: true, hard: p.hard }))];
+    expect(firstRuleTitle([...lines(...of(10, 1780)), ...steps])).toBe(5);
+    // from 1960 it falls too, and the next does not bring it to 2000. From 2220 a puzzle of 1730 is too far down to take anything
+    expect(firstRuleTitle([...lines(...of(10, 1960)), ...steps, ...lines(2200)])).toBe(5);
+    expect(firstRuleTitle(lines(...of(10, 1960), 2200))).toBe(6);
+    expect(firstRuleTitle([...lines(...of(10, 2220)), ...steps, ...lines(2420)])).toBe(7);
+    // with the other help weighed last, as at first, the step took less, and six of 2000 were enough
+    const first = had(help({ simple: 2, shown: true, digits: 40 }));
+    expect(firstRuleTitle([...lines(...of(10, 1960)), first, first, ...lines(...of(6, 2000))])).toBe(6);
   });
 });
 

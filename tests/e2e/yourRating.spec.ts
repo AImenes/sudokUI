@@ -11,9 +11,9 @@ import { test, expect, Page } from '@playwright/test';
 import { gameOnBoard } from './ready';
 import { cut, finished, RATING, solveBoard, withPast, WORKED } from './progress';
 
-async function open(page: Page, settings: Record<string, unknown> = {}, lines?: string[]) {
+async function open(page: Page, settings: Record<string, unknown> = {}, lines?: string[], title?: number) {
   await page.route('**/api/**', (r) => r.fulfill({ status: 204 }));
-  await withPast(page, { settings, lines });
+  await withPast(page, { settings, lines, title });
   await page.goto(`/#p=${WORKED}`);
   await gameOnBoard(page, WORKED);
 }
@@ -133,6 +133,22 @@ test.describe('without a service worker', () => {
     await won.getByRole('button', { name: 'Close' }).first().click();
     await rating(page);
     await expect(you(page).locator('.own-rating-line')).toHaveText('Highest title TacticianRating now about 1600');
+  });
+
+  test('a title from before there was a number stands beside how far there is to go, and the next one is not called the first', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-26T10:00:00') });
+    // (as a tester has it who had come to Scout by the first rule, with nine puzzles)
+    await open(page, { ratingShown: 'sudokui' }, finished([1500, 1600, 1550, 1500, 1200, 1100, 1000, 1150, 1250]), 2);
+    await expect(page.locator('.you-chip')).toHaveCount(0);
+    await rating(page);
+    await expect(you(page).locator('.own-rating-line')).toHaveText('Highest title ScoutRating now 9 of 10');
+    await expect(you(page).locator('.titles [aria-current]')).toHaveText('3 Scoutfrom 1200');
+    await page.keyboard.press('Escape');
+    await expect(you(page)).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    const won = await solveIt(page);
+    await expect(won).toContainText('Your rating is here: about 1500.');
+    await expect(won.locator('.new-title')).toHaveText('New title: Knight');
   });
 
   for (const [name, reducedMotion, celebrate, moves] of [

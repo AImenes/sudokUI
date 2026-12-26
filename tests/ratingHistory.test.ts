@@ -578,6 +578,13 @@ describe('a title', () => {
     expect(ratingFrom(kept().lines).title).toBe(3);
   });
 
+  it('and the way to the next one wait for a puzzle still to be worked out', () => {
+    const lines = had([...times(16, 1390), ...times(3, 1500), 1100, 1500, 1500]);
+    expect(ratingFrom(lines)).toMatchObject({ title: 3, nextTitle: { title: 4, done: 0 } });
+    const { parts: _, ...waits } = lines[19];
+    expect(ratingFrom([...lines.slice(0, 19), waits, ...lines.slice(20)])).toMatchObject({ title: 2, nextTitle: { title: 3, done: 3, takes: 5 }, waiting: 1 });
+  });
+
   it('goes with the number when the rating starts over; the help on the board’s puzzle does not', async () => {
     useRatingHistory.setState({ lines: had(times(20, 1390)), title: 4 });
     start();
@@ -652,6 +659,21 @@ describe('a title', () => {
     expect(now().title).toBe(7);
     await asBefore(had([1780, 1780, 1780, 900, 900]), 2);
     expect(now().title).toBe(5);
+    // an older build that writes a save of this rule back leaves the mark out: with a new engine then, both rules are asked
+    await asBefore(had([...times(12, 1200), ...times(5, 1850)]));
+    expect(now().title).toBe(5);
+    const { state, version } = JSON.parse(storage.get(RATING_KEY)!);
+    storage.set(RATING_KEY, JSON.stringify({ state: { ...state, engine: '0.9' }, version }));
+    await useRatingHistory.persist.rehydrate();
+    expect(now()).toMatchObject({ waiting: 17, title: 5 });
+    // and a rule from after this one is not taken for the first: no title from here that it would not give itself
+    const later = (title: number | null) => storage.set(RATING_KEY, JSON.stringify({ state: { ...state, rule: 3, title, lines: had([...times(3, 1600), ...times(7, 900)]).map((line) => lineText(line as never)) }, version }));
+    later(null);
+    await useRatingHistory.persist.rehydrate();
+    expect(now()).toMatchObject({ number: 900, title: 0 });
+    later(7);
+    await useRatingHistory.persist.rehydrate();
+    expect(now().title).toBe(7);
     // a copy made by such a build carries the title it told
     eraseRating();
     useRatingHistory.setState(joinCopy(kept(), { engine: VERSION, title: 5, lines: had([1780, 1780, 1780, 900, 900]) as never, notes: {} }));
@@ -684,15 +706,20 @@ describe('a title', () => {
   });
 
   it('once reached stays through a copy brought in whose puzzles bring the number down, and the higher of two is kept', () => {
-    const [here, there] = [had([...times(4, 1800), 2100, ...times(6, 900)]), had(times(24, 1000), { of: RATED.slice(40), day: '2026-11-01' })];
+    // five of 2000 on five days here. On the days between them the other device had six of 1700 at a time, which
+    // are among the twenty for Expert too: in one list, no twenty in a row have more than three of the five
+    const on = (day: number) => `2026-12-${String(day).padStart(2, '0')}`;
+    const here = [...had(times(6, 900), { day: on(1) }), ...[2, 4, 6, 8, 10].flatMap((day, i) => had([2000], { of: RATED.slice(20 + i), day: on(day) }))];
+    const there = [3, 5, 7, 9].flatMap((day, i) => had(times(6, 1700), { of: RATED.slice(30 + 6 * i), day: on(day) }));
     const copyOf = (lines: typeof here) => ({ engine: VERSION, title: highestOf({ lines, title: null }), lines, notes: {} });
     const at = (lines: typeof here) => ({ ...kept(), lines, title: null });
     const joined = joinCopy(at(here), copyOf(there));
     expect(joined.lines).toHaveLength(35);
-    // (the number starts from the copy's twenty: they are older)
-    expect(ratingFrom(joined.lines).number).toBeLessThan(1300);
-    expect(ratingFrom(at(here).lines)).toMatchObject({ number: 1800, title: 5 });
-    expect(ratingFrom(joined.lines, joined.title)).toMatchObject({ title: 5 });
+    expect(ratingFrom(at(here).lines)).toMatchObject({ number: 2000, title: 6 });
+    // (the lines of both together tell of less, for the number and for the title)
+    expect(ratingFrom(joined.lines)).toMatchObject({ number: 1750, title: 4 });
+    expect(joined.title).toBe(6);
+    expect(ratingFrom(joined.lines, joined.title)).toMatchObject({ number: 1750, title: 6 });
     // the same on the other device, and brought in twice
     expect(joinCopy(at(there), copyOf(here))).toEqual(joined);
     expect(joinCopy({ ...at(here), ...joined }, copyOf(there))).toEqual(joined);

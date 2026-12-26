@@ -80,9 +80,13 @@ export const useRatingHistory = create<RatingHistory>()(
         return account ? [[form, account] as const] : [];
       });
       const all = joinLines(read);
-      // (the title told by the last version of the engine, or by the rule before this one, stays)
-      const before = rule !== RULE ? firstRuleTitle(known(all)) : engine !== VERSION ? titleAfter(gamesOf(known(all))) : null;
-      const kept = highest(typeof title === 'number' && TITLE_FROM[title] !== undefined ? title : null, before);
+      // the title told by the last version of the engine, or by the first rule, stays. (An older build may write
+      // a save of this rule back without its mark, so both are asked. Of a rule that is not known here, nothing is)
+      const kept = highest(
+        typeof title === 'number' && TITLE_FROM[title] !== undefined ? title : null,
+        engine === VERSION ? null : titleAfter(gamesOf(known(all))),
+        rule === undefined ? firstRuleTitle(known(all)) : null
+      );
       // (what the last solve came to was told by this page alone: with other lines beside it, it may no longer be so)
       return { ...current, lines: ofThisEngine(engine, all), notes: Object.fromEntries(accounts), title: kept, fresh: null };
     },

@@ -159,7 +159,7 @@ describe('the figures of the article', () => {
     expect(TOLD_FROM).toBe(10);
     expect(SHARE).toBe(10);
     expect(moving).toContain(`by a tenth of the gap, ${MOST_UP} points at most`);
-    expect(saying('does not make you a 2200 player')).toContain(`${words[TITLE_FROM.length]} titles mark the way, from Novice to Grandmaster. Each takes ${words[TAKES]} puzzles that counted for that much`);
+    expect(saying('does not make you a 2200 player')).toContain(`${words[TITLE_FROM.length]} titles mark the way, from Novice to Grandmaster. The first comes with your number. Each of the others has a limit, from ${TITLE_FROM[1]} to ${TITLE_FROM.at(-1)}, and takes ${words[TAKES]} puzzles that counted for at least that much.`);
   });
 });
 

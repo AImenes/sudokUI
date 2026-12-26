@@ -175,7 +175,7 @@ One for each digit. They were proposed and drawn by Astra, and the owner asked f
 - **Help is fine, for all nine.** A puzzle counts as the part you did yourself (*What help takes*, below). So a puzzle of 2600 with a hint that takes 80 points still counts for Grandmaster. A puzzle that doesn't count for the rating, such as one whose solution you opened, takes no place among the twenty.
 - **The first one comes with the number,** at the tenth puzzle.
 - **You keep it.** Nothing you do afterwards takes a title away.
-- **It can say something else than the number.** The title says what you have done. The number says roughly what you manage now, and moves slowly. Until the twentieth puzzle that counts the two always agree. How often they differ later is under *Why this rule*.
+- **It can say something else than the number.** The title says what you have done. The number says roughly what you manage now, and moves slowly. Until the twentieth puzzle that counts the two always agree, unless an older title is kept (*What is stored* and *The first rule*, below). How often they differ later is under *Why this rule*.
 - **The way to the next one is told in puzzles:** "3 of 5 puzzles on the way to Expert". It counts the last twenty challenges as they stand now, so it can go down again when the oldest falls out. In the code that is `nextTitle` (`title`, `done` and `takes`) of `YourRating`, in `src/state/ratingHistory.ts`.
 - **It is celebrated once,** on the win screen of the puzzle that reached it, with the highest title if there were two. The drawing draws itself. It is still with *Celebrate a solved puzzle* off, or when your device asks for less motion. A reload, or a copy brought in, celebrates nothing.
 - **It marks how far you have come in sudokUI,** and says nothing about anyone else. There is no list of who has which.
@@ -247,7 +247,7 @@ The code is in `src/personalRating` and reads in this order: `credit.ts`, `help.
 11. **What the steps took** in point 4 of the number is the puzzle's rating, 3000 at most, minus the credit it would have with s and h as the only help. So other help on the same puzzle doesn't make it smaller, and more help on a puzzle that counts never leaves a higher number. (It was once measured from what the other help left. Then a player who asked for a step *and* a digit could end a point higher than one who asked for the step alone. Astra found that.) A puzzle that doesn't count, because its solution was shown or its credit is 0, moves nothing, just like a puzzle you leave. So a player who has a step shown can lose up to 20 points, and one who goes on to have the whole solution shown loses none. We know that, and the owner and Astra decided on 26 December 2026 that it stays so: looking at the solution is free. If it cost points, leaving the puzzle would be the way round it.
 12. **A new version of the scale** works the parts of every line out again on the device, and the number with them. A line whose parts are not worked out yet waits, and the number stays as it was before the first line that waits.
 13. **The number.** Take the lines in order, and only those that count. c is the credit of a line, and R its rating, 3000 at most. After each line up to the twentieth the number is the fifth highest credit so far, and there is none to tell before the tenth. After each later line: if c is over the number, add the smaller of 50 and a tenth of the difference. If not, if a simple or harder step was shown, and if R is under the number by less than 300, take away the smallest of 20, a tenth of what the steps took (point 11) and the number minus R. It is kept as it is and told as 50 x floor(number / 50).
-14. **The title.** For a title with the limit T, take the lines that count and have R of T - 400 or more, in order. The title is reached if any twenty of them in a row have five with c of T or more. The title told is the highest one reached, Novice if there is none, and nothing before the tenth line that counts. A title that was stored earlier (section 5) counts too, and the higher one stands. The way to the next title is the number of lines with c of T or more among the last twenty, five at most. The code is in `titles.ts`.
+14. **The title.** For a title with the limit T, take the lines that count and have R of T - 400 or more, in order. The title is reached if five lines with c of T or more stand within some twenty of them in a row, or within all of them while there are fewer than twenty. The title told is the highest one reached, Novice if there is none, and nothing before the tenth line that counts. A title that was stored earlier (section 5) counts too, and the higher one stands. The way to the next title is the number of lines with c of T or more among the last twenty, five at most. The code is in `titles.ts`.
 
 More help never raises the credit. The order of the counts doesn't matter either. What is free to see again can depend on what you saw first.
 
@@ -333,22 +333,22 @@ The puzzles with hints have these parts. Number 4 is real. The others are made u
 
 | Simulated players | This rule | Elo with the same data |
 |---|---|---|
-| How far the number lies from the player's level after 10, 30, 100 and 300 puzzles, on average | -264, -105, -14, +65 | -279, -133, -34, +44 |
-| The same, whether it is over or under | 308, 224, 178, 141 | 314, 246, 230, 212 |
-| Two equal players with different habits after 300 puzzles: how far apart the middle 80% end up | 384 | 656 |
-| What it adds if hard puzzles are always left in silence | +67 | +256 |
+| How far the number lies from the player's level after 10, 30, 100 and 300 puzzles, on average | -264, -105, -14, +65 | -179, -92, -21, +48 |
+| The same, whether it is over or under | 308, 224, 178, 141 | 260, 240, 227, 210 |
+| Two equal players with different habits after 300 puzzles: how far apart the middle 80% end up | 384 | 653 |
+| What it adds if hard puzzles are always left in silence | +67 | +259 |
 | Finished puzzles that lower the number, after the 30th | 5%, by 20 at most | 31%, by up to 35 |
 | Biggest rise from one puzzle after the 30th | 50 | 40 |
 | Biggest rise from one puzzle after the twentieth | 50 | 54 |
 
-The first row says two things. The number starts low: after ten puzzles the fifth best is still far under what the player can do. That is the price of not calling three lucky puzzles a level. And it creeps up a little for someone who plays a lot and never improves. That is the price of a number that hardly ever falls. On average the two creep about as much. What speaks for this rule is the rows below: it lies closer to each player's level, equal players end up closer together, and leaving in silence adds less. The creep goes on, but ever more slowly. These players are 1800 others:
+The first row says two things. The number starts low: after ten puzzles the fifth best is still under what the player can do. Much of that comes from the players who choose easy puzzles only, and have not shown more yet. The rest is the price of not calling three lucky puzzles a level. And it creeps up a little for someone who plays a lot and never improves. That is the price of a number that hardly ever falls. On average the two creep about as much. What speaks for this rule is the rows below: from the thirtieth puzzle on it lies closer to each player's level (at the tenth Elo is closer), equal players end up closer together, and leaving in silence adds less. The creep goes on, but ever more slowly. These players are 1800 others:
 
 | After | 30 | 100 | 300 | 1000 | 1500 puzzles |
 |---|---|---|---|---|---|
 | This rule, all players | -100 | -11 | +66 | +109 | +116 |
 | Those who always leave a hard puzzle in silence | -98 | +2 | +109 | +182 | +197 |
 | Those who never leave one | -98 | -17 | +42 | +66 | +68 |
-| Elo, all players | -133 | -33 | +44 | +102 | +110 |
+| Elo, all players | -90 | -19 | +49 | +103 | +111 |
 
 After a real change of 300 points, 38% of it shows after 40 puzzles and 69% after 100 when the player got better, and 25% and 44% when they got worse. It is slow to tell bad news.
 
@@ -360,7 +360,7 @@ After a real change of 300 points, 38% of it shows after 40 puzzles and 69% afte
 | No fall at all | A step you had to be shown is the one honest sign that a puzzle was too hard, and without it the number only creeps up |
 | A fall when a puzzle is left | The app can't know why it was left |
 | A fall for every hint | Asking is allowed. On a puzzle above your number, or far below it, a hint says nothing about your level |
-| A rise without a limit | One puzzle then moved the number by up to 150 points |
+| A rise without a limit | One puzzle then moved the number by up to 152 points |
 | A chance in percent of solving the next puzzle | We don't know it. No real player has been measured |
 
 The same players as in the first table:
@@ -530,14 +530,16 @@ This was a plan before it was built. Astra found the hole in the first design. A
 **All of it or nothing.** Any write can fail: the browser is full, its storage is closed, another window takes the game over, or the phone dies. Astra found three ways in which the first version could be left with half a copy, or say that a copy was in when the browser had kept nothing. So this is how it is done now (`src/state/savesTogether.ts`):
 
 1. The four texts are made first. Nothing on the page has changed yet.
-2. A note is written beside them, `sudokui-undo-v1`, with the four old texts and a check sum of each new one.
+2. A note is written beside them, `sudokui-undo-v1`, with the four texts as they are without the copy and a check sum of each of the other four.
 3. The saves that get smaller are written before those that grow, so there is never less room on the way than at one of the two ends. Each is read back, and must be there to the letter.
 4. If one isn't, the old texts go back in the same way, nothing has changed, and the page says that there was no room.
 5. The note is removed, and the page shows the new history.
 
-If the phone dies between two of the writes, the next page that takes the game finds the note, puts the old texts back and reads them again before it goes on. A save that an older version has written since is left as it is. If none of the four is still as it was before, all of them were in, and only the note goes.
+If the phone dies between two of the writes, the next page that takes the game finds the note, puts its texts in place and reads them again before it goes on. So a phone that died while a copy came in has nothing of it, and one that died while it was taken out is without it too. A save that an older version has written since is left as it is. If none of the four is as the note has it, all of the copy is in, and only the note goes.
 
-**Nothing is written without the note.** It takes room too, about as much as the four saves had. When there is no room for it, or an older note can't be put back yet, the app writes nothing and says so. The first version tried once more without a note. Astra then showed that a phone which died in the middle could be left with a part of the copy, so since 26 December 2026 the answer is no. `tests/history.test.ts` tries every amount of room together with a death after each single write.
+The note never holds the copy itself, which can be large. So taking it out needs the room that bringing it in did, and not twice as much. Otherwise a copy could come in on a nearly full phone and then not be taken out again.
+
+**Nothing is written without the note.** It takes room too, about as much as the four saves had. When there is no room for it, or an older note can't be put back yet, the app writes nothing and says so. The first version tried once more without a note. Astra then showed that a phone which died in the middle could be left with a part of the copy, so since 26 December 2026 the answer is no. `tests/history.test.ts` tries 40 amounts of room, from none to more than enough, each with a death after every single write, and the saves lab (below) tries the exact edges.
 
 If the browser keeps nothing for the site, because the player has blocked site data, the page says so when it has read the file and doesn't offer to bring it in. The game goes on as before, until the page closes.
 
@@ -680,7 +682,7 @@ If the daily had help on the other device, it has had help here as well (section
 
 **Test before a release:** bring in a copy, then replay its dailies, press every button, go offline and online, and reload. No time may be sent for a daily or a door that is in the copy and was not solved on this device before. A time that was already waiting must go out exactly once. Then the same with the version before this one in between: bring the copy in, open the older version on the same browser, solve the daily there with the network off, and come back.
 
-`scripts/saves-lab/run.mjs` plays this through by itself, and the rest that Astra's review asked for: 22 cases in real Chromium profiles that go from one build to the other and back. A copy that finds too little room, a phone that dies after each single write, a browser that keeps nothing, an erase in the older version, and help on more puzzles than the app remembers. Every case must say PASS. On the build from before these repairs 14 of the 22 failed.
+`scripts/saves-lab/run.mjs` plays this through by itself, and the rest that Astra's review asked for: 23 cases in real Chromium profiles that go from one build to the other and back. A copy that finds too little room, a phone that dies after each single write, both of these at once, a browser that keeps nothing, an erase in the older version, and help on more puzzles than the app remembers. Every case must say PASS. On the build from before these repairs 14 of the first 22 failed.
 
 ### What it can't do
 

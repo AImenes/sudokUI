@@ -276,7 +276,7 @@ export const LANDING_PAGES: LandingPage[] = [
         paragraphs: [
           'Choose the sudokUI rating in the app, and you get a number of your own too. The idea comes from chess and climbing: a number that follows what you do, and lists of your best.',
           'The number says roughly how hard a puzzle you can manage. It moves slowly, a little like a moving average. Your first twenty puzzles set it: it is what you have managed five times, and you see it from the tenth on. After that, a finished puzzle worth more than your number pulls it up by a tenth of the gap, 50 points at most. An easier one changes nothing. With help, a puzzle counts as the part you did yourself. The number hardly ever falls, and then only a little, after you were shown a step.',
-          'Solving one 2200 does not make you a 2200 player. There is no clock in it, and a puzzle you leave costs nothing. Nine titles mark the way, from Novice to Grandmaster. Each takes five puzzles that counted for that much, and a title you have reached is yours to keep.',
+          'Solving one 2200 does not make you a 2200 player. There is no clock in it, and a puzzle you leave costs nothing. Nine titles mark the way, from Novice to Grandmaster. The first comes with your number. Each of the others has a limit, from 1000 to 2500, and takes five puzzles that counted for at least that much. A title you have reached is yours to keep.',
           'All of it stays on your device. There is no account and no ranking, and you can turn it off. We chose the rule by trying it on simulated players, so it still has to prove itself on real ones.'
         ]
       },

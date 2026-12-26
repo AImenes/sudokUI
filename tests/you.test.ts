@@ -177,7 +177,7 @@ describe('You', () => {
     expect(you().text).toContain('Tactician');
     useSettings.setState({ ratingShown: 'hodoku' });
     expect(you().to).toEqual(['options', 'records', 'daily', 's', 'finds', 'copy']);
-    expect(you().text).not.toMatch(/Tactician|1750/);
+    expect(you().text).not.toMatch(/Tactician|1700/);
     // and its pages lead to the first one
     for (const page of ['rating', 'five'] as const) {
       openYou(page);
@@ -193,7 +193,7 @@ describe('You', () => {
       openYou(page);
       const { page: stands, to, text } = you();
       expect([stands, to], page).toEqual(['options', ['copy']]);
-      expect(text, page).not.toMatch(/Tactician|1750|Solved/);
+      expect(text, page).not.toMatch(/Tactician|1700|Solved/);
     }
     // the copies can be reached all the same
     openYou('copy');

@@ -45,7 +45,7 @@ const SPY = () => {
     };
   }
 };
-/** the note with the old texts (src/state/savesTogether.ts) */
+/** the note with the texts as they are without the copy (src/state/savesTogether.ts) */
 const UNDO = 'sudokui-undo-v1';
 const spyFrom = (p, left = Infinity) => p.page.evaluate((left) => Object.assign(window.labSpy, { writes: [], left: left ?? Infinity }), left === Infinity ? null : left);
 const spied = (p) => p.page.evaluate(() => window.labSpy.writes);
