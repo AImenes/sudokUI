@@ -1614,6 +1614,77 @@ describe('a storage that fails, and a page that has lost the play', () => {
     phone.right();
   });
 
+  it('and as it takes the copy out: wherever the other window takes the play, both end with the copy, or both without it', () => {
+    const { phone, file } = scene();
+    const got = new Set<boolean>();
+    for (let after = 0; after < 5; after++) {
+      const here = phone.clone().open();
+      const was = word(everything());
+      page.role = 'player';
+      disk.set(HOLDER_KEY, page.id);
+      expect(bringIn(opened(file.text).copy)).toBe('in');
+      const all = word(everything());
+      let n = 0;
+      fails = () => {
+        if (n++ === after) disk.set(HOLDER_KEY, 'another');
+        return false;
+      };
+      const out = takeOut();
+      expect(n, `${after}`).toBeGreaterThan(after);
+      // (what the player was told is what this page shows, and what the window that has the play now finds)
+      expect(word(everything()), `${after}`).toBe(out ? was : all);
+      fails = null;
+      page.role = 'solo';
+      here.open();
+      expect(word(everything()), `${after}, in the other window`).toBe(out ? was : all);
+      expect(here.disk.has(UNDO_KEY)).toBe(false);
+      got.add(out);
+    }
+    expect(got.size).toBe(2);
+  });
+
+  it.each([
+    ['a copy of all kinds', () => scene()],
+    // (the rating is then the save that shrinks most on the way out, and goes first)
+    ['a copy of rated puzzles', () => {
+      const [phone, tablet] = [new Device(), new Device()];
+      for (const puzzle of [0, 1]) phone.solve({ puzzle });
+      for (let puzzle = 3; puzzle < 33; puzzle++) tablet.solve({ puzzle });
+      return { phone, file: tablet.file() };
+    }]
+  ])('%s that can neither come in or go out whole, nor go back: the page and the next one both do without it, and what is played since stays', (_, made) => {
+    const { phone, file } = made();
+    // the storage takes the note and so many of the saves, then nothing for a while (but it lets go of a save that was not there before)
+    const stood = { in: 0, out: 0 };
+    for (const out of [false, true])
+      for (const left of [1, 2])
+        for (const alone of [false, true]) {
+          const name = `${out ? 'out' : 'in'}, ${left} written${alone ? ', closed before anything else' : ''}`;
+          const here = phone.clone().open();
+          const { copy } = opened(file.text);
+          const was = word(everything());
+          if (out) bringIn(copy);
+          const all = word(everything());
+          let n = 0;
+          fails = (key) => key !== UNDO_KEY && n++ >= left;
+          const told = out ? takeOut() : bringIn(copy);
+          fails = null;
+          const stands = disk.has(UNDO_KEY);
+          if (stands) stood[out ? 'out' : 'in']++;
+          if (!out) expect(told, name).toBe('full');
+          else if (stands) expect(told, name).toBe(true);
+          expect(word(everything()), name).toBe(told === false ? all : was);
+          if (!alone) {
+            here.solve({ puzzle: 40, level: 'Easy' });
+            expect(disk.has(UNDO_KEY), name).toBe(false);
+          }
+          const now = word(everything());
+          here.open();
+          expect(word(everything()), `${name}: on the next page`).toBe(now);
+        }
+    expect(Math.min(stood.in, stood.out)).toBeGreaterThan(1);
+  });
+
   it('takeOut: all as it was, here and in the browser, and once', () => {
     const { phone, file } = scene();
     phone.use();

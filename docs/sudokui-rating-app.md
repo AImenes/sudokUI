@@ -532,7 +532,7 @@ This was a plan before it was built. Astra found the hole in the first design. A
 1. The four texts are made first. Nothing on the page has changed yet.
 2. A note is written beside them, `sudokui-undo-v1`, with the four texts as they are without the copy and a check sum of each of the other four.
 3. The saves that get smaller are written before those that grow, so there is never less room on the way than at one of the two ends. Each is read back, and must be there to the letter.
-4. If one isn't, the old texts go back in the same way, nothing has changed, and the page says that there was no room.
+4. If one isn't, the old texts go back in the same way, nothing has changed, and the page says that there was no room. If they can't go back either, because another window took the game over in the middle, the note stays and settles it: a copy on its way in is not in, and a copy on its way out is out. This page goes by it too, and puts the saves in place before it writes anything else.
 5. The note is removed, and the page shows the new history.
 
 If the phone dies between two of the writes, the next page that takes the game finds the note, puts its texts in place and reads them again before it goes on. So a phone that died while a copy came in has nothing of it, and one that died while it was taken out is without it too. A save that an older version has written since is left as it is. If none of the four is as the note has it, all of the copy is in, and only the note goes.
