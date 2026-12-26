@@ -247,7 +247,8 @@ async function openHashLink(link: AppLink, from: 'tab' | 'history'): Promise<boo
 /** someone shared a puzzle the app cannot play: the toast says so, and why */
 function sayRefused(link: AppLink, { refused, dropped }: LinkOpened): void {
   if (dropped || refused === undefined || !link.puzzle?.share) return;
-  useGame.setState({ notice: translator()('The shared puzzle could not be opened. {reason}', { reason: refused }).trim() });
+  const t = translator();
+  useGame.setState({ notice: t('The shared puzzle could not be opened. {reason}', { reason: refused }).trim() });
 }
 
 /** a line as a sentence of its own: ended with a full stop, unless it ends with one (or a question mark, an exclamation mark, an ellipsis) already */
