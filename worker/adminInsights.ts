@@ -34,7 +34,7 @@ const games = (field: 'startsBy' | 'completedBy'): Measure['parts'] => [
 const measures: Measure[] = [
   {
     id: 'starts', name: 'Starts', count: d => d.starts, parts: games('startsBy'),
-    note: 'Games count from the first move. Practice drills have their own totals below.'
+    note: 'Games count from the first move or when a position opens with entries. Practice drills have their own totals below.'
   },
   {
     id: 'finishes', name: 'Finishes', count: d => d.completed, parts: games('completedBy'),
@@ -327,6 +327,6 @@ export function platformActivity(days: DayRow[]) {
         <thead><tr><th>UTC week</th><th>Web app</th><th>All</th><th>Share</th><th>Days</th></tr></thead>
         <tbody>${trend}</tbody></table></div>
       <p class="meta">The installed web app runs in its own window from a home screen or desktop. Google Play is separate. All includes every platform. Each row covers seven days, oldest first.</p>
-      <p class="meta">A start counts at the first move. Offline starts count only when enabled and received later. Days reflect when reports arrived. Installing without playing sends no start.</p>
+      <p class="meta">A game counts at the first move or when a position opens with entries. Offline starts count only when enabled and received later. Days reflect when reports arrived. Installing without playing sends no start.</p>
     </details>`;
 }

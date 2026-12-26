@@ -2537,6 +2537,7 @@ export function VictoryDialog({
   const info = useGame((s) => s.info);
   const assisted = useGame((s) => s.assisted);
   const boardSave = useAppStatus((s) => s.boardSave);
+  const progressUnsaved = useAppStatus((s) => s.statsUnsaved || s.ratingUnsaved);
   // the solution handed over during play: the solve's own, as recorded
   // (gameStore.ts, winClock), whatever was studied since
   const untimed = useGame((s) => s.untimed);
@@ -2865,9 +2866,12 @@ export function VictoryDialog({
               : came && typeof came === 'object'
               ? t('Solved with assistance. Only your first finish counts for your rating.')
               : t('Solved with assistance. Restart the puzzle for an unassisted run')
+            : info.opening && !info.practiceTech
+            ? t('Solved with imported pencil marks.')
             : t('Unassisted solve: no help, every mark your own')}
         </p>
         {boardSave && <p className="solve-assisted" role="status">{t('Could not save this game. Closing or reloading may lose your moves.')}</p>}
+        {progressUnsaved && <p className="solve-assisted" role="status">{t('Some progress could not be saved. Save a copy in You before closing this page.')}</p>}
         {cameLine && <p className="solve-record" id={`${summaryId}you`}>{cameLine}</p>}
         {titleLine && reached !== null && (
           <p className={celebrate ? 'new-title party' : 'new-title'}>

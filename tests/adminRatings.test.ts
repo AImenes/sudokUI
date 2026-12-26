@@ -131,6 +131,21 @@ describe('private rating comparison', () => {
     expect(series('Daily', grouped.slice(0, 10), samples).byLevel).toEqual([]);
   });
 
+  it('separates an absent level from sparse evidence without publishing a time or score', () => {
+    const daily = series('Daily', [
+      { no: 1, level: 'Hard', date: '2026-10-07', score: 930 },
+      { no: 2, level: 'Medium', date: '2026-10-08', score: 660 }
+    ], new Map([[1, { puzzle_no: 1, n: 7, middle: null }], [2, { puzzle_no: 2, n: 10, middle: 28 }]]));
+    const empty = series('Advent', [], new Map());
+    const { body } = ratingBlock([daily, empty]);
+    expect(body).toContain('<th>Level</th><th>Daily</th></tr>');
+    expect(body).toContain('<td>Extreme</td><td>—</td>');
+    expect(body).toContain('<td>Hard</td><td>0 / 1</td>');
+    expect(body).toContain('<td>Medium</td><td>1 / 1</td>');
+    expect(body).not.toMatch(/%|930|660|>28</);
+    expect(ratingBlock([empty]).body).not.toContain('Coverage by puzzle level');
+  });
+
   it('keeps an unavailable database distinct from no qualifying puzzles', async () => {
     const { db, reader } = dbForTests();
     const now = when('2026-12-24');

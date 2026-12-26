@@ -32,6 +32,7 @@ import { softHyphens, nameIfBroken } from '../content/softHyphens';
 import { headingWords, nameIfHeadingBroken } from './headingWords';
 import { openYou } from '../state/you';
 import { Next } from './YourRating';
+import { useConfirmationPress } from './useConfirmationPress';
 import { Toggle } from './Toggle';
 import { useTabRow } from './tabRow';
 
@@ -119,6 +120,7 @@ const DM_SANS = 'DM Sans';
 
 function EraseHistory() {
   const t = useT();
+  const press = useConfirmationPress();
   const [help, setHelp] = React.useState(false);
   const [ask, setAsk] = React.useState(false);
   const [failed, setFailed] = React.useState(false);
@@ -134,7 +136,7 @@ function EraseHistory() {
     <div ref={box} className="erase-history">
       <div className="erase-title">
         <button ref={trigger} className="erase-open" type="button" aria-expanded={ask} aria-controls="erase-confirm"
-          onClick={() => { setAsk(!ask); setFailed(false); }}>{prompt}</button>
+          onClick={(e) => { press.remember(e); setAsk(!ask); setFailed(false); }}>{prompt}</button>
         <HelpQuestion label={t('What does erasing play history remove?')} expanded={help}
           controls="erase-note" onClick={() => setHelp(!help)} />
       </div>
@@ -147,7 +149,7 @@ function EraseHistory() {
         <div className="erase-buttons">
           <button type="button" ref={cancel} onClick={() => { setAsk(false); trigger.current?.focus(); }}>{t('Cancel')}</button>
           <button className="erase-accept" type="button" aria-describedby="erase-loss erase-server"
-            onClick={() => { if (!eraseHistory()) setFailed(true); }}>{t('Erase history')}</button>
+            onClick={(e) => { if (!press.repeated(e) && !eraseHistory()) setFailed(true); }}>{t('Erase history')}</button>
         </div>
       </div>
     </div>

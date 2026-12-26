@@ -14,7 +14,7 @@ import { softHyphens, switchHyphens } from '../content/softHyphens';
 import { LEVELS, TECHS, type Tech } from '../engine/ratings';
 import { COPY_BYTES, type CopyFault } from '../progress/copy';
 import { keepHelp } from '../state/gameStore';
-import { bringIn, historyCopy, keepCopy, openCopy, solvesOf, takeOut, useCanTakeOut, useProgress, type FoundCopy, type Gain, type Progress } from '../state/history';
+import { bringIn, historyCopy, keepCopy, openCopy, solvesOf, takeOut, useCanTakeOut, useCopyPreview, useProgress, type FoundCopy, type Gain, type Progress } from '../state/history';
 import { LOGO_COUNT, logoKey } from '../content/logoPuzzles';
 import { useShowsOwnRating } from '../state/playerRating';
 import { tryAgain, useYourRating, type YourRating } from '../state/ratingHistory';
@@ -230,7 +230,8 @@ function Home({ progress, you, go }: { progress: Progress; you: YourRating | nul
     </li>
   );
   const rows = [
-    you && best !== null && row('five', <Icon name="five" />, `${points(best)} ${you.alone.average === null ? t('with help||after a number') : t('without help||after a number')}`),
+    you && (you.alone.credits.length > 0 || you.helped.credits.length > 0) && row('five', <Icon name="five" />,
+      best === null ? undefined : `${points(best)} ${you.alone.average === null ? t('with help||after a number') : t('without help||after a number')}`),
     solved > 0 && row('records', <Icon name="records" />),
     (days > 0 || progress.doors.length > 0) && row('daily', <Icon name="daily" />, days ? t(days === 1 ? '{n} solved||one daily puzzle' : '{n} solved||daily puzzles', { n: days }) : undefined),
     s > 0 && row('s', <SplitS />, t('{n} of {total}', { n: s, total: LEVELS.length * LOGO_COUNT })),
@@ -540,9 +541,10 @@ function Copies({ found }: { found: (copy: FoundCopy) => void }) {
 }
 
 /** what a copy would bring, before anything changes; then that it is in, and the way to take it out again */
-function Found({ found, cancel }: { found: FoundCopy; cancel: () => void }) {
+function Found({ found: original, cancel }: { found: FoundCopy; cancel: () => void }) {
   const t = useT();
   const [is, setIs] = useState<'asked' | 'out' | 'stuck' | Written>('asked');
+  const found = useCopyPreview(original, is === 'asked');
   const said = useRef<HTMLParagraphElement>(null);
   useLayoutEffect(() => {
     if (is !== 'asked') said.current?.focus();

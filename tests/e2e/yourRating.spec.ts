@@ -563,3 +563,39 @@ test.describe('on a phone', () => {
         expect(await cut(page, '.your-rating-open, .your-rating summary, .help-prices')).toEqual([]);
       });
 });
+
+test('the daily or a linked puzzle arriving while Steps is open starts with no help', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-26T11:00:00') });
+  await open(page, { confirmAssist: true, ratingShown: 'sudokui' });
+  const fresh = async () => page.evaluate(() => {
+    const state = JSON.parse(localStorage.getItem('sudokui-game-v1')!).state;
+    return { puzzle: state.info.puzzle, assisted: state.assisted, untimed: state.untimed };
+  });
+  for (const target of ['#daily', '#p=..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..']) {
+    const before = await fresh();
+    await page.getByRole('button', { name: 'Steps', exact: true }).click();
+    await page.getByRole('button', { name: 'View steps' }).click();
+    await expect(page.locator('.path-list')).toBeVisible();
+    await page.goto(page.url().split('#')[0] + target);
+    await expect.poll(async () => (await fresh()).puzzle).not.toBe(before.puzzle);
+    await expect(page.locator('.path-list')).toHaveCount(0);
+    await gameOnBoard(page);
+    expect(await fresh()).toMatchObject({ assisted: false, untimed: false });
+  }
+});
+
+test('a saved board with no room for its rating warns before the page closes', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-26T11:00:00') });
+  await open(page, { ratingShown: 'sudokui' });
+  await page.evaluate(key => {
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (name, text) {
+      if (name === key) throw new DOMException('Full', 'QuotaExceededError');
+      original.call(this, name, text);
+    };
+  }, RATING);
+  const won = await solveIt(page);
+  await expect(won).toContainText('Some progress could not be saved.');
+  await expect(won).not.toContainText('Could not save this game.');
+  expect(await kept(page)).toBe(0);
+});

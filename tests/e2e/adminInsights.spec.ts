@@ -39,6 +39,7 @@ for (const [width, height, colorScheme] of [[320,568,'dark'],[390,844,'light'],[
       await expect(page.locator('#page-text')).toHaveValue(/Which rating predicted the longer solve/);
       await expect(page.locator('#page-text')).toHaveValue(/Installed web app over four weeks/);
       await expect(page.locator('#page-text')).toHaveValue(/New and imported puzzles only/);
+      await expect(page.locator('#page-text')).toHaveValue(/Coverage by puzzle level/);
       await page.locator('.tools > summary').click();
       const comparison = page.locator('.rating-pairs').first();
       await expect(comparison).toBeVisible();
@@ -51,11 +52,12 @@ for (const [width, height, colorScheme] of [[320,568,'dark'],[390,844,'light'],[
         const nav = (await page.locator('.toc').boundingBox())!;
         expect(heading!.y).toBeGreaterThanOrEqual(nav.y + nav.height - 1);
       }
-      for (const label of ['Installed web app over four weeks', 'New and imported puzzles only']) {
+      for (const label of ['Installed web app over four weeks', 'New and imported puzzles only', 'Coverage by puzzle level']) {
         await page.locator('details.rest > summary').filter({ hasText: label }).click();
       }
       await expect(page.locator('.platform-table:visible')).toHaveCount(2);
       await expect(page.locator('.levels-table:visible')).toHaveCount(2);
+      await expect(page.locator('.rating-coverage tbody tr:visible')).toHaveCount(5);
       for (const summary of await page.locator('details.ref > summary').all()) await summary.click();
       const overflow = await page.evaluate(() => [document.documentElement, ...document.querySelectorAll('section, .comparison, .toc, .tiles > div, .focus-table, .ref')]
         .filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.id || el.className || el.tagName));

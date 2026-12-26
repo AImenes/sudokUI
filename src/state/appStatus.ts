@@ -8,6 +8,9 @@ import { create } from 'zustand';
 export interface AppStatus {
   /** The active board could not be saved. Announce once until a write succeeds. */
   boardSave: 'failed' | 'warned' | null;
+  /** A solved board can fit even when the records for that solve do not. */
+  statsUnsaved: boolean;
+  ratingUnsaved: boolean;
   /** a new build is ready: the player chooses when to reload */
   updateReady: boolean;
   /** why: a routine update, or a chunk this version can no longer load */
@@ -54,6 +57,8 @@ export async function reloadIntoLatest(skipWaiting: () => Promise<void>, save: (
 
 export const useAppStatus = create<AppStatus>()((set) => ({
   boardSave: null,
+  statsUnsaved: false,
+  ratingUnsaved: false,
   updateReady: false,
   reason: null,
   offlineReady: false,

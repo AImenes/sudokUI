@@ -897,7 +897,8 @@
 .help-prices { gap: 4px; margin-block: 8px; }
 .help-prices div { display: flex; justify-content: space-between; gap: 10px; max-width: 24em; }
 .rating-copy { margin-top: 12px; }
-.rating-copy-row { display: flex; flex-wrap: wrap; gap: 0 18px; }
+.rating-copy-row { display: grid; gap: 8px; }
+.rating-copy-row .learn-link { width: 100%; min-height: 44px; }
 .rating-copy-ask { border-top: 1px solid var(--menu-rule); padding-top: 10px; }
 .your-rating .rating-copy-said:empty { margin: 0; }
 @media (pointer: coarse) {

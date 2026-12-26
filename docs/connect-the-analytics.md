@@ -42,7 +42,8 @@ with a new filename outside the site. The preview uses only test data.
 
 ### Installed play and puzzle levels
 
-**Where games start** counts first moves outside practice. The app
+**Where games start** counts starts outside practice. A game starts on
+the first move or when a position opens with entries already on it. The app
 reports whether it opened in a browser, as a standalone web app or
 through Google Play. Starts with no recognised platform still count
 towards the total. Expand the four-week view to see whether installed
@@ -75,6 +76,10 @@ database migration or upload is needed. A read failure is reported on
   published HoDoKu level. **All** also includes comparisons across levels.
   A level gets its own row when at least ten distinct puzzles contribute
   and more than one level has comparable pairs.
+- **Coverage by puzzle level** compares eligible puzzles with all closed
+  puzzles in each level. A dash means there were no closed puzzles in
+  that band. Zero out of ten means there were ten, but none qualified.
+  This separates a gap in the calendar from a gap in submitted times.
 - Daily uses the last 365 closed dates at most. Advent uses the most
   recent season with a closed door. Both wait for late submissions and
   the UTC grace period, including the calendar's earlier year-end cutoff.

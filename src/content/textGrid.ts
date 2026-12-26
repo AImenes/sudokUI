@@ -191,6 +191,8 @@ export function parsePencilGrid(text: string): TextPosition | null {
     // a candidate list is only as good as its cells: a solved cell has none,
     // and nothing written in a cell means nothing is known about it
     position.cands = position.cands.map((m, i) => (position.values[i] ? 0 : m & ALL_CANDS));
+    // A list of placeholders carries no marks. Treat it like the givens alone.
+    if (!position.cands.some(Boolean)) position.cands = null;
   }
   return position;
 }

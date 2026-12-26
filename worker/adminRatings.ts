@@ -58,7 +58,9 @@ interface Board { level: string; hodoku: number; own: number; time: number }
 
 export function comparison(boards: Board[], sameLevel: boolean) {
   let pairs = 0, equalTimes = 0, own = 0, hodoku = 0, opposed = 0, ownAhead = 0;
-  const used = new Set<number>();
+  // Indices are dense and bounded by the calendar. Marking each board
+  // once avoids two set insertions per pair on the Worker.
+  const used = new Uint8Array(boards.length);
   for (let i = 0; i < boards.length; i++) {
     const a = boards[i];
     for (let j = 0; j < i; j++) {
@@ -69,8 +71,7 @@ export function comparison(boards: Board[], sameLevel: boolean) {
       const s = order * Math.sign(a.own - b.own);
       const h = order * Math.sign(a.hodoku - b.hodoku);
       pairs++;
-      used.add(i);
-      used.add(j);
+      used[i] = used[j] = 1;
       own += (1 + s) / 2;
       hodoku += (1 + h) / 2;
       if (s * h < 0) {
@@ -79,7 +80,7 @@ export function comparison(boards: Board[], sameLevel: boolean) {
       }
     }
   }
-  return { pairs, boards: used.size, equalTimes, own, hodoku, opposed, ownAhead };
+  return { pairs, boards: used.reduce((n, flag) => n + flag, 0), equalTimes, own, hodoku, opposed, ownAhead };
 }
 
 export function series(name: string, calendar: Fixed[], samples: Map<number, Sample>) {
@@ -101,16 +102,19 @@ export function series(name: string, calendar: Fixed[], samples: Map<number, Sam
   }
   // Do not repeat Same when a single band supplies every comparable pair.
   const within = comparison(boards, true);
-  const byLevel = LEVELS.flatMap(level => {
+  const coverageByLevel = LEVELS.map(level => ({
+    level, closed: calendar.filter(p => p.level === level).length, eligible: boards.filter(p => p.level === level).length
+  }));
+  const byLevel = coverageByLevel.flatMap(({ level, eligible }) => {
+    if (eligible < BOARDS_FROM) return [];
     const selected = boards.filter(p => p.level === level);
-    if (selected.length < BOARDS_FROM) return [];
     const result = comparison(selected, false);
     return result.boards >= BOARDS_FROM && result.pairs < within.pairs ? [{ level, result }] : [];
   });
   return {
     name, closed: calendar.length, from: calendar[0]?.date, to: calendar.at(-1)?.date,
     eligible: boards.length, sparse, capped, missing, estimated, solves,
-    within, all: comparison(boards, false), byLevel
+    within, all: comparison(boards, false), byLevel, coverageByLevel
   };
 }
 
@@ -155,6 +159,25 @@ function coverage(s: Series) {
     <tbody>${resultRow('Same', s.within)}${resultRow('All', s.all)}${s.byLevel.map(r => resultRow(r.level, r.result)).join('')}</tbody></table></div>`;
 }
 
+function levelCoverage(data: Series[]) {
+  const pools = data.filter(s => s.closed > 0);
+  if (!pools.length) return '';
+  const rows = LEVELS.map((level, i) => {
+    const cells = pools.map(s => {
+      const { eligible, closed } = s.coverageByLevel[i];
+      return `<td>${closed ? eligible + ' / ' + closed : '—'}</td>`;
+    });
+    return `<tr><td>${esc(level)}</td>${cells.join('')}</tr>`;
+  });
+  return `<details class="rest"><summary>Coverage by puzzle level</summary>
+    <p class="meta">Eligible puzzles / closed puzzles in each calendar. A dash means no closed puzzles at that level.</p>
+    <div class="wide focus-table rating-coverage"><table aria-label="Eligible and closed puzzles by level">
+      <thead><tr><th>Level</th>${pools.map(s => `<th>${esc(s.name)}</th>`).join('')}</tr></thead>
+      <tbody>${rows.join('')}</tbody></table></div>
+    <p class="meta">A level needs at least ${BOARDS_FROM} puzzles with comparable times for its own percentage. Puzzles with identical median times cannot be ordered.</p>
+  </details>`;
+}
+
 function detail(s: Series) {
   if (s.eligible < BOARDS_FROM) return [];
   const r = s.within;
@@ -170,7 +193,7 @@ export function ratingBlock(data: Series[] | null): Block {
   return {
     title,
     note: `Share of pairs where the higher rating picked the longer median time. Each puzzle needs ${MEDIAN_FROM} unassisted times. A row needs ${BOARDS_FROM} different puzzles in comparable pairs to show percentages.`,
-    body: data.map(coverage).join('\n'),
+    body: data.map(coverage).join('\n') + levelCoverage(data),
     aboutTitle: 'How to read this comparison',
     about: [
       `Daily covers up to ${DAILY_WINDOW} closed dates. Advent uses the latest season with a closed door. Both wait for late submissions and the time-zone allowance. Only existing, voluntarily submitted times count.`,

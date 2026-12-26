@@ -254,3 +254,7 @@ describe('the puzzle in a text', () => {
     expect(looksLikeGrid(formatPencilGrid(fresh(EASY), true, 'unknown'))).toBe(true);
   });
 });
+
+it('a candidate list with no marks leaves a puzzle eligible like the givens alone', () => {
+  expect(parsePencilGrid(EASY + '\n' + [...EASY].join(' '))?.cands).toBeNull();
+});
