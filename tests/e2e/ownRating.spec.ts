@@ -170,7 +170,12 @@ test('hidden, nothing on the page tells it, and nothing is worked out; solved, t
   await open(page, EASY, { ratingShown: 'sudokui', hideRating: true });
   await expect(page.locator('.topbar .hidden-rating')).toBeVisible();
   await expect(page).toHaveTitle('sudokUI');
-  expect(await page.evaluate((n) => new RegExp(`sudokUI rating|~\\d|\\b${n}\\b`).test(document.documentElement.outerHTML.replace(/<script[\s\S]*?<\/script>/g, '')), EASY_RATING)).toBe(false);
+  const markup = await page.evaluate(() => {
+    const copy = document.documentElement.cloneNode(true) as HTMLElement;
+    for (const script of copy.querySelectorAll('script')) script.remove();
+    return copy.outerHTML;
+  });
+  expect(markup).not.toMatch(new RegExp(`sudokUI rating|~\\d|\\b${EASY_RATING}\\b`));
   // nor do the help, Learn's page on the rating or Import, where it stands otherwise
   await page.getByRole('button', { name: 'How to play, modes and shortcuts' }).click();
   await expect(page.locator('.info-dialog')).toContainText('its sudokUI rating, a preview');

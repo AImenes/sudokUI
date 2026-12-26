@@ -253,8 +253,10 @@ describe('a file that is something else, or newer, or damaged', () => {
     for (const part of ['bests', 's'])
       for (const key of ['__proto__', 'constructor', 'toString', 'hasOwnProperty'])
         expect(read(TEXT.replace(`"${part}": {`, `"${part}": {"${key}": [1, 2],`)), `${part}.${key}`).toBe('damaged');
-    expect(read(TEXT.replace('{', '{"__proto__": {"finished": 3, "polluted": 1},'))).toEqual(FULL);
-    expect(read(TEXT.replace('{', '{"constructor": 3, "hasOwnProperty": 1,'))).toEqual(FULL);
+    // Computed keys make __proto__ an ordinary own property in the file.
+    const extra = (fields: Record<string, unknown>) => read(JSON.stringify({ ...fields, ...JSON.parse(TEXT) }));
+    expect(extra({ ['__proto__']: { finished: 3, polluted: 1 } })).toEqual(FULL);
+    expect(extra({ constructor: 3, hasOwnProperty: 1 })).toEqual(FULL);
     expect(({} as Record<string, unknown>).polluted).toBeUndefined();
   });
 

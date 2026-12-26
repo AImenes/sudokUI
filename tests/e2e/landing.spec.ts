@@ -152,7 +152,7 @@ test.describe('nor does it when the page is loaded again on the way, or another 
         await page.waitForResponse(DAILIES).catch(() => {});
         await page.waitForTimeout(300);
         await holds(page, [HARD, 1], [EASY, 1]);
-        await expect(page).toHaveURL(new RegExp(`/p/${HARD.replace(/\./g, '\\.')}`));
+        await expect(page).toHaveURL((url) => url.pathname === `/p/${HARD}`);
         expect(hash(page)).toBe('');
       } else {
         await expect(page).toHaveURL(/\/daily\/2026-10-12$/);
@@ -201,7 +201,7 @@ test.describe('nor does it when the page is loaded again on the way, or another 
     await page.evaluate(() => history.go(-2));
     await expect.poll(() => hash(page)).toBe('');
     await page.getByRole('button', { name: 'Play here' }).click();
-    await expect(page).toHaveURL(new RegExp(`/p/${HARD.replace(/\./g, '\\.')}`));
+    await expect(page).toHaveURL((url) => url.pathname === `/p/${HARD}`);
     await holds(page, [HARD, 1], [EASY, 1]);
   });
 });
