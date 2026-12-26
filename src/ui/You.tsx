@@ -17,6 +17,7 @@ import { keepHelp } from '../state/gameStore';
 import { bringIn, historyCopy, keepCopy, openCopy, solvesOf, takeOut, useCanTakeOut, useProgress, type FoundCopy, type Gain, type Progress } from '../state/history';
 import { LOGO_COUNT, logoKey } from '../content/logoPuzzles';
 import { useYourRating, type YourRating } from '../state/ratingHistory';
+import type { Written } from '../state/savesTogether';
 import { useSettings } from '../state/settings';
 import { dailyStreak } from '../state/stats';
 import { closeYou, useYou, type YouPage } from '../state/you';
@@ -401,13 +402,13 @@ const sentLine = (t: Translator, sent: Sent, sending: boolean): string =>
     ? t('The copy could not be sent')
     : t('The copy could not be saved');
 
-/** the way to take the last copy out again, for as long as there is one */
-function TakeOut({ done }: { done: () => void }) {
+/** the way to take the last copy out again, for as long as there is one. `stuck`: the browser would not write it, so the copy stays, and so does the button */
+function TakeOut({ done, stuck }: { done: () => void; stuck: () => void }) {
   const t = useT();
   return (
     useCanTakeOut() && (
       <>
-        <button type="button" className="learn-link" onClick={() => { if (takeOut()) done(); }}>{t('Take it out again')}</button>
+        <button type="button" className="learn-link" onClick={() => (takeOut() ? done() : stuck())}>{t('Take it out again')}</button>
         <p>{t('You can do that until you close You.')}</p>
       </>
     )
@@ -501,6 +502,7 @@ function Copies({ found }: { found: (copy: FoundCopy) => void }) {
               setSaid(t('It is out again, and all is as it was.'));
               says.current?.focus();
             }}
+            stuck={() => setSaid(t('It could not be taken out. Nothing has changed.'))}
           />
         </div>
       )}
@@ -515,7 +517,7 @@ function Copies({ found }: { found: (copy: FoundCopy) => void }) {
 /** what a copy would bring, before anything changes; then that it is in, and the way to take it out again */
 function Found({ found, cancel }: { found: FoundCopy; cancel: () => void }) {
   const t = useT();
-  const [is, setIs] = useState<'asked' | 'in' | 'out' | 'full'>('asked');
+  const [is, setIs] = useState<'asked' | 'out' | 'stuck' | Written>('asked');
   const said = useRef<HTMLParagraphElement>(null);
   useLayoutEffect(() => {
     if (is !== 'asked') said.current?.focus();
@@ -532,16 +534,25 @@ function Found({ found, cancel }: { found: FoundCopy; cancel: () => void }) {
   ).filter(([, { here, added }]) => here || added);
   const more = rows.some(([, { added }]) => added);
   const heads = [t('Here'), t('New||in a copy of the history'), t('Together')];
-  const { news } = found;
+  const { news, leftOut } = found;
+  const notKept = t('This browser saves nothing for this site, so a copy can’t be brought in. Allow the site to save data, then try again.');
   const already = solved.inCopy - solved.added;
   const told = (n: number | null) => (n === null ? '–' : t('about {n}', { n: points(n) }));
   if (is !== 'asked')
     return (
       <>
         <p ref={said} tabIndex={-1} role="status">
-          {is === 'in' ? t('It is in, beside what was already here.') : is === 'out' ? t('It is out again, and all is as it was.') : t('The browser has no room for it, so nothing was brought in.')}
+          {is === 'in'
+            ? t('It is in, beside what was already here.')
+            : is === 'out'
+            ? t('It is out again, and all is as it was.')
+            : is === 'stuck'
+            ? t('It could not be taken out. Nothing has changed.')
+            : is === 'closed'
+            ? notKept
+            : t('The browser has no room for it, so nothing was brought in.')}
         </p>
-        {is === 'in' && <TakeOut done={() => setIs('out')} />}
+        {(is === 'in' || is === 'stuck') && <TakeOut done={() => setIs('out')} stuck={() => setIs('stuck')} />}
       </>
     );
   return (
@@ -581,20 +592,23 @@ function Found({ found, cancel }: { found: FoundCopy; cancel: () => void }) {
         </p>
       )}
       {found.strange && <p><strong>{t('Nothing shows that this copy is from one of your own devices. Make sure it is yours.')}</strong></p>}
+      {leftOut > 0 && <p>{t('With this copy there is help on more unfinished puzzles than the app remembers. Left out, the oldest first: {n}.', { n: t.num(leftOut) })}</p>}
       {found.unsure && <p>{t('If you set up one of these devices from the other, some solves may be counted twice.')}</p>}
-      {news ? (
+      {news && found.closed ? (
+        <p><strong>{notKept}</strong></p>
+      ) : news ? (
         <>
           <div className="you-box">
             <strong>{switchHyphens(t('Your board and settings stay'))}</strong>
             <p>{t('The copy is put beside what is here. Help in it counts here too, also in the game you are playing. No time is sent for a daily or a door in it that you had not solved on this device.')}</p>
           </div>
           <div className="you-ask">
-            <button type="button" className="aim-find" onClick={() => setIs(bringIn(found.copy) ? 'in' : 'full')}>{t('Bring it in')}</button>
+            <button type="button" className="aim-find" onClick={() => setIs(bringIn(found.copy))}>{t('Bring it in')}</button>
             <button type="button" className="aim-find quiet" onClick={cancel}>{t('Cancel')}</button>
           </div>
         </>
       ) : (
-        <p>{t('Everything in this copy is already here.')}</p>
+        <p>{leftOut > 0 ? t('Everything else in this copy is already here.') : t('Everything in this copy is already here.')}</p>
       )}
     </>
   );

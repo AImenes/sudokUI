@@ -14,7 +14,7 @@ export interface Game {
   alone: boolean;
   /** a simple or harder step was shown in full */
   shown: boolean;
-  /** the points that went to such steps */
+  /** the points such steps take from the whole puzzle, those only named too (credit.ts) */
   stepsTook: number;
 }
 

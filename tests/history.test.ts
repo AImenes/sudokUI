@@ -18,15 +18,30 @@ import { createElement } from 'react';
 let disk = new Map<string, string>();
 let writes: string[] = [];
 let fails: ((key: string, value: string) => boolean) | null = null;
-(globalThis as any).localStorage = {
+/** what the storage held after each change of it, for a page that dies there */
+let film: Map<string, string>[] | null = null;
+/** a browser set to keep nothing for the site: no storage to be had, or one that takes everything and holds nothing */
+let blocked: 'closed' | 'deaf' | null = null;
+const browserStorage = {
   getItem: (k: string) => disk.get(k) ?? null,
   setItem: (k: string, v: string) => {
     if (fails?.(k, v)) throw new DOMException('full', 'QuotaExceededError');
+    if (blocked) return;
     writes.push(k);
     disk.set(k, v);
+    film?.push(new Map(disk));
   },
-  removeItem: (k: string) => void disk.delete(k)
+  removeItem: (k: string) => {
+    disk.delete(k);
+    film?.push(new Map(disk));
+  }
 };
+Object.defineProperty(globalThis, 'localStorage', {
+  get: () => {
+    if (blocked === 'closed') throw new DOMException('closed', 'SecurityError');
+    return browserStorage;
+  }
+});
 
 /** every time sent, and whether the network is there */
 let posts: any[] = [];
@@ -48,13 +63,14 @@ const { report } = await import('../src/sudokuiRating');
   terminate() {}
 };
 
-const { bringIn, countHere, historyCopy, isStopped, keepCopy, openCopy, progressOf, solvesOf, takeOut, useHistory, HISTORY_KEY } = await import('../src/state/history');
+const { bringIn, countHere, historyCopy, isStopped, keepCopy, mend, openCopy, progressOf, solvesOf, takeOut, useHistory, HISTORY_KEY } = await import('../src/state/history');
 const { useStats } = await import('../src/state/stats');
 const { useDailyStats, keepsHelp, DAILY_HELP_KEY } = await import('../src/state/dailyStats');
 const { useRatingHistory, noteHelp, noteSolved, ratingFrom, startOver, RATING_KEY } = await import('../src/state/ratingHistory');
 const { useGame, keepHelp } = await import('../src/state/gameStore');
 const { useSettings } = await import('../src/state/settings');
 const { play: page, HOLDER_KEY } = await import('../src/state/play');
+const { UNDO_KEY } = await import('../src/state/savesTogether');
 const { copyText, readCopy } = await import('../src/progress/copy');
 const { isBase } = await import('../src/progress/counts');
 const { startDaily, startDoor } = await import('../src/ui/links');
@@ -192,6 +208,8 @@ interface File {
 }
 
 let inHand: Device | null = null;
+/** in a browser with Web Locks the page that plays has its name there */
+const held = (disk: Map<string, string>) => (page.role === 'player' ? disk.set(HOLDER_KEY, page.id) : disk);
 
 class Device {
   disk = new Map<string, string>();
@@ -219,10 +237,14 @@ class Device {
     keepCopy();
     fails = null;
     // (what the page before had in its memory is of another device)
-    disk = new Map();
+    disk = held(new Map());
     for (const store of STORES) store.setState(store.getInitialState(), true);
-    disk = this.disk;
-    for (const store of STORES) if (disk.has(store.persist.getOptions().name!)) store.persist.rehydrate();
+    disk = held(this.disk);
+    // (each store reads its save as its module loads, and the page mends once it has the play)
+    const read = () => STORES.forEach((store) => disk.has(store.persist.getOptions().name!) && store.persist.rehydrate());
+    read();
+    mend();
+    read();
     inHand = this;
     countHere();
     return this;
@@ -269,7 +291,7 @@ class Device {
     const found = openCopy(text);
     if (typeof found === 'string') throw new Error(found);
     const was = everything();
-    expect(bringIn(found.copy)).toBe(true);
+    expect(bringIn(found.copy)).toBe('in');
     const now = everything();
     tellsWhatComes(found, was, now);
     for (const one of did) this.did.add(one);
@@ -318,7 +340,7 @@ function newsOf(text: string): { news: boolean; changed: boolean } {
   const found = openCopy(text);
   if (typeof found === 'string') throw new Error(found);
   const was = word(everything());
-  expect(bringIn(found.copy)).toBe(true);
+  expect(bringIn(found.copy)).toBe('in');
   return { news: found.news, changed: word(everything()) !== was };
 }
 const NOTHING_NEW = { news: false, changed: false };
@@ -343,6 +365,8 @@ beforeEach(() => {
   });
   page.role = 'solo';
   fails = null;
+  film = null;
+  blocked = null;
   posts = [];
   offline = false;
   inHand = null;
@@ -352,6 +376,8 @@ beforeEach(() => {
 afterEach(() => {
   page.role = 'solo';
   fails = null;
+  film = null;
+  blocked = null;
   vi.restoreAllMocks();
   vi.useRealTimers();
 });
@@ -545,7 +571,7 @@ describe('any devices, days and copies, against the solves themselves', () => {
         } else if (what < 0.9 && files.length) {
           // in, and out again
           const was = word(device.use() && everything());
-          expect(bringIn(opened(d.of(files).text).copy)).toBe(true);
+          expect(bringIn(opened(d.of(files).text).copy)).toBe('in');
           expect(takeOut()).toBe(true);
           expect(word(everything())).toBe(was);
           taken++;
@@ -933,8 +959,12 @@ describe('the names counts stand under', () => {
   });
 
   describe('erased by a build from before this store, which leaves the rating and the history behind', () => {
-    /** what such a build removes */
-    const erase = (phone: Device) => [STATS_KEY, DAILY_KEY, 'sudokui-game-v1'].forEach((key) => phone.disk.delete(key));
+    const LISTS = LEVELS.map((level) => `sudokui-logo-v1-${level}`);
+    /** what such a build removes: every one of them, from the first that could erase */
+    const erase = (phone: Device) => [STATS_KEY, DAILY_KEY, 'sudokui-game-v1', ...LISTS].forEach((key) => phone.disk.delete(key));
+    // one page plays at a time, as in every browser with Web Locks
+    beforeEach(() => void (page.role = 'player'));
+    afterEach(() => void (page.role = 'solo'));
     const played = () => {
       const [phone, tablet] = [new Device(), new Device()];
       tablet.solves(4, { day: '2026-12-02', puzzle: 1 });
@@ -997,6 +1027,125 @@ describe('the names counts stand under', () => {
       expect(solved()).toBe(0);
     });
 
+    /** and then plays there: what it writes knows of no mark */
+    const eraseAndPlay = (phone: Device, { daily = '2026-12-18', deal = true } = {}) => {
+      erase(phone);
+      const since = Device.older([{ level: 'Easy', ms: 5, alone: true, timed: true, day: daily }]);
+      phone.disk.set(STATS_KEY, since.disk.get(STATS_KEY)!);
+      phone.did = since.did;
+      const no = dailyNumber(daily)!;
+      phone.disk.set(DAILY_KEY, JSON.stringify({ version: 2, state: { tokens: { [no]: 'a' }, submitted: { [no]: 5 }, pending: {}, summaries: {}, played: { [no]: { date: daily, level: 'Easy', score: 1, seconds: 5, assisted: false } } } }));
+      if (deal) phone.disk.set('sudokui-logo-v1-Extreme', '[7]');
+      return no;
+    };
+
+    it('also when a daily was played in it since: its save is there again, and only that day is', () => {
+      for (const deal of [true, false]) {
+        on('2026-12-10');
+        const phone = played();
+        useDailyStats.getState().noteHelp(60);
+        const no = eraseAndPlay(phone, { deal });
+        for (let i = 0; i < 2; i++) {
+          phone.open().right();
+          expect(useHistory.getState()).toMatchObject({ own: {}, others: {}, days: [], doors: [], stops: [], bests: {}, s: {}, counted: true, marked: true });
+          expect(everything()).toMatchObject({ lines: [], title: null, helped: {} });
+          expect(useRatingHistory.getState().notes).toEqual({});
+          // what was played there stays, and its time was sent
+          expect(useDailyStats.getState()).toMatchObject({ submitted: { [no]: 5 }, tokens: { [no]: 'a' } });
+          expect(Object.keys(useDailyStats.getState().played)).toEqual([`${no}`]);
+        }
+        expect(phone.disk.has(DAILY_HELP_KEY)).toBe(false);
+        expect(historyCopy()).not.toContain('2026-12-0');
+        // the next erase is seen as well
+        phone.solves(2, { puzzle: 3 });
+        eraseAndPlay(phone, { daily: '2026-12-17', deal });
+        phone.open().right();
+        expect(everything()).toMatchObject({ lines: [], title: null });
+      }
+    });
+
+    it('also right after a copy came in, with nothing in between, and where the history is all help with puzzles not finished', () => {
+      const [phone, tablet] = [new Device(), new Device()];
+      phone.solves(3, { puzzle: 0, day: '2026-12-01' });
+      tablet.bring(phone.file());
+      eraseAndPlay(tablet);
+      tablet.open().right();
+      expect(everything()).toMatchObject({ lines: [], title: null, stops: [] });
+
+      const helped = new Device().open();
+      noteHelp({ info: infoOf(6), assisted: false }, { act: 'check', board: 'a' });
+      useDailyStats.getState().noteHelp(60);
+      eraseAndPlay(helped);
+      helped.open().right();
+      expect(useRatingHistory.getState().notes).toEqual({});
+      expect(useDailyStats.getState().helped).toEqual({});
+    });
+
+    const noMark = (phone: Device) => {
+      const save = JSON.parse(phone.disk.get(DAILY_KEY)!);
+      delete save.state.tokens.history;
+      phone.disk.set(DAILY_KEY, JSON.stringify(save));
+    };
+
+    it('in a browser without Web Locks an older page left open can take every mark away, and nothing goes', () => {
+      page.role = 'solo';
+      const phone = played();
+      const was = word([useHistory.getState().others, useRatingHistory.getState(), solved()]);
+      noMark(phone);
+      LISTS.forEach((key) => phone.disk.set(key, '[1]'));
+      phone.open();
+      expect(word([useHistory.getState().others, useRatingHistory.getState(), solved()])).toBe(was);
+      // the erase itself is still seen there
+      erase(phone);
+      phone.did.clear();
+      phone.open().right();
+      expect(everything()).toMatchObject({ lines: [], title: null });
+    });
+
+    it('a page that dies while it removes what was left: the next one removes the rest', () => {
+      const phone = played();
+      useDailyStats.getState().noteHelp(60);
+      eraseAndPlay(phone);
+      const before = new Map(phone.disk);
+      film = [];
+      phone.open().right();
+      // (a page is opened by way of an empty storage: its states are none of this phone's)
+      const states = [before, ...film.filter((state) => state.get(STATS_KEY) === before.get(STATS_KEY))];
+      film = null;
+      expect(states.length).toBeGreaterThan(8);
+      states.forEach((state, i) => {
+        const next = new Device();
+        next.disk = new Map(state);
+        next.did = phone.did;
+        next.open().right();
+        expect(everything(), `after change ${i}`).toMatchObject({ lines: [], title: null, stops: [], helped: {} });
+        expect(useHistory.getState(), `after change ${i}`).toMatchObject({ own: {}, others: {}, days: [], doors: [], bests: {}, s: {} });
+      });
+    });
+
+    it('and not where one of the marks is gone alone: an older page wrote its save over this one, or dealt puzzles', () => {
+      const lists = LISTS;
+      const faults: [string, (phone: Device) => void][] = [
+        ['the save of the dailies', noMark],
+        ['that save, whole', (phone) => phone.disk.delete(DAILY_KEY)],
+        ['that save, and all lists but one', (phone) => [noMark(phone), ...lists.slice(1).map((key) => phone.disk.set(key, '[1]'))]],
+        ['every list', (phone) => lists.forEach((key) => phone.disk.set(key, '[1]'))],
+        ['every list taken away', (phone) => lists.forEach((key) => phone.disk.delete(key))],
+        ['every list, and a save of the dailies that is damaged', (phone) => [...lists, DAILY_KEY].forEach((key) => phone.disk.set(key, '{"st'))]
+      ];
+      for (const [what, fault] of faults) {
+        const phone = played();
+        const was = word([useHistory.getState().others, useRatingHistory.getState()]);
+        fault(phone);
+        phone.open();
+        expect(word([useHistory.getState().others, useRatingHistory.getState()]), what).toBe(was);
+        // and it is made again, so that an erase is still seen
+        eraseAndPlay(phone);
+        phone.open().right();
+        expect(everything(), what).toMatchObject({ lines: [], title: null });
+      }
+    });
+
     it('not when the record is damaged or an older one is written over it: with dailies played, or none ever', () => {
       for (const day of ['2026-12-01', undefined]) {
         for (const fault of ['gone', 'cut', 'older'] as const) {
@@ -1057,7 +1206,7 @@ describe('a storage that fails, and a page that has lost the play', () => {
     for (let n = 0; n < many; n++) {
       const copy = phone.clone().use();
       failAt(n);
-      const ok = bringIn(opened(file.text).copy);
+      const ok = bringIn(opened(file.text).copy) === 'in';
       expect(word(everything()), `in the page, write ${n}`).toBe(ok ? all : was);
       copy.open();
       expect(word(everything()), `in the browser, write ${n}`).toBe(ok ? all : was);
@@ -1066,9 +1215,165 @@ describe('a storage that fails, and a page that has lost the play', () => {
       expect(word(everything())).toBe(all);
       got.push(ok);
     }
-    // (the notes of help on dailies are kept twice, and one of the two is enough)
-    expect(got[0]).toBe(false);
-    expect(got[1]).toBe(false);
+    // (one write that fails is put right, and it is tried once more)
+    expect(got.every(Boolean)).toBe(true);
+  });
+
+  /** what the next page finds, had this one died after each of the writes it makes there (or before the first) */
+  const afterDying = (what: () => unknown): string[] => {
+    film = [new Map(disk)];
+    what();
+    const all = film;
+    film = null;
+    return all.map((left) => {
+      const next = new Device();
+      next.disk = left;
+      const now = word(next.open() && everything());
+      expect(left.has(UNDO_KEY)).toBe(false);
+      // and so does the page after it
+      expect(word(next.open() && everything())).toBe(now);
+      return now;
+    });
+  };
+
+  it('a page that dies between any two writes leaves all or nothing: the next one puts it right as it starts', () => {
+    const { phone, file } = scene();
+    phone.use();
+    const was = word(everything());
+    const { copy } = opened(file.text);
+    const whole = phone.clone();
+    whole.bring(file);
+    const all = word(everything());
+    phone.use();
+    const found = afterDying(() => bringIn(copy));
+    const turn = found.indexOf(all);
+    expect(turn).toBeGreaterThan(3);
+    expect(found).toEqual(found.map((_, i) => (i < turn ? was : all)));
+  });
+
+  it('and so does one that dies as it takes the copy out again', () => {
+    const { phone, file } = scene();
+    phone.use();
+    const was = word(everything());
+    bringIn(opened(file.text).copy);
+    const all = word(everything());
+    const found = afterDying(() => takeOut());
+    const turn = found.indexOf(was);
+    expect(turn).toBeGreaterThan(3);
+    expect(found).toEqual(found.map((_, i) => (i < turn ? all : was)));
+  });
+
+  it('what an older build wrote after a page died stays as it wrote it', () => {
+    const { phone, file } = scene();
+    phone.use();
+    const found = opened(file.text);
+    film = [];
+    bringIn(found.copy);
+    // the page died with all but the last save in
+    const half = film.filter((one) => one.has(UNDO_KEY)).at(-2)!;
+    film = null;
+    const next = new Device();
+    next.disk = new Map(half);
+    const save = JSON.parse(half.get(DAILY_KEY)!);
+    save.state.played[90] = { date: '2027-01-03', level: 'Easy', score: 1, seconds: 9, assisted: false };
+    next.disk.set(DAILY_KEY, JSON.stringify(save));
+    next.open();
+    expect(useDailyStats.getState().played[90]).toMatchObject({ seconds: 9 });
+    expect(next.disk.has(UNDO_KEY)).toBe(false);
+    // and the file makes it whole
+    next.bring(file);
+    expect(everything().lines).toHaveLength(4);
+  });
+
+  it('and where every save was in, and only the note left, the copy stays in, whatever that build wrote', () => {
+    const { phone, file } = scene();
+    phone.use();
+    film = [];
+    bringIn(opened(file.text).copy);
+    const all = word(everything());
+    const last = film.filter((one) => one.has(UNDO_KEY)).at(-1)!;
+    film = null;
+    const save = JSON.parse(last.get(DAILY_KEY)!);
+    save.state.played[90] = { date: '2027-01-03', level: 'Easy', score: 1, seconds: 9, assisted: false };
+    const next = new Device();
+    next.disk = new Map(last).set(DAILY_KEY, JSON.stringify(save));
+    next.open();
+    expect(useDailyStats.getState().played[90]).toMatchObject({ seconds: 9 });
+    expect(everything().lines).toHaveLength(4);
+    useDailyStats.setState(({ played: { 90: _, ...played } }) => ({ played }));
+    expect(word(everything())).toBe(all);
+  });
+
+  it('a second window that had read the copy, or half of it, lets go of it once another has taken it out', () => {
+    const { phone, file } = scene();
+    phone.use();
+    const was = everything();
+    film = [];
+    bringIn(opened(file.text).copy);
+    const states = film;
+    film = null;
+    expect(everything().helped).not.toEqual(was.helped);
+    takeOut();
+    const out = new Map(phone.disk);
+    for (const read of states) {
+      const other = new Device();
+      other.disk = new Map(read);
+      // (it is a view: it reads, and writes nothing)
+      disk = other.disk;
+      for (const store of STORES) store.persist.rehydrate();
+      other.disk.clear();
+      out.forEach((text, key) => other.disk.set(key, text));
+      mend();
+      for (const store of STORES) if (page.changedSaves().includes(store.persist.getOptions().name!)) store.persist.rehydrate();
+      expect(everything().helped).toEqual(was.helped);
+      expect(word(everything())).toBe(word(was));
+      useDailyStats.setState({});
+      expect(JSON.parse(other.disk.get(DAILY_KEY)!).state.helped).toEqual(was.helped);
+    }
+  });
+
+  it('help a full browser could not keep stays in the page’s memory, also when it takes the play again', () => {
+    const { phone } = scene();
+    phone.use();
+    fails = () => true;
+    try {
+      useDailyStats.getState().noteHelp(62);
+    } catch {
+      /* (no room) */
+    }
+    expect(useDailyStats.getState().helped[62]).toBe('used');
+    mend();
+    expect(useDailyStats.getState().helped[62]).toBe('used');
+  });
+
+  it.each(['closed', 'deaf'] as const)('a browser that keeps nothing for the site (%s): it says so before and after, and nothing has changed', (how) => {
+    const { file } = scene();
+    const phone = new Device();
+    phone.open();
+    for (const store of STORES) store.setState(store.getInitialState(), true);
+    phone.disk.clear();
+    blocked = how;
+    const was = word(everything());
+    const found = opened(file.text);
+    expect(found).toMatchObject({ closed: true, news: true });
+    expect(bringIn(found.copy)).toBe('closed');
+    expect(word(everything())).toBe(was);
+    expect(takeOut()).toBe(false);
+    expect(phone.disk.size).toBe(0);
+    // a game there is played as before, and once the browser keeps things the copy comes in
+    phone.solve();
+    expect(solved()).toBe(1);
+    blocked = null;
+    expect(opened(file.text).closed).toBe(false);
+    expect(bringIn(opened(file.text).copy)).toBe('in');
+  });
+
+  it('a full browser is not one that keeps nothing', () => {
+    const { phone, file } = scene();
+    phone.use();
+    fails = () => true;
+    expect(opened(file.text).closed).toBe(false);
+    expect(bringIn(opened(file.text).copy)).toBe('full');
   });
 
   it('bringIn: with any amount of room, from none to enough, all or nothing', () => {
@@ -1083,13 +1388,51 @@ describe('a storage that fails, and a page that has lost the play', () => {
     for (let room = from; room < to + 60; room += 60) {
       const copy = phone.clone().use();
       fails = (key, value) => size(disk) - (disk.get(key)?.length ?? -key.length) + value.length > room;
-      const ok = bringIn(opened(file.text).copy);
+      const ok = bringIn(opened(file.text).copy) === 'in';
       expect(word(everything())).toBe(ok ? all : was);
       copy.open();
       expect(word(everything())).toBe(ok ? all : was);
       got.add(ok);
     }
     expect(got.size).toBe(2);
+  });
+
+  it('bringIn and takeOut: with one save that shrinks and others that grow, so that the way back needs the room the way there took', () => {
+    // help on a puzzle that was finished on the tablet goes for its line, and the dailies' help is new here
+    const [phone, tablet] = [new Device(), new Device()];
+    phone.open();
+    for (const board of 'abcd') noteHelp({ info: infoOf(3), assisted: false }, { act: 'shown', step: { tech: 'X_WING', placements: [], eliminations: [...'123456789'].map((digit, i) => ({ cell: board.charCodeAt(0) - 97 + 9 * i, digit: Number(digit) })) } as never });
+    phone.solve({ puzzle: 0 });
+    tablet.solve({ puzzle: 3 });
+    for (let no = 50; no < 80; no++) useDailyStats.getState().noteHelp(no);
+    const file = tablet.file();
+    const size = (all: Map<string, string>) => [...all].reduce((sum, [key, value]) => sum + key.length + value.length, 0);
+    const was = word(phone.use() && everything());
+    const whole = phone.clone();
+    whole.bring(file);
+    const all = word(everything());
+    const [least, most] = [size(phone.disk), size(whole.disk)].sort((a, b) => a - b);
+    const grown = Object.fromEntries([HISTORY_KEY, RATING_KEY, DAILY_KEY, DAILY_HELP_KEY].map((key) => [key, (whole.disk.get(key)?.length ?? 0) - (phone.disk.get(key)?.length ?? 0)]));
+    expect(grown[RATING_KEY]).toBeLessThan(-grown[HISTORY_KEY]);
+    expect(grown[DAILY_KEY]).toBeGreaterThan(grown[HISTORY_KEY]);
+    const got = new Set<string>();
+    for (let room = least; room < most + 1500; room += 25) {
+      const copy = phone.clone().use();
+      const { copy: found } = opened(file.text);
+      const limit = Math.max(room, size(copy.disk));
+      const tight = (key: string, value: string) => size(disk) - (disk.get(key)?.length ?? -key.length) + value.length > limit;
+      fails = tight;
+      const there = bringIn(found) === 'in';
+      expect(word(everything()), `${room}`).toBe(there ? all : was);
+      // with room for the whole it is in: what shrinks went first
+      if (room >= most) expect(there, `${room}`).toBe(true);
+      const back = there && takeOut();
+      if (there) expect(word(everything()), `${room}, and back`).toBe(back ? was : all);
+      copy.open();
+      expect(word(everything()), `${room}, in the browser`).toBe(there && !back ? all : was);
+      got.add(`${there} ${back}`);
+    }
+    expect(got).toContain('true true');
   });
 
   it('countHere: a name that cannot be written is not used, and a solve counts all the same', () => {
@@ -1116,8 +1459,7 @@ describe('a storage that fails, and a page that has lost the play', () => {
   it('countHere, after an older build erased: what could not be erased now is erased the next time', () => {
     const phone = new Device();
     phone.solves(3, { puzzle: 0 });
-    phone.disk.delete(STATS_KEY);
-    phone.disk.delete(DAILY_KEY);
+    [STATS_KEY, DAILY_KEY, ...LEVELS.map((level) => `sudokui-logo-v1-${level}`)].forEach((key) => phone.disk.delete(key));
     disk = phone.disk;
     useStats.setState(useStats.getInitialState(), true);
     phone.disk.delete(STATS_KEY);
@@ -1145,7 +1487,7 @@ describe('a storage that fails, and a page that has lost the play', () => {
     const [was, on] = [word(everything()), [...phone.disk]];
     const found = opened(file.text);
     page.role = 'view';
-    expect(bringIn(found.copy)).toBe(false);
+    expect(bringIn(found.copy)).toBe('full');
     countHere();
     expect(word(everything())).toBe(was);
     expect([...phone.disk]).toEqual(on);
@@ -1163,7 +1505,7 @@ describe('a storage that fails, and a page that has lost the play', () => {
       if (key === HISTORY_KEY) disk.set(HOLDER_KEY, 'another');
       return false;
     };
-    expect(bringIn(found.copy)).toBe(false);
+    expect(bringIn(found.copy)).toBe('full');
     expect(word(everything())).toBe(was);
     page.role = 'solo';
     phone.open().bring(file);
@@ -1238,13 +1580,38 @@ describe('a storage that fails, and a page that has lost the play', () => {
     const was = word(everything());
     for (let n = 0; n < 3; n++) {
       const copy = phone.clone().use();
+      // (asked before: the question itself tries a write)
+      const { copy: found } = opened(file.text);
       failAt(n, true);
-      expect(bringIn(opened(file.text).copy)).toBe(false);
+      expect(bringIn(found)).toBe('full');
       expect(word(everything())).toBe(was);
-      // (what the browser holds may be the first save alone)
-      copy.open().bring(file);
+      copy.open();
+      expect(word(everything())).toBe(was);
+      copy.bring(file);
       copy.right();
     }
+  });
+
+  it('takeOut: with no more room than there was, all or nothing, whether the copy had made things larger or smaller', () => {
+    const { phone, file } = scene();
+    const size = (all: Map<string, string>) => [...all].reduce((sum, [key, value]) => sum + key.length + value.length, 0);
+    phone.use();
+    const without = word(everything());
+    const got = new Set<boolean>();
+    for (const spare of [0, 20, 100, 300, 1000, 3000]) {
+      const copy = phone.clone();
+      copy.bring(file);
+      const within = word(everything());
+      const room = size(disk) + spare;
+      fails = (key, value) => size(disk) - (disk.get(key)?.length ?? -key.length) + value.length > room;
+      const out = takeOut();
+      expect(word(everything()), `${spare} to spare`).toBe(out ? without : within);
+      copy.open();
+      expect(word(everything()), `${spare} to spare, in the browser`).toBe(out ? without : within);
+      got.add(out);
+    }
+    // (what was there before the copy takes less room than what there is with it)
+    expect([...got]).toEqual([true]);
   });
 
   it.each([0, 1, 2, 3])('takeOut: a write that fails (number %i) leaves nothing half done, or it says so', (n) => {
@@ -1366,11 +1733,51 @@ describe('dailies and doors', () => {
     expect(d().played[what === 'daily' ? NO : DOOR]).toMatchObject({ assisted: false, untimed: true });
   });
 
+  it('a time that a build from before this store let wait for a stopped day goes unsent: what the queue sends, and what anybody asks for', async () => {
+    useSettings.setState({ autoSendDaily: true });
+    const file = tabletFile();
+    const phone = new Device().open();
+    phone.bring(file);
+    // the release was taken back for a day: that build knows nothing of the copy, played both, and had no network
+    await again();
+    const result = { no: NO, grid: g().info!.solution, seconds: 120, hints: 0, unassisted: true };
+    const waits = (no: number) => {
+      const save = JSON.parse(phone.disk.get(DAILY_KEY)!);
+      save.state.played = { ...save.state.played, [no]: { date: DAY, level: 'Hard', score: 1, seconds: 120, assisted: false } };
+      save.state.pending = { ...save.state.pending, [no]: { ...result, no } };
+      phone.disk.set(DAILY_KEY, JSON.stringify(save));
+    };
+    waits(NO);
+    waits(DOOR);
+    phone.open();
+    expect(Object.keys(d().pending)).toHaveLength(2);
+    await pressAll();
+    expect(posts).toEqual([]);
+    expect(d()).toMatchObject({ pending: {}, submitted: {}, inFlight: {} });
+    phone.open();
+    await pressAll();
+    expect(await d().submit(result)).not.toBe('accepted');
+    expect(posts).toEqual([]);
+    // and a page that plays beside the one that brought the copy in, and has not heard of it
+    useHistory.setState({ stops: [] });
+    const save = JSON.parse(phone.disk.get(HISTORY_KEY)!);
+    save.state.stops = [NO];
+    phone.disk.set(HISTORY_KEY, JSON.stringify(save));
+    expect(isStopped(NO)).toBe(false);
+    await d().submit(result);
+    expect(posts).toEqual([]);
+    // a day nobody stopped goes as ever, once
+    d().recordPlayed(NO - 1, { date: '2026-12-09', level: 'Hard', score: 1, seconds: 90, assisted: false });
+    await d().submit({ ...result, no: NO - 1, seconds: 90 });
+    await pressAll();
+    expect(posts.map(({ no }) => no)).toEqual([NO - 1]);
+  });
+
   it('without a copy the same solve is sent once; taken out again, a copy stops nothing', async () => {
     useSettings.setState({ autoSendDaily: true });
     const file = tabletFile();
     new Device().open();
-    expect(bringIn(opened(file.text).copy)).toBe(true);
+    expect(bringIn(opened(file.text).copy)).toBe('in');
     expect(isStopped(NO)).toBe(true);
     expect(takeOut()).toBe(true);
     expect(isStopped(NO)).toBe(false);
@@ -1392,7 +1799,7 @@ describe('dailies and doors', () => {
     await fill();
     expect(Object.keys(d().pending)).toEqual([String(NO)]);
     const { seconds } = d().played[NO];
-    expect(bringIn(opened(file.text).copy)).toBe(true);
+    expect(bringIn(opened(file.text).copy)).toBe('in');
     expect(isStopped(NO)).toBe(false);
     phone.open();
     expect(posts).toEqual([]);
@@ -1758,7 +2165,7 @@ describe('a file no app of ours wrote', () => {
     for (const some of strange) {
       const found = opened(fileOf(some));
       const before = everything();
-      expect(bringIn(found.copy)).toBe(true);
+      expect(bringIn(found.copy)).toBe('in');
       tellsWhatComes(found, before, everything());
       expect(word(everything())).not.toContain('NaN');
       expect(takeOut()).toBe(true);
@@ -1823,7 +2230,7 @@ describe('a long history', () => {
     const text = fileOf({ lines: lines(5000, 5000), counts: counts(1000) });
     const start = performance.now();
     const found = opened(text);
-    expect(bringIn(found.copy)).toBe(true);
+    expect(bringIn(found.copy)).toBe('in');
     const took = performance.now() - start;
     expect(found).toMatchObject({ solved: { added: 900 }, rated: { here: 5000, added: 5000 }, strange: true, number: { waiting: false } });
     // (for work that grows out of hand, not for a slow machine)

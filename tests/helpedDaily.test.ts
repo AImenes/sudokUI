@@ -34,6 +34,7 @@ let posts: any[] = [];
 
 const { useGame, keepHelp, dailyResultOf } = await import('../src/state/gameStore');
 const { useDailyStats, keepsHelp, mergeKept, migrateKept, DAILY_HELP_KEY } = await import('../src/state/dailyStats');
+const { useHistory } = await import('../src/state/history');
 const { useSettings } = await import('../src/state/settings');
 const { useStats, timedOf } = await import('../src/state/stats');
 const { useTelemetry } = await import('../src/state/telemetry');
@@ -121,6 +122,8 @@ beforeEach(() => {
   useStats.setState({ bands: {}, dailyDays: [], logoRecords: {} });
   useGame.setState({ ...useGame.getInitialState(), info: null, setAside: null });
   useDailyStats.setState({ tokens: {}, submitted: {}, pending: {}, stats: {}, played: {}, helped: {}, inFlight: {} });
+  // (a history that outlives its storage takes that for an erase in an older build)
+  useHistory.setState(useHistory.getInitialState(), true);
   storage.clear();
 });
 afterEach(() => {
@@ -715,6 +718,14 @@ describe('the note on the device', () => {
     expect(mergeKept({ tokens: {}, submitted: {}, pending: {}, played: {} }, now).helped).toEqual({});
     expect(mergeKept(undefined, now).helped).toEqual({});
     expect(mergeKept(migrateKept({ tokens: {}, submitted: {}, pending: {}, played: {}, helped: { 5: 'told' } }, 2), now).helped).toEqual({ 5: 'told' });
+  });
+
+  it('help a save doesn’t have any more is gone from the page that reads it; a build from before it was kept says nothing of it', () => {
+    const now = { ...d(), helped: { 5: 'told' as const, 6: 'used' as const } };
+    const save = { tokens: {}, submitted: {}, pending: {}, played: {} };
+    expect(mergeKept({ ...save, helped: { 5: 'told' } }, now).helped).toEqual({ 5: 'told' });
+    expect(mergeKept({ ...save, helped: {} }, now).helped).toEqual({});
+    expect(mergeKept(save, now).helped).toEqual(now.helped);
   });
 });
 

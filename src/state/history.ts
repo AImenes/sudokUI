@@ -16,9 +16,11 @@ import {
 import { LEVELS } from '../engine/ratings';
 import { copyText, doorKey, doorNo, isTime, readCopy, sameCopy, type Copy, type CopyFault } from '../progress/copy';
 import { VERSION } from '../sudokuiRating/parameters';
-import { DAILY_HELP_KEY, helpHere, newest, type Helped, useDailyStats } from './dailyStats';
+import { DAILY_HELP_KEY, DAILY_KEY, helpChanged, helpHere, newest, type Helped, useDailyStats } from './dailyStats';
+import { drawsMarked, markDraws } from './logoPuzzles';
 import { play } from './play';
-import { eraseRating, joinCopy as joinRating, highestOf, ratingFrom, useRatingHistory, workOut, type RatingHistory } from './ratingHistory';
+import { eraseRating, joinCopy as joinRating, highestOf, leftOut, ratingFrom, RATING_KEY, useRatingHistory, workOut, type RatingHistory } from './ratingHistory';
+import { keepsSaves, undoHalfWritten, writeTogether, type Written } from './savesTogether';
 import { showsYourRating, useSettings } from './settings';
 import { useStats, type LogoRecords, type Stats } from './stats';
 
@@ -33,8 +35,10 @@ export interface History {
   /** the day the name was begun, and what this device had counted by then */
   since: string;
   start: Counts;
-  /** there is something here, and the save of the dailies beside it: where that save is gone, it was erased (erasedByOlder) */
+  /** the save of the dailies stands beside this one: where it is gone, it was erased (erasedByOlder) */
   counted: boolean;
+  /** and the marks are made that tell of an erase also when that save is there again */
+  marked: boolean;
   /** what was counted here under earlier names */
   own: Named;
   /** what copies had, under the names they came with */
@@ -57,7 +61,7 @@ export const HISTORY_KEY = 'sudokui-history-v1';
 /** how many days one name is used */
 const NAME_DAYS = 7;
 
-const nothing: History = { name: '', since: '', start: {}, counted: false, own: {}, others: {}, bests: {}, s: {}, days: [], doors: [], stops: [] };
+const nothing: History = { name: '', since: '', start: {}, counted: false, marked: false, own: {}, others: {}, bests: {}, s: {}, days: [], doors: [], stops: [] };
 
 /** as it is stored: the figures as text, half the length */
 type Kept = Omit<History, 'start' | 'own' | 'others'> & { start: string; own: Record<string, string>; others: Record<string, string> };
@@ -87,6 +91,7 @@ export const useHistory = create<History>()(
         since: isDay(kept.since) ? kept.since! : '',
         start: readCounts(kept.start) ?? {},
         counted: kept.counted === true,
+        marked: kept.marked === true,
         own: readNamed(kept.own),
         others: readNamed(kept.others),
         bests: record(kept.bests, (best) => Array.isArray(best) && best.length === 2 && best.every(isTime)),
@@ -131,42 +136,77 @@ const doorsOf = (played: Record<string, unknown>): string[] =>
 const solvedOf = (counts: Counts): number => LEVELS.reduce((sum, level) => sum + (counts[`${level}.solved`] ?? 0), 0);
 
 /**
- * Erase play history, pressed in a tab of a build from before this store,
- * removes the saves that build knows and leaves two of them: this one and
- * the rating's. The save of the dailies tells of it: from the day this
- * store holds something that save is there too, dailies or not, so where it
- * is gone somebody erased it, and the two go as well. (The counts don't
- * tell: a damaged save, or an older tab's record written over this one,
- * brings them down just as much, and then the names are what is left.)
+ * Erase play history, pressed in a build from before this store (an old tab,
+ * or a release that was taken back), removes the saves that build knows and
+ * leaves the rest: this one, the rating's, the help on dailies. Two things
+ * tell of it. From the first start of this build on, the save of the dailies
+ * stands beside this one, dailies or not, so where it is gone somebody
+ * erased it. And that save carries a mark, and so do the lists of the S
+ * puzzles dealt (logoPuzzles.ts), which such an erase takes away too; an
+ * older build never makes one. So where the save is there again, because a
+ * daily was played there after the erase, no mark is left anywhere. As long
+ * as one is, nothing was erased, and what is missing is made again.
+ *
+ * Without Web Locks an older page left open writes its own memory over these
+ * saves, one after another, and could so take every mark away with nobody
+ * erasing anything. There only the save that is gone tells of an erase. To
+ * miss one leaves the player a button to press again; to see one that never
+ * was takes years of play from them. (The counts don't tell: a damaged save,
+ * or an older tab's record written over this one, brings them down just as
+ * much, and then the names are what is left.)
  */
 function erasedByOlder(h: History): boolean {
-  return h.counted && dailySave() === null;
-}
-const DAILY_KEY = 'sudokui-daily-v1';
-/** undefined where the storage is closed */
-function dailySave(): string | null | undefined {
   try {
-    return localStorage.getItem(DAILY_KEY);
+    if (drawsMarked()) return false;
+    if (localStorage.getItem(DAILY_KEY) === null) return h.counted;
+    return h.marked && play.role !== 'solo' && dailyMarked() === false;
+  } catch {
+    return false;
+  }
+}
+/** the mark in the save of the dailies: an entry among the codes of the days sent, under a name that is no day's */
+const MARK = 'history';
+const markedTokens = () => ({ ...useDailyStats.getState().tokens, [MARK]: '1' });
+/** undefined where the save cannot say: it is damaged. (Throws where the storage is closed) */
+function dailyMarked(): boolean | undefined {
+  const save = localStorage.getItem(DAILY_KEY);
+  try {
+    const { tokens } = JSON.parse(save!).state;
+    return tokens && typeof tokens === 'object' ? MARK in tokens : undefined;
   } catch {
     return undefined;
   }
 }
-/**
- * The save of the dailies is there, or it is now. The help on them has a
- * save of its own beside it, which such a build leaves behind too and which
- * is not read while the dailies' is gone (dailyStats.ts, savedHelp): it goes
- * first, or help that was erased would count again.
- */
-function dailySaved(): boolean {
+
+/** the save of the dailies and the marks stand in the browser, or they do now; without room for them an older build's erase may go unseen */
+function markSaves(): Pick<History, 'counted' | 'marked'> {
   try {
-    if (dailySave() === null) {
-      play.storage().removeItem(DAILY_HELP_KEY);
-      useDailyStats.setState({});
-    }
+    if (!dailyMarked()) useDailyStats.setState({ tokens: markedTokens() });
+    markDraws(play.storage());
   } catch {
-    /* no room for it: then an older build's erase goes unseen */
+    /* as far as there is room */
   }
-  return !!dailySave();
+  try {
+    return { counted: localStorage.getItem(DAILY_KEY) !== null, marked: !!dailyMarked() && drawsMarked() };
+  } catch {
+    return { counted: false, marked: false };
+  }
+}
+
+/**
+ * What an older build's erase has left behind goes. Not what was played
+ * there since: the record and the save of the dailies are that build's own.
+ * This store goes last, as it is what tells of the erase: what could not be
+ * erased now is erased the next time.
+ */
+function eraseTheRest(): boolean {
+  try {
+    play.storage().removeItem(DAILY_HELP_KEY);
+    useDailyStats.setState({ helped: {} });
+  } catch {
+    return false;
+  }
+  return eraseRating();
 }
 
 /** a full or closed storage must never stop the game. A name that could not be written is not used: both here and in the browser it is as it was */
@@ -196,13 +236,13 @@ export function countHere(): void {
   const total = countsOf(useStats.getState());
   let h = useHistory.getState();
   if (erasedByOlder(h)) {
-    // (what could not be erased now is erased the next time: this store tells of it until then)
-    if (!eraseRating() || !dailySaved()) return;
+    // (written before the marks are made again: a page that died in between would leave the rest, and nothing to tell of it)
+    if (!eraseTheRest() || !keep(nothing)) return;
     h = nothing;
   }
   let next = withName(h, total, localDateKey());
-  const some = () => !isNone(total) || Object.keys(h.others).length > 0 || useRatingHistory.getState().lines.length > 0;
-  if (!next.counted && some() && dailySaved()) next = { ...next, counted: true };
+  const { counted, marked } = markSaves();
+  if ((counted && !next.counted) || (marked && !next.marked)) next = { ...next, counted: counted || next.counted, marked: marked || next.marked };
   // (the daily store keeps the newest 48 doors alone)
   const doors = doorsOf(useDailyStats.getState().played);
   if (!doors.every((door) => h.doors.includes(door))) next = { ...next, doors: joinDays(h.doors, doors) };
@@ -284,32 +324,52 @@ function whole(): Whole {
 /** the same, under a name that is right for today */
 const asOfToday = (now: Whole): Whole => ({ ...now, history: withName(now.history, countsOf(useStats.getState()), localDateKey()) });
 
-/** all three saves, or none: where one fails, what was there goes back */
-function write(next: Whole): boolean {
-  // (a page that does not play writes nothing)
-  if (!play.mayWrite()) return false;
-  const was = whole();
-  // (the history first: it holds what stops a time from being sent)
-  const saves = [
-    ({ history }: Whole) => useHistory.setState(history),
-    ({ rating }: Whole) => useRatingHistory.setState(rating),
-    ({ helped }: Whole) => useDailyStats.getState().setHelped(helped)
-  ];
-  try {
-    for (const save of saves) save(next);
-    // (a write of a page that has just lost the play is dropped without a word)
-    if (play.mayWrite()) return true;
-  } catch {
-    /* back it goes */
-  }
-  for (const save of saves) {
+/** a store's save as the store itself would write it, with something changed */
+function saveOf<S, K>({ getState, persist }: { getState: () => S; persist: { getOptions: () => { version?: number; partialize?: (state: S) => K } } }, change: Partial<S>): string {
+  const { version, partialize } = persist.getOptions();
+  return JSON.stringify({ state: partialize!({ ...getState(), ...change }), version });
+}
+
+/**
+ * All of it, or none (savesTogether.ts): first in the browser, and only then
+ * in this page. The marks that tell of an erase in an older build stand
+ * before it, so that it is seen from the moment a copy is in.
+ */
+function write(next: Whole): Written {
+  const { marked } = markSaves();
+  const history = { ...next.history, counted: true, marked: marked || next.history.marked };
+  const { helped } = next;
+  const written = writeTogether({
+    [HISTORY_KEY]: saveOf(useHistory, history),
+    [RATING_KEY]: saveOf(useRatingHistory, next.rating),
+    [DAILY_KEY]: saveOf(useDailyStats, { helped }),
+    [DAILY_HELP_KEY]: JSON.stringify(helped)
+  });
+  if (written !== 'in') return written;
+  for (const show of [() => useHistory.setState(history), () => useRatingHistory.setState(next.rating), () => useDailyStats.setState({ helped })]) {
     try {
-      save(was);
+      show();
     } catch {
-      /* as it was, in this page too */
+      /* (the store has it, and writes the very text that is there already) */
     }
   }
-  return false;
+  return 'in';
+}
+
+/**
+ * A copy that was only half in, or half out, when the page that wrote it
+ * died: all is as it was before. Asked as a page takes the play, before it
+ * reads again what has changed in the saves (main.tsx), as it may have read
+ * the half itself when it loaded. True when something was put back.
+ *
+ * The help on dailies has a note of its own beside the dailies' save
+ * (dailyStats.ts), which is none of the saves looked at then. So it is asked
+ * for here: this page or another may have put it back, or taken a copy out.
+ */
+export function mend(): boolean {
+  const mended = undoHalfWritten();
+  if (helpChanged()) void useDailyStats.persist.rehydrate();
+  return mended;
 }
 
 /** the file's text */
@@ -396,6 +456,10 @@ export interface FoundCopy {
   rated: Gain;
   /** and the number as it is and would be; null: none, or not worked out yet. Undefined where no rating is shown */
   number?: { here: number | null; then: number | null; waiting: boolean };
+  /** unfinished puzzles, in it or here, whose help the app will not remember beside the rest */
+  leftOut: number;
+  /** this browser keeps nothing for this site, so nothing can come in */
+  closed: boolean;
   /** something in it is not here: a result, a technique, a better time, help with a puzzle not finished yet, a title */
   news: boolean;
   /** both have results, and none of the copy's has been here before: it may be somebody else's */
@@ -429,6 +493,8 @@ export function openCopy(text: string): FoundCopy | CopyFault {
     s: gain(({ logoRecords }) => Object.keys(logoRecords).length),
     rated: { here: lines.length, added: after.rating.lines.length - lines.length },
     ...(showsYourRating(useSettings.getState()) ? { number: { here: was.number, then: will.number, waiting: will.waiting > 0 } } : {}),
+    leftOut: leftOut(copy, here.rating, after.rating),
+    closed: !keepsSaves(),
     // (a copy made here now, and one made with this file in, would not be the same)
     news: !sameCopy(textOf(here), textOf(after)),
     strange: !known && some(names, lines) && some(copy.counts, copy.lines),
@@ -458,21 +524,22 @@ export function useCanTakeOut(): boolean {
  * Takes a copy in: beside what is here, never in its place. The same copy
  * twice changes nothing, and the order copies come in does not matter, but
  * for a title that only some of them together reach: it is kept. It touches
- * no board and no setting, sends nothing and asks for nothing. False when
- * the browser would not keep it; nothing has changed then.
+ * no board and no setting, sends nothing and asks for nothing. Anything but
+ * 'in' says why the browser would not keep it; nothing has changed then.
  */
-export function bringIn(copy: Copy): boolean {
+export function bringIn(copy: Copy): Written {
   const was = whole();
-  if (!write(joined(asOfToday(was), copy))) return false;
+  const written = write(joined(asOfToday(was), copy));
+  if (written !== 'in') return written;
   useLastIn.setState({ last: { before: was, after: marks() } });
   workOut();
-  return true;
+  return 'in';
 }
 
 /** the last copy brought in, out again: all as it was, here and in the browser. False when it stays: there is none, something else has changed since, or the browser would not write it */
 export function takeOut(): boolean {
   const before = stillOut();
-  if (!before || !write(before)) return false;
+  if (!before || write(before) !== 'in') return false;
   keepCopy();
   workOut();
   return true;

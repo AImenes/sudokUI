@@ -37,7 +37,7 @@ import { useStats } from './stats';
 import type { GameTally } from './stats';
 import { useTelemetry, type PlayKind } from './telemetry';
 import { isTimed } from './timing';
-import { boardWord, noteHelp, noteSolved } from './ratingHistory';
+import { asksForGames, boardWord, noteHelp, noteSolved } from './ratingHistory';
 import { useDailyStats, keepsHelp, helpedOnDevice } from './dailyStats';
 import { countHere, isStopped } from './history';
 import type { DailyResult, PlayedDaily } from './dailyStats';
@@ -3383,8 +3383,7 @@ export const useGame = create<GameStore>()(
         const candidatesOn = autoCandidates && !s.autoCandidates;
         // to the player's own rating each step played or shown is a step shown
         if (!s.won) {
-          for (const step of proof.steps) noteHelp(s, { act: 'shown', step });
-          if (candidatesOn) noteHelp(s, { act: 'marks' });
+          noteHelp(s, ...proof.steps.map((step) => ({ act: 'shown' as const, step })), ...(candidatesOn ? [{ act: 'marks' as const }] : []));
         }
         const vars = { n: path.length, name: t.tech(last.tech) };
         set({
@@ -4313,6 +4312,11 @@ useGame.subscribe(countFirstMove);
 /** a game as keepHelp looks at it: the one on the board, in the slot, or behind a puzzle being typed in */
 type Helpable = { info: GameInfo | null; assisted?: boolean; won: boolean; solved?: boolean };
 
+/** the games the player can go on with at once: the one on the board, the one set aside, and what either gives back */
+const gamesInHand = (s: GameStore): (Helpable | null | undefined)[] => [s, s.customBackup, s.setAside, s.setAside?.customBackup];
+// (their help is the last to be forgotten: ratingHistory.ts)
+asksForGames(() => gamesInHand(useGame.getState()).map((game) => game?.info));
+
 /**
  * A daily, or a door of the advent calendar, keeps its help (the owner's
  * decision of 24 December 2026: before it, a hint, then Restart, then a
@@ -4340,8 +4344,7 @@ type Helpable = { info: GameInfo | null; assisted?: boolean; won: boolean; solve
  */
 export function keepHelp(s: GameStore = useGame.getState()) {
   if (!play.acts()) return;
-  const held: (Helpable | null | undefined)[] = [s, s.customBackup, s.setAside, s.setAside?.customBackup];
-  for (const g of held) {
+  for (const g of gamesInHand(s)) {
     if (!g?.assisted || g.won || g.solved) continue;
     const counted = countedOf(g.info);
     if (counted) useDailyStats.getState().noteHelp(counted.no);

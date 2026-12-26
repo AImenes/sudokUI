@@ -1,16 +1,17 @@
 import { langRoot } from '../content/i18n';
 import { LEVELS } from '../engine/ratings';
-import { DAILY_HELP_KEY, putPlayMarkerBack, useDailyStats } from './dailyStats';
+import { DAILY_HELP_KEY, DAILY_KEY, putPlayMarkerBack, useDailyStats } from './dailyStats';
 import { HISTORY_KEY } from './history';
 import { logoDrawKey } from './logoPuzzles';
 import { play, SAVES } from './play';
 import { RATING_KEY } from './ratingHistory';
+import { UNDO_KEY } from './savesTogether';
 import { useSettings } from './settings';
 import { STORAGE_KEY, useTelemetry } from './telemetry';
 
 // Only the app's play records. Keep preferences, the lock, the offline app,
 // and the generator's unplayed puzzles. Never clear the whole origin.
-const keys = [...SAVES, DAILY_HELP_KEY, ...LEVELS.map(logoDrawKey), STORAGE_KEY];
+const keys = [...SAVES, DAILY_HELP_KEY, UNDO_KEY, ...LEVELS.map(logoDrawKey), STORAGE_KEY];
 const signal = 'sudokui-erase-history';
 
 function startFresh(anotherTab: boolean) {
@@ -45,6 +46,6 @@ export function eraseHistory(): boolean {
 export function historyErasedElsewhere(event: StorageEvent) {
   if (event.key !== signal || event.newValue !== null || event.storageArea !== localStorage) return;
   // a tab of an older build erased only the saves it knows
-  if (!localStorage.getItem('sudokui-daily-v1')) for (const key of [DAILY_HELP_KEY, RATING_KEY, HISTORY_KEY]) localStorage.removeItem(key);
+  if (!localStorage.getItem(DAILY_KEY)) for (const key of [DAILY_HELP_KEY, UNDO_KEY, RATING_KEY, HISTORY_KEY]) localStorage.removeItem(key);
   startFresh(true);
 }

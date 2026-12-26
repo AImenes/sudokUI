@@ -119,6 +119,9 @@ const ui: Dictionary = {
   "This copy is from a newer version of sudokUI. Update the app, then bring it in again.": "Cette copie vient d’une version plus récente de sudokUI. Mettez l’application à jour, puis importez-la de nouveau.",
   "This copy is damaged, so nothing was brought in.": "Cette copie est endommagée : rien n’a été importé.",
   "The browser has no room for it, so nothing was brought in.": "Le navigateur n’a pas la place pour elle : rien n’a été importé.",
+  "This browser saves nothing for this site, so a copy can’t be brought in. Allow the site to save data, then try again.": "Ce navigateur n’enregistre rien pour ce site : une copie ne peut donc pas être importée. Autorisez le site à enregistrer des données, puis réessayez.",
+  "With this copy there is help on more unfinished puzzles than the app remembers. Left out, the oldest first: {n}.": "Avec cette copie, il y a de l’aide sur plus de grilles inachevées que l’application n’en retient. Laissées de côté, les plus anciennes d’abord : {n}.",
+  "Everything else in this copy is already here.": "Tout le reste de cette copie est déjà ici.",
   "This file is not a copy of sudokUI progress.": "Ce fichier ne contient pas de progression sudokUI.",
   "This removes your rating, your title, both lists and the finished puzzles they are made from. Your other records stay. A copy you have saved can bring back what is in it.": "Cela retire votre cote, votre titre, les deux listes et les grilles terminées dont elles sont tirées. Vos autres statistiques restent. Une copie enregistrée permet de retrouver ce qu’elle contient.",
   "Remove my rating": "Retirer ma cote",
@@ -192,6 +195,7 @@ const ui: Dictionary = {
   "Take it out again": "Annuler l’importation",
   "You can do that until you close You.": "C’est possible tant que « Vous » reste ouvert.",
   "It is out again, and all is as it was.": "L’importation est annulée. Tout est comme avant.",
+  "It could not be taken out. Nothing has changed.": "L’importation n’a pas pu être annulée. Rien n’a changé.",
   "No new solves, but something else in the copy is not here yet: times, techniques, help or a title.": "Aucune nouvelle grille résolue, mais la copie contient autre chose qui n’est pas encore ici : des temps, des techniques, de l’aide ou un titre.",
   "The last copy you brought in stands beside what was already here.": "La dernière copie importée s’ajoute à ce qui était déjà ici.",
   // the choice between the two ratings (src/ui/RatingChoice.tsx)

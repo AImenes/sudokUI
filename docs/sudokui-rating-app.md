@@ -148,7 +148,7 @@ One hard puzzle doesn't make you a player at that level. So the number works lik
 1. **Every puzzle you finish counts once,** the first time you finish it. Solved alone it counts as its sudokUI rating, 3000 at most. With help it counts as the part you did yourself (*What help takes*, below). We call that its credit.
 2. **The first ten puzzles set the number.** It is the third best credit so far, and it is shown from the fifth puzzle on.
 3. **After that, a puzzle worth more than the number pulls it up by a tenth of the gap,** at most 50 points.
-4. **A puzzle worth less changes nothing,** with one exception. If a simple or harder step was *shown* to you on a puzzle rated under your number, but by less than 300 points, the number goes down by a tenth of the points that the steps took, those only named too. At most 20 points, and never below the rating of that puzzle. A puzzle where you only had the name of a step, a digit, a Check or Auto candidates never lowers it.
+4. **A puzzle worth less changes nothing,** with one exception. If a simple or harder step was *shown* to you on a puzzle rated under your number, but by less than 300 points, the number goes down by a tenth of the points that the steps take from the whole puzzle, those only named too. At most 20 points, and never below the rating of that puzzle. A puzzle where you only had the name of a step, a digit, a Check or Auto candidates never lowers it.
 5. **It is told to the nearest 50,** as "about 1850". It is no more exact than that.
 
 There is no clock in it. Nothing falls while you are away, and a puzzle you leave costs nothing.
@@ -157,7 +157,7 @@ There is no clock in it. Nothing falls while you are away, and a puzzle you leav
 
 ### Nine titles
 
-One for each digit. They were proposed and drawn by Astra, and the owner asked for them on 25 December 2026.
+One for each digit. They were proposed and drawn by Astra, and the owner asked for them on 25 December 2026. How they are earned is still to be settled: [title-rule-options.md](title-rule-options.md) compares five rules. What stands here is what the app does now.
 
 | | Title | Your rating | Its drawing |
 |---|---|---|---|
@@ -235,11 +235,11 @@ The code is in `src/personalRating` and reads in this order: `credit.ts`, `help.
 4. **No hard part?** If nH = 0, add h to s. A part the puzzle doesn't have costs nothing.
 5. **What is left.** S' = floor(S x (2nS - min(s, 2nS)) / 2nS), and H' in the same way. A part without rounds is 0. W = floor((D + S' + H') x (nD - min(d, nD)) / nD).
 6. **Credit (Astra's rule).** Let r(x) = 500 x log2(1 + x / 100). B is the work of the whole puzzle and W' = floor((W + 500) / 1000), both in seconds. If B is 0, the credit is 0. Otherwise credit = r(W') x min(1, 3000 / r(B)) - 100m - 10c, never below 0, rounded to the nearest 10, a half upwards. The middle factor brings a puzzle above 3000 down to 3000 *before* help is taken off. If the limit came last, help on the hardest puzzles would be free. Three examples: a 3900 with Auto candidates and five Checks gives 2850. The same puzzle with half its work left gives 2620. A 1730 with Auto candidates and five Checks gives 1580. A puzzle "beyond this rating" has no credit, so it doesn't count. Nor does one whose credit is 0.
-7. **The help stays with the puzzle** until it is finished: through Restart, leaving, and playing it again later. If its solution was shown, that stays too, and the puzzle can't count. The same goes for a puzzle that had help before the app began to keep an account of it. Help on a puzzle you have finished before is study, and isn't kept. The counts are kept for the 500 unfinished puzzles that had help last, and what exactly was shown for the last 20 of them.
+7. **The help stays with the puzzle** until it is finished: through Restart, leaving, and playing it again later. If its solution was shown, that stays too, and the puzzle can't count. The same goes for a puzzle that had help before the app began to keep an account of it. Help on a puzzle you have finished before is study, and isn't kept. The counts are kept for the 2000 unfinished puzzles that had help last, and what exactly was shown for the last 20 of them. The puzzle on the board, and the one set aside, are never among those forgotten. A step is kept as it stands in the puzzle's fixed form (point 8), so what you were shown is free on a turned, mirrored or relabelled copy of the puzzle too, and nothing else is. A puzzle that is symmetric in itself has more than one way to its fixed form. Then the first is used, so a cell and its mirror image are two cells, and on a turned copy of such a puzzle a step can count once more. No puzzle made by the app is like that.
 8. **A line** is one finished puzzle: a random name, its 81 characters in the definition's fixed form, the day, its place in the order, alone or the counts, and its parts. No points, no time of day, no moves and no solving time. The fixed form is the same for every turned, mirrored and relabelled copy, so those are one puzzle.
 9. **Order.** By day, then by place, then by name. A new line always comes after all the others, whatever the clock says.
 10. **Joining** two lists of lines: put them in this order and keep the first line of each puzzle. The result is the same whichever list comes first. If you finished one puzzle on two devices on the same day, the app can't know which came first, and keeps the one with the smaller place. The number and both lists are always worked out afresh from the lines.
-11. **What the steps took** in point 4 of the number is the credit with s and h left out, minus the credit.
+11. **What the steps took** in point 4 of the number is the puzzle's rating, 3000 at most, minus the credit it would have with s and h as the only help. So other help on the same puzzle doesn't make it smaller, and more help on a puzzle that counts never leaves a higher number. (It was once measured from what the other help left. Then a player who asked for a step *and* a digit could end a point higher than one who asked for the step alone. Astra found that.) A puzzle that doesn't count, because its solution was shown or its credit is 0, moves nothing, just like a puzzle you leave. So a player who has a step shown can lose up to 20 points, and one who goes on to have the whole solution shown loses none. We know that, and it stays open for the talk about the title rule: if the solution cost points, leaving the puzzle would be the way round it.
 12. **A new version of the scale** works the parts of every line out again on the device, and the number with them. A line whose parts are not worked out yet waits, and the number stays as it was before the first line that waits.
 
 13. **The title** is the highest one the number has reached after any of the finished puzzles from the fifth on, each time rounded to the nearest 50, a half upwards. A title that was stored earlier (section 5) counts too, and the higher one stands. The code is in `titles.ts`.
@@ -332,7 +332,7 @@ The first row says that the number creeps up a little for someone who plays a lo
 
 | After | 30 | 100 | 300 | 1000 | 1500 puzzles |
 |---|---|---|---|---|---|
-| This rule, all players | -90 | -6 | +67 | +109 | +117 |
+| This rule, all players | -90 | -6 | +67 | +109 | +116 |
 | Those who always leave a hard puzzle in silence | -86 | +9 | +111 | +182 | +198 |
 | Those who never leave one | -88 | -11 | +43 | +66 | +68 |
 | Elo, all players | -90 | -19 | +49 | +103 | +111 |
@@ -358,7 +358,7 @@ The same players as in the first table:
 | The highest puzzle solved | +283, +352 | 484 | 1420 | never |
 | The average of the best five | +188, +274 | 446 | 342 | never |
 | No fall at all | +28, +144 | 480 | 50 | never |
-| A fall for every hint | -87, -27 | 409 | 50 | 18% |
+| A fall for every hint | -87, -27 | 410 | 50 | 18% |
 | A rise without a limit | +2, +70 | 375 | 160 | 5% |
 
 **The titles.** Astra asked for their limits to be tried against the final rule. These are 3240 simulated players over 1000 puzzles each. The table says which titles they have, in percent, by the level they can reach.
@@ -501,7 +501,19 @@ This was a plan before it was built. Astra found the hole in the first design. A
 | 2. So a restored backup needs no question | As planned. A name in a file never becomes the device's own. The app asks one thing the plan didn't have: it warns when both sides have figures from before this version that it can't tell apart | Figures from before the names can't be split into those shared and those not |
 | 3. Separate lists for each kind of record, each year and each version of the rating. An old version is frozen, not converted | Under each name there is one figure for each level and technique. There are no years. Only the rating has versions: the parts of its lines are worked out again, and the title is kept | Nothing in the app is told by the year except the dailies and the doors, which carry their own dates. A list frozen for each version would leave the player with several numbers |
 | 4. Everything read is checked: real dates, whole numbers, legal puzzles with one solution, and their fixed form worked out again on the device | All but the last two. A finished puzzle must have 17 givens or more, an open cell and no digit twice in a row, column or box. That it has one solution, and that it is in its fixed form, is not checked | The app writes only such puzzles. To check them again takes time for a long history, and a file changed by hand fools nobody but the player who changed it. Nothing rests on it: there is no ranking |
-| 5. One write replaces everything, or nothing changes | Three writes, always in this order: the history, the rating, and the help on dailies. If one fails, all three are put back. *Take it out again* works the same way | The three live in stores of their own. The first holds what stops a time from being sent, so a time can't go out even if the device dies between them. The same file brought in again does what was left |
+| 5. One write replaces everything, or nothing changes | A browser writes one save at a time, and a copy changes four: the history, the rating, the dailies, and the note of helped dailies. They are written as one, and the page itself changes only when all four are in place (*All of it or nothing*, below). *Take it out again* works the same way: if the browser refuses, the copy stays and the page says so | The four are read by different parts of the app, and by older versions of it |
+
+**All of it or nothing.** Any write can fail: the browser is full, its storage is closed, another window takes the game over, or the phone dies. Astra found three ways in which the first version could be left with half a copy, or say that a copy was in when the browser had kept nothing. So this is how it is done now (`src/state/savesTogether.ts`):
+
+1. The four texts are made first. Nothing on the page has changed yet.
+2. A note is written beside them, `sudokui-undo-v1`, with the four old texts and a check sum of each new one.
+3. The saves that get smaller are written before those that grow, so there is never less room on the way than at one of the two ends. Each is read back, and must be there to the letter.
+4. If one isn't, the old texts go back in the same way, and it is tried once more without the note, which takes room too. If that fails, nothing has changed, and the page says that there was no room.
+5. The note is removed, and the page shows the new history.
+
+If the phone dies between two of the writes, the next page that takes the game finds the note, puts the old texts back and reads them again before it goes on. A save that an older version has written since is left as it is. If none of the four is still as it was before, all of them were in, and only the note goes. When there is no room for the note, and the phone also dies in the middle, a part of the copy can stay. The same file brought in again makes it whole.
+
+If the browser keeps nothing for the site, because the player has blocked site data, the page says so when it has read the file and doesn't offer to bring it in. The game goes on as before, until the page closes.
 
 The figures behind the rules come from models, not from the app. With one lasting name for each device, 3630 of 4,000 made-up histories with unnoticed restores showed a wrong count. With a new name for each opening, none did, in any order. The rules as they were built were tried on 5,000 made-up histories of ordinary use, joined in every order, and all came out right.
 
@@ -540,7 +552,7 @@ The file is JSON with a line of text for each thing, so that it can be read by e
   "k3v9x0q2m7ab 1b45a7d6d3b8b32b4a159b6d7e1a6a8b3c7c48b5f1b4c895a 2026-12-25 2 0.0.2.0.0.1 53.404216.57800.1.540312.1"
  ],
  "helped": [
-  "020406009050089003080370001004000000706005004890607000060020510000000020000510306 0 2 0 0 0 1 0 | 2 LOCKED_PAIR -603 -609 -713 -719 -729"
+  "020406009050089003080370001004000000706005004890607000060020510000000020000510306 0 2 0 0 0 1 0 | 2 LOCKED_CANDIDATES_1 -544 -634 -724"
  ],
  "counts": [
   "9gflty1vh18ks Easy.alone=9 Easy.before=9000000 Easy.solved=12 Medium.ms=1260000 Medium.solved=1 Medium.timed=1 X_WING.own=2",
@@ -604,7 +616,7 @@ k3v9x0q2m7ab 1b45a7d6d3b8b32b4a159b6d7e1a6a8b3c7c48b5f1b4c895a 2026-12-25 4 0.0.
 - **The help:** `alone`, or d, s, h, m, c and whether a step was shown (section 3, rule 3), with dots between them. The app writes `0.0.0.0.0.0` for help that cost nothing. `help` alone is read as the same.
 - **The parts:** nD, D, S, nS, H and nH (rule 1), with dots between them. Empty if they are not worked out yet, and `-` if the puzzle is beyond the rating.
 
-**An unfinished puzzle that had help** has its fixed form in 81 digits, 0 for an open cell. Then come the same six figures for the help, and 1 if it can no longer count, else 0, with one space between them. After that comes ` | ` and one step for each that was shown or named: 2 for shown or 1 for named only, the technique, then what the step does. `+` places a digit and `-` removes a candidate. The number is ten times the cell, counted from 0 to 80 in reading order, plus the digit. So `-603` takes the 3 out of cell 60. The app keeps 500 of these puzzles, and what was shown for the last 20.
+**An unfinished puzzle that had help** has its fixed form in 81 digits, 0 for an open cell. Then come the same six figures for the help, and 1 if it can no longer count, else 0, with one space between them. After that comes ` | ` and one step for each that was shown or named: 2 for shown or 1 for named only, the technique, then what the step does. `+` places a digit and `-` removes a candidate. The number is ten times the cell, counted from 0 to 80 in reading order, plus the digit. The cell and the digit are those of the fixed form, not of the puzzle as you saw it. So `-544` takes the 4 out of cell 54. The app keeps 2000 of these puzzles, and what was shown for the last 20.
 
 **Figures.** A name has 12 or 13 small letters and digits. A name with 13 is a base name, for what was counted before the names began. After it come figures as `Level.figure=number` or `TECHNIQUE.figure=number`. A figure that is 0 is left out.
 
@@ -626,7 +638,7 @@ Another program that follows these rules gets the same answer as the app:
 3. **S puzzles.** A time beats `null`, and a faster time beats a slower one.
 4. **Dates and doors.** All that are in either.
 5. **Finished puzzles.** All lines in the order of section 3, rules 9 and 10. The first line of each puzzle stays.
-6. **Help on unfinished puzzles.** The larger of each figure, and every step shown in either. A puzzle that is among the finished ones drops out.
+6. **Help on unfinished puzzles.** The larger of each figure, and every step shown in either. A puzzle that is among the finished ones drops out. The device keeps 2000. If there are more, the copy's oldest are left out first, but never the puzzle on the board or the one set aside. Where such a puzzle comes with the copy and the device is full of its own, the device's own oldest makes room. The preview says how many are left out, from either side, as a puzzle whose help is forgotten would count as solved without any.
 7. **Title.** The higher one, where each side counts both the title it has stored and the one its lines come to.
 8. **Helped dailies.** All that are in either. On the device that takes the copy in, a daily it has not solved itself then has had help.
 
@@ -636,11 +648,13 @@ Another program that follows these rules gets the same answer as the app:
 
 Without this rule, a copy could send old results. A test on the first design brought in a 300 second record and played the same daily again in 12 minutes, and the app would have sent 300 seconds by itself. With automatic sending off, it offered the old time on a button. This can happen on the day itself and for seven days after.
 
-So a daily in a copy is a date and nothing more. If it was not solved on this device before the copy came, this device neither sends nor offers a time for it. The app says so when the daily is opened and when it is solved, as long as a time could have gone in. The solve still counts in the player's own record. Advent doors follow the same rule. A daily that this device had solved itself keeps its result and the right to send it, and what was already waiting goes out as before. *Take it out again* lifts the stop.
+So a daily in a copy is a date and nothing more. If it was not solved on this device before the copy came, this device neither sends nor offers a time for it. That is asked at the last moment before anything is sent, of what the browser has stored. So it also stops a time that an older version of the app has put in the queue meanwhile, and the time is dropped. The app says so when the daily is opened and when it is solved, as long as a time could have gone in. The solve still counts in the player's own record. Advent doors follow the same rule. A daily that this device had solved itself keeps its result and the right to send it, and what was already waiting goes out as before. *Take it out again* lifts the stop.
 
 If the daily had help on the other device, it has had help here as well (section 6).
 
-**Test before a release:** bring in a copy, then replay its dailies, press every button, go offline and online, and reload. No time may be sent for a daily or a door that is in the copy and was not solved on this device before. A time that was already waiting must go out exactly once.
+**Test before a release:** bring in a copy, then replay its dailies, press every button, go offline and online, and reload. No time may be sent for a daily or a door that is in the copy and was not solved on this device before. A time that was already waiting must go out exactly once. Then the same with the version before this one in between: bring the copy in, open the older version on the same browser, solve the daily there with the network off, and come back.
+
+`scripts/saves-lab/run.mjs` plays this through by itself, and the rest that Astra's review asked for: 22 cases in real Chromium profiles that go from one build to the other and back. A copy that finds too little room, a phone that dies after each single write, a browser that keeps nothing, an erase in the older version, and help on more puzzles than the app remembers. Every case must say PASS. On the build from before these repairs 14 of the 22 failed.
 
 ### What it can't do
 
@@ -649,7 +663,7 @@ If the daily had help on the other device, it has had help here as well (section
 - **A copy knows nothing of what came after it.** If you save a copy, take a hint on today's daily and then bring the copy in on another device, that device doesn't know of the hint.
 - **A copy can lower your number.** The first ten puzzles set it, and then harder ones pull it up slowly. A copy with many easier puzzles, finished before yours, gives a lower start. The title never falls. The preview shows the number before and after.
 - **The order can matter for a title.** A title is kept once it is reached. With three devices, two of them put together may reach one that all three together don't. So in rare cases the title depends on which copy came first. The figures and the number never do.
-- **A tab with an older version of the app** knows nothing of this. It can still offer a time for a daily that came with a copy. Help that it gives is not on the account. A puzzle with no other help then doesn't count, and one that had help before counts as if that were all. It can also write its own, older record over the newer one. What is shown is then told from the names, so only solves since the last new name can be missing, a week of them at most. *Erase play history* there leaves the history and the rating behind. This version removes them when it hears of it, or the next time it starts. It knows by the save of the dailies: from the first puzzle on, that save is always there beside the history, also for a player who never plays a daily, so where it is gone it was erased. Only if the older version has noted a daily since does it go unseen.
+- **A tab with an older version of the app** knows nothing of this. It can still offer a time for a daily that came with a copy. Help that it gives is not on the account. A puzzle with no other help then doesn't count, and one that had help before counts as if that were all. It can also write its own, older record over the newer one. What is shown is then told from the names, so only solves since the last new name can be missing, a week of them at most. *Erase play history* there leaves the history and the rating behind. This version removes them when it hears of it, or the next time it starts. It knows by what such an erase takes away. From the first start on, the save of the dailies is always there beside the history, also for a player who never plays a daily. It carries a mark that an older version never makes (`history` among its codes), and so does each of the five lists of S puzzles dealt (a space after `sudokui-logo-v1-…`). As long as one of the lists has its mark, nothing was erased, and the others are made again. When none has, and the save of the dailies is gone or is there without its mark, it was erased. What was played in the older version after the erase stays. In a browser without Web Locks (from before 2022) two open pages write over each other, and a mark can go that way with nobody erasing anything. There only a save of the dailies that is gone counts. So an erase in the older version goes unseen there if a daily was played after it, and *Erase play history* in this version has to be pressed as well.
 - **Room.** The list of finished puzzles has no upper limit, and shares the room the browser gives a site, about 5 million characters, with the saved game and everything else. A thousand puzzles take about 120,000. If there is no room for a new one, the game goes on, but the puzzle is lost from the rating when the page closes.
 - **It is not proof of anything.** The file is not signed, and anyone who has it can read it and change it.
 

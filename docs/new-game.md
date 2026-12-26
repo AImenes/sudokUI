@@ -877,7 +877,8 @@ The app stores just the clue digits and score per board in
 `src/content/logoPuzzles.json`. Starting one works offline and needs no
 generation or rating request. Each level has an independent random order.
 The browser remembers the indices already drawn in local storage under
-`sudokui-logo-v1-<level>`. Once all 50 have appeared a new round starts.
+`sudokui-logo-v1-<level>` (the space after the list is a mark of the
+history's, `src/state/logoPuzzles.ts`). Once all 50 have appeared a new round starts.
 If storage is unavailable the order lasts until the page closes. Changing
 the order of the source data requires a new storage key.
 

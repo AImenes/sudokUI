@@ -84,7 +84,8 @@ export type Helped = 'used' | 'told';
 // back can reload this page, losing even its in-memory copy. Keep just
 // the same bounded notes separately, cleared with the rest of play history.
 export const DAILY_HELP_KEY = 'sudokui-daily-help-v1';
-const DAILY_KEY = 'sudokui-daily-v1';
+export const DAILY_KEY = 'sudokui-daily-v1';
+const HISTORY_KEY = 'sudokui-history-v1';
 
 function savedHelp(): Record<string, Helped> {
   try {
@@ -113,6 +114,21 @@ export const helpedOnDevice = (no: number): boolean => {
   const first = useDailyStats.getState().played[no];
   return (!first || first.assisted) && !!savedHelp()[no];
 };
+
+/**
+ * A copy the player brought in says that this day was solved before, on
+ * another device (history.ts, stops): no time of it goes in from here. Asked
+ * of the save itself, which any page of this browser may have written; a copy
+ * is only ever in once it is there.
+ */
+function stoppedOnDevice(no: number): boolean {
+  try {
+    const stops = JSON.parse(localStorage.getItem(HISTORY_KEY) ?? 'null')?.state?.stops;
+    return Array.isArray(stops) && stops.includes(no);
+  } catch {
+    return false;
+  }
+}
 
 /** the help on dailies as this device has it, also what a second page wrote */
 export const helpHere = (): Record<string, Helped> => newest({ ...useDailyStats.getState().helped, ...savedHelp() });
@@ -143,8 +159,6 @@ interface DailyStatsState {
    * takes nothing from it.
    */
   noteHelp(no: number, told?: boolean): void;
-  /** the whole list of help as it is to be: a copy came in, or was taken out again (history.ts). Throws where the browser will not keep it */
-  setHelped(helped: Record<string, Helped>): void;
   /** whether the player is still to be told that this daily keeps its help, and marks it told: true once at most */
   tellHelp(no: number): boolean;
   /** the day's statistics, fresh from the server; null when they cannot be had right now */
@@ -271,13 +285,29 @@ export function migrateKept(persisted: unknown, version: number): Kept {
 
 /**
  * A save read back: the day's numbers from `summaries`; a save without them
- * leaves the ones in memory. The help this page knows of stays beside the
- * save's: a build from before it was kept, still open in another tab,
- * writes the save without it, and a daily helped once stays helped.
+ * leaves the ones in memory. The help is the save's and the note's. The help
+ * this page has in memory stays where neither says anything: a build from
+ * before it was kept, still open in another tab, writes the save without it,
+ * and a daily helped once stays helped.
  */
 export function mergeKept(persisted: unknown, current: DailyStatsState): DailyStatsState {
   const { stats: _old, summaries, helped, ...s } = (persisted ?? {}) as Partial<Kept> & { stats?: unknown };
-  return { ...current, ...s, stats: summaries ?? current.stats, helped: newest({ ...current.helped, ...helped, ...savedHelp() }) };
+  // (noted as read, so that a change another page makes in it is seen: helpChanged)
+  play.storage().getItem(DAILY_HELP_KEY);
+  const note = savedHelp();
+  // what stands in the browser is the help there is: another page may have taken out a copy that this one had read.
+  // This page's own memory of it counts only where neither the save (an older build's) nor the note says anything
+  const own = helped || Object.keys(note).length ? {} : current.helped;
+  return { ...current, ...s, stats: summaries ?? current.stats, helped: newest({ ...own, ...helped, ...note }) };
+}
+
+/** the note of the help on dailies differs from what this page last read or wrote of it: another page has changed it */
+export function helpChanged(): boolean {
+  try {
+    return localStorage.getItem(DAILY_HELP_KEY) !== (play.last(DAILY_HELP_KEY) ?? null);
+  } catch {
+    return false;
+  }
 }
 
 export const useDailyStats = create<DailyStatsState>()(
@@ -312,11 +342,6 @@ export const useDailyStats = create<DailyStatsState>()(
         }
       },
 
-      setHelped: (helped) => {
-        set({ helped });
-        play.storage().setItem(DAILY_HELP_KEY, JSON.stringify(helped));
-      },
-
       tellHelp: (no) => {
         if (!keepsHelp(get(), no) || get().helped[no] === 'told') return false;
         get().noteHelp(no, true);
@@ -338,11 +363,12 @@ export const useDailyStats = create<DailyStatsState>()(
 
       submit: async (result) => {
         const key = String(result.no);
-        // a daily that keeps its help sends nothing, whatever asks: the
-        // button and the switch never do (gameStore.ts, recordDaily), and
-        // a time that waited (an older build in another tab let a restart
-        // clear the help) goes from the queue unsent
-        if (keepsHelp(get(), result.no) || helpedOnDevice(result.no)) {
+        // a daily that keeps its help sends nothing, whatever asks, and
+        // neither does one that came solved with a copy: the button and
+        // the switch never do (gameStore.ts, recordDaily), and a time that
+        // waited (an older build let a restart clear the help, or knew
+        // nothing of the copy) goes from the queue unsent
+        if (keepsHelp(get(), result.no) || helpedOnDevice(result.no) || stoppedOnDevice(result.no)) {
           if (get().pending[key]) set((s) => ({ pending: without(s.pending, key) }));
           return 'refused';
         }

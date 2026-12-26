@@ -94,11 +94,16 @@ export const save = (page: Page, key: string) => page.evaluate((k) => JSON.parse
 /** puts the first `n` open cells of the game on the board in, by the mouse and the keys */
 export async function enter(page: Page, n: number): Promise<void> {
   const { info, cells } = (await save(page, GAME)) as { info: { puzzle: string }; cells: { value: number }[] };
-  const solution = gridToString(solve(parseGrid(info.puzzle)!)!);
+  await enterInto(page, info.puzzle, cells.map(({ value }) => value), n);
+}
+/** the same where the game can't be read from the storage: into the puzzle as it starts */
+export const enterFresh = (page: Page, puzzle: string, n: number): Promise<void> => enterInto(page, puzzle, [...puzzle].map((sign) => Number(sign) || 0), n);
+async function enterInto(page: Page, puzzle: string, cells: number[], n: number): Promise<void> {
+  const solution = gridToString(solve(parseGrid(puzzle)!)!);
   await page.locator('svg.board').evaluate((el) => el.scrollIntoView({ block: 'center' }));
   const box = (await page.locator('svg.board').boundingBox())!;
   const size = box.width / 9;
-  for (const cell of cells.flatMap(({ value }, i) => (value ? [] : [i])).slice(0, n)) {
+  for (const cell of cells.flatMap((value, i) => (value ? [] : [i])).slice(0, n)) {
     await page.mouse.click(box.x + ((cell % 9) + 0.5) * size, box.y + (Math.floor(cell / 9) + 0.5) * size);
     await page.keyboard.press(`Digit${solution[cell]}`);
   }

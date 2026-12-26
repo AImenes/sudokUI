@@ -119,6 +119,9 @@ const ui: Dictionary = {
   "This copy is from a newer version of sudokUI. Update the app, then bring it in again.": "Diese Kopie stammt aus einer neueren Version von sudokUI. Aktualisiere die App und lies sie dann noch einmal ein.",
   "This copy is damaged, so nothing was brought in.": "Diese Kopie ist beschädigt, daher wurde nichts eingelesen.",
   "The browser has no room for it, so nothing was brought in.": "Der Browser hat keinen Platz dafür, daher wurde nichts eingelesen.",
+  "This browser saves nothing for this site, so a copy can’t be brought in. Allow the site to save data, then try again.": "Dieser Browser speichert nichts für diese Website, daher kann keine Kopie eingelesen werden. Erlaube der Website, Daten zu speichern, und versuche es erneut.",
+  "With this copy there is help on more unfinished puzzles than the app remembers. Left out, the oldest first: {n}.": "Mit dieser Kopie gibt es Hilfe zu mehr unfertigen Sudokus, als sich die App merkt. Ausgelassen, die ältesten zuerst: {n}.",
+  "Everything else in this copy is already here.": "Alles Übrige aus dieser Kopie ist schon hier.",
   "This file is not a copy of sudokUI progress.": "Diese Datei enthält keinen Fortschritt aus sudokUI.",
   "This removes your rating, your title, both lists and the finished puzzles they are made from. Your other records stay. A copy you have saved can bring back what is in it.": "Das entfernt deine Wertung, deinen Titel, beide Listen und die beendeten Sudokus, aus denen sie berechnet werden. Deine übrige Statistik bleibt. Aus einer gespeicherten Kopie kannst du zurückholen, was darin steht.",
   "Remove my rating": "Meine Wertung entfernen",
@@ -192,6 +195,7 @@ const ui: Dictionary = {
   "Take it out again": "Rückgängig machen",
   "You can do that until you close You.": "Das geht, solange „Du“ geöffnet ist.",
   "It is out again, and all is as it was.": "Rückgängig gemacht. Alles ist wieder wie vorher.",
+  "It could not be taken out. Nothing has changed.": "Das ließ sich nicht rückgängig machen. Es hat sich nichts geändert.",
   "No new solves, but something else in the copy is not here yet: times, techniques, help or a title.": "Keine neuen gelösten Sudokus, aber die Kopie enthält etwas anderes, das hier noch fehlt: Zeiten, Techniken, Hilfe oder einen Titel.",
   "The last copy you brought in stands beside what was already here.": "Die zuletzt eingelesene Kopie ergänzt, was schon hier war.",
   // the choice between the two ratings (src/ui/RatingChoice.tsx)
