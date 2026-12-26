@@ -275,7 +275,7 @@ export const LANDING_PAGES: LandingPage[] = [
         heading: 'A rating of your own',
         paragraphs: [
           'Choose the sudokUI rating in the app, and you get a number of your own too. The idea comes from chess and climbing: a number that follows what you do, and lists of your best.',
-          'Your rating reflects what you have achieved. It appears after ten qualifying solves. Until the twentieth it is your fifth highest credit. Help can reduce the credit for a puzzle. After twenty, a higher credit pulls your rating up by a tenth of the gap, 50 points at most. An easier solve leaves it alone unless you were shown a step just below your level. Then it can fall by up to 20.',
+          'Your rating reflects what you have achieved. It appears after ten qualifying solves. Until the twentieth it is your fifth highest credit. Help can reduce the credit for a puzzle. After twenty, a higher credit pulls your rating up by a tenth of the gap, 50 points at most. An easier solve leaves it alone unless you were shown a step on a puzzle just below your level. Then it can fall by up to 20.',
           'Solving one 2200 does not make you a 2200 player. There is no clock in it, and a puzzle you leave costs nothing. Nine titles mark the way, from Novice to Grandmaster. The first comes with your number. Each of the others has a limit, from 1000 to 2500, and takes five puzzles that counted for at least that much. A title you have reached is yours to keep.',
           'Your history stays on this device. You can hide your rating and keep recording solves, or erase your history separately. There is no account or leaderboard. We tested the rule on simulated players. It still needs testing with real people.'
         ]

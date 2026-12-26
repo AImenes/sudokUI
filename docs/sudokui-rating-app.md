@@ -124,7 +124,8 @@ Your rating
 Strategist                          about 1800
 ==================------------
 3 of 5 puzzles on the way to Expert
-Roughly how hard a puzzle you can manage.
+Your rating reflects the puzzles you've finished and the help you used.
+You lose nothing by taking a break or leaving a puzzle.
 
 The nine titles
 1 Novice      2 Apprentice   3 Scout

@@ -98,16 +98,17 @@ whole design is in [sudokui-rating-app.md](sudokui-rating-app.md).
 **Ratings → Personal rating** shows a rating of the player's own, with its
 titles (`personalRating`). It is on by default, and it needs the sudokUI
 rating: with HoDoKu's chosen it is greyed out. So it is while all progress
-is hidden, and then it says that You turns that on again. It only hides.
-The finished puzzles are kept all the same, whichever rating is chosen, so
-the number is there the day the player wants it. *Start over* on the
-rating's page in You deletes it, and so does Erase play history.
+is hidden, and then it says to turn on *Show my progress*, the switch above
+it. It only hides. The finished puzzles are kept all the same, whichever
+rating is chosen, so the number is there the day the player wants it.
+*Start over* on the rating's page in You deletes it, and so does Erase play
+history.
 
-**In You → What is shown** are two switches that belong to the player's
-progress and not to a section here. **Show my progress** (`showProgress`)
+Two switches that belong to the player's progress stand both here and
+**in You → What is shown**. **Show my progress** (`showProgress`)
 hides titles, records and streaks all over the app, and stops nothing from
 being kept. **Show my title in the top bar** (`titleInBar`) is the
-shortcut to You on a wide screen. Both are on by default. What each one
+shortcut to You on a wide screen, and stands here once Personal rating is on. Both are on by default. What each one
 hides, and why, is in [you.md](you.md). Whether the player's number is
 shown is one function, `showsYourRating`.
 

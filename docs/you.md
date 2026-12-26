@@ -59,8 +59,8 @@ line.
 
 | Page | What it says |
 | --- | --- |
-| You | The title, the number and the way to the next title. Solved, Unassisted, and the daily streak (or how many dailies, below two days). Then a row for each page below that has something in it |
-| Your rating | The same block, with "Highest title" and "Rating now" over its two parts, which way the last puzzle moved the number, what the number is or what it waits for, the nine titles, How your rating works, Start over |
+| You | The title and the number, named "Highest title" and "Rating now", and the way to the next title. Solved, Unassisted, and the daily streak (or how many dailies, below two days). Then a row for each page below that has something in it |
+| Your rating | The same block, which way the last puzzle moved the number, what the number is or what it waits for, the nine titles, How your rating works, Start over |
 | Your best five | The five puzzles that counted most, without help and with help |
 | Records by level | Solves, unassisted, best and average by level (`Records.tsx`) |
 | Daily puzzles | The streak, how many, the doors of each year's advent calendar, and the count month by month |
@@ -111,7 +111,7 @@ What stays, and why:
 
 - **The keeping.** Every solve, every find, every daily and every line for
   the rating is still written down. That is the promise the switch makes:
-  "New results still save on this device."
+  "New results still save here."
 - **Help still counts as help**, in the rating and on a daily. Otherwise
   hiding would be a way to have help for nothing.
 - **What belongs to this game**: its time, its help, its moves, the
@@ -239,10 +239,10 @@ player meets:
   rating says which way the last puzzle moved it, and why when it went
   down. When it did not move, nothing is said. The first page, the top bar
   and the win screen have no arrow.
-- **The title and the number have a name each** on that page: "Highest
-  title" and "Rating now". This was Astra's advice too. Since the day
-  after, a title is earned by the puzzles themselves and not by the
-  number, so the two may say different things. In the simulation they do
+- **The title and the number have a name each**, there and on the first
+  page: "Highest title" and "Rating now". This was Astra's advice too.
+  Since the day after, a title is earned by the puzzles themselves and not
+  by the number, so the two may say different things. In the simulation they do
   for three players in ten after a hundred puzzles
   ([sudokui-rating-app.md](sudokui-rating-app.md#why-this-rule)).
 - **No points gained.** The win screen tells what the puzzle counted as,
