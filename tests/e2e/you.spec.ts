@@ -13,6 +13,8 @@
  */
 import { readFileSync } from 'node:fs';
 import { test, expect, type Locator, type Page } from '@playwright/test';
+import { TOLD_FROM } from '../../src/personalRating/number';
+import { SEEDED_LEVELS, type StoredSeeds } from '../../src/content/seeds';
 import { dailyNumber } from '../../src/content/dailies';
 import { gameOnBoard } from './ready';
 import { band, cut, DAILY, enter, enterFresh, finished, GAME, HISTORY, RATING, save, SETTINGS, solveBoard, STATS, withPast, WORKED, type Past } from './progress';
@@ -285,7 +287,7 @@ test.describe('Show my progress', () => {
     await expect(page.locator('.you-chip')).toHaveAccessibleName('You: Knight, about 1550');
     let dialog = await openYou(page);
     await dialog.getByRole('button', { name: 'What is shown' }).click();
-    const shows = dialog.getByRole('switch', { name: 'Show my progress' });
+    const shows = dialog.getByRole('switch', { name: /^Show my progress/ });
     await shows.click();
     await expect(dialog.getByRole('switch', { name: 'Show my title in the top bar' })).toBeDisabled();
     // what is left of You: the switches and the copies, with no page before them
@@ -296,10 +298,10 @@ test.describe('Show my progress', () => {
     await shut(page);
 
     // Settings: the rating of one's own rests with the rest, and says why
-    await page.locator('[data-section=playing]').click();
+    await page.locator('[data-section=ratings]').click();
     const personal = page.getByRole('switch', { name: 'Personal rating' });
     await expect(personal).toBeDisabled();
-    await expect(page.locator('.setting-row', { has: personal })).toContainText('Hidden together with your progress. Show your progress again under You');
+    await expect(page.locator('.setting-row', { has: personal })).toContainText('Turn on Show my progress to see your rating.');
     await page.keyboard.press('Escape');
     await expect(page.locator('.you-chip')).toHaveCount(0);
 
@@ -364,7 +366,7 @@ test.describe('Show my progress', () => {
     await shows.click();
     await at(page, 'home');
     await expect(dialog.locator('.you-figures')).toHaveText('Solved37Unassisted30Daily streak3 days');
-    await expect(dialog.locator('.own-rating-line')).toHaveText('Tacticianabout 1600');
+    await expect(dialog.locator('.own-rating-line')).toHaveText('Highest title TacticianRating now about 1600');
     await shut(page);
     await page.keyboard.press('Escape');
     await expect(page.locator('.you-chip')).toBeVisible();
@@ -382,6 +384,119 @@ test.describe('Show my progress', () => {
   });
 });
 
+test('a first visit to You explains calibration and opens the personal page directly from Ratings', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, { settings: {} });
+  const dialog = await openYou(page);
+  const discover = dialog.locator('.you-discover');
+  await expect(discover).toContainText(`rating and titles after ${TOLD_FROM} qualifying solves`);
+  await discover.click();
+  await expect(dialog.locator('.you-rating-link')).toHaveCount(0);
+  await dialog.getByRole('button', { name: 'sudokUI (preview)' }).click();
+  await expect(dialog.locator('.pref-header-sample .title-icon')).toHaveCount(0);
+  const link = dialog.locator('.you-rating-link');
+  await expect(link).toContainText(`0 of ${TOLD_FROM}`);
+  await link.click();
+  await at(page, 'rating');
+  await expect(dialog.locator('.titles li')).toHaveCount(9);
+  await page.keyboard.press('Escape');
+  await expect(link).toBeFocused();
+  await page.keyboard.press('Escape');
+  await at(page, 'home');
+  await expect(dialog.locator('.you-rating .own-rating-note')).toContainText(`Finish ${TOLD_FROM} different puzzles`);
+  await expect(dialog.locator('.you-rating .row-next')).toBeVisible();
+  await expect(discover).toHaveCount(0);
+});
+
+test('Ratings in You uses the same choices as Settings without losing the game or the way back', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await open(page, { ...PAST, settings: { showGauge: true } });
+  await page.locator('.topbar .gear').click();
+  await page.locator('[data-section=ratings]').click();
+  const prefs = page.locator('.settings-dialog:not(.you-dialog) .rating-preferences');
+  const dashboard = you(page);
+  await page.locator('.pref-index > .pref-you').click();
+  await row(page, 'ratings').click();
+  await at(page, 'ratings');
+  const choice = dashboard.locator('.rating-choice button');
+  const view = dashboard.locator('.you-rating-link');
+  await expect(view).toHaveCount(0);
+  const gauge = dashboard.getByRole('switch', { name: /Show rating gauge/ });
+  const personal = dashboard.getByRole('switch', { name: /^Personal rating/ });
+  await expect(choice.last()).toHaveAttribute('aria-pressed', 'true');
+  await expect(gauge).toBeChecked();
+  await expect(personal).toBeDisabled();
+  await expect(personal).not.toBeChecked();
+  await dashboard.getByRole('button', { name: 'About the two ratings' }).click();
+  await expect(dashboard.locator('#you-rating-choice-note')).toBeVisible();
+  await expect(prefs.locator('#rating-choice-note')).toBeHidden();
+  await choice.first().click();
+  await expect(gauge).toBeDisabled();
+  await expect(gauge).not.toBeChecked();
+  await expect(personal).toBeChecked();
+  // The example follows the same switch as the real header. The preview
+  // never awards a sample title or copies the player's number into the puzzle.
+  const badge = dashboard.locator('.pref-header-sample .title-icon');
+  const showTitle = dashboard.getByRole('switch', { name: /^Show my title in the top bar/ });
+  await expect(badge).toBeVisible();
+  await expect(badge.locator('svg')).toHaveCount(1);
+  await expect(view).toContainText('Your rating');
+  await view.click();
+  await at(page, 'rating');
+  await page.keyboard.press('Escape');
+  await expect(view).toBeFocused();
+  await showTitle.click();
+  await expect(badge).toHaveCount(0);
+  await expect(page.locator('.topbar .you-chip')).toHaveCount(0);
+  await showTitle.click();
+  await expect(badge).toBeVisible();
+  await choice.last().click();
+  await expect(badge).toHaveCount(0);
+  await expect(view).toHaveCount(0);
+  await expect(gauge).toBeChecked();
+  await choice.first().click();
+  await page.keyboard.press('Escape');
+  await at(page, 'home');
+  await expect(row(page, 'rating')).toBeFocused();
+  await expect(row(page, 'ratings')).toHaveCount(0);
+  await expect(dashboard.locator('.you-figures')).toHaveText('Solved36Unassisted29Daily streak2 days');
+  await shut(page);
+  await expect(prefs.locator('.rating-choice button').first()).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Escape');
+  await gameOnBoard(page, WORKED);
+});
+
+test('a player can hide all progress or only the personal rating without repeated invitations', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await open(page, { ...PAST, settings: {} });
+  const dashboard = await openYou(page);
+  await row(page, 'ratings').click();
+  const progress = dashboard.getByRole('switch', { name: /^Show my progress/ });
+  await progress.click();
+  await page.keyboard.press('Escape');
+  await at(page, 'options');
+  await expect(dashboard.locator('.you-rating, .you-discover, .you-figures')).toHaveCount(0);
+  await expect(progress).not.toBeChecked();
+  await expect(dashboard).toContainText('Turn on Show my progress first.');
+  await progress.click();
+  await at(page, 'home');
+  await expect(dashboard.locator('.you-figures')).toContainText('Solved36');
+  await row(page, 'ratings').click();
+  const choices = dashboard.locator('.rating-choice button');
+  await choices.first().click();
+  await dashboard.getByRole('switch', { name: /^Personal rating/ }).click();
+  await expect(dashboard.locator('.pref-header-sample .title-icon')).toHaveCount(0);
+  await choices.last().click();
+  await page.keyboard.press('Escape');
+  await at(page, 'home');
+  await expect(dashboard.locator('.you-rating, .you-discover')).toHaveCount(0);
+  await expect(dashboard.locator('.you-figures')).toContainText('Solved36');
+  await row(page, 'options').click();
+  await row(page, 'ratings').click();
+  await choices.first().click();
+  await expect(dashboard.getByRole('switch', { name: /^Personal rating/ })).not.toBeChecked();
+});
+
 test('with HoDoKu’s rating chosen there is no number and no title, the rest works, and what is solved meanwhile counts later', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await open(page, { ...PAST, settings: {} });
@@ -390,11 +505,12 @@ test('with HoDoKu’s rating chosen there is no number and no title, the rest wo
   await expect(dialog.locator('.you-rating, [data-to=five]')).toHaveCount(0);
   await expect(dialog.locator('.you-figures')).toHaveText('Solved36Unassisted29Daily streak2 days');
   await expect.poll(() => rows(page)).toEqual(['Records by level', 'Daily puzzles3 solved', 'S collection3 of 250', 'Your techniques2']);
-  await expect(dialog).not.toContainText(/rating|Knight|sudokUI’s/);
+  await expect(dialog).not.toContainText(/Knight|about 1550/);
+  await expect(row(page, 'ratings')).toContainText('HoDoKu games count too.');
   await row(page, 'options').click();
   const title = dialog.getByRole('switch', { name: 'Show my title in the top bar' });
   await expect(title).toBeDisabled();
-  await expect(dialog.locator('.setting-row').nth(1)).toContainText('It comes with your personal rating: Settings, Playing.');
+  await expect(dialog.locator('.setting-row').nth(1)).toContainText('Available with Personal rating in Ratings.');
   await shut(page);
   await page.keyboard.press('Escape');
 
@@ -407,7 +523,7 @@ test('with HoDoKu’s rating chosen there is no number and no title, the rest wo
   expect((await save(page, RATING)).lines).toHaveLength(11);
   // chosen, the engine works out what was solved without it
   await page.locator('.topbar .gear').click();
-  await page.locator('[data-section=playing]').click();
+  await page.locator('[data-section=ratings]').click();
   await page.getByRole('button', { name: 'sudokUI (preview)' }).click();
   await page.locator('.pref-index > .pref-you').click();
   await expect(dialog.locator('.own-rating-value')).toHaveText('about 1600');
@@ -429,12 +545,13 @@ test('it says plainly where there is little or nothing: nothing solved, under te
   const lines = (lines: string[]) => ({ [RATING]: { state: { engine: '1.0', rule: 2, lines, notes: {}, title: null }, version: 1 } });
 
   await openYou(page);
-  await expect(dialog.locator('.own-rating-line')).toHaveText('Your rating0 of 10');
+  await expect(dialog.locator('.own-rating-line')).toHaveText(`Your rating0 of ${TOLD_FROM}`);
+  await expect(dialog.locator('.rating-calibration .earned')).toHaveCount(0);
   await expect(dialog.locator('.you-figures, .you-row')).toHaveCount(0);
   await expect(dialog).toContainText('No finished games yet.');
   await expect(dialog.locator('.you-foot')).toBeVisible();
   await row(page, 'rating').click();
-  await expect(dialog).toContainText('It appears once you have finished ten puzzles, at any speed and with help if you like.');
+  await expect(dialog).toContainText(`Finish ${TOLD_FROM} different puzzles with some credit left to see your rating. Take your time. You can use hints.`);
   await expect(dialog.locator('.titles [aria-current], .title-reached')).toHaveCount(0);
   await expect(dialog.getByRole('button', { name: 'Start over' })).toHaveCount(0);
 
@@ -442,7 +559,9 @@ test('it says plainly where there is little or nothing: nothing solved, under te
   await become({ ...lines(finished([1500, 1600, 1550])), [STATS]: { state: { techs, game, bands: { Easy: band(3, 3) }, dailyDays: ['2026-12-20'], logoRecords: {} }, version: 0 } });
   await expect(page.locator('.you-chip')).toHaveCount(0);
   await openYou(page);
-  await expect(dialog.locator('.own-rating-line')).toHaveText('Your rating3 of 10');
+  await expect(dialog.locator('.own-rating-line')).toHaveText(`Your rating3 of ${TOLD_FROM}`);
+  await expect(dialog.locator('.rating-calibration > span')).toHaveCount(TOLD_FROM);
+  await expect(dialog.locator('.rating-calibration .earned')).toHaveCount(3);
   // one day is no streak, and one that broke is not brought up
   await expect(dialog.locator('.you-figures')).toHaveText('Solved3Unassisted3Daily puzzles1');
   await expect(dialog).not.toContainText(/streak/i);
@@ -500,10 +619,22 @@ const OTHER: Past = {
 };
 
 test.describe('a copy', () => {
+  // Comparing every stored key catches accidental writes during preview or undo.
+  // Start with the three idle pools stocked so the independent four-second
+  // top-up cannot race either snapshot. Keep the pools in the comparison.
+  async function openForCopy(page: Page, past: Past = PAST) {
+    const seeds = JSON.parse(readFileSync(new URL('../../src/content/seeds.json', import.meta.url), 'utf8')) as StoredSeeds;
+    const pools = Object.fromEntries(SEEDED_LEVELS.map((level) => [`level:${level}`, [seeds[level]![0]]]));
+    await page.addInitScript((value) => {
+      if (!localStorage.getItem('sudokui-pools-v15')) localStorage.setItem('sudokui-pools-v15', value);
+    }, JSON.stringify(pools));
+    await open(page, past);
+  }
+
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
   test('goes to another device: seen first, brought in beside what is there, the same again changes nothing, and it can be taken out', async ({ page, browser }) => {
-    await open(page);
+    await openForCopy(page);
     const asked: string[] = [];
     // (the app fetches its own code when it is idle, whatever is open: that alone is passed over, and the file itself)
     const listen = (p: Page) => p.on('request', (r) => !/^blob:|^http:\/\/localhost:\d+\/assets\/[\w-]+\.js$/.test(r.url()) && asked.push(r.url()));
@@ -518,7 +649,7 @@ test.describe('a copy', () => {
 
     const second = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
     const other = await second.newPage();
-    await open(other, OTHER);
+    await openForCopy(other, OTHER);
     // a digit in, so that there is a game under way to leave alone
     const box = (await other.locator('svg.board').boundingBox())!;
     await other.touchscreen.tap(box.x + box.width / 18, box.y + box.height / 18);
@@ -531,7 +662,7 @@ test.describe('a copy', () => {
 
     await choose(other, copy);
     await at(other, 'found');
-    const seen = ['Solved 8 +36 44', 'Daily puzzles 2 +2 4', 'Advent doors 0 +1 1', 'S puzzles 1 +2 3', 'Puzzles for your rating 3 +10 13'];
+    const seen = ['Solved 8 +36 44', 'Daily puzzles 2 +2 4', 'Advent doors 0 +1 1', 'S puzzles 1 +2 3', 'Puzzles in rating history 3 +10 13'];
     expect(await gains(other)).toEqual(seen);
     await expect(dialog).toContainText('Nothing shows that this copy is from one of your own devices. Make sure it is yours.');
     await expect(dialog).toContainText('Your rating, worked out from all the puzzles together: about 1550.');
@@ -558,7 +689,7 @@ test.describe('a copy', () => {
     await expect(dialog.getByRole('button', { name: 'Bring it in' })).toHaveCount(0);
     await dialog.getByRole('button', { name: 'Back up and restore' }).click();
     await dialog.getByRole('button', { name: 'You', exact: true }).click();
-    await expect(dialog.locator('.own-rating-line')).toHaveText('Knightabout 1550');
+    await expect(dialog.locator('.own-rating-line')).toHaveText('Highest title KnightRating now about 1550');
     await expect(dialog.locator('.you-figures')).toHaveText('Solved44Unassisted37Daily streak2 days');
     await expect.poll(() => rows(other)).toEqual(['Your best five1606 without help', 'Records by level', 'Daily puzzles4 solved', 'S collection3 of 250', 'Your techniques2']);
     // each result the better of the two
@@ -576,13 +707,13 @@ test.describe('a copy', () => {
   });
 
   test('brought in, it can be taken out until You closes', async ({ page, browser }) => {
-    await open(page);
+    await openForCopy(page);
     await openYou(page);
     await row(page, 'copy').click();
     const copy = await savedCopy(page);
     const second = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
     const other = await second.newPage();
-    await open(other, OTHER);
+    await openForCopy(other, OTHER);
     const dialog = await openYou(other);
     const home = await dialog.locator('.you-panel').innerText();
     await row(other, 'copy').click();
@@ -611,7 +742,7 @@ test.describe('a copy', () => {
   });
 
   test('a file that is something else, damaged or from a newer version is not taken, and the page says which', async ({ page }) => {
-    await open(page);
+    await openForCopy(page);
     const dialog = await openYou(page);
     await row(page, 'copy').click();
     const copy = await savedCopy(page);
@@ -638,13 +769,13 @@ test.describe('a copy', () => {
   });
 
   test('where the browser has no room it brings in nothing, and says so', async ({ page, browser }) => {
-    await open(page);
+    await openForCopy(page);
     await openYou(page);
     await row(page, 'copy').click();
     const copy = await savedCopy(page);
     const second = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
     const other = await second.newPage();
-    await open(other, OTHER);
+    await openForCopy(other, OTHER);
     const dialog = await openYou(other);
     const home = await dialog.locator('.you-panel').innerText();
     await row(other, 'copy').click();
@@ -692,13 +823,13 @@ test.describe('a copy', () => {
 
   test('a page that dies half-way leaves nothing of the copy behind, and one that dies at the end leaves all of it', async ({ page, browser }) => {
     test.setTimeout(60_000);
-    await open(page);
+    await openForCopy(page);
     await openYou(page);
     await row(page, 'copy').click();
     const copy = await savedCopy(page);
     const second = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
     const other = await second.newPage();
-    await open(other, OTHER);
+    await openForCopy(other, OTHER);
     const dialog = await openYou(other);
     const home = await dialog.locator('.you-panel').innerText();
     await row(other, 'copy').click();
@@ -746,7 +877,7 @@ test.describe('a copy', () => {
   });
 
   test('a browser set to save nothing for the site: the page says so before anything is asked, and the game goes on', async ({ page, browser }) => {
-    await open(page);
+    await openForCopy(page);
     await openYou(page);
     await row(page, 'copy').click();
     const copy = await savedCopy(page);
@@ -790,7 +921,7 @@ test.describe('a copy', () => {
   });
 
   test('a copy with help on more unfinished puzzles than the app remembers: it says how many are left out, also the second time', async ({ page }) => {
-    await open(page);
+    await openForCopy(page);
     const dialog = await openYou(page);
     await row(page, 'copy').click();
     const copy = JSON.parse(await savedCopy(page));
@@ -996,3 +1127,39 @@ test.describe('under a finger', () => {
     expect(low).toEqual([]);
   });
 });
+
+// Same qualifying puzzles, but another device has an earlier finish with help.
+// The number of records is unchanged even when the rating itself changes.
+for (const zero of [false, true])
+  test(`an overlapping copy previews ${zero ? 'a lost qualifying solve' : 'a rating drop'} with zero puzzles added`, async ({ page }) => {
+    const lines = finished(Array(TOLD_FROM).fill(1850));
+    await open(page, { settings: { ratingShown: 'sudokui' }, lines });
+    const dialog = await openYou(page);
+    await row(page, 'copy').click();
+    const earlier = JSON.parse(await savedCopy(page));
+    earlier.finished = lines.map((line, i) => {
+      const fields = line.split(' ');
+      fields[0] = 'b' + fields[0].slice(1);
+      fields[2] = '2026-11-30';
+      fields[4] = zero && !i ? fields[5].split('.')[0] + '.0.0.0.0.1' : '0.0.0.1.0.0';
+      return fields.join(' ');
+    });
+    await choose(page, JSON.stringify(earlier));
+    await at(page, 'found');
+    expect(await gains(page)).toContain(`Puzzles in rating history ${TOLD_FROM} 0 ${TOLD_FROM}`);
+    await expect(dialog).toContainText(zero ? `fewer than ${TOLD_FROM} qualifying puzzles` : 'about 1750');
+    await expect(dialog).toContainText('about 1850');
+    // Text-only zoom leaves the viewport at 320px. Check the nested
+    // scroll area too, otherwise the last column can be out of sight.
+    await page.setViewportSize({ width: 320, height: 640 });
+    const content = dialog.locator('.you-panel');
+    await content.evaluate(panel => {
+      const sizes = [panel as HTMLElement, ...panel.querySelectorAll<HTMLElement>('*')].map(
+        e => [e, parseFloat(getComputedStyle(e).fontSize)] as const
+      );
+      for (const [e, size] of sizes) e.style.fontSize = size * 2 + 'px';
+    });
+    expect(await content.evaluate(e => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(1);
+    await expect(content.getByRole('columnheader', { name: 'Together' })).toHaveCount(1);
+    await expect(dialog.getByRole('button', { name: 'Bring it in' })).toBeVisible();
+  });

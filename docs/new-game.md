@@ -153,6 +153,10 @@ it.
 
 ## Pick a level
 
+Beginner and Nightmare are narrower choices within Easy and Extreme.
+Each row names the level that will appear on the board, then gives the
+technique note from Learn.
+
 One list (`ul.level-rows`), a row a level: a dot in the level's colour
 (the top bar's badge colours; in the light looks the gauge's mid tones),
 the name, the range at the right, and under the name the one line the
@@ -202,12 +206,11 @@ rows at 360 px too (the test runner's is 10% wider): they fall back the
 same way. Under 360 px the range breaks in two before it runs into the
 name.
 
-**With sudokUI's own rating in the top bar** (Settings, Playing, Puzzle rating)
-one quiet line, "HoDoKu rating", stands over the ranges, and a screen
-reader hears it in Beginner's and Nightmare's rows. The limits are
-HoDoKu's points there too, and the tag "sudokUI" beside "above 3000"
-would otherwise read as a promise about the other number: such a puzzle
-shows about 2500 of ours.
+**With sudokUI's own rating in the top bar** (Settings → Ratings → Puzzle rating),
+the level names and their origins stay. The menu hides the numeric ranges
+and explains that HoDoKu sets the level and the sudokUI score varies by puzzle.
+The Aim field always uses HoDoKu points and names that scale beside the field.
+An S collection sorted by rating also names HoDoKu.
 
 ### Surprise me keeps the level secret
 
@@ -303,6 +306,10 @@ start on an easy one. A board nothing has been written on is not under way,
 however long it was open, and is replaced as it always was.
 
 ## Aim for a rating
+
+The target always uses the HoDoKu scale. With the sudokUI preview selected
+the heading reads “Aim for a HoDoKu rating” to distinguish the target
+from the number in the header and the rating of the player.
 
 The owner, December 2026: "a desired rating function that lets you set a
 difficulty wish and rating (within say +-10 in rating or something to get
@@ -863,6 +870,8 @@ a Safari before 14.1 does not know.
 ## sudokUI puzzles
 
 A plain first visit draws a random Easy puzzle from the collection.
+The opening draw skips S28 (sudokUI 1660, next highest 1340). It is
+still available by number and in subsequent random draws.
 Opening a saved game, a shared position, a daily puzzle or a practice
 link takes precedence. The first visit from 1 to 24 December still opens
 the day’s Advent door. The standard level list still uses the generator.

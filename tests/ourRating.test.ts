@@ -122,7 +122,8 @@ describe('the figures of the article', () => {
     expect(said).toContain(`There were ${size[0]} pairs, and in ${size[1]} of them`);
     const [se, hodoku] = [row("Sudoku Explainer's rating"), row("HoDoKu's score")];
     expect([se[0] - hodoku[0], hodoku[1] - se[1]]).toEqual([1, 11]);
-    expect(said).toMatch(/The one point between SE and HoDoKu .* The eleven /);
+    expect(said).toMatch(/The one point between SE and HoDoKu .*too close to call.*rounded figures put HoDoKu eleven points ahead/);
+    expect(said).toContain('Ties in time or rating counted half.');
   });
 
   it('of a small gap are section 5’s: under 100 points the order is right a little more often than a coin would be', () => {
@@ -166,13 +167,21 @@ describe('the figures of the article', () => {
     expect(unsure).toContain(`as ${short('1....7.9..3..2...8..96..5....53..9...1..8...26....4...3......1..4......7..7...3..')}.`);
     expect(unsure).toContain(`${SHOWN_UP_TO}+`);
     expect(saying('which version your numbers come from')).toContain(`This one is ${VERSION}.`);
-    const words: Record<number, string> = { 5: 'five', 9: 'Nine', 20: 'twenty' };
-    const moving = saying('a little like a moving average');
-    expect(moving).toContain(`Your first ${words[FINDING]} puzzles set it: it is what you have managed ${words[MANAGED]} times, and you see it from the tenth on.`);
-    expect(TOLD_FROM).toBe(10);
+    const words: Record<number, string> = { 5: 'five', 9: 'Nine', 10: 'ten', 20: 'twenty' };
+    const moving = saying('Your rating reflects what you have achieved');
+    expect([FINDING, MANAGED]).toEqual([20, 5]);
+    expect(moving).toContain(`It appears after ${words[TOLD_FROM]} qualifying solves. Until the twentieth it is your fifth highest credit.`);
     expect(SHARE).toBe(10);
     expect(moving).toContain(`by a tenth of the gap, ${MOST_UP} points at most`);
-    expect(saying('does not make you a 2200 player')).toContain(`${words[TITLE_FROM.length]} titles mark the way, from Novice to Grandmaster. The first comes with your number. Each of the others has a limit, from ${TITLE_FROM[1]} to ${TITLE_FROM.at(-1)}, and takes ${words[TAKES]} puzzles that counted for at least that much, among your last ${words[AMONG]} rated at most ${CHALLENGE} under it.`);
+    expect(moving).toContain(`up to ${SHOWN_UP_TO} points`);
+    const titles = saying('does not make you a 2200 player');
+    expect(titles).toContain(`${words[TITLE_FROM.length]} titles mark the way, from Novice to Grandmaster. The first comes with your rating.`);
+    expect(titles).toContain(`other targets range from ${TITLE_FROM[1]} to ${TITLE_FROM.at(-1)}`);
+    const window = saying('We look at your last');
+    expect(window).toContain(`last ${AMONG} qualifying solves`);
+    expect(window).toContain(`more than ${CHALLENGE} points below`);
+    expect(window).toContain(`For Expert, puzzles rated ${TITLE_FROM[6] - CHALLENGE} or higher`);
+    expect(window.toLowerCase()).toContain(`${words[TAKES]} must earn at least ${TITLE_FROM[6]} points each after help`);
   });
 });
 
@@ -183,6 +192,9 @@ describe('the article in every language', () => {
     const page = body(lang);
     const heads = article.sections.length;
     expect(count(page, 'h1')).toBe(1);
+    expect(count(page, 'fieldset')).toBe(1);
+    expect(page).toContain('sudokUI 1730');
+    expect(page).toContain('sudokUI 780');
     // every section, and what is after them as in the English page
     expect(count(page, 'h2')).toBeGreaterThanOrEqual(heads);
     expect(count(page, 'h2')).toBe(count(body('en'), 'h2'));
@@ -224,7 +236,7 @@ describe('the article in every language', () => {
 describe('the checker’s way to the setting', () => {
   it.each(LANGS)('%s: names each step as the app does', (lang) => {
     const table = { en: undefined, nb: uiNb, es: uiEs, de: uiDe, fr: uiFr }[lang];
-    const keys = ['Settings', 'Playing', 'Puzzle rating||the setting: whose number is shown', 'sudokUI (preview)'];
+    const keys = ['Settings', 'Ratings', 'Puzzle rating||the setting: whose number is shown', 'sudokUI (preview)'];
     // the setting's own code asks for that name (src/ui), so a new name there must come here too
     expect(readFileSync('src/ui/RatingChoice.tsx', 'utf8')).toContain(`'${keys[2]}'`);
     if (table) for (const key of keys) expect(Object.keys(table), key).toContain(key);

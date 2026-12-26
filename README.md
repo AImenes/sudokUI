@@ -76,7 +76,7 @@ the step worth the most points in HoDoKu's rating. You decide when to see it.
 
 **How much work will it take?** [Try the interactive example](https://sudokui.app/sudoku-difficulty-rating/#sudokui).
 Add one given and the harder steps are no longer needed. To try this on
-your own puzzles, choose **Settings → Playing → Rating → sudokUI (preview)**.
+your own puzzles, choose **Settings → Ratings → Puzzle rating → sudokUI (preview)**.
 Open **Import**, paste your grid and choose **Reveal rating**. Choose
 **Load puzzle**, then tap the number above the board to see the work behind it.
 HoDoKu still sets the level.

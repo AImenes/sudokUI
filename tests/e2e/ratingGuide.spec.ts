@@ -41,6 +41,16 @@ for (const [lang, width, height] of [
     await page.keyboard.press('ArrowLeft');
     await check(0);
     await expect(input).toHaveValue('123');
+    // The same worked example in the article uses only HTML and CSS.
+    await page.goto(root + 'sudokui-rating/');
+    await expect(panel.locator('#original')).toHaveCSS('position', 'absolute');
+    if (width > 220) {
+      const [first, second] = await panel.locator('label').evaluateAll(labels => labels.map(e => e.getBoundingClientRect().top));
+      expect(Math.abs(first - second)).toBeLessThanOrEqual(1);
+    }
+    await check(0);
+    await panel.locator('label[for=extra]').click();
+    await check(1);
     expect(workers).toEqual([]);
   });
 }
@@ -60,7 +70,17 @@ for (const i of [0, 1] as const) {
     await gameOnBoard(page, grid);
     await expect(page.locator('.topbar .score-btn strong')).toHaveText(String(rating));
     await page.locator('.topbar .score-btn').click();
+    const details = page.locator('.work-disclosure summary');
+    await expect(details).toBeVisible();
+    await expect(page.locator('.own-rating-work')).toHaveCount(0);
+    expect(await page.locator('.own-rating').ariaSnapshot()).not.toContain('Placing digits');
+    await details.focus();
+    await page.keyboard.press('Enter');
     await expect(page.locator('.own-rating-work dd')).toHaveText(shares.map(n => n + '%'));
+    await page.keyboard.press('Escape');
+    await page.locator('.topbar .score-btn').click();
+    await expect(details).toBeVisible();
+    await expect(page.locator('.own-rating-work')).toHaveCount(0);
   });
 }
 
@@ -68,6 +88,9 @@ for (const i of [0, 1] as const) {
 // puzzle's card (the owner's question of 26 December 2026: does a player find it?)
 const NAMED = 'How the sudokUI rating works';
 const names: Record<string, string> = { en: NAMED, nb: nb[NAMED], es: es[NAMED], de: de[NAMED], fr: fr[NAMED] };
+const HELP = 'How to play, modes and shortcuts';
+const helpNames: Record<string, string> = { en: HELP, nb: nb[HELP], es: es[HELP], de: de[HELP], fr: fr[HELP] };
+const settingsNames: Record<string, string> = { en: 'Settings', nb: nb.Settings, es: es.Settings, de: de.Settings, fr: fr.Settings };
 for (const [lang, ratingShown] of [['en', 'hodoku'], ['en', 'sudokui'], ['nb', 'hodoku'], ['es', 'sudokui'], ['de', 'sudokui'], ['fr', 'hodoku']] as const) {
   test(`the number in the top bar leads to the article, and the game stays (${lang}, ${ratingShown} chosen)`, async ({ page, context }) => {
     const { grid } = RATING_EXAMPLES[0];
@@ -93,6 +116,36 @@ for (const [lang, ratingShown] of [['en', 'hodoku'], ['en', 'sudokui'], ['nb', '
     await expect(article.locator('h1')).toBeVisible();
     await article.close();
     await gameOnBoard(page, grid);
+  });
+}
+
+for (const [lang, ratingShown] of [['en', 'hodoku'], ['nb', 'sudokui'], ['es', 'hodoku'], ['de', 'sudokui'], ['fr', 'hodoku']] as const) {
+  test(`Settings, under Ratings, and the help lead to the article too (${lang}, ${ratingShown} chosen)`, async ({ page }) => {
+    const { grid } = RATING_EXAMPLES[0];
+    const root = lang === 'en' ? '/' : `/${lang}/`;
+    await page.route('**/api/**', route => route.fulfill({ status: 204 }));
+    await page.addInitScript(rating => {
+      localStorage.setItem('sudokui-welcomed', '1');
+      localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: { ratingShown: rating }, version: 3 }));
+    }, ratingShown);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`${root}#p=${grid}`);
+    await gameOnBoard(page, grid);
+    const link = page.getByRole('dialog').locator(`a[href="${root}sudokui-rating/"]`);
+    await page.getByRole('button', { name: settingsNames[lang], exact: true }).click();
+    await page.locator('[data-section=ratings]').click();
+    await expect(link).toBeInViewport();
+    expect((await link.innerText()).replace(/\u00AD/g, '')).toBe(names[lang]);
+    await expect(link).toHaveAttribute('target', '_blank');
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    // (the help's fourth part)
+    await page.getByRole('button', { name: helpNames[lang], exact: true }).click();
+    const part = page.locator('.help-part').nth(3);
+    await part.locator('h4 button').click();
+    await expect(part.locator('table.band-table')).toBeVisible();
+    await expect(link).toBeVisible();
+    expect((await link.innerText()).replace(/\u00AD/g, '')).toBe(names[lang]);
   });
 }
 

@@ -9,6 +9,7 @@ import { play, usePlay, markActed } from '../state/play';
 import { cellName, PEERS } from '../engine/board';
 import { useSettings, applySeason, nextPreset } from '../state/settings';
 import { takeLogoPuzzle } from '../state/logoPuzzles';
+import { numberedLogoPuzzle } from '../content/logoPuzzles';
 import { lookAvailable, calendarOpen } from '../content/season';
 import { useShownTheme, applyTheme, tellDoorLook } from './theme';
 import { useToday } from './useToday';
@@ -894,7 +895,9 @@ export default function App() {
         if (!plain) await start({ kind: 'level', level: 'Easy' }, { auto: true });
         await chosenSettled();
         if (!empty()) return;
-        const { puzzle, score, level } = takeLogoPuzzle('Easy');
+        // Easy S28 is an outlier for a first game (1660 vs 730–1340).
+        // Leave it in the deck for the next draw and in the numbered collection.
+        const { puzzle, score, level } = takeLogoPuzzle('Easy', numberedLogoPuzzle('Easy', 28).puzzle);
         openUnderNotice(() => useGame.getState().startGame(puzzle, score, level));
       } finally {
         clearTimeout(slow);
@@ -1683,7 +1686,7 @@ export default function App() {
             <DeveloperButton rating={devRating} compare={settings.showDevRating} onOpen={() => setDialog('developer')} />
           )}
           <div className="topbar-right">
-            {/* a wide screen's way to You, first to go when the bar is short of room (RatingGauge.tsx, useRatingFit) */}
+            {/* A shortcut to You. Keep the badge while there is room (RatingGauge.tsx, useRatingFit) */}
             {chip && (
               <button className="you-chip" onClick={() => openYou()} title={chip.label} aria-label={chip.label}>
                 <TitleIcon title={chip.title} />

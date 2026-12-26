@@ -69,7 +69,7 @@ import type { SeRatingAnswer } from '../state/seRatingWorker';
 import type { OutOfTime } from '../state/ratingRequests';
 import { points } from '../content/points';
 import { svgToPng } from '../ui/boardPng';
-import { sendFile, saveFile, secondHalf, SETTLE_MS } from '../ui/send';
+import { copyText, sendFile, saveFile, secondHalf, SETTLE_MS } from '../ui/send';
 import type { Sent, Press } from '../ui/send';
 import { readChoice, keepFooter, canSharePicture } from '../ui/imageChoice';
 import { deliver } from '../state/beacon';
@@ -268,6 +268,15 @@ type MovedSpot = { left: number; top: number; right: number; bottom: number; x: 
 let cruxSpot: MovedSpot | null = null;
 let rateSpot: MovedSpot | null = null;
 const ratePress: Press = { at: -Infinity, count: 0 };
+/** The first result can scroll a button under a finger already on its
+ * way to one of the links below the box. Keep each line separately, so
+ * the space beside a wrapped link still takes a fresh press. */
+let firstMove: { at: number; x: number; y: number; links: DOMRect[] } | null = null;
+function overOldLink(e: MouseEvent): boolean {
+  if (!firstMove || !e.detail || e.timeStamp - firstMove.at >= SETTLE_MS) return false;
+  if (scrollX !== firstMove.x || scrollY !== firstMove.y || !(e.target instanceof Element) || !e.target.closest('#rate-result')) return false;
+  return firstMove.links.some((r) => r.left <= e.clientX && e.clientX <= r.right && r.top <= e.clientY && e.clientY <= r.bottom);
+}
 /** an answer that came needed more room than was kept for it, and moved what is under it down (laterPart): when, on the clock of the events, where the first thing under it was, and how far the page was scrolled */
 let slide: { at: number; under: Element; top: number; y: number } | null = null;
 /** a tap just then, aimed at one thing and meeting another that slid in under the finger. One on what stands there now, or where nothing stood, is meant */
@@ -326,6 +335,7 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
 
 /** the result's place emptied: nothing rated shows, and nothing is said */
 function clear(p: Places): void {
+  firstMove = null;
   endAll();
   p.result.replaceChildren();
   p.result.hidden = true;
@@ -372,6 +382,9 @@ export function onThisSite(url: { pathname: string; search: string; hash: string
 
 /** a day's address: no rating here, and the way to it in the app, on this site */
 function showDay(p: Places, t: PageTranslator, words: PageWords, submitted: string): void {
+  // An edit clears the link, also when falling back to a day after the
+  // engine refused a position shared on that day's address.
+  shown = 'day';
   const url = findUrl(submitted.trim());
   const play = el('a', 'rated-play', t('Play this puzzle in sudokUI'));
   play.href = (url && onThisSite(url, location.origin)) || words.app;
@@ -426,7 +439,7 @@ export function rate(form: HTMLFormElement, words: PageWords, submittedAt: numbe
         const inPlace = e.target instanceof Element && !!e.target.closest('.rated-more, .rated-crux');
         const afterRate = atMovedSpot(rateSpot, e) && secondHalf(ratePress, e);
         const afterReveal = (inPlace || atMovedSpot(cruxSpot, e)) && secondHalf(cruxPress, e);
-        if (!afterRate && !afterReveal && !slidUnder(e)) return;
+        if (!afterRate && !afterReveal && !overOldLink(e) && !slidUnder(e)) return;
         e.preventDefault();
         e.stopPropagation();
       },
@@ -445,12 +458,7 @@ export function rate(form: HTMLFormElement, words: PageWords, submittedAt: numbe
     p.error.textContent = softHyphens(refusedWords(read.why, t));
     return;
   }
-  if (read.kind === 'day') {
-    // an edit empties it, as it does a rating (no puzzle reads as 'day')
-    shown = 'day';
-    showDay(p, t, words, submitted);
-    return;
-  }
+  if (read.kind === 'day') return showDay(p, t, words, submitted);
   shown = JSON.stringify(read.target);
   // "Rating…", only once the engine is slow enough for it to be read
   const slow = setTimeout(() => {
@@ -468,6 +476,8 @@ export function rate(form: HTMLFormElement, words: PageWords, submittedAt: numbe
       if (n !== latest) return;
       if (answer && !('score' in answer) && target.fallback) return settle(target.fallback);
       clearTimeout(slow);
+      // Measure before clear removes “Rating…” and the links move up.
+      const links = [...document.querySelectorAll('.method-links a')].flatMap((link) => [...link.getClientRects()]);
       clear(p);
       if (!answer) {
         p.error.textContent = softHyphens(t('The rating could not be worked out here. Check your connection and try again.'));
@@ -476,6 +486,7 @@ export function rate(form: HTMLFormElement, words: PageWords, submittedAt: numbe
       }
       if ('score' in answer) {
         showRated(p, t, words, target.puzzle, answer);
+        firstMove = { at: performance.now(), x: scrollX, y: scrollY, links };
         return;
       }
       shown = '';
@@ -852,30 +863,59 @@ function showRated(p: Places, t: PageTranslator, words: PageWords, puzzle: strin
     if (plain) copy.setAttribute('aria-label', plain);
     else copy.removeAttribute('aria-label');
   };
-  sayCopy(t('Copy the ratings as text'));
+  const copyLabel = t('Copy the ratings as text');
+  let revision = 0;
+  let copiedTimer: ReturnType<typeof setTimeout> | undefined;
+  let manual: HTMLLabelElement | undefined;
+  const resetCopy = () => {
+    clearTimeout(copiedTimer);
+    manual?.remove();
+    sayCopy(copyLabel);
+    copy.style.minWidth = copy.style.minHeight = '';
+  };
+  sayCopy(copyLabel);
   copy.setAttribute('aria-disabled', 'true');
   const lines: (string | null | undefined)[] = [undefined, undefined];
   const told = (i: number) => (said: string | null | undefined) => {
+    // A retry changes what Copy will give. Neither the old confirmation
+    // nor a late answer from the clipboard belongs to the new ratings.
+    if (said === undefined && copy.isConnected) {
+      revision++;
+      resetCopy();
+    }
     lines[i] = said;
     if (lines.every((one) => one !== undefined)) copy.removeAttribute('aria-disabled');
     else copy.setAttribute('aria-disabled', 'true');
   };
-  copy.addEventListener('click', () => {
+  copy.addEventListener('click', async () => {
     if (copy.hasAttribute('aria-disabled') || !pictures.stands()) return;
+    const turn = ++revision;
     const text = `${[...lines, `HoDoKu ${score}, ${t.level(level)}`].filter(Boolean).join(' · ')}\n${puzzle}\n${location.origin}${words.app}#p=${puzzle}`;
-    void navigator.clipboard?.writeText(text).then(
-      () => {
-        const room = copy.getBoundingClientRect();
-        copy.style.minWidth = `${room.width}px`;
-        copy.style.minHeight = `${room.height}px`;
-        sayCopy(`✓ ${t('Copied')}`);
-        setTimeout(() => {
-          sayCopy(t('Copy the ratings as text'));
-          copy.style.minWidth = copy.style.minHeight = '';
-        }, SAVED_FOR);
-      },
-      () => undefined
-    );
+    const outcome = await copyText(text);
+    if (turn !== revision || !copy.isConnected || !pictures.stands()) return;
+    clearTimeout(copiedTimer);
+    manual?.remove();
+    const room = copy.getBoundingClientRect();
+    copy.style.minWidth = `${room.width}px`;
+    copy.style.minHeight = `${room.height}px`;
+    if (outcome === 'copied') {
+      sayCopy(`✓ ${t('Copied')}`);
+      copiedTimer = setTimeout(resetCopy, SAVED_FOR);
+      return;
+    }
+    // Where the clipboard is unavailable or refused, offer the same text
+    // ready for the browser's Copy command. Keep the puzzle box untouched.
+    sayCopy(t('Try again'));
+    manual = el('label', 'rate', softHyphens(copyLabel));
+    const field = el('textarea');
+    field.readOnly = true;
+    field.rows = 4;
+    field.value = text;
+    field.setAttribute('aria-label', copyLabel);
+    manual.append(field);
+    more.after(manual);
+    field.focus();
+    field.select();
   });
   const more = el('p', 'rated-more');
   more.append(play, ' ', copy, ' ', site);

@@ -72,13 +72,33 @@ for (const [what, last, line] of [
     const dialog = await openYou(page);
     // the first page and the top bar say the two and no more
     const told = () => dialog.locator('.own-rating-line').evaluate((e) => e.textContent!.replace(/\u00ad/g, '').replace(/\s+/g, ' ').trim());
-    await expect.poll(told).toMatch(/^(Knight|Tactician)about \d{4}$/);
-    await expect(dialog.locator('.rating-named, .rating-moved')).toHaveCount(0);
+    await expect.poll(told).toMatch(/^Highest title (Knight|Tactician)Rating now about \d{4}$/);
+    await expect(dialog.locator('.rating-named')).toHaveCount(2);
+    await expect(dialog.locator('.rating-moved')).toHaveCount(0);
     await row(page, 'rating').click();
     await expect.poll(told).toMatch(/^Highest title (Knight|Tactician)Rating now about \d{4}$/);
     if (line) await expect(dialog.locator('.rating-moved')).toHaveText(line);
     else await expect(dialog.locator('.rating-moved')).toHaveCount(0);
   });
+
+test('a rejected save never says the rating was reset successfully', async ({ page }) => {
+  await open(page);
+  const dialog = await openYou(page);
+  await row(page, 'rating').click();
+  await dialog.getByRole('button', { name: /^Start over/ }).click();
+  const before = await save(page, RATING);
+  await page.evaluate((key) => {
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (name, value) {
+      if (name === key) throw new DOMException('Storage unavailable', 'QuotaExceededError');
+      write.call(this, name, value);
+    };
+  }, RATING);
+  await dialog.getByRole('button', { name: 'Remove my rating' }).click();
+  await expect(dialog.locator('.rating-copy-said')).toHaveText('Could not save this reset. Your previous rating may return when you reopen the app.');
+  await expect(dialog.locator('.rating-copy-said')).toBeFocused();
+  expect(await save(page, RATING)).toEqual(before);
+});
 
 // ---- a copy
 
@@ -218,9 +238,10 @@ test('opened by the shortcut and closed in a window too narrow for it, the focus
   await page.locator('.you-chip').click();
   await at(page, 'home');
   await page.setViewportSize({ width: 600, height: 800 });
+  // (the bar has seen its new width before You is closed)
+  await expect(page.locator('.you-chip')).toBeHidden();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(page.locator('.you-chip')).toBeHidden();
   await expect(page.locator('svg.board')).toBeFocused();
 });
 

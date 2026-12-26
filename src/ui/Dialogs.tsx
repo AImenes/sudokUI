@@ -343,9 +343,13 @@ export function useNewGame() {
 // (useLearnLocale.ts) or, until that arrives, in English from the content
 // modules: the guide itself stays in its own chunk.
 
-/** what a level asks of you, in plain words, then the techniques behind it */
-const levelDescription = (loc: LearnLocale | undefined, level: LevelPick) =>
-  `${(loc?.bandLeads ?? BAND_LEADS)[level]}: ${(loc?.bandNotes ?? BAND_NOTES)[level]}`;
+/** For a narrower pick, explain the level the player will see on the board. */
+const levelDescription = (loc: LearnLocale | undefined, level: LevelPick, t: Translator) => {
+  const note = (loc?.bandNotes ?? BAND_NOTES)[level];
+  const parent = pickLevel(level);
+  if (parent !== level) return t('Shown as {level} · {note}', { level: t.level(parent), note });
+  return `${(loc?.bandLeads ?? BAND_LEADS)[level]}: ${note}`;
+};
 
 /** the scores a row of the menu covers; a pick's row is drawn under its level, so it says its own range alone: "up to 400" */
 const rowRange = (pick: LevelPick, t: Translator) => {
@@ -496,9 +500,8 @@ export function NewGameDialog({
     />
   );
 
-  // the limits are HoDoKu's points. With sudokUI's own number in the top bar
-  // that is said over the list, and to a screen reader in the two rows
-  // tagged "sudokUI", as the Aim part says it of its scale
+  // Keep the level choices and their origins. A HoDoKu cutoff beside
+  // each name looks like a promise about the score in the playing header.
   const ownNumber = useShowsOwnRating();
   const row = (level: LevelPick, nested = false) => (
     <button className={`level-row${nested ? ' nested' : ''}`} data-level={level} onClick={() => onStart(level)}>
@@ -513,11 +516,8 @@ export function NewGameDialog({
           <span className="tag-said">{nested ? t('sudokUI’s own range') : t('HoDoKu’s level')}</span>
         </span>
       </span>
-      <span className="level-range">
-        {nested && ownNumber && <span className="tag-said">{t('HoDoKu rating')} </span>}
-        {rowRange(level, t)}
-      </span>
-      <span className="level-line">{levelDescription(loc, level)}</span>
+      {!ownNumber && <span className="level-range">{rowRange(level, t)}</span>}
+      <span className="level-line">{ownNumber && level === 'Extreme' ? t('Forcing chains, forcing nets or a long solution') : levelDescription(loc, level, t)}</span>
     </button>
   );
   // what Surprise me does, in one short line; how to see the level after
@@ -584,7 +584,7 @@ export function NewGameDialog({
             </span>
           </button>
         </div>
-        {ownNumber && <p className="new-note level-scale">{softHyphens(t('HoDoKu rating'))}</p>}
+        {ownNumber && <p className="new-note level-scale">{softHyphens(t('HoDoKu sets the level. The sudokUI score varies by puzzle.'))}</p>}
         <ul className="level-rows">
           {LEVELS.map((level) => {
             const own = TABLE_ORDER.filter((p) => p !== level && pickLevel(p) === level);
@@ -720,8 +720,9 @@ export function SolutionPathDialog({ onClose }: { onClose: () => void }) {
   return (
     <Modal title={t('Solution path')} onClose={onClose}>
       <p className="dialog-note">
-        {t('These steps follow sudokUI’s search order for this game. Click a step to see the position just before it. The crux, the single most expensive step, is highlighted.')}
-        {' '}{t('These are sudokUI step values. Only steps on HoDoKu’s rating path count towards the puzzle’s score.')}
+        {practice || hintTechniques === 'all' ? t('This path uses sudokUI’s search order.') : t('HoDoKu’s techniques come first.')}
+        {' '}{t('Select a step to see the board just before it. The most expensive step is highlighted.')}
+        {' '}{t('These step values describe the techniques. They do not add up to the sudokUI rating. HoDoKu scores its own solution.')}
         {!studying && <> {t('This solve is now untimed. Its time is kept out of records and challenges.')}</>}
       </p>
       {!steps ? (
@@ -1010,7 +1011,7 @@ export function ScanDialog({ onClose, lookFor, typed }: { onClose: () => void; l
               )}
               {shown.length > 0 && (
                 <p className="dialog-note">
-                  {t('These are sudokUI step values. Only steps on HoDoKu’s rating path count towards the puzzle’s score.')}
+                  {t('These step values describe the techniques. They do not add up to the sudokUI rating. HoDoKu scores its own solution.')}
                 </p>
               )}
               {shown.length > 0 && (
@@ -1687,7 +1688,7 @@ export function CurrentRating() {
           systems' numbers small under it (the owner, 24 December 2026) */}
       {own && puzzle ? (
         <React.Fragment key={puzzle}>
-          <OwnRatingCard puzzle={puzzle} />
+          <OwnRatingCard puzzle={puzzle} won={won} />
           <OtherRatings puzzle={puzzle} hodoku={line} />
         </React.Fragment>
       ) : (
@@ -2572,7 +2573,7 @@ export function VictoryDialog({
       : came === 'again'
       ? t('You have finished this puzzle before, as it is or turned round, so it does not count for your rating again.')
       : came === 'begun'
-      ? t('It does not count for your rating, because it opened with more than its given digits on the board.')
+      ? t('This game started with entries or pencil marks already in place, so it does not count toward your rating.')
       : came === 'beyond'
       ? t('This puzzle is beyond the sudokUI rating, so it does not count for your rating.')
       : came &&
@@ -2859,6 +2860,8 @@ export function VictoryDialog({
                 })
               : counted
               ? t('Solved with assistance')
+              : came && typeof came === 'object'
+              ? t('Solved with assistance. Only your first finish counts for your rating.')
               : t('Solved with assistance. Restart the puzzle for an unassisted run')
             : t('Unassisted solve: no help, every mark your own')}
         </p>

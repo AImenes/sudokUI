@@ -15,7 +15,7 @@ The owner's wishes, and Astra's advice on how to meet them:
 
 - **It is optional.** Someone who only wants the next puzzle never has to
   see it. Nothing in You asks for anything, and all that points at it are
-  two rows in Settings, a few quiet links and, on a wide screen, the title
+  two rows in Settings, a few quiet links and an optional title badge
   in the top bar.
 - **Progress goes on while it is hidden.** A person can play for years
   without caring about ratings and one day want to know what they have
@@ -25,9 +25,9 @@ The owner's wishes, and Astra's advice on how to meet them:
   the rating in Learn's Theory, the S puzzles in the New game menu, and
   the streak where a daily was won. Nobody could see it together. Now it
   is one page, and the other places point to it.
-- **A discreet shortcut on wide screens.** The title in the top bar opens
-  You with one press. It is the first thing to go when the bar is short of
-  room, and it can be turned off.
+- **A discreet shortcut.** The badge opens You with one press. The title
+  and rating appear beside it when space allows. The shortcut can be
+  turned off.
 - **The history can be moved.** There is no account and no sync. The
   player saves a file and brings it in on the other device.
 
@@ -40,7 +40,7 @@ that somebody opened it or saved a copy is not counted either.
 | --- | --- |
 | Settings, the row "You" after Install app ("Progress, records and backups") | the first page |
 | Settings, Data and Privacy, "Back up and restore" | the copies |
-| The title in the top bar, on a wide screen | the first page |
+| The title badge in the top bar | the first page |
 | Learn, Practice: "Your record", at the top of the list, with the daily streak from two days | Records by level |
 | The win screen: "Your record" | Records by level |
 | Learn, Theory, the rating's page: the line with the title and the number, under the puzzle's card | Your rating |
@@ -59,8 +59,8 @@ line.
 
 | Page | What it says |
 | --- | --- |
-| You | The title, the number and the way to the next title. Solved, Unassisted, and the daily streak (or how many dailies, below two days). Then a row for each page below that has something in it |
-| Your rating | The same block, with "Highest title" and "Rating now" over its two parts, which way the last puzzle that counted moved the number, what the number is or what it waits for, the nine titles, How your rating works, Start over |
+| You | The title and the number, named "Highest title" and "Rating now", and the way to the next title. Solved, Unassisted, and the daily streak (or how many dailies, below two days). Then a row for each page below that has something in it |
+| Your rating | The same block, which way the last puzzle that counted moved the number, what the number is or what it waits for, the nine titles, How your rating works, Start over |
 | Your best five | The five puzzles that counted most, without help and with help |
 | Records by level | Solves, unassisted, best and average by level (`Records.tsx`) |
 | Daily puzzles | The streak, how many, the doors of each year's advent calendar, and the count month by month |
@@ -68,28 +68,28 @@ line.
 | Your techniques | Each technique used, on one's own and from a hint |
 | Back up and restore | Save a copy, Send a copy, Bring in a copy, and what is in the file |
 | Bring in a copy | What a file would bring, before anything changes. Then the way to take it out again |
-| What is shown | The two switches, and that hiding keeps everything |
+| Ratings | The same controls as Settings, Ratings: whose number is shown, the gauge, hidden difficulty, progress, the personal rating and the title. Opened from What is shown, or from *Discover your rating* |
+| What is shown | Progress and title switches, a link to Ratings when progress is visible, and what hiding keeps |
 
 Back up and restore stands at the foot of the first page. What is shown is
 the button with two sliders in its header.
 
-A row stands only when there is something on its page. Someone who has
-solved nothing sees one sentence, "No finished games yet", and the way to
-a copy: a new device is where a copy is brought in. (With sudokUI's rating
-chosen, "0 of 10" stands over it.)
+A new player can restore a copy straight away. With sudokUI's preview
+selected, the first page shows the calibration count. With HoDoKu selected,
+**Discover your rating** opens the same Ratings controls as Settings, inside
+You. The invitation gives the calibration target and explains that HoDoKu
+games also count. Choosing sudokUI reveals a link to the personal rating
+right below the choice, so the player can open it without leaving You.
+Back returns to the previous page. The rating card replaces the invitation
+on the first page. Turning off Personal rating or Show my progress hides both.
 
-**With HoDoKu's rating chosen** there is no title, no number and no row
-for them. Everything else in You works as ever. The only word of it is the
-line under the switch for the top bar, in What is shown: "It comes with
-your personal rating: Settings, Playing." The pages for a copy are the
-exception, and they are so with the progress hidden too: they tell all that
-a file holds and would bring, the title and the "Puzzles for your rating"
-among it, since nothing should come in unseen. The puzzles still count for the
-rating, and the number is worked out the day sudokUI's rating is chosen.
+**With HoDoKu's rating chosen** the personal number and title stay hidden.
+Eligible puzzles still count. A backup preview still describes all the
+records the file would bring in, even with progress hidden.
 
-**Before there is a number**, the first page says how many of the ten
-puzzles are done ("3 of 10"), and the top bar says nothing. While the
-engine works, it says "Working it out…". Where the records hold solves
+**Before there is a number**, the first page shows the number of qualifying
+puzzles finished against the target in `TOLD_FROM`. The top bar stays clear.
+While the engine works, it says "Working it out…". Where the records hold solves
 and the rating knows of no puzzle yet, the rating's page says that it
 starts with the puzzles finished from now on.
 
@@ -97,15 +97,17 @@ starts with the puzzles finished from now on.
 
 **Show my progress** is on by default. Off, it hides:
 
-- in You: every page but What is shown and Back up and restore
+- in You: every page but What is shown and Back up and restore. (Ratings
+  stays open when it is turned off there, so it can be turned on again.
+  After that the way to it is Settings)
 - the title in the top bar
 - on the win screen: the line about the personal rating, a new title, the
   line about the level's record, the streak, and Your record
 - in Learn: the tags, the ticks and the way to the record in the Practice
   list; "Your play" and the order "Learn next first" in Theory; the line
   with the title and what help takes, on the rating's page
-- in Steps and in Restart's question: the sentences about the personal
-  rating
+- in the questions before Check, Hint, Fill and Steps, and in Restart's:
+  the sentences about the personal rating
 - in the S collection's grid: times, counts and the word Aided. A solved
   puzzle has a tick and nothing more
 
@@ -113,7 +115,7 @@ What stays, and why:
 
 - **The keeping.** Every solve, every find, every daily and every line for
   the rating is still written down. That is the promise the switch makes:
-  "New results still save on this device."
+  "New results still save here."
 - **Help still counts as help**, in the rating and on a daily. Otherwise
   hiding would be a way to have help for nothing.
 - **What belongs to this game**: its time, its help, its moves, the
@@ -132,7 +134,7 @@ reached meanwhile.
 while progress is hidden or the personal rating is not shown, and keeps
 its value.
 
-*Personal rating*, in Settings under Playing, is a third switch and a
+*Personal rating*, in Settings under Ratings, is a third switch and a
 smaller one: it hides the number and the titles alone. While progress is
 hidden it is greyed out too, and says why.
 
@@ -150,27 +152,27 @@ there when all of this holds:
 3. There is both a title and a number.
 4. The game is not a practice puzzle. There the bar has the
    practice's own line.
-5. The window is wider than 860 px (`you.css`).
-6. The bar has room for everything else beside it.
+5. The bar can fit a badge beside the puzzle and controls.
 
 The last is `useRatingFit` in `RatingGauge.tsx`. The bar is measured in
 steps, from the fullest look to the barest, and the first that fits is
 used:
 
-| Step | What goes |
+| Step | Header layout |
 | --- | --- |
-| -1 | nothing: the title, the gauge and the words all stand |
-| 0 | the player's title (`data-you='out'` on the bar) |
-| 1 | the gauge |
-| 2 | the words of the rating, so the number stands alone |
-| 3 | the name beside the brand's mark |
-| 4 | the divider and some of the space between things |
+| -2 | Full title, badge and number on screens wider than 860 px |
+| -1 | Only the badge, with the full accessible name (`data-you='badge'`) |
+| 0 | Hide the shortcut (`data-you='out'` on the bar) |
+| 1 | Hide the gauge |
+| 2 | Hide the rating label |
+| 3 | Hide the name beside the brand’s mark |
+| 4 | Hide the divider and reduce spacing |
 
-So the shortcut goes whole, never in part, and it goes before anything
-about the puzzle does. Without the shortcut in the bar the steps begin at
-0. They are taken again when the window, the words or the figures change.
+A small screen starts at the badge. It steps aside before the level or
+puzzle rating is shortened. Without the shortcut the steps begin at 0.
+The app measures again when the window, the words or the figures change.
 
-It shows the title's drawing, its name and the number, and a screen reader
+The badge opens You. A screen reader
 hears "You: Tactician, about 1750". The help draws it among the buttons
 ([help.md](help.md)) while the player has one.
 
@@ -241,10 +243,10 @@ player meets:
   rating says which way the last puzzle that counted moved it, and why when
   it went down. When it did not move, nothing is said. The first page, the top bar
   and the win screen have no arrow.
-- **The title and the number have a name each** on that page: "Highest
-  title" and "Rating now". This was Astra's advice too. Since the day
-  after, a title is earned by the puzzles themselves and not by the
-  number, so the two may say different things. In the simulation they do
+- **The title and the number have a name each**, there and on the first
+  page: "Highest title" and "Rating now". This was Astra's advice too.
+  Since the day after, a title is earned by the puzzles themselves and not
+  by the number, so the two may say different things. In the simulation they do
   for three players in ten after a hundred puzzles
   ([sudokui-rating-app.md](sudokui-rating-app.md#why-this-rule)).
 - **No points gained.** The win screen tells what the puzzle counted as,
@@ -282,6 +284,7 @@ player meets:
 | --- | --- |
 | `src/ui/You.tsx`, `you.css` | the dialog, its pages and the ways between them |
 | `src/ui/YourRating.tsx` | the rating's parts, the line in Theory and what help takes |
+| `src/ui/RatingChoice.tsx` | the controls of Ratings, in Settings and in You |
 | `src/ui/Records.tsx`, `titles.tsx` | the record by level; the titles' names and drawings |
 | `src/ui/youChip.ts` | what the shortcut in the bar says |
 | `src/ui/RatingGauge.tsx` | `useRatingFit`, the room in the bar |

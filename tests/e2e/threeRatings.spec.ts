@@ -16,6 +16,7 @@ import { test, expect, Page } from '@playwright/test';
 import { SCALES, scalePicture } from '../../src/ui/scaleImage';
 import { gaugeSvg } from '../../src/ui/gaugeImage';
 import { SETTLE_MS } from '../../src/ui/send';
+import { encodePosition } from '../../src/state/positionCode';
 import { gameOnBoard } from './ready';
 import {
   EASY, HARD, WAPO, ESCARGOT, INKALA, LOKI, FILLED, LANGS, PARTS, L, say, levelName, line, num1,
@@ -572,6 +573,78 @@ test('nothing of the puzzle leaves the device, whatever is pressed: only the cou
   expect(await page.evaluate(() => JSON.stringify(localStorage) + JSON.stringify(sessionStorage) + document.cookie)).not.toContain(INKALA.slice(0, 20));
 });
 
+test('editing a daily link whose position has no unique solution clears its fallback Play link', async ({ page }) => {
+  await watchApi(page);
+  await open(page);
+  const empty = Array.from({ length: 81 }, () => ({ given: false, value: 0, corner: 0, center: 0, excluded: 0, colors: [] }));
+  const link = `/daily/2026-12-09#s=${encodePosition(empty, false)}`;
+  for (const edit of [HARD, '']) {
+    await box(page).fill(`https://sudokui.app${link}`);
+    await rateButton(page).click();
+    await expect(playLink(page)).toHaveAttribute('href', link);
+    await box(page).fill(edit);
+    await expect(result(page)).toBeHidden();
+    await expect(playLink(page)).toHaveCount(0);
+    await expect(said(page)).toBeEmpty();
+  }
+});
+
+for (const action of ['Reveal', 'Save'] as const) {
+  test(`the first answer moves ${action} under an article link: a tap meant for that link does nothing`, async ({ page }) => {
+    await watchApi(page);
+    await holdWorkers(page, { own: 'never', se: 'never' });
+    await page.setViewportSize({ width: 390, height: 844 });
+    const control = action === 'Reveal' ? revealCrux(page, 'nb') : saveLink(page, 'nb');
+    // Find where the button lands with these fonts. A taller paste box puts
+    // the article link there while the engine is still working.
+    await open(page, 'nb');
+    await rateFirst(page, HARD, 'nb');
+    const point = await control.evaluate((button) => {
+      const r = button.getBoundingClientRect();
+      return { x: Math.round(r.left + 30), y: Math.round(r.top + r.height / 2) };
+    });
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    await page.route(/\/assets\/worker-[\w-]+\.js/, async (route) => { await gate; await route.continue(); });
+    await open(page, 'nb');
+    await box(page).fill(HARD);
+    await rateButton(page, 'nb').click();
+    await expect(result(page).locator('.rated-wait')).toBeVisible();
+    const aimed = await box(page).evaluate((box, { x, y }) => {
+      const link = document.querySelector('.method-links a')!;
+      const row = link.getClientRects()[0];
+      box.style.height = `${box.getBoundingClientRect().height + y - (row.top + row.bottom) / 2}px`;
+      return document.elementFromPoint(x, y) === link;
+    }, point);
+    expect(aimed).toBe(true);
+    const arrived = result(page).evaluate((area) => new Promise<number>((done) => {
+      const watch = new MutationObserver(() => {
+        if (!area.querySelector('.rated-line')) return;
+        watch.disconnect();
+        done(performance.timeOrigin + performance.now());
+      });
+      watch.observe(area, { childList: true });
+    }));
+    await page.waitForTimeout(SETTLE_MS);
+    release();
+    const at = await arrived;
+    await pictureMade(page);
+    expect(await control.evaluate((button, { x, y }) => document.elementFromPoint(x, y) === button, point)).toBe(true);
+    // PNG encoding can take longer than the tap window. Deliver the two
+    // presses with their original input times, as on a busy device.
+    const cdp = await page.context().newCDPSession(page);
+    const press = async (ms: number) => {
+      const args = { ...point, button: 'left' as const, clickCount: 1 };
+      await cdp.send('Input.dispatchMouseEvent', { ...args, type: 'mousePressed', timestamp: (at + ms - 10) / 1000 });
+      await cdp.send('Input.dispatchMouseEvent', { ...args, type: 'mouseReleased', timestamp: (at + ms) / 1000 });
+    };
+    await press(70);
+    expect(await control.isVisible()).toBe(true);
+    await press(SETTLE_MS + 100);
+    await expect(control).toBeHidden();
+  });
+}
+
 for (const { width, height } of [{ width: 320, height: 568 }, { width: 390, height: 844 }, { width: 900, height: 900 }]) {
   test(`at ${width} by ${height}, HoDoKu’s rating and what is pressed under it stay where they are while the other two come`, async ({ page }) => {
     await watchApi(page);
@@ -803,6 +876,65 @@ test('Rate pressed again for a puzzle under way asks nothing new, and another pu
 
 test.describe('the copy', () => {
   test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
+
+  for (const reason of ['missing', 'denied']) {
+    test(`a ${reason} clipboard leaves the complete text selected for manual copying`, async ({ page }) => {
+      await watchApi(page);
+      await page.setViewportSize({ width: 320, height: 568 });
+      await open(page, 'nb');
+      await rate(page, HARD, 'nb');
+      await page.evaluate((reason) => {
+        Object.defineProperty(navigator, 'clipboard', {
+          configurable: true,
+          value: reason === 'missing' ? undefined : { writeText: () => Promise.reject(new DOMException('Denied', 'NotAllowedError')) }
+        });
+      }, reason);
+      await copyText(page, 'nb').click();
+      const field = result(page).getByRole('textbox', { name: say('nb', 'Copy the ratings as text') });
+      await expect(field).toBeFocused();
+      const text = await field.inputValue();
+      expect(text).toContain(HARD);
+      expect(text).toContain('SE 4,5');
+      expect(await field.evaluate((area) => {
+        const box = area as HTMLTextAreaElement;
+        return box.readOnly && box.selectionStart === 0 && box.selectionEnd === box.value.length;
+      })).toBe(true);
+      await expect(box(page)).toHaveValue(HARD);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+      if (reason === 'missing') await box(page).fill('');
+      else {
+        await page.evaluate(() => Reflect.deleteProperty(navigator, 'clipboard'));
+        await result(page).getByRole('button', { name: say('nb', 'Try again') }).click();
+        await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(text);
+      }
+      await expect(field).toHaveCount(0);
+    });
+  }
+
+  test('retrying a rating clears the old Copied message and ignores a late clipboard answer', async ({ page }) => {
+    await watchApi(page);
+    await page.route(/seRatingWorker.*\.js/, (route) => route.abort());
+    await open(page);
+    await rate(page, HARD);
+    await copyText(page).click();
+    await expect(result(page).getByRole('button', { name: '✓ Copied' })).toBeVisible();
+    const label = await tryAgain(page, 'se').evaluate((again) => {
+      (again as HTMLElement).click();
+      return document.querySelector('.rated-more button')!.textContent;
+    });
+    expect(label).toBe('Copy the ratings as text');
+    await expect(tryAgain(page, 'se')).toBeVisible();
+    await page.unroute(/seRatingWorker.*\.js/);
+    await page.evaluate(() => {
+      const pending = new Promise<void>((resolve) => window.addEventListener('finish-copy', () => resolve(), { once: true }));
+      Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => pending } });
+    });
+    await copyText(page).click();
+    await tryAgain(page, 'se').click();
+    await expect(seen(page, 'se')).toHaveText('4.5');
+    await page.evaluate(() => window.dispatchEvent(new Event('finish-copy')));
+    expect(await copyText(page).isVisible()).toBe(true);
+  });
 
   test('“✓ Copied” moves nothing beside the button, as “✓ Saved” moves nothing', async ({ page }) => {
     await watchApi(page);

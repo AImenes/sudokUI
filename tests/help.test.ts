@@ -22,6 +22,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createElement } from 'react';
 import { decodeReactText, withoutTags } from './htmlText';
+import { TOLD_FROM, told } from '../src/personalRating/number';
 import nb from '../src/content/locales/ui.nb';
 import es from '../src/content/locales/ui.es';
 
@@ -42,7 +43,7 @@ const NO_GAME = { ...useGame.getState() };
 const NO_HISTORY = { ...useRatingHistory.getState() };
 /** puzzles this player has finished, each rated 1730 */
 const finished = (n: number) =>
-  Array.from({ length: n }, (_, i) => ({ id: `${i}`.repeat(8), puzzle: `${i + 1}`.padEnd(81, '0'), day: '2026-12-01', no: i + 1, alone: true, parts: { open: 53, digits: 1_000_000, simple: 0, simpleRounds: 0, hard: 0, hardRounds: 0 } }));
+  Array.from({ length: n }, (_, i) => ({ id: `${i}`.repeat(8), puzzle: `${i + 1}`.padStart(81, '0'), day: '2026-12-01', no: i + 1, alone: true, parts: { open: 53, digits: 1_000_000, simple: 0, simpleRounds: 0, hard: 0, hardRounds: 0 } }));
 /** a game on the board: a Hard puzzle rated 1348, played in Corner mode */
 const GAME = { info: { puzzle: '.'.repeat(81), score: 1348, level: 'Hard' } as never, mode: 'corner' as const };
 
@@ -322,7 +323,7 @@ describe('the way to You in the top bar', () => {
   const WITHOUT = ['Level and rating', 'Timer and pause', 'Presets', 'How to play', 'Settings'];
 
   it('is explained where the bar has it, beside the timer, and drawn with the icon of the player’s own title and their number', () => {
-    useRatingHistory.setState({ lines: finished(10) });
+    useRatingHistory.setState({ lines: finished(TOLD_FROM) });
     const { groups, text } = help({ ratingShown: 'sudokui' });
     expect(groups[0].entries.map((e) => e.name)).toEqual(['Level and rating', 'You', 'Timer and pause', 'Presets', 'How to play', 'Settings']);
     const you = groups[0].entries[1];
@@ -331,7 +332,7 @@ describe('the way to You in the top bar', () => {
       'It steps aside when the bar is short of room. Settings has the same page, under You.'
     ]);
     expect(you.line.length).toBeLessThanOrEqual(80);
-    expect(you.copy.replace(/<svg[^]*?<\/svg>\s*/, '[icon]')).toBe('<span class="you-chip"><span class="title-icon" aria-hidden="true">[icon]</span><strong>1700</strong></span>');
+    expect(you.copy.replace(/<svg[^]*?<\/svg>\s*/, '[icon]')).toBe(`<span class="you-chip"><span class="title-icon" aria-hidden="true">[icon]</span><strong>${told(1730)}</strong></span>`);
     // a picture as the others are: nothing in it can be pressed
     expect(you.copy).not.toMatch(/<(button|a|input|select)\b|tabindex|role=|onclick/i);
     expect([you.bar, you.opens, you.note]).toEqual([true, true, null]);
@@ -340,9 +341,9 @@ describe('the way to You in the top bar', () => {
   });
 
   it('is not spoken of while the bar has none: no number yet, HoDoKu’s rating chosen, or something of it switched off', () => {
-    useRatingHistory.setState({ lines: finished(9) });
+    useRatingHistory.setState({ lines: finished(TOLD_FROM - 1) });
     expect(names()).toEqual(WITHOUT);
-    useRatingHistory.setState({ lines: finished(10) });
+    useRatingHistory.setState({ lines: finished(TOLD_FROM) });
     expect(names()).toContain('You');
     for (const off of [{ ratingShown: 'hodoku' }, { personalRating: false }, { showProgress: false }, { titleInBar: false }]) expect(names(off), JSON.stringify(off)).toEqual(WITHOUT);
   });
@@ -449,7 +450,8 @@ describe('the rest of the help is eight parts that open', () => {
       'sudokUI adds up the points for each step in HoDoKu’s solution.',
       'The score and the hardest technique determine the level.',
       'Your hints may follow a different path.',
-      'How the HoDoKu rating works, in full'
+      'How the HoDoKu rating works, in full',
+      'How the sudokUI rating works'
     ]);
     expect(parts[3].html).toContain('<button class="learn-link">How the HoDoKu rating works, in full</button>');
     expect([...parts[3].html.matchAll(/<tr[^>]*><td>(.*?)<\/td><td>(.*?)<\/td><\/tr>/g)].map((r) => `${plain(r[1])}: ${plain(r[2])}`)).toEqual([

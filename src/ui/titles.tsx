@@ -1,11 +1,13 @@
 // The nine titles of a player's own rating, as they are drawn and named
 // (docs/sudokui-rating-app.md, "Nine titles"; the rule is in
-// src/personalRating/titles.ts). The drawings are Astra's.
+// src/personalRating/titles.ts). The drawings are Astra's. Add a chevron
+// through Scout, then a curved bar through Strategist. The last three
+// keep all six stripes and add a diamond, a star or a crown.
 import React from 'react';
 import { useT, type Translator } from '../content/i18n';
 import { points } from '../content/points';
 import { softHyphens } from '../content/softHyphens';
-import { TITLE_FROM } from '../personalRating/titles';
+import { AMONG, CHALLENGE, TAKES, TITLE_FROM } from '../personalRating/titles';
 import novice from './icons/title-novice.svg?raw';
 import apprentice from './icons/title-apprentice.svg?raw';
 import scout from './icons/title-scout.svg?raw';
@@ -35,13 +37,18 @@ export const titleNames = (t: Translator): string[] => [
 export const TitleIcon = ({ title }: { title: number }) => <span className="title-icon" aria-hidden="true" dangerouslySetInnerHTML={{ __html: DRAWINGS[title] }} />;
 
 /** all nine: three by three as in a sudoku box, or a list where there is no room for that (menus.css) */
-export function Titles({ reached }: { reached: number | null }) {
+export function Titles({ reached, next }: { reached: number | null; next: number | null }) {
   const t = useT();
+  const names = titleNames(t);
+  // Use Expert as a worked example before calibration and after Grandmaster.
+  // Otherwise the rule names exactly the target on the progress bar.
+  const goal = next ?? 6;
+  const target = TITLE_FROM[goal];
   return (
     <>
       <div className="titles-room">
         <ol className="titles" role="list">
-          {titleNames(t).map((name, i) => (
+          {names.map((name, i) => (
             <li key={name} className={reached !== null && i <= reached ? 'title-reached' : undefined} aria-current={i === reached || undefined}>
               <span className="title-no">{i + 1}</span>
               <TitleIcon title={i} />
@@ -51,8 +58,10 @@ export function Titles({ reached }: { reached: number | null }) {
           ))}
         </ol>
       </div>
-      <p>{t('A title takes five puzzles that counted for that much, among your last twenty rated at most 400 under it. Easier ones take no place among the twenty. With help, a puzzle counts as the part you did yourself.')} {t('Your first title comes with your rating, after ten puzzles.')}</p>
-      <p>{t('A title marks how far you have come, not where you stand among others. Once you have reached it, it is yours to keep. Your rating moves in small steps, up and down, and a title takes five puzzles, so the two may say different things.')}</p>
+      <p>{t('Your first title comes after ten qualifying solves. You keep every title you earn, even if your rating falls.')} {next !== null && t('The progress bar tracks the title you are closest to earning. It can change as older results drop out.')}</p>
+      <p>{t('For {title}, only your last {window} qualifying puzzles rated {floor} or higher count. Earn at least {target} points on {needed} of them after help is deducted.', {
+        title: names[goal], window: AMONG, floor: points(target - CHALLENGE), target: points(target), needed: TAKES
+      })}</p>
     </>
   );
 }

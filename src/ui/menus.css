@@ -501,7 +501,7 @@
 /* One chart for the work. The two reference scales have no shared axis. */
 .own-rating-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; }
 .own-rating-value { font-size: 20px; line-height: 1.3; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); }
-.own-rating-preview { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; color: var(--accent); border: 1px solid var(--menu-rule); }
+.own-rating-preview { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 12px; color: var(--accent); border: 1px solid var(--menu-rule); }
 .current-rating .own-rating-note { margin-top: 4px; color: var(--muted); }
 .own-rating .learn-link, .other-ratings .learn-link { min-height: 40px; text-align: start; }
 .own-rating-work { display: grid; gap: 10px; margin: 16px 0 0; }
@@ -516,6 +516,15 @@
 .own-rating-about summary::-webkit-details-marker { display: none; }
 .own-rating-about summary::after { content: ''; width: 6px; height: 6px; flex: none; margin: 0 3px 0 auto; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
 .own-rating-about[open] summary::after { transform: rotate(225deg); }
+.own-rating .work-disclosure {
+  border-block: 1px solid var(--menu-rule);
+  margin-top: 14px;
+  padding-block: 8px;
+}
+.work-disclosure summary { min-height: 44px; line-height: 1.4; }
+.work-disclosure small { display: block; margin-top: 2px; color: var(--muted); font-size: 0.92em; font-weight: 400; }
+.work-disclosure .own-rating-work { margin: 12px 0 8px; gap: 14px; }
+.work-disclosure + .own-rating-about { margin-top: 4px; }
 .own-rating-source { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 10px; margin-top: 4px; font-size: 13px; }
 .own-rating-source a { display: flex; align-items: center; color: var(--accent); min-height: 44px; text-underline-offset: 3px; }
 .other-ratings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 20px; padding: 14px 0 16px; border-top: 1px solid var(--menu-rule); font-size: 13px; line-height: 1.45; }
@@ -820,9 +829,13 @@
 .your-rating-body .own-rating-about + .own-rating-about { margin-top: 0; border-top: 1px solid var(--menu-rule); }
 .your-rating-body .own-rating-about[open] { padding-bottom: 12px; }
 .your-rating .learn-link { min-height: 40px; text-align: start; }
+.help-points .learn-link { text-align: start; }
 /* the highest title reached, and all nine: a sudoku box of them, or a list where the names need the room */
 .your-title { display: inline-flex; align-items: center; gap: 8px; font-size: 20px; line-height: 1.3; font-weight: 700; color: var(--text); }
-.title-icon { flex: none; display: inline-block; width: 24px; height: 24px; color: var(--accent-text); }
+/* The same ink for an earned badge in play, in You and at the finish.
+   Charcoal borrows the gold from the selected cell. */
+:root[data-theme='charcoal'] { --title-ink: var(--sel-border); }
+.title-icon { flex: none; display: inline-block; width: 24px; height: 24px; color: var(--title-ink, var(--accent-text)); }
 .title-icon svg { display: block; width: 100%; height: 100%; }
 .your-rating-body .own-rating-track { margin-top: 10px; }
 .titles-room { container-type: inline-size; }
@@ -833,8 +846,16 @@
 .titles strong { font-weight: 600; }
 .titles small { font-size: 13px; }
 .titles .title-reached strong, .titles .title-reached .title-icon { color: var(--text); }
-.titles [aria-current] { color: var(--text); background: color-mix(in srgb, var(--accent) 14%, transparent); box-shadow: inset 0 0 0 2px var(--accent); }
-.titles [aria-current] .title-icon { color: var(--accent-text); }
+.titles [aria-current] {
+  color: var(--text);
+  background: color-mix(in srgb, var(--title-ink, var(--accent)) 10%, transparent);
+  outline: 1px solid var(--title-ink, var(--accent-text));
+  outline-offset: -1px;
+}
+.titles [aria-current] .title-icon { color: var(--title-ink, var(--accent-text)); }
+@media (forced-colors: active) {
+  .titles [aria-current] { outline: 2px solid Highlight; outline-offset: -2px; }
+}
 .titles li:first-child { border-radius: 9px 9px 0 0; }
 .titles li:last-child { border-radius: 0 0 9px 9px; }
 @container (max-width: 270px) {
@@ -864,7 +885,7 @@
   .titles li:nth-child(3) { border-radius: 0 9px 0 0; }
   .titles li:nth-child(7) { border-radius: 0 0 0 9px; }
   .titles .title-no { position: absolute; inset: 6px auto auto 9px; font-size: 12px; }
-  .titles .title-icon { width: 26px; height: 26px; margin-bottom: 2px; }
+  .titles .title-icon { width: 34px; height: 34px; margin-bottom: 4px; }
 }
 .best-five, .help-prices { margin: 0 0 8px; display: grid; gap: 10px; font-variant-numeric: tabular-nums; }
 .best-five dt, .help-prices dt { margin: 0; font-weight: 400; color: var(--text); }
@@ -887,4 +908,35 @@
 }
 @media (max-width: 380px) {
   .best-five div { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Text-only zoom can enlarge the type without changing the viewport.
+   Keep the normal row heights as minima and let long labels reflow. */
+:is(.learn-dialog, .new-dialog) .modal-head h3 { line-height: max(24px, 1.15em); }
+.learn-dialog .hub-tabs { grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.6em), 1fr)); }
+/* A long tab can fill the row at large text sizes. Its full name must
+   also fit inside the button, including the Norwegian compound. */
+.learn-dialog .learn-tabs button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: max(18px, 1.25em);
+}
+.learn-dialog .learn-tabs button,
+.own-rating-preview {
+  text-wrap: balance;
+  -webkit-hyphens: manual;
+  hyphens: manual;
+}
+.learn-dialog .hub-tabs button,
+.learn-dialog .learn-points dt { line-height: max(1.33em, 20px); overflow-wrap: anywhere; }
+.learn-dialog .learn-label,
+.new-dialog :is(.new-heading, .level-tag) { line-height: max(1.25em, 16px); }
+.learn-panel .band-table { overflow-wrap: anywhere; }
+.learn-panel .band-table td { line-height: 1.4; }
+.learn-panel .band-table .level-badge { max-width: 100%; white-space: normal; line-height: 1.35; overflow-wrap: anywhere; }
+.new-dialog :is(.today-text strong, .level-name, .level-range, .aim-find, .own-tile strong) { line-height: max(20px, 1.3em); }
+.new-dialog :is(.today-text span, .new-note, .surprise-face, .level-line, .aim-chip-name) { line-height: max(18px, 1.28em); }
+.new-dialog :is(.own-tile strong, .level-name strong, .level-line, .new-note, .today-text span, .surprise-face) { overflow-wrap: anywhere; }
+@media (min-width: 280px) and (max-width: 599.98px) {
+  .new-dialog .own-tiles { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(7em, 50% - var(--gap-2))), 1fr)); }
 }

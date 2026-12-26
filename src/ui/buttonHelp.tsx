@@ -393,8 +393,8 @@ export function ButtonHelp({ t }: { t: Translator }) {
           }
         ]
       : []),
-    // (only a wide screen has room for it)
-    ...(chip && !oneColumn
+    // A narrow header shows just the badge.
+    ...(chip
       ? [
           {
             name: msg('You||the page with your own progress'),
@@ -402,10 +402,10 @@ export function ButtonHelp({ t }: { t: Translator }) {
             copy: (
               <span className="you-chip">
                 <TitleIcon title={chip.title} />
-                <strong>{chip.number}</strong>
+                {!oneColumn && <strong>{chip.number}</strong>}
               </span>
             ),
-            line: msg('Your title and your rating. Opens your records, your progress and backups.'),
+            line: oneColumn ? msg('Your title badge opens your progress, records and backups.') : msg('Your title and your rating. Opens your records, your progress and backups.'),
             more: [msg('It steps aside when the bar is short of room. Settings has the same page, under You.')]
           }
         ]
@@ -479,7 +479,12 @@ export function ButtonHelp({ t }: { t: Translator }) {
   const menu = {
     id: 'menu',
     caption: oneColumn ? msg('The last row, under the Assist box') : msg('The first row beside the board'),
-    entries: MENU.map((m): Drawn => ({ ...m, copy: keyCopy('menu', m.icon, t(m.name)) }))
+    entries: MENU.map((m): Drawn => ({
+      ...m,
+      // (New game names the scale it aims on while sudokUI's number is shown: AimForRating.tsx)
+      ...(ownNumber && m.name === 'New' ? { more: [m.more![0], msg('There, "Aim for a HoDoKu rating" finds a puzzle of the level and the rating you set.')] } : {}),
+      copy: keyCopy('menu', m.icon, t(m.name))
+    }))
   };
   const groups: { id: string; caption: string; note?: string; entries: Drawn[] }[] = [
     { id: 'top', caption: msg('At the top of the screen'), entries: top },

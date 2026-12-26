@@ -895,7 +895,7 @@ const TAB_LABELS: Record<LearnTab, string> = {
  * mouse's wheel, which only turns up and down, moves it sideways while it
  * has somewhere to go. Returns what stops it.
  */
-function sideways(row: HTMLElement): () => void {
+function sideways(row: HTMLElement, keepSelected?: () => void): () => void {
   const mark = () => {
     const more = row.scrollWidth - row.clientWidth;
     row.dataset.more = [row.scrollLeft > 1 && 'start', row.scrollLeft < more - 1 && 'end'].filter(Boolean).join(' ');
@@ -912,7 +912,10 @@ function sideways(row: HTMLElement): () => void {
   row.addEventListener('wheel', wheel, { passive: false });
   window.addEventListener('resize', mark);
   // its parts change their width as a language's words arrive
-  const seen = typeof ResizeObserver === 'function' ? new ResizeObserver(mark) : null;
+  const seen = typeof ResizeObserver === 'function' ? new ResizeObserver(() => {
+    keepSelected?.();
+    mark();
+  }) : null;
   if (seen) for (const part of [row, ...row.children]) seen.observe(part);
   return () => {
     row.removeEventListener('scroll', mark);
@@ -934,7 +937,8 @@ function useTabsInSight(chosen: LearnTab) {
     const row = frame.current?.firstElementChild as HTMLElement | null;
     if (!row) return;
     const tab = row.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
-    if (tab) {
+    const keepSelected = () => {
+      if (!tab) return;
       const peek = 32;
       const left = tab.offsetLeft;
       const right = left + tab.offsetWidth;
@@ -943,8 +947,9 @@ function useTabsInSight(chosen: LearnTab) {
       else if (right + peek > to + row.clientWidth) to = right + peek - row.clientWidth;
       // the tab itself whole before any of its neighbour (a row hardly wider than its tab, on a zoomed phone)
       row.scrollLeft = Math.max(0, Math.min(Math.max(to, right - row.clientWidth), left));
-    }
-    return sideways(row);
+    };
+    keepSelected();
+    return sideways(row, keepSelected);
   }, [chosen]);
   return frame;
 }

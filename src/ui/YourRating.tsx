@@ -23,15 +23,15 @@ export const ratingWord = (t: Translator, { number, waiting, finished }: YourRat
   number !== null ? t('about {n}', { n: points(number) }) : waiting ? t('Working it out…') : t('{n} of {total}', { n: finished, total: TOLD_FROM });
 
 /**
- * The title, the number, and how many of the five puzzles for the next title
- * there are. `full`: on the page of its own, where a title that is kept and
- * a number that moves are told apart by name.
+ * Name the earned title and the current number separately, including on
+ * the summary card. Calibration uses the engine’s target, not the list size,
+ * and the way to the next title is told by the rule itself (nextTitle).
  */
-export function RatingHead({ you, full = false }: { you: YourRating; full?: boolean }) {
+export function RatingHead({ you }: { you: YourRating }) {
   const t = useT();
-  const { title, nextTitle: next } = you;
+  const { number, title, nextTitle: next } = you;
   const named = (name: string, what: React.ReactElement) =>
-    full && title !== null ? (
+    title !== null ? (
       <span className="rating-named">
         <small>{softHyphens(name)}</small> {what}
       </span>
@@ -54,6 +54,11 @@ export function RatingHead({ you, full = false }: { you: YourRating; full?: bool
         )}
         {named(t('Rating now'), <span className="own-rating-value">{ratingWord(t, you)}</span>)}
       </span>
+      {number === null && !you.waiting && (
+        <span className="rating-calibration" aria-hidden="true">
+          {Array.from({ length: TOLD_FROM }, (_, i) => <span key={i} className={i < you.finished ? 'earned' : undefined} />)}
+        </span>
+      )}
       {next && (
         <>
           <span className="own-rating-track" aria-hidden="true">
@@ -93,10 +98,10 @@ export function RatingNote({ you: { number, waiting }, before }: { you: YourRati
     <>
       <p>
         {number !== null
-          ? t('Roughly how hard a puzzle you can manage. It moves slowly, it hardly ever falls, and a puzzle you leave costs nothing.')
+          ? t('Your rating reflects the puzzles you’ve finished and the help you used. You lose nothing by taking a break or leaving a puzzle.')
           : waiting
           ? t('Puzzles still to be worked out: {n}', { n: waiting })
-          : t('It appears once you have finished ten puzzles, at any speed and with help if you like.')}
+          : t('Finish {n} different puzzles with some credit left to see your rating. Take your time. You can use hints.', { n: TOLD_FROM })}
       </p>
       {number !== null && waiting > 0 && <p>{t('Puzzles still to be worked out: {n}', { n: waiting })}</p>}
       {number === null && !waiting && before && <p>{t('It starts with the puzzles you finish from now on. Your earlier solves are in your records.')}</p>}
@@ -134,10 +139,10 @@ export function HowItWorks() {
   const t = useT();
   return (
     <>
-      <p>{t('Every puzzle you finish counts once, the first time. Without help, it counts as its sudokUI rating. Practice does not count. Neither does a puzzle whose solution you opened with Steps, or one that opened with more than its given digits on the board, pencil marks included.')}</p>
-      <p>{t('Your first twenty puzzles set the number: it is what you have managed five times, and you see it from the tenth on. After that, a puzzle worth more pulls it up a tenth of the way, 50 points at most. An easier one changes nothing.')}</p>
-      <p>{t('It can go down a little, 20 points at most, and only when you were shown a step on a puzzle a little under your number. It is shown rounded down to a whole 50.')}</p>
-      <p>{t('Help takes the work it saved you off that one puzzle: a digit very little, a hard step the most.')} {t('Help stays with a puzzle until you finish it, also when you restart it.')}</p>
+      <p>{t('Only the first finish of a distinct puzzle can count, up to 3000 points. Practice, imported positions with entries or marks, and puzzles revealed through Steps are excluded.')}</p>
+      <p>{t('From your 10th qualifying solve through your 20th, your rating is your fifth highest score after help. After that, a higher score closes a tenth of the gap, up to 50 points.')}</p>
+      <p>{t('Only seeing a step on a puzzle just below your rating can lower it, by up to 20 points. The display rounds down in steps of 50. A change from 1800 to 1780 therefore shows as 1750.')}</p>
+      <p>{t('Naming a technique can reduce your credit. Seeing the step can cost more.')} {t('Help stays with a puzzle until you finish it, also when you restart it.')}</p>
       <p>{t('Your rating is worked out on this device and never sent. You can hide it in Settings, and there is no ranking.')}</p>
     </>
   );
@@ -173,6 +178,7 @@ export function YourRatingHere() {
           <span>{softHyphens(line)}</span>
           <Next />
         </button>
+        {asked && !won && !had && <p className="own-rating-note">{t('This puzzle no longer counts toward your rating.')}</p>}
         {parts && had && <Prices parts={parts} had={had} />}
       </div>
     </section>
@@ -191,7 +197,7 @@ function Prices({ parts, had }: { parts: Parts; had: Help }) {
   const t = useT();
   const { digit, simple, hard, marks, check } = prices(parts, had);
   const rows: [string, number | null][] = [
-    [t('A digit'), digit],
+    [t('Revealing a digit'), digit],
     [t('A locked candidate or pair'), simple],
     [t('A harder step'), hard],
     [t('Candidates filled in for you'), marks],
@@ -200,7 +206,7 @@ function Prices({ parts, had }: { parts: Parts; had: Help }) {
   return (
     <details className="own-rating-about">
       <summary>{softHyphens(t('What help takes from this puzzle'))}</summary>
-      <p>{t('What the next help would take off this puzzle, in points. The name of a step takes about half, and of a digit nothing:')}</p>
+      <p>{t('These points come off your credit for this puzzle. For a Single or Full House, the technique name is free. Revealing the digit can cost points. For other steps, the name alone can cost points.')}</p>
       <dl className="help-prices">
         {rows.map(([name, price]) => price !== null && (
           <div key={name}>
@@ -238,7 +244,12 @@ export function StartOver() {
         <div className="rating-copy-ask">
           <p id={id}>{t('This removes your rating, your title, both lists and the finished puzzles they are made from. Your other records stay. A copy you have saved can bring back what is in it.')}</p>
           <div className="rating-copy-row">
-            <button type="button" className="learn-link" onClick={() => { startOver(); setAsk(false); setSaid(t('Your rating starts over.')); line.current?.focus(); }}>
+            <button type="button" className="learn-link" onClick={() => {
+              const saved = startOver();
+              setAsk(false);
+              setSaid(saved ? t('Your rating starts over.') : t('Could not save this reset. Your previous rating may return when you reopen the app.'));
+              line.current?.focus();
+            }}>
               {t('Remove my rating')}
             </button>
             <button ref={cancel} type="button" className="learn-link" aria-describedby={id} onClick={() => { setAsk(false); button.current?.focus(); }}>{t('Cancel')}</button>

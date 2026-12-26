@@ -6,6 +6,8 @@ import { useT } from '../content/i18n';
 import { availablePresets, presetName, useSettings, type Mark, type Theme, type ThemeChoice } from '../state/settings';
 import { tellDoorLook } from './theme';
 import { RatingGauge } from './RatingGauge';
+import { TitleIcon } from './titles';
+import { useYouChip } from './youChip';
 
 // Only the seven small vector illustrations are bundled. No launcher PNGs.
 const artwork = import.meta.glob('../../promo/brand/icons/*/app.svg', {
@@ -133,16 +135,23 @@ export function MarkChoice({ winter }: { winter: boolean }) {
 export function HeaderSample({ hidden }: { hidden: boolean }) {
   const s = useSettings();
   const own = useShowsOwnRating();
+  const chip = useYouChip();
   const t = useT();
   return (
     <div aria-hidden="true" className="pref-header-sample">
+      <small className="sample-caption">{t('Example header')}</small>
       <span className="brand-mark" />
       {hidden ? <span className="level-badge level-hidden">{t('hidden||the difficulty, until the puzzle is solved')}</span> : <>
         <span className="level-badge level-easy">{t.level('Easy')}</span>
-        {own ? <strong>960</strong> : <strong><HodokuMark />234</strong>}
+        {own ? <strong>770</strong> : <strong><HodokuMark />234</strong>}
         {s.showGauge && !own && <RatingGauge level="Easy" score={234} puzzle="preview" />}
       </>}
-      {s.showTimer && <span className="timer">6:42</span>}
+      {(chip || s.showTimer) && (
+        <span className="sample-player">
+          {chip && <TitleIcon title={chip.title} />}
+          {s.showTimer && <span className="timer">6:42</span>}
+        </span>
+      )}
     </div>
   );
 }

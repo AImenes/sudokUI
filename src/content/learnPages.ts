@@ -394,7 +394,8 @@ ${noscript(lt)}
 const keepWhole = (html: string) => html.replace(/[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)+/gu, '<span class="whole">$&</span>');
 
 /** the rating page's own rules: the result under the box, in the page's light and dark */
-const RATED_STYLE = `
+const EXAMPLE_STYLE = `
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 #sudokui{scroll-margin-top:20px}
 .rating-example{margin:24px 0 12px;min-width:0;padding:16px clamp(12px,3vw,24px);border:1px solid var(--line);border-radius:16px;background:var(--soft)}
 .rating-example legend{float:left;width:100%;font-weight:700;line-height:1.3;padding:0;margin-bottom:14px;color:var(--text)}
@@ -435,6 +436,7 @@ main .example-note{color:var(--muted);font-size:15px}
 }
 @media(max-width:239.98px){.example-work dl div{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:220px){
+ .rating-example{padding-inline:6px}
  .example-grid{font-size:9px}
  .rating-example label{width:100%}
 }
@@ -443,7 +445,8 @@ main .example-note{color:var(--muted);font-size:15px}
  .example-work dl span{border:1px solid CanvasText;box-sizing:border-box}
  .example-work i{forced-color-adjust:none;background:CanvasText}
  .example-grid span:first-child{outline:2px solid Highlight;outline-offset:-2px}
-}
+}`.trim();
+const RATED_STYLE = `${EXAMPLE_STYLE}
 main{padding-top:20px}
 h1{font-size:clamp(32px,5.5vw,44px)}
 #rate textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
@@ -516,7 +519,6 @@ main>.lead{font-size:16px;color:var(--muted);line-height:1.5;margin-bottom:14px}
 .rated-crux{font-size:16px}
 .rated-crux:focus{outline:none}
 .rated-crux:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:4px}
-.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .rate-formats .whole{white-space:nowrap}
 @media(max-width:679px){
  main{padding:18px 16px 42px}
@@ -948,7 +950,7 @@ ${before}      <p>${esc(text)}</p>
 `;
   const pathHelp = lt.s("In {settings} → {engine}, select “{all}” and turn on “{unique}”. Open the puzzle below and choose {steps}. Expand grouped singles if needed. Viewing the solution excludes this time from your records.", {
     settings: appWord(lt.lang, 'Settings'),
-    engine: appWord(lt.lang, 'Engine and Hints'),
+    engine: appWord(lt.lang, 'Hints and Steps'),
     all: appWord(lt.lang, "All of sudokUI's techniques"),
     unique: appWord(lt.lang, 'Use uniqueness in hints'),
     steps: appWord(lt.lang, 'Steps')
@@ -1217,7 +1219,7 @@ ${sections}
 
 // Native radios work before any script loads. Only the visible example has
 // a playable link in the tab order. Nothing touches the visitor’s pasted grid.
-function workedRating(lt: LearnText): string {
+function workedRating(lt: LearnText, exampleOnly = false): string {
   const { lang } = lt;
   const copy = RATING_GUIDE[lang];
   const word = (s: string) => esc(appWord(lang, s));
@@ -1237,14 +1239,16 @@ function workedRating(lt: LearnText): string {
       <a href="${app(lang, `#p=${grid}`)}">${word('Play this puzzle')}</a>
     </div>`;
   }).join('');
-  const path = ['Settings', 'Playing', 'Puzzle rating||the setting: whose number is shown', 'sudokUI (preview)'].map(word).join(' › ');
-  return `<fieldset class="rating-example">
+  const path = ['Settings', 'Ratings', 'Puzzle rating||the setting: whose number is shown', 'sudokUI (preview)'].map(word).join(' › ');
+  const example = `<fieldset class="rating-example">
       <legend>${esc(copy.idea)}</legend>
       <input class="sr-only" type="radio" id="original" name="example" checked><label for="original">${esc(copy.options[0])}</label>
       <input class="sr-only" type="radio" id="extra" name="example"><label for="extra">${esc(copy.options[1])}</label>
       <div aria-live="polite" aria-atomic="true">${examples}</div>
     </fieldset>
-    <p class="example-note">${esc(copy.limits)}</p>
+    <p class="example-note">${esc(copy.limits)}</p>`;
+  if (exampleOnly) return example;
+  return `${example}
     <h3>${esc(copy.tryIt)}</h3>
     <p class="example-settings">${path}</p>
     <p>${esc(copy.action)}</p>
@@ -1356,7 +1360,7 @@ ${PAIRS_IN_ORDER.map(({ name, shares }, i) => `        <tr${i ? '' : ' class="ou
       <p class="pairs-note">${esc(copy.coin)}</p>`;
 }
 
-const OUR_RATING_STYLE = `
+const OUR_RATING_STYLE = `${EXAMPLE_STYLE}
 main ul{padding-left:22px;margin:0 0 16px}
 main li{margin-bottom:8px}
 main li a,main p a{overflow-wrap:anywhere}
@@ -1410,7 +1414,9 @@ ${text.sections
       }${
         s.table ? `\n${pairsTable(s.table, lang)}\n${s.table.after.map((p) => `      <p>${withLinks(p, named)}</p>`).join('\n')}` : ''
       }${
-        page.url === '/hodoku/' && i === 0
+        page.url === OUR_RATING_URL && i === 2
+          ? `\n      ${workedRating(lt, true)}`
+          : page.url === '/hodoku/' && i === 0
           ? `\n      <p class="credit">${withLinks(HODOKU_CREDIT[lang], {
               original: link({ label: 'SourceForge', href: 'https://sourceforge.net/projects/hodoku/' }),
               parent: link({ label: 'yoki123/hodoku', href: 'https://github.com/yoki123/hodoku' }),

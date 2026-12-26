@@ -9,6 +9,7 @@
  */
 import { test, expect, Page } from '@playwright/test';
 import { holdWork } from './holdWork';
+import { readFileSync } from 'node:fs';
 import { encodePosition } from '../../src/state/positionCode';
 
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
@@ -446,6 +447,20 @@ test.describe('a first visit on 5 December', () => {
 
 test.describe('a first visit on 12 October is never left with an empty board', () => {
   test.beforeEach(({ page }) => page.clock.setFixedTime(new Date('2026-10-12T10:00:00')));
+
+  test('the first Easy draw skips S28 without using it up', async ({ page }) => {
+    // Aim the random draw directly at S28. Draws store source indices, not display numbers.
+    const deck: [string, number][] = JSON.parse(readFileSync('src/content/logoPuzzles.json', 'utf8')).Easy;
+    const index = deck.findIndex(([digits]) => digits === '746894963781519453641512326157');
+    expect(index).toBeGreaterThanOrEqual(0);
+    await page.addInitScript((value) => { Math.random = () => value; }, (index + 0.5) / deck.length);
+    await page.goto('/');
+    await expect.poll(async () => (await saved(page)).board?.[1]).toBe(0);
+    const drawn = await page.evaluate(() => JSON.parse(localStorage.getItem('sudokui-logo-v1-Easy') ?? '[]') as number[]);
+    expect(drawn).toHaveLength(1);
+    expect(drawn).not.toContain(index);
+    expect(String((await saved(page)).board?.[0]).replaceAll('.', '')).toBe(deck[drawn[0]][0]);
+  });
 
   test('when the practice a Learn page asked for is cancelled', async ({ page }) => {
     const making = await holdWork(page, '"kind":"tech"');

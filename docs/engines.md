@@ -111,7 +111,7 @@ module imports it). It holds:
 
 ## The setting: "Hints and Steps use"
 
-In Settings, under **Engine and Hints**, beside "Use uniqueness in hints":
+In Settings, under **Hints and Steps**, beside "Use uniqueness in hints":
 
 - **HoDoKu's techniques first** (the default). The order the engine looks
   in puts HoDoKu's techniques first, each in the solver's order, and
