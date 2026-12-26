@@ -308,12 +308,15 @@ export function workOut(): void {
 // what was left undone goes on when a page takes the play, once it has read
 // the saves another page wrote (main.tsx), and when the rating is shown again.
 // The title that was told before is kept then: it stands while the puzzles
-// finished meanwhile wait for the engine
+// finished meanwhile wait for the engine. The last solve's own is left out,
+// as its win screen may be open and tell it. Without Web Locks every open
+// tab hears of the setting: one whose save has been written by another tab
+// writes nothing, or it would put its older history over that one
 useSettings.subscribe((now, before) => {
   if (!showsYourRating(now) || showsYourRating(before)) return;
   const had = useRatingHistory.getState();
-  const title = highestOf(had);
-  if (title !== had.title) keep(() => ({ title }));
+  const title = highestOf({ lines: had.lines.filter(({ id }) => id !== had.fresh?.id), title: had.title });
+  if (title !== had.title && !play.changedSaves().includes(RATING_KEY)) keep(() => ({ title }));
   workOut();
 });
 // and what failed offline is tried again once there is a connection

@@ -95,3 +95,16 @@ for (const [lang, ratingShown] of [['en', 'hodoku'], ['en', 'sudokui'], ['nb', '
     await gameOnBoard(page, grid);
   });
 }
+
+test('the link to the article has the player’s language also before Learn’s own texts have come', async ({ page }) => {
+  const { grid } = RATING_EXAMPLES[0];
+  await page.route('**/api/**', route => route.fulfill({ status: 204 }));
+  let held = 0;
+  await page.route(/\/assets\/fr-[^/]*\.js$/, () => void held++);
+  await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
+  await page.goto(`/fr/#p=${grid}`);
+  await gameOnBoard(page, grid);
+  await page.locator('.topbar .score-btn').click();
+  await expect(page.locator('.learn-between a')).toHaveAttribute('href', '/fr/sudokui-rating/');
+  await expect.poll(() => held).toBeGreaterThan(0);
+});

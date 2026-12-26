@@ -134,7 +134,7 @@ export function HowItWorks() {
   const t = useT();
   return (
     <>
-      <p>{t('Every puzzle you finish counts once, the first time. Without help, it counts as its sudokUI rating. Practice does not count. Neither does a puzzle whose solution you opened with Steps, or one that opened with digits or pencil marks on the board.')}</p>
+      <p>{t('Every puzzle you finish counts once, the first time. Without help, it counts as its sudokUI rating. Practice does not count. Neither does a puzzle whose solution you opened with Steps, or one that opened with more than its given digits on the board, pencil marks included.')}</p>
       <p>{t('Your first twenty puzzles set the number: it is what you have managed five times, and you see it from the tenth on. After that, a puzzle worth more pulls it up a tenth of the way, 50 points at most. An easier one changes nothing.')}</p>
       <p>{t('It can go down a little, 20 points at most, and only when you were shown a step on a puzzle a little under your number. It is shown rounded down to a whole 50.')}</p>
       <p>{t('Help takes the work it saved you off that one puzzle: a digit very little, a hard step the most.')} {t('Help stays with a puzzle until you finish it, also when you restart it.')}</p>

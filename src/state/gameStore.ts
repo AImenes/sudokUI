@@ -3543,11 +3543,13 @@ export const useGame = create<GameStore>()(
             // with auto candidates off, a struck true digit the board cannot
             // show (a link made before strikes went with auto off) goes
             const cells = !decoded.autoCandidates && s.info ? dropHiddenSlips(decoded.cells, s.info.solution) : decoded.cells;
+            // (a link made before anything was put on the board is the puzzle from its start)
+            const begun = decoded.autoCandidates || cells.some((c) => c.colors.length || (!c.given && (c.value || c.corner || c.center || c.excluded)));
             return {
               // a position link is someone's share, counted as one when it
               // opens with moves on it, in this same change; what it opened
               // with is the sender's work, not the player's (workOf)
-              info: s.info && { ...s.info, fromPosition: true, fromLink: true, opening: encodePosition(cells, decoded.autoCandidates) },
+              info: s.info && { ...s.info, fromLink: true, ...(begun ? { fromPosition: true, opening: encodePosition(cells, decoded.autoCandidates) } : {}) },
               cells,
               autoCandidates: decoded.autoCandidates,
               // auto candidates count as help, whoever switched them on

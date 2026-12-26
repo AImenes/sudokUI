@@ -255,7 +255,7 @@ test.describe('without a service worker', () => {
     // (Loki, one of the hardest there are)
     const beyond = '57....9..........8.1.........168..4......28.9..2.9416.....2.....6.9.82.4...41.6..';
     for (const [hash, puzzle, board, line] of [
-      [`#s=${encodePosition(cells, false)}`, WORKED, begun, 'It does not count for your rating, because it opened with digits or pencil marks on the board.'],
+      [`#s=${encodePosition(cells, false)}`, WORKED, begun, 'It does not count for your rating, because it opened with more than its given digits on the board.'],
       [`#p=${beyond}`, beyond, beyond, 'This puzzle is beyond the sudokUI rating, so it does not count for your rating.']
     ]) {
       await page.goto('about:blank');

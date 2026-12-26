@@ -75,7 +75,9 @@ is tried. Run it in a worker.
 
 - Call it "sudokUI rating" and give the version somewhere.
 - Show 3000 and up as "3000+". If you show the exact figure, call it experimental.
-- When `estimate` is true, say that few people have been timed on puzzles like it.
+- When `estimate` is true, say why. From 2700 up, few people have been timed on
+  puzzles so hard. Below 2700, the rating's own short list of methods was not
+  enough, and a digit had to be tried.
 - Never show a number for a puzzle that isn't `rated`.
 
 ## The files

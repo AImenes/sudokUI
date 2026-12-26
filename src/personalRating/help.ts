@@ -77,13 +77,18 @@ function hadOf(seen: Account['seen'], step: Step): number {
   return Math.max(0, ...stepsOf(seen).filter((s) => s.tech === tech && (within(does, s.does) || within(s.does, does))).map(({ level }) => level));
 }
 
-/** a step the player had had, as it stands now: what it has grown by is known from here on, and not paid for later */
+/**
+ * A step the player had had, as it stands now: what it has grown by is known
+ * from here on, and not paid for later. It is remembered as it stands and
+ * under its own name, so it stays free when it grows. One that tells nothing
+ * new has been shown, also when only its name was asked for.
+ */
 function grown(account: Account, step: Step, now: 1 | 2): Account {
   const { seen } = account;
-  const [tech, ...does] = keyOf(step).split(' ');
-  // (under its own name: one that was free because other steps had shown all of it is still that step once it grows)
-  const known = stepsOf(seen).some((s) => s.tech === tech && s.level >= now && within(does, s.does));
-  return known ? account : { ...account, seen: { ...seen, [keyOf(step)]: now } };
+  const key = keyOf(step);
+  const shown = shownOf(seen);
+  const level = key.split(' ').slice(1).every((one) => shown.has(one)) ? 2 : now;
+  return Number(seen[key] ?? 0) >= level ? account : { ...account, seen: { ...seen, [key]: level } };
 }
 
 /** the account after an act; the same object when it had been paid for already */

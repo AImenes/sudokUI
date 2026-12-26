@@ -31,7 +31,7 @@ export interface Rated {
   status: 'rated';
   /** the number, a multiple of 10 */
   rating: number;
-  /** few people have been timed on puzzles like this one */
+  /** few people have been timed on puzzles so hard, or a digit had to be tried */
   estimate: boolean;
   /** the whole work in seconds */
   work: number;
