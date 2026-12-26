@@ -19,8 +19,8 @@ import { VERSION } from '../sudokuiRating/parameters';
 import { DAILY_HELP_KEY, DAILY_KEY, helpChanged, helpHere, newest, type Helped, useDailyStats } from './dailyStats';
 import { drawsMarked, markDraws } from './logoPuzzles';
 import { play } from './play';
-import { eraseRating, joinCopy as joinRating, highestOf, leftOut, ratingFrom, RATING_KEY, useRatingHistory, workOut, type RatingHistory } from './ratingHistory';
-import { keepsSaves, undoHalfWritten, writeTogether, type Written } from './savesTogether';
+import { eraseRating, joinCopy as joinRating, highestOf, leftOut, ratingFrom, RATING_KEY, roomToWorkOut, useRatingHistory, workOut, type RatingHistory } from './ratingHistory';
+import { keepsSaves, undoHalfWritten, writeTogether, type Texts, type Written } from './savesTogether';
 import { showsYourRating, useSettings } from './settings';
 import { useStats, type LogoRecords, type Stats } from './stats';
 
@@ -333,19 +333,22 @@ function saveOf<S, K>({ getState, persist }: { getState: () => S; persist: { get
 /**
  * All of it, or none (savesTogether.ts): first in the browser, and only then
  * in this page. The marks that tell of an erase in an older build stand
- * before it, so that it is seen from the moment a copy is in.
+ * before it, so that it is seen from the moment a copy is in. `was`: a copy
+ * comes in, over this, and only where it can be taken out again.
  */
-function write(next: Whole, back = false): Written {
+function write(next: Whole, was?: Whole): Written {
   const { marked } = markSaves();
-  const history = { ...next.history, counted: true, marked: marked || next.history.marked };
-  const { helped } = next;
-  const written = writeTogether({
-    [HISTORY_KEY]: saveOf(useHistory, history),
-    [RATING_KEY]: saveOf(useRatingHistory, next.rating),
-    [DAILY_KEY]: saveOf(useDailyStats, { helped }),
-    [DAILY_HELP_KEY]: JSON.stringify(helped)
-  }, back);
+  const historyOf = ({ history }: Whole): History => ({ ...history, counted: true, marked: marked || history.marked });
+  const textsOf = (all: Whole): Texts => ({
+    [HISTORY_KEY]: saveOf(useHistory, historyOf(all)),
+    [RATING_KEY]: saveOf(useRatingHistory, all.rating),
+    [DAILY_KEY]: saveOf(useDailyStats, { helped: all.helped }),
+    [DAILY_HELP_KEY]: JSON.stringify(all.helped)
+  });
+  // (what comes in without its parts has them written to it before long: workOut)
+  const written = writeTogether(textsOf(next), was && { texts: textsOf(was), grows: roomToWorkOut(next.rating.lines) });
   if (written !== 'in') return written;
+  const [history, { helped }] = [historyOf(next), next];
   for (const show of [() => useHistory.setState(history), () => useRatingHistory.setState(next.rating), () => useDailyStats.setState({ helped })]) {
     try {
       show();
@@ -529,7 +532,7 @@ export function useCanTakeOut(): boolean {
  */
 export function bringIn(copy: Copy): Written {
   const was = whole();
-  const written = write(joined(asOfToday(was), copy));
+  const written = write(joined(asOfToday(was), copy), was);
   if (written !== 'in') return written;
   useLastIn.setState({ last: { before: was, after: marks() } });
   workOut();
@@ -539,7 +542,7 @@ export function bringIn(copy: Copy): Written {
 /** the last copy brought in, out again: all as it was, here and in the browser. False when it stays: there is none, something else has changed since, or the browser would not write it */
 export function takeOut(): boolean {
   const before = stillOut();
-  if (!before || write(before, true) !== 'in') return false;
+  if (!before || write(before) !== 'in') return false;
   keepCopy();
   workOut();
   return true;

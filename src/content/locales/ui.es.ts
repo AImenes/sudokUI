@@ -187,7 +187,7 @@ const ui: Dictionary = {
   "The last copy you brought in stands beside what was already here.": "La última copia que importaste se ha añadido a lo que ya había aquí.",
   "This removes your rating, your title, both lists and the finished puzzles they are made from. Your other records stay. A copy you have saved can bring back what is in it.": "Esto quita tu puntuación, tu título, las dos listas y los sudokus terminados de los que salen. Tus otros resultados se quedan. Si has guardado una copia, puedes recuperar lo que contiene.",
   "Remove my rating": "Quitar mi puntuación",
-  "Could not save this reset. Your previous rating may return when you reopen the app.": "No se pudo guardar el reinicio. Al volver a abrir la aplicación, puede reaparecer tu puntuación anterior.",
+  "Could not save this reset. Nothing has changed.": "No se pudo guardar el reinicio. No ha cambiado nada.",
   "Your rating starts over.": "Tu puntuación empieza de nuevo.",
   // the page with the player's own progress (src/ui/You.tsx) and its ways in: Mi espacio
   "You||the page with your own progress": "Mi espacio",

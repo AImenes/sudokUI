@@ -12,15 +12,16 @@ import { nameIfBroken, softHyphens } from '../content/softHyphens';
 import { prices, type Help } from '../personalRating/credit';
 import { TOLD_FROM, type Best } from '../personalRating/number';
 import type { Parts } from '../sudokuiRating';
-import { countsForRating, helpOf, startOver, useRatingHistory, useYourRating, type YourRating } from '../state/ratingHistory';
+import { askAgain, countsForRating, helpOf, startOver, useRatingHistory, useYourRating, type YourRating } from '../state/ratingHistory';
 import { useGame, useRatingHidden } from '../state/gameStore';
 import { useOwnRating } from '../state/ownRating';
 import { openYou } from '../state/you';
+import { OnceButton } from './OwnRating';
 import { titleNames, TitleIcon } from './titles';
 
 /** "about 1750", or where the number stands while there is none */
-export const ratingWord = (t: Translator, { number, waiting, finished }: YourRating): string =>
-  number !== null ? t('about {n}', { n: points(number) }) : waiting ? t('Working it out…') : t('{n} of {total}', { n: finished, total: TOLD_FROM });
+export const ratingWord = (t: Translator, { number, waiting, stuck, finished }: YourRating): string =>
+  number !== null ? t('about {n}', { n: points(number) }) : waiting ? (stuck ? t('no number') : t('Working it out…')) : t('{n} of {total}', { n: finished, total: TOLD_FROM });
 
 /**
  * Name the earned title and the current number separately, including on
@@ -92,18 +93,24 @@ export function RatingMoved({ you: { moved } }: { you: YourRating }) {
 }
 
 /** what the number is, or what it waits for. `before`: puzzles were finished before the app noted them, and stand in the records alone */
-export function RatingNote({ you: { number, waiting }, before }: { you: YourRating; before: boolean }) {
+export function RatingNote({ you: { number, waiting, stuck }, before }: { you: YourRating; before: boolean }) {
   const t = useT();
+  const line = useRef<HTMLParagraphElement>(null);
+  const reflects = t('Your rating reflects the puzzles you’ve finished and the help you used. You lose nothing by taking a break or leaving a puzzle.');
   return (
     <>
-      <p>
-        {number !== null
-          ? t('Your rating reflects the puzzles you’ve finished and the help you used. You lose nothing by taking a break or leaving a puzzle.')
-          : waiting
-          ? t('Puzzles still to be worked out: {n}', { n: waiting })
-          : t('Finish {n} different puzzles with some credit left to see your rating. Take your time. You can use hints.', { n: TOLD_FROM })}
+      {/* (what waits comes first: Try again gives the keyboard's place to this line, and it stays when nothing waits any more) */}
+      <p ref={line} tabIndex={-1}>
+        {waiting > 0 ? t('Puzzles still to be worked out: {n}', { n: waiting }) : number !== null ? reflects : t('Finish {n} different puzzles with some credit left to see your rating. Take your time. You can use hints.', { n: TOLD_FROM })}
       </p>
-      {number !== null && waiting > 0 && <p>{t('Puzzles still to be worked out: {n}', { n: waiting })}</p>}
+      <div role="status">
+        {waiting > 0 && stuck && (
+          <p>
+            {t('Not worked out this time.')} <OnceButton line={line} onClick={askAgain}>{t('Try again')}</OnceButton>
+          </p>
+        )}
+      </div>
+      {waiting > 0 && number !== null && <p>{reflects}</p>}
       {number === null && !waiting && before && <p>{t('It starts with the puzzles you finish from now on. Your earlier solves are in your records.')}</p>}
     </>
   );
@@ -165,7 +172,9 @@ export function YourRatingHere() {
   const asked = you && info && !custom && !secret && countsForRating(info) ? info : null;
   const rating = useOwnRating(asked?.puzzle);
   const assisted = useGame((s) => s.assisted);
-  const had = useRatingHistory((s) => asked && helpOf(s, { info: asked, assisted }));
+  const solved = useGame((s) => s.solved);
+  const untimed = useGame((s) => s.untimed);
+  const had = useRatingHistory((s) => asked && helpOf(s, { info: asked, assisted, solved, untimed }));
   if (!you) return null;
   const parts = rating?.state === 'answered' ? rating.report.parts : null;
   const line = you.title === null ? ratingWord(t, you) : `${titleNames(t)[you.title]} · ${ratingWord(t, you)}`;
@@ -247,7 +256,7 @@ export function StartOver() {
             <button type="button" className="learn-link" onClick={() => {
               const saved = startOver();
               setAsk(false);
-              setSaid(saved ? t('Your rating starts over.') : t('Could not save this reset. Your previous rating may return when you reopen the app.'));
+              setSaid(saved ? t('Your rating starts over.') : t('Could not save this reset. Nothing has changed.'));
               line.current?.focus();
             }}>
               {t('Remove my rating')}

@@ -38,7 +38,7 @@ export const WHY: Record<Lang, WhyCopy> = {
       {
         heading: "What's in it",
         paragraphs: [
-          'Explore the technique guide, practise chains and play a daily puzzle. Your own games shape your learning path. Puzzle ratings follow the rules of HoDoKu, created by Bernhard Hobiger. Available in English, Norwegian, Spanish, German and French.'
+          'Explore the technique guide, practise chains and play a daily puzzle. Your own games shape your learning path. Puzzle ratings follow the rules of HoDoKu, created by Bernhard Hobiger. sudokUI also has a rating of its own, a preview you can switch on in Settings. Available in English, Norwegian, Spanish, German and French.'
         ]
       },
       {
@@ -74,7 +74,7 @@ export const WHY: Record<Lang, WhyCopy> = {
       {
         heading: 'Hva du får',
         paragraphs: [
-          'Utforsk teknikkguiden, øv på kjeder og løs dagens oppgave. Spillene dine former læringsstien din. Vi beregner vanskelighetsgraden etter reglene i HoDoKu, laget av Bernhard Hobiger. Tilgjengelig på engelsk, norsk, spansk, tysk og fransk.'
+          'Utforsk teknikkguiden, øv på kjeder og løs dagens oppgave. Spillene dine former læringsstien din. Vi beregner vanskelighetsgraden etter reglene i HoDoKu, laget av Bernhard Hobiger. sudokUI har også en egen vanskelighetsgrad, en forhåndsversjon du kan slå på i Innstillinger. Tilgjengelig på engelsk, norsk, spansk, tysk og fransk.'
         ]
       },
       {
@@ -110,7 +110,7 @@ export const WHY: Record<Lang, WhyCopy> = {
       {
         heading: 'Qué incluye',
         paragraphs: [
-          'Explora la guía de técnicas, practica cadenas y resuelve el sudoku del día. Tus partidas definen tu ruta de aprendizaje. La dificultad se calcula según las reglas de HoDoKu, creado por Bernhard Hobiger. Disponible en inglés, noruego, español, alemán y francés.'
+          'Explora la guía de técnicas, practica cadenas y resuelve el sudoku del día. Tus partidas definen tu ruta de aprendizaje. La dificultad se calcula según las reglas de HoDoKu, creado por Bernhard Hobiger. sudokUI también tiene una dificultad propia, en versión preliminar, que puedes activar en Ajustes. Disponible en inglés, noruego, español, alemán y francés.'
         ]
       },
       {
@@ -146,7 +146,7 @@ export const WHY: Record<Lang, WhyCopy> = {
       {
         heading: 'Was drin ist',
         paragraphs: [
-          'Entdecke den Technikleitfaden, übe Ketten und löse das Sudoku des Tages. Deine Spiele bestimmen deinen Lernpfad. Für die Bewertung gelten die Regeln von HoDoKu, dem Programm von Bernhard Hobiger. Verfügbar auf Englisch, Norwegisch, Spanisch, Deutsch und Französisch.'
+          'Entdecke den Technikleitfaden, übe Ketten und löse das Sudoku des Tages. Deine Spiele bestimmen deinen Lernpfad. Für die Bewertung gelten die Regeln von HoDoKu, dem Programm von Bernhard Hobiger. sudokUI hat auch eine eigene Bewertung, eine Vorabversion, die du in den Einstellungen einschalten kannst. Verfügbar auf Englisch, Norwegisch, Spanisch, Deutsch und Französisch.'
         ]
       },
       {
@@ -182,7 +182,7 @@ export const WHY: Record<Lang, WhyCopy> = {
       {
         heading: 'Ce qu’on y trouve',
         paragraphs: [
-          'Explorez le guide des techniques, entraînez-vous aux chaînes et résolvez la grille du jour. Vos parties orientent votre parcours d’apprentissage. La difficulté est calculée selon les règles de HoDoKu, créé par Bernhard Hobiger. Disponible en anglais, en norvégien, en espagnol, en allemand et en français.'
+          'Explorez le guide des techniques, entraînez-vous aux chaînes et résolvez la grille du jour. Vos parties orientent votre parcours d’apprentissage. La difficulté est calculée selon les règles de HoDoKu, créé par Bernhard Hobiger. sudokUI a aussi sa propre difficulté, en version préliminaire, que vous pouvez activer dans les Paramètres. Disponible en anglais, en norvégien, en espagnol, en allemand et en français.'
         ]
       },
       {

@@ -17,7 +17,7 @@ import { keepHelp } from '../state/gameStore';
 import { bringIn, historyCopy, keepCopy, openCopy, solvesOf, takeOut, useCanTakeOut, useProgress, type FoundCopy, type Gain, type Progress } from '../state/history';
 import { LOGO_COUNT, logoKey } from '../content/logoPuzzles';
 import { useShowsOwnRating } from '../state/playerRating';
-import { useYourRating, type YourRating } from '../state/ratingHistory';
+import { tryAgain, useYourRating, type YourRating } from '../state/ratingHistory';
 import type { Written } from '../state/savesTogether';
 import { useSettings } from '../state/settings';
 import { dailyStreak } from '../state/stats';
@@ -126,6 +126,8 @@ export function You({ first }: { first: YouPage }) {
     const card = came?.key === 'ratings' && page === 'home' && el.querySelector<HTMLElement>('[data-to="rating"]');
     (row || card || el).focus({ preventScroll: true });
   }, [page]);
+  // a puzzle that could not be worked out has another try each time the player comes to look
+  React.useEffect(tryAgain, []);
   // a copy brought in stays once You closes, and help that came with it counts for the game on the board
   React.useEffect(
     () => () => {

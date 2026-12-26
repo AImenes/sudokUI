@@ -10,9 +10,14 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 
 const store = new Map<string, string>();
+/** the browser has no room for anything more */
+let full = false;
 (globalThis as any).localStorage = {
   getItem: (k: string) => store.get(k) ?? null,
-  setItem: (k: string, v: string) => void store.set(k, v),
+  setItem: (k: string, v: string) => {
+    if (full) throw new DOMException('full', 'QuotaExceededError');
+    store.set(k, v);
+  },
   removeItem: (k: string) => void store.delete(k)
 };
 
@@ -252,6 +257,123 @@ describe('the pages kept for offline use', () => {
     const urls = new Set(buildLearnPages().map((p) => p.url));
     expect(OFFLINE_PAGES).toEqual(['/privacy/', '/nb/privacy/', '/es/privacy/', '/de/privacy/', '/fr/privacy/']);
     for (const url of OFFLINE_PAGES) expect(urls.has(url), url).toBe(true);
+  });
+});
+
+describe('a browser with no room left', () => {
+  it('the game goes on, on this page: every digit, Undo, Hint and Check, and the win is a win', async () => {
+    const { useGame } = await import('../src/state/gameStore');
+    const { useStats } = await import('../src/state/stats');
+    const g = useGame.getState;
+    g().startGame('..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..', 200, 'Easy');
+    const stored = store.get('sudokui-game-v1');
+    full = true;
+    try {
+      const { solution } = g().info!;
+      g().requestHint();
+      expect(g().hint).not.toBeNull();
+      expect(g().assisted).toBe(true);
+      g().dismissHint();
+      g().check();
+      for (let i = 0; i < 81; i++) if (!g().cells[i].value) {
+        g().select([i], false);
+        g().input(Number(solution[i]));
+        if (g().won) break;
+        g().undo();
+        expect(g().cells[i].value).toBe(0);
+        g().redo();
+      }
+      expect(g()).toMatchObject({ won: true, solved: true, solvedAssisted: true });
+      expect(useStats.getState().bands.Easy?.solves).toBe(1);
+      // what was last written is still there
+      expect(store.get('sudokui-game-v1')).toBe(stored);
+      g().restart();
+      expect(g()).toMatchObject({ won: false, solved: false, assisted: false });
+    } finally {
+      full = false;
+    }
+    // room again: the next move writes the whole game
+    g().select([0], false);
+    g().input(1);
+    expect(store.get('sudokui-game-v1')).not.toBe(stored);
+  });
+});
+
+describe('a browser with no room left, on a daily', () => {
+  it('help is given at once, and noted for the day and for the player’s own rating', async () => {
+    const { useGame } = await import('../src/state/gameStore');
+    const { useSettings } = await import('../src/state/settings');
+    const { useDailyStats } = await import('../src/state/dailyStats');
+    const { useRatingHistory } = await import('../src/state/ratingHistory');
+    const g = useGame.getState;
+    const helps: [string, () => void][] = [
+      ['a hint', () => g().requestHint()],
+      ['Check', () => g().check()],
+      ['Fill', () => g().fillCandidates()],
+      ['Auto', () => g().toggleAutoCandidates()],
+      ['Steps', () => g().viewSolution()]
+    ];
+    for (const [no, [name, help]] of helps.entries()) {
+      useRatingHistory.setState({ notes: {} });
+      useSettings.getState().set({ hideMarks: true });
+      g().startGame('..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..', 200, 'Easy', null, '2026-12-24');
+      useGame.setState((s) => ({ info: { ...s.info!, dailyNo: 900 + no } }));
+      full = true;
+      try {
+        help();
+        expect(g().assisted, name).toBe(true);
+        expect(useDailyStats.getState().helped[900 + no], name).toBeTruthy();
+        expect(Object.keys(useRatingHistory.getState().notes), name).toHaveLength(1);
+        if (name === 'a hint') expect(g().hint).not.toBeNull();
+        if (name === 'Fill') expect(g().cells.some((c) => c.corner || c.center)).toBe(true);
+        if (name === 'Auto') expect(g().autoCandidates).toBe(true);
+      } finally {
+        full = false;
+      }
+    }
+  });
+
+  it('the win stands on this page, and its time is not said to go in later, nor sent: nothing could note that it went', async () => {
+    const { useGame } = await import('../src/state/gameStore');
+    const { useSettings } = await import('../src/state/settings');
+    const { useDailyStats } = await import('../src/state/dailyStats');
+    const g = useGame.getState;
+    const send = vi.fn(async () => new Response('{}', { status: 503 }));
+    vi.stubGlobal('fetch', send);
+    useSettings.getState().set({ autoSendDaily: false });
+    g().startGame('..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..', 200, 'Easy', null, '2026-12-24');
+    const dailyNo = 920;
+    useGame.setState((s) => ({ info: { ...s.info!, dailyNo } }));
+    const { solution } = g().info!;
+    full = true;
+    try {
+      // (a setting that is written as the win screen is drawn)
+      expect(() => useSettings.getState().set({ countPlaysAsked: true })).not.toThrow();
+      for (let i = 0; i < 81 && !g().won; i++) if (!g().cells[i].value) {
+        g().select([i], false);
+        g().input(Number(solution[i]));
+      }
+      expect(g().won).toBe(true);
+      const { submit, ...daily } = useDailyStats.getState();
+      expect(daily.played[dailyNo]).toMatchObject({ assisted: false });
+      const result = { no: dailyNo, grid: solution, seconds: 600, hints: 0, unassisted: true };
+      expect(await submit(result)).toBe('refused');
+      expect(useDailyStats.getState()).toMatchObject({ pending: {}, inFlight: {} });
+      expect(send).not.toHaveBeenCalled();
+      full = false;
+      // room again: it goes, and this one waits for the server
+      expect(await submit(result)).toBe('unavailable');
+      expect(send).toHaveBeenCalledTimes(1);
+      // one that waits already is not dropped for want of room
+      full = true;
+      expect(await submit(result)).toBe('unavailable');
+      expect(send).toHaveBeenCalledTimes(1);
+      expect(Object.keys(useDailyStats.getState().pending)).toEqual([String(dailyNo)]);
+    } finally {
+      full = false;
+      vi.unstubAllGlobals();
+      useDailyStats.setState({ pending: {} });
+    }
   });
 });
 

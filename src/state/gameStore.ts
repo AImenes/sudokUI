@@ -2665,7 +2665,8 @@ export const useGame = create<GameStore>()(
           ...afterEdit(s, cells),
           notice
         });
-        noteHelp(s, { act: 'marks' });
+        // (on the way out they have been noted, unless a link brought them)
+        if (!s.autoCandidates) noteHelp(s, { act: 'marks' });
       },
 
       /**
@@ -3185,7 +3186,7 @@ export const useGame = create<GameStore>()(
         const notice = handover ? autoOn(cells, s.markContract) : null;
         // and seen: the trainer is played on them, so Hide marks goes off
         showMarks();
-        noteHelp(s, { act: 'marks' });
+        if (handover) noteHelp(s, { act: 'marks' });
         // pressed again while the trainer is open, on the auto candidates
         // it switched on: the handover stands, and Close still switches them off
         set({
@@ -3585,11 +3586,13 @@ export const useGame = create<GameStore>()(
       // the Steps dialog open during play shows the whole route: help, and
       // the solution handed over, so the time no longer counts (timing.ts).
       // On a board whose solve is recorded (solved, even after an Undo) it
-      // is study, and changes nothing of that solve
+      // is study, and changes nothing of that solve. (To the player's own
+      // rating it is told all the same: one that opened part-way did not
+      // count, and could once it is started again)
       viewSolution: () => {
         const s = get();
-        if (s.won || resting(s)) return;
-        set({ assisted: true, ...(s.solved ? {} : { untimed: true }) });
+        if (resting(s)) return;
+        if (!s.won) set({ assisted: true, ...(s.solved ? {} : { untimed: true }) });
         noteHelp(s, { act: 'gaveAway' });
       },
 
@@ -3719,7 +3722,7 @@ export const useGame = create<GameStore>()(
     {
       name: 'sudokui-game-v1',
       // written only by the page that holds the play (src/state/play.ts)
-      storage: createJSONStorage(() => play.storage()),
+      storage: createJSONStorage(() => play.storageInPlay()),
       partialize: (s) => ({
         info: s.info,
         cells: s.cells,
@@ -4313,12 +4316,16 @@ export function countFirstMove(s: GameStore, prev: GameStore) {
 useGame.subscribe(countFirstMove);
 
 /** a game as keepHelp looks at it: the one on the board, in the slot, or behind a puzzle being typed in */
-type Helpable = { info: GameInfo | null; assisted?: boolean; won: boolean; solved?: boolean };
+type Helpable = { info: GameInfo | null; assisted?: boolean; won: boolean; solved?: boolean; untimed?: boolean };
 
 /** the games the player can go on with at once: the one on the board, the one set aside, and what either gives back */
 const gamesInHand = (s: GameStore): (Helpable | null | undefined)[] => [s, s.customBackup, s.setAside, s.setAside?.customBackup];
 // (their help is the last to be forgotten: ratingHistory.ts)
-asksForGames(() => gamesInHand(useGame.getState()).map((game) => game?.info));
+asksForGames(() =>
+  gamesInHand(useGame.getState()).flatMap((game) =>
+    game?.info ? [{ info: game.info, assisted: !!game.assisted, solved: !!game.solved || game.won, untimed: !!game.untimed }] : []
+  )
+);
 
 /**
  * A daily, or a door of the advent calendar, keeps its help (the owner's

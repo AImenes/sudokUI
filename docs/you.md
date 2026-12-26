@@ -60,7 +60,7 @@ line.
 | Page | What it says |
 | --- | --- |
 | You | The title and the number, named "Highest title" and "Rating now", and the way to the next title. Solved, Unassisted, and the daily streak (or how many dailies, below two days). Then a row for each page below that has something in it |
-| Your rating | The same block, which way the last puzzle that counted moved the number, what the number is or what it waits for, the nine titles, How your rating works, Start over |
+| Your rating | The same block, which way the last puzzle that counted moved the number, what the number is or what it waits for (with *Try again* where a puzzle could not be worked out; opening You is a try too), the nine titles, How your rating works, Start over |
 | Your best five | The five puzzles that counted most, without help and with help |
 | Records by level | Solves, unassisted, best and average by level (`Records.tsx`) |
 | Daily puzzles | The streak, how many, the doors of each year's advent calendar, and the count month by month |

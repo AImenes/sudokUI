@@ -19,7 +19,7 @@ import { softHyphens, nameIfBroken } from '../content/softHyphens';
  * that failed offline is tried again by itself). It must not take the
  * keyboard's place with it: focus goes to the line the button was about.
  */
-function OnceButton({ line, onClick, children }: { line: React.RefObject<HTMLElement>; onClick: () => void; children: React.ReactNode }) {
+export function OnceButton({ line, onClick, children }: { line: React.RefObject<HTMLElement>; onClick: () => void; children: React.ReactNode }) {
   const button = useRef<HTMLButtonElement>(null);
   useLayoutEffect(() => {
     const it = button.current;

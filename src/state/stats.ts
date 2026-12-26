@@ -198,7 +198,7 @@ export const useStats = create<Stats>()(
     {
       name: 'sudokui-stats-v1',
       // written only by the page that holds the play (src/state/play.ts)
-      storage: createJSONStorage(() => play.storage()),
+      storage: createJSONStorage(() => play.storageInPlay()),
       // the credits on their way are this page's own, in its memory
       partialize: (s) => ({ techs: s.techs, game: s.game, bands: s.bands, dailyDays: s.dailyDays, logoRecords: s.logoRecords }),
       // records kept under the band names from before HoDoKu's five levels
