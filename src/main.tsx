@@ -22,7 +22,7 @@ import type { SavedGame, SetAside } from './state/gameStore';
 import { useStats } from './state/stats';
 import { useDailyStats, takePlayMarker, putPlayMarkerBack } from './state/dailyStats';
 import { useRatingHistory, workOut } from './state/ratingHistory';
-import { countHere, useHistory } from './state/history';
+import { countHere, mend, useHistory } from './state/history';
 import { historyErasedElsewhere } from './state/eraseHistory';
 import { play, startPlay, acted, clearing, SAVES } from './state/play';
 import { useAppStatus, reloadIntoLatest } from './state/appStatus';
@@ -231,6 +231,24 @@ const takeStock = () => {
   workOut();
 };
 
+/**
+ * The saves that another page has changed, read again before this one has
+ * started. (The storage is read at once, so each save comes in within the
+ * call.) The game's comes last: as it comes in, the help in it is noted in
+ * the dailies' save, and the help noted there marks it, so that save must be
+ * the one just read, and with nothing left in it from before an erase in an
+ * older build, which the stock is taken of.
+ */
+const readAgain = () => {
+  const changed = play.changedSaves();
+  for (const key of changed) if (key !== GAME) void STORES[key]?.persist.rehydrate();
+  takeStock();
+  if (changed.includes(GAME)) void STORES[GAME]?.persist.rehydrate();
+  // a daily helped under a build from before that was noted, under way in
+  // the saves as they stand: noted now, before anything can clear it
+  keepHelp();
+};
+
 play.hooks = {
   give: () => {
     useGame.getState().setAway(true);
@@ -240,23 +258,18 @@ play.hooks = {
   taken: (changed, back) => {
     // a page that came up hidden in a link's language has it from now
     arrive();
+    // a copy that a page left half in when it died goes out first of all
+    const mended = mend();
     // (and the error screen's Clear, which reloads by itself once it has
     // cleared the board in the save: src/ui/ErrorBoundary.tsx)
     if (!acted() || clearing()) {
-      // (the storage is read at once, so each save comes in within the
-      // call; the game's last: as it comes in, the help in it is noted in
-      // the dailies' save, which must be the one just read)
-      for (const key of play.changedSaves().reverse()) void STORES[key]?.persist.rehydrate();
-      // a daily helped under a build from before that was noted, under way
-      // in the saves as they stand: noted now, before anything can clear it
-      keepHelp();
-      takeStock();
+      readAgain();
       // come back by Back or Forward before it ever started: its start
       // follows the rule of Back and Forward (src/ui/App.tsx)
       if (back && !acted()) cameBack();
       return;
     }
-    if (!changed || inPlace()) return takeStock();
+    if ((!changed && !mended) || inPlace()) return takeStock();
     play.leave();
     // into the saves as they are, the way every page starts. A page come
     // back by Back or Forward (from the back-forward cache) keeps its
@@ -312,8 +325,8 @@ const claimed = Promise.race([startPlay(!!reloadMark.again, !!reloadMark.here), 
   .then(() => {
     if (play.role !== 'solo') return;
     arrive();
-    keepHelp();
-    takeStock();
+    mend();
+    readAgain();
   });
 Promise.all([startLocales().catch(() => {}), claimed]).finally(() => {
   ReactDOM.createRoot(document.getElementById('root')!).render(

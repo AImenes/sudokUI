@@ -7,7 +7,7 @@ import { countSolutions } from '../src/engine/bruteForce';
 import { fitForLevel } from '../src/engine/generator';
 import { publishedRating } from '../src/engine/published';
 import { LEVELS } from '../src/engine/ratings';
-import { takeLogoPuzzle } from '../src/state/logoPuzzles';
+import { drawsMarked, logoDrawKey, markDraws, takeLogoPuzzle } from '../src/state/logoPuzzles';
 
 function signature(grid: string) {
   const order = [...new Set(grid)];
@@ -84,4 +84,27 @@ it('keeps permanent numbers in ascending order without changing the random draw 
       score = entry.score;
     }
   }
+});
+
+it('marks the lists of what was dealt with a space, which stays when it deals and says nothing to a build that knows of none', () => {
+  const store = new Map<string, string>([[logoDrawKey('Hard'), '[2,3,4]']]);
+  const storage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) };
+  vi.stubGlobal('localStorage', storage);
+  expect(drawsMarked()).toBe(false);
+  markDraws(storage);
+  expect(drawsMarked()).toBe(true);
+  expect(LEVELS.map((level) => JSON.parse(store.get(logoDrawKey(level))!))).toEqual([[], [], [2, 3, 4], [], []]);
+  const was = [...store];
+  markDraws(storage);
+  expect([...store]).toEqual(was);
+  vi.spyOn(Math, 'random').mockReturnValue(0);
+  for (const level of LEVELS) takeLogoPuzzle(level);
+  expect(JSON.parse(store.get(logoDrawKey('Hard'))!)).toEqual([2, 3, 4, 0]);
+  expect(LEVELS.map((level) => store.get(logoDrawKey(level))!.endsWith('] '))).toEqual(LEVELS.map(() => true));
+  // a build from before writes its lists without: one level's mark goes, the others stand
+  store.set(logoDrawKey('Easy'), JSON.stringify([0, 1]));
+  expect(drawsMarked()).toBe(true);
+  for (const level of LEVELS) store.delete(logoDrawKey(level));
+  store.set(logoDrawKey('Medium'), JSON.stringify([7]));
+  expect(drawsMarked()).toBe(false);
 });

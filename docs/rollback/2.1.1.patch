@@ -1,0 +1,549 @@
+diff --git a/src/state/dailyStats.ts b/src/state/dailyStats.ts
+index 590a418..e47b521 100644
+--- a/src/state/dailyStats.ts
++++ b/src/state/dailyStats.ts
+@@ -19,6 +19,7 @@
+ import { create } from 'zustand';
+ import { persist, createJSONStorage } from 'zustand/middleware';
+ import { play } from './play';
++import { staysOut } from './newerSaves';
+ import type { PublicStats } from '../content/dailies';
+ import type { Level } from '../engine/ratings';
+ import { useSettings } from './settings';
+@@ -233,6 +234,12 @@ export const useDailyStats = create<DailyStatsState>()(
+ 
+       submit: async (result) => {
+         const key = String(result.no);
++        // asked here, where the button, the switch and the queue all come
++        // by: one that waited is dropped, and nothing is sent
++        if (staysOut(result.no)) {
++          if (get().pending[key]) set((s) => ({ pending: without(s.pending, key) }));
++          return 'refused';
++        }
+         const token = get().tokens[key] ?? makeToken();
+         set((s) => ({ tokens: { ...s.tokens, [key]: token } }));
+         if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+diff --git a/src/state/eraseHistory.ts b/src/state/eraseHistory.ts
+index c901b4a..066beaa 100644
+--- a/src/state/eraseHistory.ts
++++ b/src/state/eraseHistory.ts
+@@ -2,13 +2,14 @@ import { langRoot } from '../content/i18n';
+ import { LEVELS } from '../engine/ratings';
+ import { putPlayMarkerBack, useDailyStats } from './dailyStats';
+ import { logoDrawKey } from './logoPuzzles';
++import { NEWER_SAVES } from './newerSaves';
+ import { play, SAVES } from './play';
+ import { useSettings } from './settings';
+ import { STORAGE_KEY, useTelemetry } from './telemetry';
+ 
+ // Only the app's play records. Keep preferences, the lock, the offline app,
+ // and the generator's unplayed puzzles. Never clear the whole origin.
+-const keys = [...SAVES, ...LEVELS.map(logoDrawKey), STORAGE_KEY];
++const keys = [...SAVES, ...NEWER_SAVES, ...LEVELS.map(logoDrawKey), STORAGE_KEY];
+ const signal = 'sudokui-erase-history';
+ 
+ function startFresh(anotherTab: boolean) {
+@@ -41,5 +42,9 @@ export function eraseHistory(): boolean {
+ }
+ 
+ export function historyErasedElsewhere(event: StorageEvent) {
+-  if (event.key === signal && event.newValue === null && event.storageArea === localStorage) startFresh(true);
++  if (event.key !== signal || event.newValue !== null || event.storageArea !== localStorage) return;
++  // A tab that does not know the newer saves left them. Where the dailies'
++  // save is there again, a new history has begun since, and it stays.
++  if (!localStorage.getItem('sudokui-daily-v1')) for (const key of NEWER_SAVES) localStorage.removeItem(key);
++  startFresh(true);
+ }
+diff --git a/src/state/gameStore.ts b/src/state/gameStore.ts
+index 1c6fa84..64f1489 100644
+--- a/src/state/gameStore.ts
++++ b/src/state/gameStore.ts
+@@ -44,6 +44,7 @@ import { adventNo } from '../content/advent';
+ import { doorDate, doorCounts, doorState } from '../content/season';
+ import { justifyMove } from './pools';
+ import { play } from './play';
++import { helpNoted } from './newerSaves';
+ import { translator, msg } from '../content/i18n';
+ import type { Translator } from '../content/i18n';
+ import type { TextPosition } from '../content/textGrid';
+@@ -4039,6 +4040,15 @@ export function countFirstMove(s: GameStore, prev: GameStore) {
+ }
+ useGame.subscribe(countFirstMove);
+ 
++// a daily or a door with help noted by the release after this one
++// (newerSaves.ts) has its help from the start, whatever starts it: its
++// solve is recorded as one with help, here and once that release returns.
++// A solved game is past this
++useGame.subscribe((s) => {
++  const counted = s.assisted || s.solved ? null : countedOf(s.info);
++  if (counted && helpNoted(counted.no)) useGame.setState({ assisted: true });
++});
++
+ /**
+  * The game rests behind the pause card (paused, and not won): the controls
+  * the pause card dims beside it are inert then (App.tsx), out of the Tab
+diff --git a/src/state/newerSaves.ts b/src/state/newerSaves.ts
+new file mode 100644
+index 0000000..03429a2
+--- /dev/null
++++ b/src/state/newerSaves.ts
+@@ -0,0 +1,30 @@
++// The release after this one keeps more of the play on the device: the
++// player's own rating, what came in with a copy from another device, and
++// the help used on a daily. If that release is taken back, this one runs on
++// the saves it left. It shows nothing of them and writes to none of them,
++// so all of it is there when that release returns. It only erases them with
++// the rest of the play (eraseHistory.ts), and heeds what they say of the
++// times that are not to be sent.
++const HISTORY_KEY = 'sudokui-history-v1';
++const DAILY_HELP_KEY = 'sudokui-daily-help-v1';
++
++/** all that release keeps of the play. The last is a note it leaves while a copy is being brought in, with the saves as they were before */
++export const NEWER_SAVES = [HISTORY_KEY, 'sudokui-rating-v1', DAILY_HELP_KEY, 'sudokui-undo-v1'];
++
++/** a save as it is now; null where it is missing, damaged or the storage is closed: the game goes on as if there were none */
++function read(key: string): any {
++  try {
++    return JSON.parse(localStorage.getItem(key) ?? 'null');
++  } catch {
++    return null;
++  }
++}
++
++/** help was used on this daily or door before it was solved: it keeps that help, whatever starts it again */
++export const helpNoted = (no: number): boolean => ['used', 'told'].includes(read(DAILY_HELP_KEY)?.[no]);
++
++/** no time of this daily or door goes in from here: it has help noted, or a copy the player brought in says it was solved on another device */
++export function staysOut(no: number): boolean {
++  const stops = read(HISTORY_KEY)?.state?.stops;
++  return helpNoted(no) || (Array.isArray(stops) && stops.includes(no));
++}
+diff --git a/src/ui/Dialogs.tsx b/src/ui/Dialogs.tsx
+index 5b71ffd..53eca6e 100644
+--- a/src/ui/Dialogs.tsx
++++ b/src/ui/Dialogs.tsx
+@@ -43,6 +43,7 @@ import { dailyLine, doorLine, fieldLine } from '../content/dailyLine';
+ import { resultShare } from '../content/resultShare';
+ import { adventNo } from '../content/advent';
+ import { useDailyStats, SubmitOutcome } from '../state/dailyStats';
++import { staysOut } from '../state/newerSaves';
+ import { play } from '../state/play';
+ import { sendText, copyText, canShareText, readClipboard, sendFile, saveFile, secondHalf } from './send';
+ import { ShareImage, Said, readChoice, keepFooter, canSharePicture } from './ShareImage';
+@@ -2407,13 +2408,15 @@ export function VictoryDialog({
+   // screen follows the date while open (useToday)
+   const when = counted ? countedWhen(counted, today) : 'open';
+   const closed = when !== 'open';
++  // nor is a time offered that would be dropped unsent (dailyStats.ts, submit)
++  const out = !!counted && staysOut(counted.no);
+   // a daily solved before on this device: that solve stays the day's
+   // result, so this one is not offered for everyone's times; the first
+   // one's is, if it was unassisted and never went in (keptResultOf). This
+   // solve undone and solved again is still the day's own; a save from
+   // before the game said so tells it by its time
+   const before = kept && !(dailyKept ?? (kept.seconds === secs && kept.assisted === assisted)) ? kept : null;
+-  const keptResult = before && counted && !closed && submittedSecs === undefined ? keptResultOf(counted.no, before, info.solution) : null;
++  const keptResult = before && counted && !closed && !out && submittedSecs === undefined ? keptResultOf(counted.no, before, info.solution) : null;
+ 
+   // the player's time for the daily, sent when asked (src/state/dailyStats.ts):
+   // the same result the switch sends by itself (gameStore.ts, dailyResultOf),
+@@ -2617,7 +2620,7 @@ export function VictoryDialog({
+               <p className="solve-assisted">{t('Only unassisted solves are counted in everyone’s times')}</p>
+             ) : when === 'soon' && counted ? (
+               <p className="solve-assisted">{t('{opens}. Its time can be sent then.', { opens: lockedLine(counted.date, today, door?.door) })}</p>
+-            ) : sendTimeButton}
++            ) : !out && sendTimeButton}
+           </div>
+         )}
+         <div className="hint-actions win-main">
+diff --git a/tests/dailyStats.test.ts b/tests/dailyStats.test.ts
+index 49e3dc1..943173d 100644
+--- a/tests/dailyStats.test.ts
++++ b/tests/dailyStats.test.ts
+@@ -6,6 +6,7 @@
+ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+ import { useDailyStats, DailyResult, migrateKept } from '../src/state/dailyStats';
+ import type { PublicStats } from '../src/content/dailies';
++import { adventNo } from '../src/content/advent';
+ 
+ const result: DailyResult = { no: 7, grid: '1'.repeat(81), seconds: 552, hints: 0, unassisted: true };
+ /** what the server answers (worker/daily.ts): the count, and from ten a coarse median */
+@@ -199,3 +200,97 @@ describe('the daily statistics store', () => {
+     }
+   });
+ });
++
++/** the release after this one says of some days that no time of them goes in (src/state/newerSaves.ts) */
++describe('a time the newer saves keep out', () => {
++  const HISTORY = 'sudokui-history-v1';
++  const HELP = 'sudokui-daily-help-v1';
++  const DOOR = adventNo(2026, 5);
++  const storage = new Map<string, string>();
++  const before = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
++  const store = (value: object) => Object.defineProperty(globalThis, 'localStorage', { configurable: true, ...value });
++  const stopped = (...stops: unknown[]) => storage.set(HISTORY, JSON.stringify({ state: { stops }, version: 1 }));
++  const helped = (notes: object) => storage.set(HELP, JSON.stringify(notes));
++  const taken = (no: number) => json({ ok: true, accepted: true, stats: { ...stats(1), no } });
++
++  beforeEach(() => {
++    storage.clear();
++    store({
++      value: {
++        getItem: (k: string) => storage.get(k) ?? null,
++        setItem: (k: string, v: string) => void storage.set(k, v),
++        removeItem: (k: string) => void storage.delete(k)
++      }
++    });
++  });
++  afterEach(() => {
++    if (before) Object.defineProperty(globalThis, 'localStorage', before);
++    else delete (globalThis as any).localStorage;
++  });
++
++  it('is never sent, whatever asks, and leaves nothing behind', async () => {
++    stopped(7, DOOR);
++    helped({ 8: 'used', 9: 'told' });
++    const kept = [storage.get(HISTORY), storage.get(HELP)];
++    for (const no of [7, DOOR, 8, 9]) expect(await useDailyStats.getState().submit({ ...result, no }), String(no)).toBe('refused');
++    expect(calls).toEqual([]);
++    expect(useDailyStats.getState()).toMatchObject({ tokens: {}, pending: {}, submitted: {}, inFlight: {} });
++    // the saves are read, never written
++    expect([storage.get(HISTORY), storage.get(HELP)]).toEqual(kept);
++  });
++
++  it('is dropped where it waited, offline too, and an honest one beside it goes exactly once', async () => {
++    stopped(7);
++    helped({ 8: 'used' });
++    useDailyStats.setState({ pending: { 6: { ...result, no: 6 }, 7: result, 8: { ...result, no: 8, auto: false } } });
++    const nav = globalThis.navigator;
++    Object.defineProperty(globalThis, 'navigator', { value: { onLine: false }, configurable: true });
++    try {
++      await useDailyStats.getState().flushPending();
++    } finally {
++      Object.defineProperty(globalThis, 'navigator', { value: nav, configurable: true });
++    }
++    expect(calls).toEqual([]);
++    expect(Object.keys(useDailyStats.getState().pending)).toEqual(['6']);
++    answers = [taken(6)];
++    await useDailyStats.getState().flushPending();
++    await useDailyStats.getState().flushPending();
++    expect(calls.map((c) => c.url)).toEqual(['/api/daily/6/send']);
++    expect(useDailyStats.getState().submitted).toEqual({ 6: 552 });
++  });
++
++  it('is told by what the saves say of that number alone: other numbers go, and so do all where the saves are damaged, empty or closed', async () => {
++    const sends = async (what: string) => {
++      answers = [taken(7)];
++      calls = [];
++      reset();
++      expect(await useDailyStats.getState().submit(result), what).toBe('accepted');
++      expect(calls, what).toHaveLength(1);
++    };
++    await sends('no saves');
++    stopped(70, 17, '7', null);
++    helped({ 70: 'used', 6: 'told' });
++    await sends('other numbers');
++    for (const text of ['{"state":{"stops":[7', '', 'null', '7', '"7"', '[]', '{}', '{"state":null}', '{"state":{}}', '{"state":{"stops":null}}', '{"state":{"stops":"7"}}', '{"state":{"stops":{"7":7}}}', '{"7":true}', '{"7":null}']) {
++      storage.set(HISTORY, text);
++      storage.set(HELP, text);
++      await sends(text);
++    }
++    store({
++      get: () => {
++        throw new DOMException('denied', 'SecurityError');
++      }
++    });
++    await sends('a closed storage');
++  });
++
++  it('is kept out by either save when the other is damaged', async () => {
++    stopped(7);
++    storage.set(HELP, '{');
++    expect(await useDailyStats.getState().submit(result)).toBe('refused');
++    storage.set(HISTORY, '{');
++    helped({ 7: 'used' });
++    expect(await useDailyStats.getState().submit(result)).toBe('refused');
++    expect(calls).toEqual([]);
++  });
++});
+diff --git a/tests/eraseHistory.test.ts b/tests/eraseHistory.test.ts
+new file mode 100644
+index 0000000..9eaa184
+--- /dev/null
++++ b/tests/eraseHistory.test.ts
+@@ -0,0 +1,105 @@
++/**
++ * Erase play history (src/state/eraseHistory.ts) also takes what the
++ * release after this one keeps of the play (src/state/newerSaves.ts): were
++ * it left behind, erased results would come back with that release. The
++ * settings, the generator's puzzles and the name of the page that plays
++ * stay. Another open page hears of the erasing; where the tab that erased
++ * knows nothing of those saves, it takes them away as well.
++ */
++import { beforeEach, describe, expect, it, vi } from 'vitest';
++
++const storage = new Map<string, string>();
++let blocked = false;
++const browserStorage = {
++  getItem: (k: string) => storage.get(k) ?? null,
++  setItem: (k: string, v: string) => {
++    if (blocked) throw new DOMException('full', 'QuotaExceededError');
++    storage.set(k, v);
++  },
++  removeItem: (k: string) => void storage.delete(k)
++};
++(globalThis as any).localStorage = browserStorage;
++
++let reloads = 0;
++let entry: { state: unknown; url: string } | null = null;
++(globalThis as any).window = {
++  addEventListener: () => {},
++  removeEventListener: () => {},
++  location: { search: '', pathname: '/p/x', hash: '', reload: () => void reloads++ },
++  history: { state: null, replaceState: (state: unknown, _: string, url: string) => void (entry = { state, url }) }
++};
++
++const OWN = ['sudokui-game-v1', 'sudokui-stats-v1', 'sudokui-daily-v1'];
++const NEWER = ['sudokui-rating-v1', 'sudokui-history-v1', 'sudokui-daily-help-v1', 'sudokui-undo-v1'];
++const PLAY = [...OWN, ...NEWER, 'sudokui-telemetry-v1', 'sudokui-logo-v1-Easy', 'sudokui-logo-v1-Extreme'];
++const REST = ['sudokui-settings-v1', 'sudokui-play', 'sudokui-pools-v15', 'another app’s'];
++const left = () => [...storage.keys()].sort();
++
++/** a page of the app, just started, in a browser that holds all of it */
++async function page() {
++  vi.resetModules();
++  storage.clear();
++  const app = { ...(await import('../src/state/eraseHistory')), ...(await import('../src/state/play')), ...(await import('../src/state/stats')) };
++  for (const key of [...PLAY, ...REST]) storage.set(key, JSON.stringify({ state: {}, version: 1 }));
++  return app;
++}
++
++beforeEach(() => {
++  blocked = false;
++  reloads = 0;
++  entry = null;
++});
++
++describe('Erase play history', () => {
++  it('takes everything of the play, the newer saves among it, leaves the rest, and nothing is written on the way out', async () => {
++    const app = await page();
++    expect(app.eraseHistory()).toBe(true);
++    expect(left()).toEqual([...REST].sort());
++    expect(reloads).toBe(1);
++    expect(entry).toEqual({ state: {}, url: '/' });
++    app.useStats.setState({ dailyDays: ['2026-12-01'] });
++    expect(left()).toEqual([...REST].sort());
++  });
++
++  it('removes nothing from a page that does not hold the play, nor where the browser gives no way to the storage', async () => {
++    const app = await page();
++    app.play.role = 'view';
++    expect(app.eraseHistory()).toBe(false);
++    app.play.role = 'solo';
++    blocked = true;
++    expect(app.eraseHistory()).toBe(false);
++    expect(left()).toEqual([...PLAY, ...REST].sort());
++    expect(reloads).toBe(0);
++  });
++});
++
++describe('erased in another tab', () => {
++  /** the signal's going, as the browser tells it to every other tab */
++  const told = (more: object = {}) => ({ key: 'sudokui-erase-history', newValue: null, storageArea: browserStorage, ...more }) as unknown as StorageEvent;
++
++  it('that knows nothing of the newer saves: they go too, and the page starts anew', async () => {
++    const app = await page();
++    for (const key of OWN) storage.delete(key);
++    app.historyErasedElsewhere(told());
++    expect(left().filter((key) => NEWER.includes(key))).toEqual([]);
++    for (const key of REST) expect(storage.has(key), key).toBe(true);
++    expect(reloads).toBe(1);
++    // (it does not take the play from the tab that erased)
++    expect(entry).toEqual({ state: { sudokuiReload: { again: true } }, url: '/' });
++  });
++
++  it('that has begun a new history since: that one stays', async () => {
++    const app = await page();
++    app.historyErasedElsewhere(told());
++    expect(left()).toEqual([...PLAY, ...REST].sort());
++    expect(reloads).toBe(1);
++  });
++
++  it('nothing else in the storage is taken for it', async () => {
++    const app = await page();
++    storage.delete('sudokui-daily-v1');
++    for (const other of [told({ key: 'sudokui-game-v1' }), told({ newValue: '1' }), told({ storageArea: {} })]) app.historyErasedElsewhere(other);
++    for (const key of NEWER) expect(storage.has(key), key).toBe(true);
++    expect(reloads).toBe(0);
++  });
++});
+diff --git a/tests/newerSaves.test.ts b/tests/newerSaves.test.ts
+new file mode 100644
+index 0000000..b638f35
+--- /dev/null
++++ b/tests/newerSaves.test.ts
+@@ -0,0 +1,164 @@
++/**
++ * The release after this one, taken back (src/state/newerSaves.ts): this
++ * one plays on the saves it left. A daily whose time that release keeps out
++ * is played and counted here as any other, but its time is neither offered
++ * nor sent, by the switch or the button; one it noted help on has its help
++ * from the start. The saves themselves stay as they were.
++ */
++import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createElement } from 'react';
++
++const storage = new Map<string, string>();
++(globalThis as any).localStorage = {
++  getItem: (k: string) => storage.get(k) ?? null,
++  setItem: (k: string, v: string) => void storage.set(k, v),
++  removeItem: (k: string) => void storage.delete(k)
++};
++
++/** the number of every time sent */
++let posts: number[] = [];
++(globalThis as any).fetch = async (_url: string, init?: RequestInit) => {
++  const no = init?.body ? JSON.parse(String(init.body)).no : 0;
++  if (init?.method === 'POST') posts.push(no);
++  return new Response(JSON.stringify({ ok: true, accepted: true, stats: { no, count: 3, median: null } }), { status: 200, headers: { 'content-type': 'application/json' } });
++};
++
++const { useGame } = await import('../src/state/gameStore');
++const { useDailyStats } = await import('../src/state/dailyStats');
++const { useSettings } = await import('../src/state/settings');
++const { useStats } = await import('../src/state/stats');
++const { useTelemetry } = await import('../src/state/telemetry');
++const { dailyNumber } = await import('../src/content/dailies');
++const { adventNo } = await import('../src/content/advent');
++const { VictoryDialog } = await import('../src/ui/Dialogs');
++
++const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
++const DAY = '2026-12-10';
++const NO = dailyNumber(DAY)!;
++const DOOR = adventNo(2026, 10);
++const NEWER = ['sudokui-history-v1', 'sudokui-rating-v1', 'sudokui-daily-help-v1', 'sudokui-undo-v1'];
++
++const g = () => useGame.getState();
++/** a game opens, and then carries what makes it the day's or the door's, as src/ui/links.ts opens it */
++const open = (info: object) => {
++  g().startGame(EASY, 196, 'Easy');
++  useGame.setState((s) => ({ info: { ...s.info!, ...info } }));
++};
++const daily = () => open({ dailyKey: DAY, dailyNo: NO });
++const door = () => open({ adventYear: 2026, adventDoor: 10 });
++/** the right digit in every empty cell, a second apart */
++const solveAll = () => {
++  for (const [cell, { value }] of g().cells.entries()) {
++    if (value) continue;
++    vi.advanceTimersByTime(1000);
++    g().select([cell], false);
++    g().input(Number(g().info!.solution[cell]));
++  }
++  expect(g().won).toBe(true);
++};
++const stopped = (no: number) => storage.set('sudokui-history-v1', JSON.stringify({ state: { stops: [no] }, version: 1 }));
++const helped = (no: number) => storage.set('sudokui-daily-help-v1', JSON.stringify({ [no]: 'used' }));
++/** the win screen offers to send a time (a server render reads the stores' initial state: give it the one set here) */
++const offers = () => {
++  const stores = [useGame, useStats, useSettings, useDailyStats] as unknown as { getState: () => object; getInitialState: () => object }[];
++  const before = stores.map((store) => ({ ...store.getInitialState() }));
++  for (const store of stores) Object.assign(store.getInitialState(), store.getState());
++  const page = renderToStaticMarkup(createElement(VictoryDialog, { onNewGame: () => {}, onClose: () => {} }));
++  stores.forEach((store, i) => Object.assign(store.getInitialState(), before[i]));
++  expect(page).toContain('daily-stats');
++  return page.includes('daily-send');
++};
++
++beforeEach(() => {
++  vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
++  vi.setSystemTime(new Date(2026, 11, 10, 12, 0, 0));
++  posts = [];
++  useSettings.setState({ autoSendDaily: false, dontCount: true, celebrate: false, lang: 'en' });
++  useTelemetry.setState({ track: () => {} } as never);
++  useStats.setState({ bands: {}, dailyDays: [] });
++  useGame.setState({ ...useGame.getInitialState(), info: null, setAside: null });
++  useDailyStats.setState({ tokens: {}, submitted: {}, pending: {}, stats: {}, played: {}, inFlight: {} });
++  storage.clear();
++});
++afterEach(() => {
++  vi.useRealTimers();
++});
++
++describe('a daily and a door on the saves of the release after this one', () => {
++  it('are offered and sent as before where those say nothing of them', async () => {
++    stopped(NO - 1);
++    helped(NO - 2);
++    daily();
++    solveAll();
++    expect(offers()).toBe(true);
++    door();
++    solveAll();
++    expect(offers()).toBe(true);
++    expect(posts).toEqual([]);
++    useDailyStats.setState({ played: {} });
++    useSettings.setState({ autoSendDaily: true });
++    daily();
++    solveAll();
++    expect(posts).toEqual([NO]);
++  });
++
++  it('solved elsewhere, says a copy: the solve counts here, and its time is neither offered nor sent, a replay’s neither', () => {
++    useSettings.setState({ autoSendDaily: true });
++    stopped(NO);
++    for (const again of [false, true]) {
++      daily();
++      expect(g().assisted).toBe(false);
++      solveAll();
++      expect(g().dailyKept).toBe(!again);
++      expect(offers()).toBe(false);
++    }
++    expect(useDailyStats.getState().played[NO]).toMatchObject({ date: DAY, assisted: false });
++    expect(useStats.getState().dailyDays).toEqual([DAY]);
++    stopped(DOOR);
++    door();
++    solveAll();
++    expect(offers()).toBe(false);
++    expect(posts).toEqual([]);
++    expect(useDailyStats.getState().pending).toEqual({});
++  });
++
++  it('with help noted have it from the start, after a restart too, and are solved with help', () => {
++    useSettings.setState({ autoSendDaily: true });
++    helped(NO);
++    daily();
++    expect(g().assisted).toBe(true);
++    g().restart();
++    expect(g().assisted).toBe(true);
++    solveAll();
++    expect(useDailyStats.getState().played[NO].assisted).toBe(true);
++    expect(useStats.getState().bands.Easy).toMatchObject({ solves: 1, unassisted: 0 });
++    expect(offers()).toBe(false);
++    expect(posts).toEqual([]);
++    // another game has none of it
++    g().startGame(EASY, 196, 'Easy');
++    expect(g().assisted).toBe(false);
++    helped(DOOR);
++    door();
++    expect(g().assisted).toBe(true);
++  });
++
++  it('solved before without help stays so, whatever is noted later', () => {
++    daily();
++    solveAll();
++    helped(NO);
++    g().select([0], false);
++    expect(g().assisted).toBe(false);
++  });
++
++  it('leave those saves as they were', () => {
++    for (const key of NEWER) storage.set(key, `{"state":{"stops":[${NO}]},"of":"${key}"}`);
++    const were = NEWER.map((key) => storage.get(key));
++    daily();
++    solveAll();
++    g().restart();
++    door();
++    solveAll();
++    expect(NEWER.map((key) => storage.get(key))).toEqual(were);
++  });
++});

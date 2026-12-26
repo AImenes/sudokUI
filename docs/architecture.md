@@ -408,10 +408,14 @@ board ([tests/e2e/ready.ts](../tests/e2e/ready.ts)).
   and the dailies, and leaves the rating and the history. Another open page
   of this version hears of the erasing and removes the two as well
   (`historyErasedElsewhere`). With no such page open, the next one does as
-  it starts (`erasedByOlder` in history.ts): the counts are gone, or most
-  of them, and there is no save of the dailies. If the older tab has saved
-  a daily again by then, the two stay, and *Erase play history* in this
-  version removes them.
+  it starts (`erasedByOlder` in history.ts): no list of the S puzzles dealt
+  has this version's mark any more, and the save of the dailies is gone, or
+  there without its own. What was played after the erase stays. Without
+  Web Locks, where such a tab can write over every mark, only the save that
+  is gone tells of an erase. A copy brought in changes four saves as one
+  ([savesTogether.ts](../src/state/savesTogether.ts)): a page that dies
+  half-way leaves a note, `sudokui-undo-v1`, and the next page to take the
+  play puts the old saves back and reads them again (`mend`).
 
 A game read from storage comes without the page's undo steps, hint,
 chain trainer and Check marks, which belonged to the board it had
@@ -580,7 +584,8 @@ they were solved elsewhere. `countHere` gives this device's figures a name
 as a page takes the play and around each solve. `useProgress` joins it all
 with the record above, and is what every screen that tells of the past
 reads. `historyCopy`, `openCopy`, `bringIn` and `takeOut` are the copy's
-four steps.
+four steps. The last two write four saves as one
+([savesTogether.ts](../src/state/savesTogether.ts)).
 
 **You** ([you.ts](../src/state/you.ts)). Which page of You is open, or
 none. In memory only.

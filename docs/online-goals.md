@@ -427,11 +427,11 @@ Built, October 2026, with these decisions:
   two tabs play without Web Locks. They contain only the puzzle number
   and whether the help notice has been shown. Both copies are erased by
   Erase play history, also when a tab of an older build does it while this
-  one is open. (One gap is accepted: if a release is taken back to a build
-  from before these notes, and history is erased and a daily solved there,
-  the note of a daily helped before is still found when the release comes
-  again. That one day's time can't be sent then.) The new app checks these notes again before a send,
-  including a retry queued by an older tab (`src/state/dailyStats.ts`). The
+  one is open, or when a release is taken back to such a build and comes
+  again later ([sudokui-rating-app.md](sudokui-rating-app.md), section 5).
+  The new app checks these notes again before a send, including a retry
+  queued by an older build, and so it does with the days that came solved
+  with a copy (`src/state/dailyStats.ts`). The
   day has its help from then on, whatever starts it: Restart, a challenge
   link, New and then the daily again, the slot, a reload, the error
   screen's Clear (`keepHelp`, `src/state/gameStore.ts`). Its time is

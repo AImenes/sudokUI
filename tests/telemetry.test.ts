@@ -94,6 +94,7 @@ import esLearn from '../src/content/locales/es';
 import { buildLearnPages, buildSitemap, SITE as PAGES_SITE } from '../src/content/learnPages';
 import { STATIC_ROUTES, ADVENT_URLS } from '../src/content/staticRoutes';
 import { HOME_LANGS } from '../src/content/home';
+import { NOTES_KEPT } from '../src/state/ratingHistory';
 import { version } from '../package.json';
 import { readFileSync } from 'node:fs';
 
@@ -1976,6 +1977,15 @@ describe('the privacy page', () => {
       const traffic = sections.find((s) => s.heading === visits)!;
       expect(traffic.paragraphs.join(' '), lang).toContain('utm_source');
       expect(traffic.paragraphs.join(' '), lang).not.toContain('#s=');
+    }
+  });
+
+  it('says how many unfinished puzzles’ help the app keeps, as each language writes the number', () => {
+    const says = { en: 'at most 2,000 of them', nb: 'høyst 2\u00a0000 av dem', es: 'como mucho en 2000', de: 'bei höchstens 2.000 davon', fr: '2\u202f000 au plus' };
+    for (const lang of HOME_LANGS) {
+      const all = PRIVACY[lang].sections.flatMap((s) => s.paragraphs).join(' ');
+      expect(all, lang).toContain(says[lang]);
+      expect(Number(says[lang].match(/\d[\d.,\s]*\d/u)![0].replace(/\D/g, '')), lang).toBe(NOTES_KEPT);
     }
   });
 

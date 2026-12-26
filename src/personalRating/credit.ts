@@ -58,8 +58,13 @@ export function creditFor(parts: Parts, help: Help): number {
   return roundPoints(Math.max(0, credit));
 }
 
-/** the part of what the help took that went to simple and harder steps */
-export const stepsTook = (parts: Parts, help: Help): number => creditFor(parts, { ...help, simple: 0, hard: 0 }) - creditFor(parts, help);
+/**
+ * What the simple and harder steps take from the whole puzzle, as if there
+ * had been no other help. Measured from what the other help left, it would
+ * shrink with each digit asked for as well, and a player could end higher
+ * by asking for more.
+ */
+export const stepsTook = (parts: Parts, { simple, hard }: Help): number => creditFor(parts, NO_HELP) - creditFor(parts, { ...NO_HELP, simple, hard });
 
 /**
  * What the next piece of help would take from this puzzle's credit, in

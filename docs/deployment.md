@@ -33,7 +33,8 @@ unnecessary.)
   version locally and on Cloudflare (CI does not run wrangler).
 
 Releases are therefore just: merge to `main`. Rollback: revert the commit and
-push.
+push. After the release with the personal rating that isn't enough: 2.1.1 needs
+a small patch first ([rollback/](rollback/README.md)).
 
 ## Checking a deploy
 

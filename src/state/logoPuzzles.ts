@@ -1,9 +1,28 @@
-import type { Level } from '../engine/ratings';
+import { LEVELS, type Level } from '../engine/ratings';
 import { LOGO_COUNT, logoPuzzle } from '../content/logoPuzzles';
 
 export const logoDrawKey = (level: Level) => 'sudokui-logo-v1-' + level;
 const indices = Array.from({ length: LOGO_COUNT }, (_, i) => i);
 const inMemory = new Map<Level, number[]>();
+
+/**
+ * A space after each of these lists, which says nothing to anybody who reads
+ * the list. With an entry in the save of the dailies it is how this app
+ * knows that an older build has erased the play history (history.ts,
+ * erasedByOlder): every build that can erase takes all of these lists away,
+ * and one from before the mark never makes it. Such a build that deals from
+ * a list writes that one without the space, and the other lists keep theirs.
+ */
+const MARK = ' ';
+const marked = (list: string | null): list is string => !!list?.endsWith(MARK);
+/** (throws where the storage is closed) */
+export const drawsMarked = (): boolean => LEVELS.some((level) => marked(localStorage.getItem(logoDrawKey(level))));
+export function markDraws(store: { setItem: (key: string, text: string) => unknown }): void {
+  for (const key of LEVELS.map(logoDrawKey)) {
+    const list = localStorage.getItem(key);
+    if (!marked(list)) store.setItem(key, (list ?? '[]') + MARK);
+  }
+}
 
 function drawn(level: Level, key: string): number[] {
   const fallback = inMemory.get(level);
@@ -33,7 +52,8 @@ export function takeLogoPuzzle(level: Level, ...held: (string | undefined)[]) {
   }
   const index = choices[pick];
   try {
-    localStorage.setItem(key, JSON.stringify([...used, index]));
+    const list = JSON.stringify([...used, index]);
+    localStorage.setItem(key, marked(localStorage.getItem(key)) ? list + MARK : list);
     inMemory.delete(level);
   } catch {
     inMemory.set(level, [...used, index]);

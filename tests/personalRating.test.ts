@@ -81,6 +81,8 @@ describe('the credit for a finished puzzle (docs/sudokui-rating-app.md, section 
 const alone = (rating: number): Game => ({ rating, credit: Math.min(rating, 3000), alone: true, shown: false, stepsTook: 0 });
 /** a puzzle where a step was shown, which took some points */
 const shown = (rating: number, stepsTook: number): Game => ({ rating, credit: rating - stepsTook, alone: false, shown: true, stepsTook });
+/** a finished puzzle with these parts and this help */
+const played = (parts: Parts, help: Help): Line => ({ id: 'played00', puzzle: '', day: '2026-12-25', no: 11, alone: help === NO_HELP, help, parts });
 const times = (n: number, game: Game) => Array.from({ length: n }, () => game);
 
 describe('the number (docs/sudokui-rating-app.md, section 3, "The number")', () => {
@@ -107,6 +109,49 @@ describe('the number (docs/sudokui-rating-app.md, section 3, "The number")', () 
     expect(numberAfter([...TEN, shown(1300, 100)])).toBe(1490);
     expect(numberAfter([...TEN, shown(1300, 600)])).toBe(1480);
     expect(numberAfter([...TEN, shown(1490, 600)])).toBe(1490);
+  });
+
+  it('more help on a puzzle that counts never leaves a higher number', () => {
+    let seed = 11;
+    const random = (n: number) => (seed = (seed * 48271) % 2147483647) % n;
+    let lowered = 0;
+    for (let i = 0; i < 4000; i++) {
+      const hardRounds = random(4);
+      const simpleRounds = random(5);
+      const p = parts(200000 + random(500000), simpleRounds * (20000 + random(90000)), hardRounds * (60000 + random(500000)), 45 + random(15), simpleRounds, hardRounds);
+      const rating = creditFor(p, NO_HELP);
+      // the number the ten before it leave stands a little under, at or a little over the puzzle
+      const ten = times(10, alone(rating - 100 + 10 * random(45)));
+      const before = numberAfter(ten)!;
+      let had: Help = { ...NO_HELP };
+      let last = numberAfter([...ten, gameOf(played(p, had))!])!;
+      for (let more = 0; more < 12; more++) {
+        const kind = random(6);
+        had =
+          kind === 0 ? { ...had, digits: had.digits + 1 + random(4) }
+          : kind === 1 && simpleRounds ? { ...had, simple: had.simple + 2, shown: true }
+          : kind === 2 && hardRounds ? { ...had, hard: had.hard + 2, shown: true }
+          : kind === 3 && hardRounds ? { ...had, hard: had.hard + 1 }
+          : kind === 4 ? { ...had, marks: true }
+          : { ...had, checks: had.checks + 1 };
+        const game = gameOf(played(p, had));
+        if (!game) break;
+        const now = numberAfter([...ten, game])!;
+        expect(now, JSON.stringify({ p, had })).toBeLessThanOrEqual(last);
+        if (now < before) lowered++;
+        last = now;
+      }
+    }
+    expect(lowered).toBeGreaterThan(1000);
+  });
+
+  it('a digit asked for after a step was shown doesn’t soften what the step took', () => {
+    const p = report(WORKED).parts!;
+    const ten = times(10, alone(1850));
+    const step = help({ simple: 2, shown: true });
+    const number = numberAfter([...ten, gameOf(played(p, step))!]);
+    expect(number).toBe(1846);
+    for (const more of [{ digits: 9 }, { digits: 45 }, { marks: true }, { checks: 20 }, { digits: 45, marks: true, checks: 20 }]) expect(numberAfter([...ten, gameOf(played(p, { ...step, ...more }))!])).toBe(number);
   });
 
   it('tells which way the last puzzle moved it, and nothing where it did not move or had not been told yet', () => {
