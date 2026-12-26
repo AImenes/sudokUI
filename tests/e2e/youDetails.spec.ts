@@ -17,7 +17,7 @@ test.use({ serviceWorkers: 'block' });
 
 const NOW = new Date('2026-12-25T10:00:00');
 const game = { unaided: {}, hinted: {}, errors: 0, beyond: 0 };
-const RATINGS = [1500, 1600, 1550, 1200, 1400, 1650];
+const RATINGS = [1500, 1600, 1550, 1200, 1400, 1650, 1610, 1620, 1000, 1100];
 const PAST: Past = {
   settings: { ratingShown: 'sudokui' },
   lines: finished(RATINGS),
@@ -65,9 +65,9 @@ for (const [what, last, line] of [
   ['nowhere', { rating: 1000, helped: '' }, null]
 ] as const)
   test(`the rating’s own page names the title and the number, and says in one line that the last puzzle moved it ${what}`, async ({ page }) => {
-    // (more than ten: until then the number is found afresh each time, and cannot go down)
-    const lines = finished([...RATINGS, ...RATINGS, last.rating], last.helped ? [12] : []);
-    if (last.helped) lines[12] = lines[12].replace(' 0.0.1.0.0.0 ', ` ${last.helped} `);
+    // (more than twenty: until then the number is found afresh each time, and cannot go down)
+    const lines = finished([...RATINGS, ...RATINGS, last.rating], last.helped ? [20] : []);
+    if (last.helped) lines[20] = lines[20].replace(' 0.0.1.0.0.0 ', ` ${last.helped} `);
     await open(page, { ...PAST, lines });
     const dialog = await openYou(page);
     // the first page and the top bar say the two and no more
@@ -125,7 +125,7 @@ test.describe('a copy', () => {
     await expect(out(page)).toHaveCount(0);
     await back(page);
     expect(await solved(page)).toBe(30);
-    expect((await save(page, RATING)).lines).toHaveLength(6);
+    expect((await save(page, RATING)).lines).toHaveLength(10);
 
     // in again, and You closed: it stays
     await bringIn(page);

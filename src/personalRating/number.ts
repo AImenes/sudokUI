@@ -19,9 +19,11 @@ export interface Game {
 }
 
 /** the number is told from this many finished puzzles on */
-export const TOLD_FROM = 5;
-/** until this many it is found afresh each time, as the third best so far */
-export const FINDING = 10;
+export const TOLD_FROM = 10;
+/** until this many it is found afresh each time, */
+export const FINDING = 20;
+/** as the best but four so far: what the player has managed this many times */
+export const MANAGED = 5;
 /** after that it moves a tenth of the way, */
 export const SHARE = 10;
 /** at most this far up for one puzzle, */
@@ -30,25 +32,25 @@ export const MOST_UP = 50;
 export const MOST_DOWN = 20;
 /** a step shown on a puzzle this far under the number says nothing about it */
 export const FAR_UNDER = 300;
-/** the number is told to the nearest of these: it is no more exact than that */
+/** the number is told down to a whole one of these: it is no more exact than that, and nobody is told more than they have reached */
 export const TOLD_TO = 50;
 
 /**
  * The number after each finished puzzle from TOLD_FROM on, in the order they
  * were finished. Not rounded (told).
  *
- * Up to the tenth it is the third best so far. After that a puzzle worth
- * more than the number pulls it up by a tenth of the gap. A puzzle worth
- * less does nothing, whatever it was and however long it took, with one
- * exception: when a step had to be shown on a puzzle a little under the
- * number, the number goes down by a tenth of what those steps took, and
- * never past that puzzle's own rating.
+ * Up to the twentieth it is the fifth best so far, so their order does not
+ * matter. After that a puzzle worth more than the number pulls it up by a
+ * tenth of the gap. A puzzle worth less does nothing, whatever it was and
+ * however long it took, with one exception: when a step had to be shown on a
+ * puzzle a little under the number, the number goes down by a tenth of what
+ * those steps took, and never past that puzzle's own rating.
  */
 export function numbersAfter(games: readonly Game[]): number[] {
   const numbers: number[] = [];
   let number = 0;
   games.forEach(({ rating, credit, shown, stepsTook }, i) => {
-    if (i < FINDING) number = games.slice(0, i + 1).map((g) => g.credit).sort((a, b) => b - a)[2];
+    if (i < FINDING) number = games.slice(0, i + 1).map((g) => g.credit).sort((a, b) => b - a)[MANAGED - 1];
     else if (credit > number) number += Math.min((credit - number) / SHARE, MOST_UP);
     else if (shown && rating < number && rating > number - FAR_UNDER) number = Math.max(rating, number - Math.min(stepsTook / SHARE, MOST_DOWN));
     if (i + 1 >= TOLD_FROM) numbers.push(number);
@@ -69,7 +71,7 @@ export function lastMove(games: readonly Game[]): 'up' | 'down' | null {
 }
 
 /** the number as it is told: "about 1850" */
-export const told = (number: number): number => Math.round(number / TOLD_TO) * TOLD_TO;
+export const told = (number: number): number => Math.floor(number / TOLD_TO) * TOLD_TO;
 
 export const BEST = 5;
 

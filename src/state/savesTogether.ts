@@ -10,7 +10,8 @@
 // Each is read back. If one is not there, the old texts go back the same way:
 // they stood there a moment ago, so they fit. For a page that dies on the
 // way, a note with the old texts stands beside them until the last one is
-// in. The next page that plays finds it, and puts them back.
+// in. The next page that plays finds it, and puts them back. Nothing is
+// written without that note: where it finds no room, the answer is no.
 import type { StateStorage } from 'zustand/middleware';
 import { play, SAVES } from './play';
 
@@ -96,28 +97,28 @@ const dropNote = (): boolean => put({ [UNDO_KEY]: null }, play.storage());
  * it has in memory is its caller's to change, once they are in.
  */
 export function writeTogether(texts: Texts): Written {
-  if (!play.mayWrite()) return keepsSaves() ? 'full' : 'closed';
+  const no = (): Written => (keepsSaves() ? 'full' : 'closed');
+  if (!play.mayWrite()) return no();
   undoHalfWritten();
   const was: Texts = {};
   try {
+    // (one from before that cannot be put back now: its note is all there is of the old texts)
+    if (localStorage.getItem(UNDO_KEY) !== null) return no();
     for (const key of Object.keys(texts)) was[key] = localStorage.getItem(key);
   } catch {
     return 'closed';
   }
-  // the note takes room too, as much as the saves had: where there is none
-  // for it, or none left beside it, they are written without. What fails is
-  // put back all the same, and only a page that dies on the way leaves a part
-  for (const noted of [true, false]) {
-    if (noted && !leaveNote(was, texts)) continue;
+  // the note takes room too, as much as the saves had, and must be there to the letter before any of them is touched
+  if (leaveNote(was, texts)) {
     if (put(texts, play.storage())) {
       dropNote();
       return 'in';
     }
-    // (this page has lost the play: the note stays for the one that has it)
-    if (!put(was, play.storage())) break;
-    dropNote();
+    // (where this page has lost the play, the note stays for the one that has it)
+    if (!put(was, play.storage())) return no();
   }
-  return keepsSaves() ? 'full' : 'closed';
+  dropNote();
+  return no();
 }
 
 /**

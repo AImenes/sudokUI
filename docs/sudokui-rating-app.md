@@ -121,9 +121,9 @@ This also rules out two faults in our older lab programs. They give a finished g
 
 ```
 Your rating
-Strategist                          about 1850
-=======------------------------
-150 points to Expert
+Strategist                          about 1800
+==================------------
+3 of 5 puzzles on the way to Expert
 Roughly how hard a puzzle you can manage.
 
 The nine titles
@@ -133,7 +133,7 @@ The nine titles
 
 Your best five
 Without help   Average 2156    3000 · 2400 · 2030 · 1720 · 1630
-With help      3 of 5          1880 · 1800 · 1250
+With help      Average 1584    1880 · 1800 · 1800 · 1250 · 1190
 ```
 
 - **One setting, Personal rating,** in Settings, Playing, right under Puzzle rating. It is on by default. With HoDoKu's rating chosen it rests, greyed out, because it is made of our numbers. The owner decided both on 25 December 2026: a player must also be free to do without it, if it starts to feel like a contest.
@@ -146,10 +146,10 @@ With help      3 of 5          1880 · 1800 · 1250
 One hard puzzle doesn't make you a player at that level. So the number works like a moving average.
 
 1. **Every puzzle you finish counts once,** the first time you finish it. Solved alone it counts as its sudokUI rating, 3000 at most. With help it counts as the part you did yourself (*What help takes*, below). We call that its credit.
-2. **The first ten puzzles set the number.** It is the third best credit so far, and it is shown from the fifth puzzle on.
+2. **The first twenty puzzles set the number.** It is the fifth best credit so far: what you have managed five times, in whatever order they came. It is shown from the tenth puzzle on.
 3. **After that, a puzzle worth more than the number pulls it up by a tenth of the gap,** at most 50 points.
 4. **A puzzle worth less changes nothing,** with one exception. If a simple or harder step was *shown* to you on a puzzle rated under your number, but by less than 300 points, the number goes down by a tenth of the points that the steps take from the whole puzzle, those only named too. At most 20 points, and never below the rating of that puzzle. A puzzle where you only had the name of a step, a digit, a Check or Auto candidates never lowers it.
-5. **It is told to the nearest 50,** as "about 1850". It is no more exact than that.
+5. **It is told down to a whole 50,** as "about 1850" for anything from 1850 to 1899. It is no more exact than that, and it never says more than you have reached.
 
 There is no clock in it. Nothing falls while you are away, and a puzzle you leave costs nothing.
 
@@ -157,9 +157,9 @@ There is no clock in it. Nothing falls while you are away, and a puzzle you leav
 
 ### Nine titles
 
-One for each digit. They were proposed and drawn by Astra, and the owner asked for them on 25 December 2026. How they are earned is still to be settled: [title-rule-options.md](title-rule-options.md) compares five rules. What stands here is what the app does now.
+One for each digit. They were proposed and drawn by Astra, and the owner asked for them on 25 December 2026. The day after, the owner and Astra settled how they are earned: a title is a permanent personal achievement, and nobody should stay away from a puzzle for fear of losing one. So a title and the number may say different things. [title-rule-options.md](title-rule-options.md) has the five rules that were compared.
 
-| | Title | Your rating | Its drawing |
+| | Title | Five puzzles that count | Its drawing |
 |---|---|---|---|
 | 1 | Novice | under 1000 | a sprout |
 | 2 | Apprentice | from 1000 | a pencil |
@@ -171,14 +171,19 @@ One for each digit. They were proposed and drawn by Astra, and the owner asked f
 | 8 | Master | from 2250 | a star |
 | 9 | Grandmaster | from 2500 | a crown |
 
-- **A title goes by your rating as it is told,** so "about 1800" and Strategist always come together. No puzzle, time or list gives one by itself.
-- **It comes with the first number,** at the fifth puzzle.
-- **You keep it.** If your rating goes down a little, the title stays, and the way to the next one is counted from where you stand.
+- **A title takes five puzzles that counted for that much, among your last twenty challenges.** A challenge for a title is a puzzle rated no more than 400 under its limit. For Expert, that is 1600 and up. Easier puzzles take no place among the twenty, so a warm-up pushes nothing out.
+- **Help is fine, for all nine.** A puzzle counts as the part you did yourself (*What help takes*, below). So a puzzle of 2600 with a hint that takes 80 points still counts for Grandmaster. A puzzle that doesn't count for the rating, such as one whose solution you opened, takes no place among the twenty.
+- **The first one comes with the number,** at the tenth puzzle.
+- **You keep it.** Nothing you do afterwards takes a title away.
+- **It can say something else than the number.** The title says what you have done. The number says roughly what you manage now, and moves slowly. Until the twentieth puzzle that counts the two always agree. How often they differ later is under *Why this rule*.
+- **The way to the next one is told in puzzles:** "3 of 5 puzzles on the way to Expert". It counts the last twenty challenges as they stand now, so it can go down again when the oldest falls out. In the code that is `nextTitle` (`title`, `done` and `takes`) of `YourRating`, in `src/state/ratingHistory.ts`.
 - **It is celebrated once,** on the win screen of the puzzle that reached it, with the highest title if there were two. The drawing draws itself. It is still with *Celebrate a solved puzzle* off, or when your device asks for less motion. A reload, or a copy brought in, celebrates nothing.
 - **It marks how far you have come in sudokUI,** and says nothing about anyone else. There is no list of who has which.
 - **It goes with the rating.** With *Personal rating* off, with your progress hidden, or with HoDoKu's rating chosen, no title is shown either.
 
-It is worked out from the finished puzzles. But a copy from another device, or a new version of the scale, can lower the number, and then the puzzles alone would tell of a lower title. So just before either of them, the title reached so far is stored. The higher of the two is shown, and it is in the file as well (section 5). Only *Start over* and *Erase play history* take a title away.
+**What is stored.** The title is worked out from the finished puzzles. But three things can make them tell of a lower one than you have reached: a copy from another device, whose puzzles come in between yours, a new version of the scale, and a new rule for the titles. So just before any of them, the title reached so far is stored. The higher of the two is shown, and it is in the file as well (section 5). Only *Start over* and *Erase play history* take a title away.
+
+**The first rule.** On 25 December 2026, for one day and for the testers alone, the title followed the number, which was then the third best of the first ten puzzles, told from the fifth on and to the nearest 50. A title reached that way is kept. A save says which rule it was written under (`rule`, now 2). Where it says none, `src/personalRating/firstRule.ts` works out the highest title of the first rule once, and it is stored like any other. So a tester with five to nine puzzles keeps the title, and sees the number again at the tenth.
 
 ### Your best five
 
@@ -239,10 +244,10 @@ The code is in `src/personalRating` and reads in this order: `credit.ts`, `help.
 8. **A line** is one finished puzzle: a random name, its 81 characters in the definition's fixed form, the day, its place in the order, alone or the counts, and its parts. No points, no time of day, no moves and no solving time. The fixed form is the same for every turned, mirrored and relabelled copy, so those are one puzzle.
 9. **Order.** By day, then by place, then by name. A new line always comes after all the others, whatever the clock says.
 10. **Joining** two lists of lines: put them in this order and keep the first line of each puzzle. The result is the same whichever list comes first. If you finished one puzzle on two devices on the same day, the app can't know which came first, and keeps the one with the smaller place. The number and both lists are always worked out afresh from the lines.
-11. **What the steps took** in point 4 of the number is the puzzle's rating, 3000 at most, minus the credit it would have with s and h as the only help. So other help on the same puzzle doesn't make it smaller, and more help on a puzzle that counts never leaves a higher number. (It was once measured from what the other help left. Then a player who asked for a step *and* a digit could end a point higher than one who asked for the step alone. Astra found that.) A puzzle that doesn't count, because its solution was shown or its credit is 0, moves nothing, just like a puzzle you leave. So a player who has a step shown can lose up to 20 points, and one who goes on to have the whole solution shown loses none. We know that, and it stays open for the talk about the title rule: if the solution cost points, leaving the puzzle would be the way round it.
+11. **What the steps took** in point 4 of the number is the puzzle's rating, 3000 at most, minus the credit it would have with s and h as the only help. So other help on the same puzzle doesn't make it smaller, and more help on a puzzle that counts never leaves a higher number. (It was once measured from what the other help left. Then a player who asked for a step *and* a digit could end a point higher than one who asked for the step alone. Astra found that.) A puzzle that doesn't count, because its solution was shown or its credit is 0, moves nothing, just like a puzzle you leave. So a player who has a step shown can lose up to 20 points, and one who goes on to have the whole solution shown loses none. We know that, and the owner and Astra decided on 26 December 2026 that it stays so: looking at the solution is free. If it cost points, leaving the puzzle would be the way round it.
 12. **A new version of the scale** works the parts of every line out again on the device, and the number with them. A line whose parts are not worked out yet waits, and the number stays as it was before the first line that waits.
-
-13. **The title** is the highest one the number has reached after any of the finished puzzles from the fifth on, each time rounded to the nearest 50, a half upwards. A title that was stored earlier (section 5) counts too, and the higher one stands. The code is in `titles.ts`.
+13. **The number.** Take the lines in order, and only those that count. c is the credit of a line, and R its rating, 3000 at most. After each line up to the twentieth the number is the fifth highest credit so far, and there is none to tell before the tenth. After each later line: if c is over the number, add the smaller of 50 and a tenth of the difference. If not, if a simple or harder step was shown, and if R is under the number by less than 300, take away the smallest of 20, a tenth of what the steps took (point 11) and the number minus R. It is kept as it is and told as 50 x floor(number / 50).
+14. **The title.** For a title with the limit T, take the lines that count and have R of T - 400 or more, in order. The title is reached if any twenty of them in a row have five with c of T or more. The title told is the highest one reached, Novice if there is none, and nothing before the tenth line that counts. A title that was stored earlier (section 5) counts too, and the higher one stands. The way to the next title is the number of lines with c of T or more among the last twenty, five at most. The code is in `titles.ts`.
 
 More help never raises the credit. The order of the counts doesn't matter either. What is free to see again can depend on what you saw first.
 
@@ -267,36 +272,41 @@ My first text left out typed, pasted and scanned puzzles, because the app can't 
 
 ### Worked examples, which are also the test cases
 
-A star marks a puzzle in the list with help. The number is shown as it is kept, and in brackets as it is told.
+A star marks a puzzle in the list with help. The number is shown as it is kept, and in brackets as it is told. The title is the highest reached.
 
-| Game | Puzzle | What happened | Counts as | Your rating | Without help | With help |
-|---|---|---|---|---|---|---|
-| 1 | 1050 | alone | 1050 | | 1 of 5 | 0 of 5 |
-| 2 | 1430 | alone | 1430 | | 2 of 5 | 0 of 5 |
-| 3 | 1210 | alone | 1210 | | 3 of 5 | 0 of 5 |
-| 4 | 1730 | a hint on a hard step (W-Wing) | 1250* | | 3 of 5 | 1 of 5 |
-| 5 | 1630 | alone | 1630 | 1250 (1250) | 4 of 5 | 1 of 5 |
-| 6 | 1380 | alone | 1380 | 1380 (1400) | 1340 | 1 of 5 |
-| 7 | 1840 | a hint on a simple step (Naked Pair) | 1800* | 1430 (1450) | 1340 | 2 of 5 |
-| 8 | 1720 | alone | 1720 | 1630 (1650) | 1474 | 2 of 5 |
-| 9 | 2030 | alone | 2030 | 1720 (1700) | 1638 | 2 of 5 |
-| 10 | 1500 | alone, 40 minutes | 1500 | 1720 (1700) | 1662 | 2 of 5 |
-| 11 | 2400 | alone | 2400 | 1770 (1750) | 1856 | 2 of 5 |
-| 12 | 1200 | a hint for one digit | 1190* | 1770 (1750) | 1856 | 3 of 5 |
-| 13 | 3220 | alone, counts as 3000 | 3000 | 1820 (1800) | 2156 | 3 of 5 |
-| 14 | 2030 | puzzle 9 again, turned and relabelled | nothing | 1820 (1800) | 2156 | 3 of 5 |
-| 15 | 1900 | with Auto candidates | 1800* | 1820 (1800) | 2156 | 4 of 5 |
-| 16 | 1730 | puzzle 4 again, now without a hint | nothing | 1820 (1800) | 2156 | 4 of 5 |
-| 17 | 1900 | two Checks, then left | nothing | 1820 (1800) | 2156 | 4 of 5 |
-| 18 | 1900 | puzzle 17 again, started over and finished alone | 1880* | 1826 (1850) | 2156 | 1584 |
-| 19 | 2600 | alone, typed in by the player | 2600 | 1876 (1900) | 2350 | 1584 |
-| 20 | 2380 | a hint on one of its three hard steps | 2240* | 1912 (1900) | 2350 | 1794 |
-| 21 | 2350 | a hard step named, not shown, asked twice | 2230* | 1944 (1950) | 2350 | 1990 |
-| 22 | 1950 | a hint for every digit | nothing | 1944 (1950) | 2350 | 1990 |
-| 23 | 1910 | a hint on a simple step (Naked Pair) | 1830* | 1936 (1950) | 2350 | 1996 |
-| 24 | 1930 | a hint on its one hard step | 1500* | 1930 (1950) | 2350 | 1996 |
+| Game | Puzzle | What happened | Counts as | Your rating | Title | Without help | With help |
+|---|---|---|---|---|---|---|---|
+| 1 | 1050 | alone | 1050 | | | 1 of 5 | 0 of 5 |
+| 2 | 1430 | alone | 1430 | | | 2 of 5 | 0 of 5 |
+| 3 | 1210 | alone | 1210 | | | 3 of 5 | 0 of 5 |
+| 4 | 1730 | a hint on a hard step (W-Wing) | 1250* | | | 3 of 5 | 1 of 5 |
+| 5 | 1630 | alone | 1630 | | | 4 of 5 | 1 of 5 |
+| 6 | 1380 | alone | 1380 | | | 1340 | 1 of 5 |
+| 7 | 1840 | a hint on a simple step (Naked Pair) | 1800* | | | 1340 | 2 of 5 |
+| 8 | 1720 | alone | 1720 | | | 1474 | 2 of 5 |
+| 9 | 2030 | alone | 2030 | | | 1638 | 2 of 5 |
+| 10 | 1500 | alone, 40 minutes | 1500 | 1500 (1500) | Knight | 1662 | 2 of 5 |
+| 11 | 2400 | alone | 2400 | 1630 (1600) | Tactician | 1856 | 2 of 5 |
+| 12 | 1200 | a hint for one digit | 1190* | 1630 (1600) | Tactician | 1856 | 3 of 5 |
+| 13 | 3220 | alone, counts as 3000 | 3000 | 1720 (1700) | Tactician | 2156 | 3 of 5 |
+| 14 | 2030 | puzzle 9 again, turned and relabelled | nothing | 1720 (1700) | Tactician | 2156 | 3 of 5 |
+| 15 | 1900 | with Auto candidates | 1800* | 1800 (1800) | Strategist | 2156 | 4 of 5 |
+| 16 | 1730 | puzzle 4 again, now without a hint | nothing | 1800 (1800) | Strategist | 2156 | 4 of 5 |
+| 17 | 1900 | two Checks, then left | nothing | 1800 (1800) | Strategist | 2156 | 4 of 5 |
+| 18 | 1900 | puzzle 17 again, started over and finished alone | 1880* | 1800 (1800) | Strategist | 2156 | 1584 |
+| 19 | 2600 | alone, typed in by the player | 2600 | 1880 (1850) | Strategist | 2350 | 1584 |
+| 20 | 2380 | a hint on one of its three hard steps | 2240* | 2030 (2000) | Expert | 2350 | 1794 |
+| 21 | 2350 | a hard step named, not shown, asked twice | 2230* | 2230 (2200) | Expert | 2350 | 1990 |
+| 22 | 1950 | a hint for every digit | nothing | 2230 (2200) | Expert | 2350 | 1990 |
+| 23 | 1910 | a hint on a simple step (Naked Pair) | 1830* | 2230 (2200) | Expert | 2350 | 1996 |
+| 24 | 1930 | a hint on its one hard step | 1500* | 2230 (2200) | Expert | 2350 | 1996 |
+| 25 | 2630 | alone | 2630 | 2270 (2250) | Expert | 2532 | 1996 |
+| 26 | 2100 | a hint on a simple step (Naked Pair) | 2030* | 2263 (2250) | Expert | 2532 | 2042 |
+| 27 | 2250 | a hint on its one hard step | 1790* | 2250 (2250) | Expert | 2532 | 2042 |
+| 28 | 2310 | alone | 2310 | 2256 (2250) | Master | 2588 | 2042 |
+| 29 | 2100 | a hint on a simple step (Naked Pair) | 2030* | 2249 (2200) | Master | 2588 | 2082 |
 
-Game 23 lowers the number by 8, a tenth of what the step took. Game 24 would have lowered it by 20, but it stops at the puzzle's own rating.
+Until game 24, the twentieth that counts, the number is the fifth best so far. So the hint in game 23 costs nothing but its own points. After that the number moves by tenths. Game 26 lowers it by 7, a tenth of what the step took. Game 27 would have lowered it by 20, but it stops at the puzzle's own rating. Game 25 lifts the number to 2250 and gives no title, because only four of the puzzles count that much. The fifth is game 28. Game 29 takes the number down under 2250 again, and the title stays.
 
 The puzzles with hints have these parts. Number 4 is real. The others are made up. (`tests/personalRating.test.ts` reads both tables and plays them.)
 
@@ -309,6 +319,9 @@ The puzzles with hints have these parts. Number 4 is real. The others are made u
 | 21 | 520000 | 400000 | 1590000 | 53 | 2 | 2 |
 | 23 | 600000 | 300000 | 420000 | 54 | 2 | 1 |
 | 24 | 540000 | 160000 | 652000 | 53 | 2 | 1 |
+| 26 | 640000 | 320000 | 778000 | 54 | 2 | 2 |
+| 27 | 700000 | 400000 | 1063000 | 54 | 2 | 1 |
+| 29 | 660000 | 320000 | 758000 | 54 | 2 | 2 |
 
 ### Why this rule
 
@@ -320,24 +333,24 @@ The puzzles with hints have these parts. Number 4 is real. The others are made u
 
 | Simulated players | This rule | Elo with the same data |
 |---|---|---|
-| How far the number lies from the player's level after 10, 30, 100 and 300 puzzles, on average | -142, -92, -7, +67 | -175, -92, -21, +48 |
-| The same, whether it is over or under | 244, 215, 174, 141 | 261, 240, 227, 210 |
-| Two equal players with different habits after 300 puzzles: how far apart the middle 80% end up | 380 | 653 |
-| What it adds if hard puzzles are always left in silence | +68 | +259 |
+| How far the number lies from the player's level after 10, 30, 100 and 300 puzzles, on average | -264, -105, -14, +65 | -279, -133, -34, +44 |
+| The same, whether it is over or under | 308, 224, 178, 141 | 314, 246, 230, 212 |
+| Two equal players with different habits after 300 puzzles: how far apart the middle 80% end up | 384 | 656 |
+| What it adds if hard puzzles are always left in silence | +67 | +256 |
 | Finished puzzles that lower the number, after the 30th | 5%, by 20 at most | 31%, by up to 35 |
 | Biggest rise from one puzzle after the 30th | 50 | 40 |
-| Biggest rise from one puzzle after the tenth | 50 | 100 |
+| Biggest rise from one puzzle after the twentieth | 50 | 54 |
 
-The first row says that the number creeps up a little for someone who plays a lot and never improves. That is the price of a number that hardly ever falls. On average Elo creeps a little less than this rule at first, and about as much in the end. What speaks for this rule is the rows below: it lies closer to each player's level, equal players end up closer together, and leaving in silence adds less. The creep goes on, but ever more slowly. These players are 1800 others:
+The first row says two things. The number starts low: after ten puzzles the fifth best is still far under what the player can do. That is the price of not calling three lucky puzzles a level. And it creeps up a little for someone who plays a lot and never improves. That is the price of a number that hardly ever falls. On average the two creep about as much. What speaks for this rule is the rows below: it lies closer to each player's level, equal players end up closer together, and leaving in silence adds less. The creep goes on, but ever more slowly. These players are 1800 others:
 
 | After | 30 | 100 | 300 | 1000 | 1500 puzzles |
 |---|---|---|---|---|---|
-| This rule, all players | -90 | -6 | +67 | +109 | +116 |
-| Those who always leave a hard puzzle in silence | -86 | +9 | +111 | +182 | +198 |
-| Those who never leave one | -88 | -11 | +43 | +66 | +68 |
-| Elo, all players | -90 | -19 | +49 | +103 | +111 |
+| This rule, all players | -100 | -11 | +66 | +109 | +116 |
+| Those who always leave a hard puzzle in silence | -98 | +2 | +109 | +182 | +197 |
+| Those who never leave one | -98 | -17 | +42 | +66 | +68 |
+| Elo, all players | -133 | -33 | +44 | +102 | +110 |
 
-After a real change of 300 points, 38% of it shows after 40 puzzles and 68% after 100 when the player got better, and 25% and 43% when they got worse. It is slow to tell bad news.
+After a real change of 300 points, 38% of it shows after 40 puzzles and 69% after 100 when the player got better, and 25% and 44% when they got worse. It is slow to tell bad news.
 
 **What else was tried for the number.**
 
@@ -347,40 +360,51 @@ After a real change of 300 points, 38% of it shows after 40 puzzles and 68% afte
 | No fall at all | A step you had to be shown is the one honest sign that a puzzle was too hard, and without it the number only creeps up |
 | A fall when a puzzle is left | The app can't know why it was left |
 | A fall for every hint | Asking is allowed. On a puzzle above your number, or far below it, a hint says nothing about your level |
-| A rise without a limit | One puzzle then moved the number by up to 160 points |
+| A rise without a limit | One puzzle then moved the number by up to 150 points |
 | A chance in percent of solving the next puzzle | We don't know it. No real player has been measured |
 
 The same players as in the first table:
 
-| Rule | From the player's level after 100 and 300 puzzles | Two equal players after 300 (middle 80%) | Biggest rise after the tenth | Puzzles that lower it |
+| Rule | From the player's level after 100 and 300 puzzles | Two equal players after 300 (middle 80%) | Biggest rise after the twentieth | Puzzles that lower it |
 |---|---|---|---|---|
-| **This rule** | -7, +67 | 380 | 50 | 5% |
-| The highest puzzle solved | +283, +352 | 484 | 1420 | never |
-| The average of the best five | +188, +274 | 446 | 342 | never |
-| No fall at all | +28, +144 | 480 | 50 | never |
-| A fall for every hint | -87, -27 | 410 | 50 | 18% |
-| A rise without a limit | +2, +70 | 375 | 160 | 5% |
+| **This rule** | -14, +65 | 384 | 50 | 5% |
+| The highest puzzle solved | +283, +352 | 484 | 1080 | never |
+| The average of the best five | +188, +274 | 446 | 304 | never |
+| No fall at all | +19, +141 | 486 | 50 | never |
+| A fall for every hint | -92, -29 | 409 | 50 | 18% |
+| A rise without a limit | -5, +68 | 378 | 152 | 5% |
 
 **The titles.** Astra asked for their limits to be tried against the final rule. These are 3240 simulated players over 1000 puzzles each. The table says which titles they have, in percent, by the level they can reach.
 
 | Level | After 10 puzzles | After 100 | After 1000 |
 |---|---|---|---|
-| 1000 | None yet 2, Novice 26, Apprentice 40, Scout 15, Knight 11, Tactician 5 | Novice 2, Apprentice 43, Scout 36, Knight 5, Tactician 15 | Apprentice 13, Scout 39, Knight 27, Tactician 18, Strategist 2 |
-| 1400 | Novice 3, Apprentice 11, Scout 24, Knight 41, Tactician 21 | Apprentice 1, Scout 22, Knight 38, Tactician 35, Strategist 4 | Knight 46, Tactician 37, Strategist 15, Expert 2 |
-| 1800 | Novice 2, Apprentice 11, Scout 4, Knight 6, Tactician 39, Strategist 31, Expert 7 | Scout 2, Knight 14, Tactician 15, Strategist 56, Expert 14 | Tactician 11, Strategist 52, Expert 36, Master 1 |
-| 2200 | Novice 2, Apprentice 12, Scout 4, Tactician 3, Strategist 16, Expert 44, Master 17, Grandmaster 2 | Knight 6, Tactician 8, Strategist 6, Expert 43, Master 33, Grandmaster 4 | Expert 35, Master 58, Grandmaster 7 |
-| 2600 | Novice 2, Apprentice 10, Scout 5, Tactician 2, Strategist 6, Expert 13, Master 21, Grandmaster 40 | Scout 1, Knight 3, Tactician 9, Strategist 3, Expert 15, Master 12, Grandmaster 57 | Master 19, Grandmaster 81 |
+| 1000 | None yet 7, Novice 51, Apprentice 24, Scout 9, Knight 9 | Novice 13, Apprentice 43, Scout 24, Knight 5, Tactician 15 | Novice 3, Apprentice 38, Scout 34, Knight 3, Tactician 19, Strategist 3 |
+| 1400 | Novice 12, Apprentice 10, Scout 35, Knight 40, Tactician 3 | Apprentice 2, Scout 24, Knight 36, Tactician 32, Strategist 5 | Scout 11, Knight 39, Tactician 37, Strategist 13 |
+| 1800 | Novice 11, Apprentice 8, Scout 1, Knight 26, Tactician 43, Strategist 10 | Scout 1, Knight 3, Tactician 26, Strategist 55, Expert 16 | Tactician 10, Strategist 54, Expert 35 |
+| 2200 | Novice 11, Apprentice 8, Knight 2, Tactician 12, Strategist 26, Expert 32, Master 9 | Strategist 4, Expert 58, Master 34, Grandmaster 2 | Expert 34, Master 58, Grandmaster 8 |
+| 2600 | Novice 12, Apprentice 6, Scout 1, Tactician 6, Strategist 11, Expert 8, Master 32, Grandmaster 23 | Expert 12, Master 25, Grandmaster 62 | Expert 3, Master 17, Grandmaster 80 |
 
-| Title changes a player | A title follows the number down | **A title is kept** |
+| Title changes a player | A title follows the last twenty | **A title is kept** |
 |---|---|---|
-| Titles reached after the first number | 5.0 | 2.0 |
-| Of these, reached once before | 3.0 | none |
-| Times a title is lost | 3.2 | none |
-| Players who ever lose one | 44% | none |
+| Titles reached after the first | 23.2 | 1.7 |
+| Times a title is lost | 22.3 | none |
+| Players who ever lose one | 95% | none |
 
-So the limits stay as Astra set them, and only one thing changed: a title is kept. Following the number down, it would be lost and won again just at a limit, and most of the celebrations would be for a title the player had already had. The price is that the title is above the number in 13% of the games, most often by 50 points.
+So a title has to be kept. One that followed the last twenty challenges would be lost and won again about 22 times.
 
-After the tenth puzzle a new title comes about 0.3 times in the next 20 puzzles, 0.5 in the 70 after that and 0.4 in the 200 after those. The app has puzzles for all nine: of the 146 Extreme ones among the S puzzles and those that New game has stored, 56 are rated 2500 or more.
+After the tenth puzzle a new title comes about 0.8 times in the next 20 puzzles, 0.5 in the 70 after that and 0.2 in the 200 after those. The app has puzzles for all nine: of the 146 Extreme ones among the S puzzles and those that New game has stored, 56 are rated 2500 or more.
+
+**How often the title and the number differ.** This is the highest title reached, beside the title that the number told at that moment would be:
+
+| After | The same | The title is higher | By two or more | The title is lower | By two or more |
+|---|---|---|---|---|---|
+| 20 | 100% | 0% | 0% | 0% | 0% |
+| 50 | 76% | 21% | 5% | 3% | 0% |
+| 100 | 70% | 25% | 7% | 4% | 0% |
+| 300 | 65% | 27% | 1% | 8% | 0% |
+| 1000 | 58% | 29% | 0% | 13% | 1% |
+
+So after a hundred puzzles three players in ten see two different things, and after a thousand four in ten. Most often the title is the higher one, because the number has gone down a little since, or hasn't caught up yet. It can also be the lower one: after a thousand puzzles, now and then a hard one has pulled the number up without five of them coming close together. (My first count said one in four after a hundred. It set the title beside the highest title that the number had ever reached, not beside the number the player sees. Astra found it.)
 
 **Is weighing help a good idea?** The owner asked, and I looked for a reason to say no. There is one, and it is why there are two lists. These figures are for a best five with both kinds of solve in one list:
 
@@ -399,7 +423,7 @@ So weighing help is kinder and gives a reason to finish, but it says less about 
 | How often someone who can do 300 points less, but asks, stands above a stronger player who never asks | All | easy only | casual | daily | all-round | expert | Order (1 is perfect) | Have one, of those the order counts |
 |---|---|---|---|---|---|---|---|---|
 | One best five for both kinds of solve (not in the app) | 41% | 99% | 56% | 7% | 35% | 10% | 0.76 | 99 in 100 |
-| **Your rating**, the number in the app | 29% | 100% | 43% | 0% | 0% | 0% | 0.77 | 99 in 100 |
+| **Your rating**, the number in the app | 29% | 100% | 46% | 0% | 0% | 0% | 0.77 | 99 in 100 |
 | **Your best five without help** | 1% | 1% | 1% | 0% | 1% | 2% | 0.92 | 87 in 100 |
 
 (The order in the table before is 0.84, since it counts only the players who have a number under both rules. Here each row counts all who have one.)
@@ -508,10 +532,12 @@ This was a plan before it was built. Astra found the hole in the first design. A
 1. The four texts are made first. Nothing on the page has changed yet.
 2. A note is written beside them, `sudokui-undo-v1`, with the four old texts and a check sum of each new one.
 3. The saves that get smaller are written before those that grow, so there is never less room on the way than at one of the two ends. Each is read back, and must be there to the letter.
-4. If one isn't, the old texts go back in the same way, and it is tried once more without the note, which takes room too. If that fails, nothing has changed, and the page says that there was no room.
+4. If one isn't, the old texts go back in the same way, nothing has changed, and the page says that there was no room.
 5. The note is removed, and the page shows the new history.
 
-If the phone dies between two of the writes, the next page that takes the game finds the note, puts the old texts back and reads them again before it goes on. A save that an older version has written since is left as it is. If none of the four is still as it was before, all of them were in, and only the note goes. When there is no room for the note, and the phone also dies in the middle, a part of the copy can stay. The same file brought in again makes it whole.
+If the phone dies between two of the writes, the next page that takes the game finds the note, puts the old texts back and reads them again before it goes on. A save that an older version has written since is left as it is. If none of the four is still as it was before, all of them were in, and only the note goes.
+
+**Nothing is written without the note.** It takes room too, about as much as the four saves had. When there is no room for it, or an older note can't be put back yet, the app writes nothing and says so. The first version tried once more without a note. Astra then showed that a phone which died in the middle could be left with a part of the copy, so since 26 December 2026 the answer is no. `tests/history.test.ts` tries every amount of room together with a death after each single write.
 
 If the browser keeps nothing for the site, because the player has blocked site data, the page says so when it has read the file and doesn't offer to bring it in. The game goes on as before, until the page closes.
 
@@ -661,7 +687,7 @@ If the daily had help on the other device, it has had help here as well (section
 - **A phone or a browser profile copied whole.** Until the name changes, both count under the same one, and the larger figures win. So what the less used of the two did under that name is lost from the sum. That is a week of solves at most. The finished puzzles, the dates and the S results are never lost this way.
 - **Devices that were copied from each other before this version.** The app can't tell which of the old solves they share. If the records go back to before 2.0.0, both devices usually get the same base name, and what they did apart until this version is counted for one of them only. If they don't, the shared solves are counted twice. The preview warns of that: "If you set up one of these devices from the other, some solves may be counted twice."
 - **A copy knows nothing of what came after it.** If you save a copy, take a hint on today's daily and then bring the copy in on another device, that device doesn't know of the hint.
-- **A copy can lower your number.** The first ten puzzles set it, and then harder ones pull it up slowly. A copy with many easier puzzles, finished before yours, gives a lower start. The title never falls. The preview shows the number before and after.
+- **A copy can lower your number.** The first twenty puzzles set it, and then harder ones pull it up slowly. A copy with many easier puzzles, finished before yours, gives a lower start. The title never falls. The preview shows the number before and after.
 - **The order can matter for a title.** A title is kept once it is reached. With three devices, two of them put together may reach one that all three together don't. So in rare cases the title depends on which copy came first. The figures and the number never do.
 - **A tab with an older version of the app** knows nothing of this. It can still offer a time for a daily that came with a copy. Help that it gives is not on the account. A puzzle with no other help then doesn't count, and one that had help before counts as if that were all. It can also write its own, older record over the newer one. What is shown is then told from the names, so only solves since the last new name can be missing, a week of them at most. *Erase play history* there leaves the history and the rating behind. This version removes them when it hears of it, or the next time it starts. It knows by what such an erase takes away. From the first start on, the save of the dailies is always there beside the history, also for a player who never plays a daily. It carries a mark that an older version never makes (`history` among its codes), and so does each of the five lists of S puzzles dealt (a space after `sudokui-logo-v1-…`). As long as one of the lists has its mark, nothing was erased, and the others are made again. When none has, and the save of the dailies is gone or is there without its mark, it was erased. What was played in the older version after the erase stays. In a browser without Web Locks (from before 2022) two open pages write over each other, and a mark can go that way with nobody erasing anything. There only a save of the dailies that is gone counts. So an erase in the older version goes unseen there if a daily was played after it, and *Erase play history* in this version has to be pressed as well.
 - **Room.** The list of finished puzzles has no upper limit, and shares the room the browser gives a site, about 5 million characters, with the saved game and everything else. A thousand puzzles take about 120,000. If there is no room for a new one, the game goes on, but the puzzle is lost from the rating when the page closes.

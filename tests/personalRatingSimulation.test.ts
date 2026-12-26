@@ -15,7 +15,7 @@ import type { Level, Tech } from '../src/engine/ratings';
 import type { Step } from '../src/engine/steps';
 import { creditFor, NO_HELP, stepsTook } from '../src/personalRating/credit';
 import { afterHelp, newAccount, type Act } from '../src/personalRating/help';
-import { bestFive, numbersAfter, told, TOLD_FROM, type Game } from '../src/personalRating/number';
+import { bestFive, FINDING, numbersAfter, told, type Game } from '../src/personalRating/number';
 import { titleAfter, TITLE_FROM } from '../src/personalRating/titles';
 import { report, VERSION, type Parts } from '../src/sudokuiRating';
 
@@ -122,7 +122,7 @@ describe('the published simulation (scripts/personal-rating-simulation.py)', () 
       };
     });
     // the histories do reach what they are to compare
-    const flat = wanted.flatMap(({ numbers }) => numbers.map((n, i) => [numbers[i - 1] ?? null, n]).slice(TOLD_FROM + 6));
+    const flat = wanted.flatMap(({ numbers }) => numbers.map((n, i) => [numbers[i - 1] ?? null, n]).slice(FINDING + 1));
     expect(flat.filter(([a, b]) => a !== null && b! > a).length).toBeGreaterThan(200);
     expect(flat.filter(([a, b]) => a !== null && b! < a).length).toBeGreaterThan(50);
     expect(wanted.some(({ credit }) => credit.includes(0))).toBe(true);

@@ -128,14 +128,15 @@ class Games(NamedTuple):
     counts: np.ndarray    # False: nothing was finished here, or the help left nothing
 
 
-TOLD_FROM = 5    # the number is told from this many puzzles on
-FINDING = 10     # until this many it is the third best so far
+TOLD_FROM = 10   # the number is told from this many puzzles on
+FINDING = 20     # until this many it is found afresh each time,
+MANAGED = 5      # as the best but four so far
 FAR_UNDER = 300  # a step shown on a puzzle this far under the number says nothing about it
 
 
 def personal_number(games, most_up=50, most_down=20, every_hint=False):
     """
-    The number after each puzzle (number.ts); nan until the fifth. The app
+    The number after each puzzle (number.ts); nan until the tenth. The app
     has it with the settings as they are here. Other settings are for the
     table of what else was tried.
     """
@@ -148,7 +149,7 @@ def personal_number(games, most_up=50, most_down=20, every_hint=False):
         solved = solved + counts
         finding = counts & (solved <= FINDING)
         first[finding, solved[finding] - 1] = credit[finding]
-        third = np.sort(first, axis=1)[:, -3]
+        fifth = np.sort(first, axis=1)[:, -MANAGED]
         up = number + np.minimum((credit - number) / 10, most_up)
         if every_hint:
             falls, lowest = games.took[:, turn] > 0, 0
@@ -156,28 +157,55 @@ def personal_number(games, most_up=50, most_down=20, every_hint=False):
             falls, lowest = games.shown[:, turn] & (rating < number) & (rating > number - FAR_UNDER), rating
         down = np.maximum(lowest, number - np.minimum(games.took[:, turn] / 10, most_down))
         moved = np.where(credit > number, up, np.where(falls, down, number))
-        number = np.where(finding, third, np.where(counts, moved, number))
+        number = np.where(finding, fifth, np.where(counts, moved, number))
         numbers[:, turn] = np.where(solved >= TOLD_FROM, number, np.nan)
     return numbers
 
 
 def told(number):
-    """the number as it is told, to the nearest 50"""
-    return np.floor(number / 50 + 0.5) * 50
+    """the number as it is told, down to a whole 50"""
+    return np.floor(number / 50) * 50
 
 
 TITLES = ["Novice", "Apprentice", "Scout", "Knight", "Tactician", "Strategist", "Expert", "Master", "Grandmaster"]
 TITLE_FROM = np.array([0, 1000, 1200, 1400, 1600, 1800, 2000, 2250, 2500])
 
 
-def title_now(numbers):
-    """the title each number stands for (titles.ts), 0 to 8; -1 while there is none"""
+TAKES = 5        # a title takes this many puzzles that counted as much,
+AMONG = 20       # among this many of the latest challenges for it:
+CHALLENGE = 400  # puzzles rated no more than this far under it
+
+
+def titles_of(games, kept=True):
+    """
+    The title after each puzzle (titles.ts), 0 to 8; -1 until there is a
+    number. Once reached it is kept. If not `kept`, it is the one that the
+    latest challenges come to, for the table of what that would mean.
+    """
+    players, turns = games.credit.shape
+    titles = np.full((players, turns), -1)
+    solved = np.zeros(players, int)
+    limits = TITLE_FROM[1:]
+    challenges = np.zeros((players, len(limits)), int)         # so many so far, for each title
+    worth_it = np.full((players, len(limits), TAKES), -AMONG)  # which of them the last five were that counted as much
+    reached = np.zeros((players, len(limits)), bool)
+    for turn in range(turns):
+        counts = games.counts[:, turn]
+        solved = solved + counts
+        near = counts[:, None] & (games.rating[:, turn, None] >= limits - CHALLENGE)
+        challenges += near
+        hit = near & (games.credit[:, turn, None] >= limits)
+        worth_it[hit] = np.concatenate([worth_it[hit][:, 1:], challenges[hit][:, None]], axis=1)
+        now = (worth_it[:, :, 0] > 0) & (challenges - worth_it[:, :, 0] < AMONG)
+        reached = reached | now if kept else now
+        highest = np.where(reached.any(axis=1), len(limits) - np.argmax(reached[:, ::-1], axis=1), 0)
+        titles[:, turn] = np.where(solved >= TOLD_FROM, highest, -1)
+    return titles
+
+
+def title_of_number(numbers):
+    """the title a told number would be, if the number gave it; -1 while there is none"""
     return np.where(np.isnan(numbers), -1, np.searchsorted(TITLE_FROM, np.nan_to_num(told(numbers)), side="right") - 1)
-
-
-def title_kept(numbers):
-    """a title once reached is kept"""
-    return np.maximum.accumulate(title_now(numbers), axis=1)
 
 
 def best_average(credit, counts, many=5):
@@ -475,7 +503,7 @@ def table_number():
     for rule in (personal_number, elo):
         numbers = rule(games)
         off = numbers - players.level[:, None]
-        after_10, after_30 = moves_after(numbers, games, 10), moves_after(numbers, games, 30)
+        after_20, after_30 = moves_after(numbers, games, FINDING), moves_after(numbers, games, 30)
         silent = np.nanmean(off[players.leaves == 1, -1]) - np.nanmean(off[players.leaves == 0, -1])
         columns.append([
             signed(np.nanmean(off[:, after - 1]) for after in (10, 30, 100, 300)),
@@ -484,7 +512,7 @@ def table_number():
             f"{silent:+.0f}",
             f"{100 * np.mean(after_30 < 0):.0f}%, by up to {-after_30.min():.0f}",
             f"{after_30.max():.0f}",
-            f"{after_10.max():.0f}",
+            f"{after_20.max():.0f}",
         ])
     names = [
         "How far the number lies from the player's level after 10, 30, 100 and 300 puzzles, on average",
@@ -493,7 +521,7 @@ def table_number():
         "What it adds if hard puzzles are always left in silence",
         "Finished puzzles that lower the number, after the 30th",
         "Biggest rise from one puzzle after the 30th",
-        "Biggest rise from one puzzle after the tenth",
+        "Biggest rise from one puzzle after the twentieth",
     ]
     print(f"{len(players.level)} players.\n")
     show(["Simulated players", "This rule", "Elo with the same data"], zip(names, *columns))
@@ -550,7 +578,7 @@ def table_tried():
     rows = []
     for name, numbers in rules.items():
         off = numbers - players.level[:, None]
-        moves = moves_after(numbers, games, 10)
+        moves = moves_after(numbers, games, FINDING)
         falls = 100 * np.mean(moves < 0)
         rows.append([
             name,
@@ -560,20 +588,20 @@ def table_tried():
             f"{falls:.0f}%" if falls else "never",
         ])
     print("The players of the first table.\n")
-    show(["Rule", "From the player's level after 100 and 300 puzzles", "Two equal players after 300 (middle 80%)", "Biggest rise after the tenth", "Puzzles that lower it"], rows)
+    show(["Rule", "From the player's level after 100 and 300 puzzles", "Two equal players after 300 (middle 80%)", "Biggest rise after the twentieth", "Puzzles that lower it"], rows)
 
 
 @functools.lru_cache(maxsize=None)
 def title_players():
     """3240 players over 1000 puzzles each"""
     players = players_of(range(1000, 2601, 200), CHOICES, [0, 0.5, 1], [0, 1], [0, 0.1, 0.2], copies(4))
-    return players, personal_number(games_of(play(players, 1000, rng_for(5))))
+    games = games_of(play(players, 1000, rng_for(5)))
+    return players, personal_number(games), titles_of(games), titles_of(games, kept=False)
 
 
 def table_titles():
     """The titles by level"""
-    players, numbers = title_players()
-    kept = title_kept(numbers)
+    players, _, kept, _ = title_players()
     rows = []
     for level in range(1000, 2601, 400):
         cells = []
@@ -591,26 +619,35 @@ def table_titles():
 
 def table_title_changes():
     """Title changes"""
-    _, numbers = title_players()
-    now, kept = title_now(numbers), title_kept(numbers)
-    first = TOLD_FROM - 1
-    ups, downs = np.diff(now[:, first:]) > 0, np.diff(now[:, first:]) < 0
-    # the step from no title to the first one is no change
-    had = now[:, first:-1] >= 0
-    ups, downs, new = ups & had, downs & had, (np.diff(kept[:, first:]) > 0) & had
-    show(["Title changes a player", "A title follows the number down", "**A title is kept**"], [
-        ["Titles reached after the first number", f"{ups.sum(axis=1).mean():.1f}", f"{new.sum(axis=1).mean():.1f}"],
-        ["Of these, reached once before", f"{(ups.sum(axis=1) - new.sum(axis=1)).mean():.1f}", "none"],
+    _, _, kept, latest = title_players()
+
+    def changes(titles):
+        """the times it goes up and down once there is one (the step from no title to the first is no change)"""
+        had, step = titles[:, :-1] >= 0, np.diff(titles)
+        return had & (step > 0), had & (step < 0)
+
+    (ups, downs), (new, _) = changes(latest), changes(kept)
+    show(["Title changes a player", "A title follows the last twenty", "**A title is kept**"], [
+        ["Titles reached after the first", f"{ups.sum(axis=1).mean():.1f}", f"{new.sum(axis=1).mean():.1f}"],
         ["Times a title is lost", f"{downs.sum(axis=1).mean():.1f}", "none"],
         ["Players who ever lose one", f"{100 * downs.any(axis=1).mean():.0f}%", "none"],
     ])
-    has = now >= 0
-    above = (kept > now) & has
-    short = (TITLE_FROM[kept] - told(numbers))[above]
-    print(f"The title is above the number in {100 * above.sum() / has.sum():.0f}% of the games, by 50 points in {100 * np.mean(short == 50):.0f}% of those.")
-    new = np.diff(kept, axis=1) > 0
     a, b, c = (new[:, start - 1:end - 1].sum(axis=1).mean() for start, end in ((10, 30), (30, 100), (100, 300)))
     print(f"After the tenth puzzle a new title comes {a:.1f} times in the next 20 puzzles, {b:.1f} in the 70 after that and {c:.1f} in the 200 after those.\n")
+
+
+def table_title_and_number():
+    """The title beside the number"""
+    _, numbers, kept, _ = title_players()
+    by_number = title_of_number(numbers)
+    rows = []
+    for after in (20, 50, 100, 300, 1000):
+        title, number = kept[:, after - 1], by_number[:, after - 1]
+        some = number >= 0
+        apart = (title - number)[some]
+        rows.append([after, *(f"{100 * np.mean(which):.0f}%" for which in (apart == 0, apart > 0, apart > 1, apart < 0, apart < -1))])
+    print("The highest title reached, beside the title that the number told now would be.\n")
+    show(["After", "The same", "The title is higher", "By two or more", "The title is lower", "By two or more"], rows)
 
 
 # ---- help. These tables are about hints alone, for the five KINDS of players.
@@ -849,6 +886,7 @@ TABLES = {
     "tried": table_tried,
     "titles": table_titles,
     "title-changes": table_title_changes,
+    "title-and-number": table_title_and_number,
     "help": table_help,
     "help-rules": table_help_rules,
     "passes": table_passes,
@@ -882,7 +920,7 @@ def check():
             "took": games.took[0].tolist(),
             "numbers": [None if np.isnan(number) else number for number in numbers[0]],
             "told": [None if np.isnan(number) else number for number in told(numbers[0])],
-            "titles": title_kept(numbers)[0].tolist(),
+            "titles": titles_of(games)[0].tolist(),
             "best": [None if np.isnan(average) else average for average in best],
         })
     json.dump(answers, sys.stdout)

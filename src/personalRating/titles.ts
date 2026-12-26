@@ -1,33 +1,55 @@
-// Nine titles for a player's own number, one for each digit
-// (docs/sudokui-rating-app.md, "Nine titles"). They mark how far a player
-// has come in sudokUI, and compare them with nobody. Proposed by Astra; the
-// owner asked for them on 25 December 2026.
-import { numbersAfter, told, type Game } from './number';
+// Nine titles, one for each digit (docs/sudokui-rating-app.md, "Nine
+// titles"). They mark how far a player has come in sudokUI, and compare them
+// with nobody. Proposed by Astra; the owner asked for them on 25 December
+// 2026, and settled how they are earned the day after.
+//
+// A title says what a player has done, and the number (number.ts) how hard a
+// puzzle they manage now. So the two can say different things: a title is
+// earned by the puzzles themselves, not by the number, and it is never lost.
+import { TOLD_FROM, type Game } from './number';
 
-/** the told number each title is reached at, the lowest title first */
+/** what a puzzle has to count for each title, the lowest title first */
 export const TITLE_FROM = [0, 1000, 1200, 1400, 1600, 1800, 2000, 2250, 2500] as const;
 
-/** the title a told number reaches: its place in TITLE_FROM */
-export const titleOf = (number: number): number => TITLE_FROM.filter((from) => number >= from).length - 1;
+/** a title takes this many puzzles that counted as much, */
+export const TAKES = 5;
+/** among this many of the latest challenges for it. */
+export const AMONG = 20;
+/** A challenge for a title is a puzzle rated no more than this far under it: an easier one takes no place among them */
+export const CHALLENGE = 400;
+
+/** the places, among the challenges for a title, of those that counted as much as it takes. With help a puzzle counts as the player's own part */
+function worthIt(games: readonly Game[], title: number): { at: number[]; challenges: number } {
+  const from = TITLE_FROM[title];
+  const challenges = games.filter(({ rating }) => rating >= from - CHALLENGE);
+  return { at: challenges.flatMap(({ credit }, i) => (credit >= from ? [i] : [])), challenges: challenges.length };
+}
 
 /**
- * The title after some finished puzzles; null until there is a number. It
- * goes by the number as it is told, so that "about 1800" and the title from
- * 1800 always come together. A title once reached is kept: it is the one
- * the number was highest for, not the one it stands at now.
+ * The highest title after some finished puzzles; null until there is a
+ * number. A title once reached is kept: any twenty challenges in a row will
+ * do, not only the latest.
  */
 export function titleAfter(games: readonly Game[]): number | null {
-  const numbers = numbersAfter(games);
-  return numbers.length ? titleOf(told(numbers.reduce((a, b) => Math.max(a, b)))) : null;
+  if (games.length < TOLD_FROM) return null;
+  let title = TITLE_FROM.length - 1;
+  while (title && !worthIt(games, title).at.some((at, i, all) => at - all[i - TAKES + 1] < AMONG)) title--;
+  return title;
 }
 
-/** where a number stands on its way to the next title: the points to go, and how much of the way is done, 0 to 1. Null at the top. */
-export function wayToNext(number: number, title: number): { points: number; done: number } | null {
-  const next = TITLE_FROM[title + 1];
-  if (next === undefined) return null;
-  const from = title ? TITLE_FROM[title] : LEAST;
-  return { points: next - number, done: Math.min(1, Math.max(0, (number - from) / (next - from))) };
+/** a title to come */
+export interface Way {
+  /** its place in TITLE_FROM */
+  title: number;
+  /** the finished puzzles that count towards it now: those worth it among the latest twenty challenges for it */
+  done: number;
+  /** how many it takes */
+  takes: number;
 }
 
-/** the first title's way begins here: hardly any puzzle is rated lower */
-const LEAST = 800;
+/** how far it is to a title; null where there is no such title */
+export function wayTo(title: number, games: readonly Game[]): Way | null {
+  if (TITLE_FROM[title] === undefined) return null;
+  const { at, challenges } = worthIt(games, title);
+  return { title, done: Math.min(TAKES, at.filter((i) => i >= challenges - AMONG).length), takes: TAKES };
+}

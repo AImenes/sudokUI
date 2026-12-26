@@ -45,6 +45,8 @@ const SPY = () => {
     };
   }
 };
+/** the note with the old texts (src/state/savesTogether.ts) */
+const UNDO = 'sudokui-undo-v1';
 const spyFrom = (p, left = Infinity) => p.page.evaluate((left) => Object.assign(window.labSpy, { writes: [], left: left ?? Infinity }), left === Infinity ? null : left);
 const spied = (p) => p.page.evaluate(() => window.labSpy.writes);
 
@@ -206,6 +208,34 @@ export default {
       const s = await start(t, 'killed');
       await deaths(t, s, { undo: false });
       await deaths(t, s, { undo: true });
+    }
+  },
+  'killed-full': {
+    wanted: 'the storage nearly full and the device dead after any write, both at once: all of the copy or nothing of it on reopening, with the storage just as full',
+    slow: true,
+    async run(t) {
+      const s = await start(t, 'killed-full');
+      const { p, saves, before, full, inWrites } = s;
+      const note = inWrites.find(({ key }) => key === UNDO)?.grows ?? 0;
+      let at = 0;
+      const top = Math.max(...inWrites.map(({ grows }) => (at += grows)));
+      // room for the saves and not for the note, by a hair and by plenty, and for both by a hair
+      const tried = [top - note, Math.round(top - note / 2), top - 1, top];
+      const ends = [];
+      for (const room of tried)
+        for (let n = 1; n <= inWrites.length; n++) {
+          await p.open('new', null, { script: SPY });
+          await p.restore(saves);
+          await p.choose(COPY);
+          await leaveRoom(p, room);
+          await spyFrom(p, n);
+          await p.press();
+          await p.open('new', '/');
+          const later = await p.exported();
+          ends.push(same(later, full) ? 'in' : same(later, before) ? 'not in' : 'mixed');
+          t.want(ends.at(-1) !== 'mixed', `with ${room} characters left, dead after write ${n}: a mixture on reopening (${inShort(later)}; not as before: ${differences(later, before).join(', ')})`);
+        }
+      t.note(`with ${tried.join(', ')} characters left, dead after each of ${inWrites.length} writes: ${ends.filter((end) => end === 'not in').length} times nothing came in, ${ends.filter((end) => end === 'in').length} times all of it`);
     }
   }
 };

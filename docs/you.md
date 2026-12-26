@@ -76,7 +76,7 @@ the button with two sliders in its header.
 A row stands only when there is something on its page. Someone who has
 solved nothing sees one sentence, "No finished games yet", and the way to
 a copy: a new device is where a copy is brought in. (With sudokUI's rating
-chosen, "0 of 5" stands over it.)
+chosen, "0 of 10" stands over it.)
 
 **With HoDoKu's rating chosen** there is no title, no number and no row
 for them. Everything else in You works as ever. The only word of it is the
@@ -87,8 +87,8 @@ a file holds and would bring, the title and the "Puzzles for your rating"
 among it, since nothing should come in unseen. The puzzles still count for the
 rating, and the number is worked out the day sudokUI's rating is chosen.
 
-**Before there is a number**, the first page says how many of the five
-puzzles are done ("3 of 5"), and the top bar says nothing. While the
+**Before there is a number**, the first page says how many of the ten
+puzzles are done ("3 of 10"), and the top bar says nothing. While the
 engine works, it says "Working it out…". Where the records hold solves
 and the rating knows of no puzzle yet, the rating's page says that it
 starts with the puzzles finished from now on.
@@ -235,18 +235,20 @@ player meets:
   number may fall 20 points after a puzzle with help, and an arrow in the
   top bar or on the first page would make a small loss the first thing
   seen. Astra still wanted the change after a puzzle to be seen in You, and
-  was right: the number is told to the nearest 50 and most moves are
+  was right: the number is told in steps of 50 and most moves are
   smaller, so somebody who gets better would see nothing happen for weeks,
   and somebody who sees it fall would not learn why. So the page Your
   rating says which way the last puzzle moved it, and why when it went
   down. When it did not move, nothing is said. The first page, the top bar
   and the win screen have no arrow.
 - **The title and the number have a name each** on that page: "Highest
-  title" and "Rating now". A title is kept when the number goes down, so
-  now and then the two don't belong together. In the simulation that was
-  so in 13% of the games. This was Astra's advice too.
+  title" and "Rating now". This was Astra's advice too. Since the day
+  after, a title is earned by the puzzles themselves and not by the
+  number, so the two may say different things. In the simulation they do
+  for three players in ten after a hundred puzzles
+  ([sudokui-rating-app.md](sudokui-rating-app.md#why-this-rule)).
 - **No points gained.** The win screen tells what the puzzle counted as,
-  never what it added. The number is told to the nearest 50, and "+3"
+  never what it added. The number is told in steps of 50, and "+3"
   beside it would only make people play for the figure.
 - **The streak from two days on, and no longest streak.** One day is not a
   streak. Below two, You tells how many dailies are solved in all, which

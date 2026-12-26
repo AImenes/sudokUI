@@ -417,7 +417,7 @@ describe('the account of the help', () => {
     await settle();
     expect(kept().lines).toHaveLength(1);
     expect(freshCredit(kept(), EASY)).toBe('none');
-    expect(ratingFrom(kept().lines)).toMatchObject({ finished: 0, missing: 5, helped: { credits: [] } });
+    expect(ratingFrom(kept().lines)).toMatchObject({ finished: 0, missing: 10, helped: { credits: [] } });
   });
 
   it('is kept for 2000 puzzles, and what exactly was shown for the last twenty', () => {
@@ -560,18 +560,17 @@ describe('a title', () => {
   const now = () => ratingFrom(kept().lines, kept().title);
 
   it('comes with the first number, and with the solve that reaches a higher one', async () => {
-    useRatingHistory.setState({ lines: had([1500, 1500, 1300, 1200]) });
+    useRatingHistory.setState({ lines: had([1500, 1500, 1500, 1500, 1300, 1200, 1100, 1100, 1100]) });
     await finish();
     expect(freshCredit(kept(), WORKED)).toMatchObject({ first: 1500, title: 3 });
     eraseRating();
-    useRatingHistory.setState({ lines: had(times(10, 1390)) });
-    expect(ratingFrom(kept().lines)).toMatchObject({ number: 1400, title: 3 });
-    eraseRating();
-    useRatingHistory.setState({ lines: had(times(10, 1370)) });
-    expect(ratingFrom(kept().lines)).toMatchObject({ number: 1350, title: 2 });
+    // the number comes near, but only four of the puzzles were worth it
+    useRatingHistory.setState({ lines: had([...times(16, 1390), ...times(4, 1500)]) });
+    expect(ratingFrom(kept().lines)).toMatchObject({ number: 1350, title: 2, nextTitle: { title: 3, done: 4, takes: 5 } });
     start();
     await finish();
     expect(freshCredit(kept(), WORKED)).toMatchObject({ first: null, title: 3 });
+    expect(ratingFrom(kept().lines)).toMatchObject({ title: 3, nextTitle: { title: 4, done: 1, takes: 5 } });
     // the next solve doesn't reach it again
     start(EASY);
     await finish();
@@ -580,13 +579,13 @@ describe('a title', () => {
   });
 
   it('goes with the number when the rating starts over; the help on the board’s puzzle does not', async () => {
-    useRatingHistory.setState({ lines: had(times(10, 1390)), title: 4 });
+    useRatingHistory.setState({ lines: had(times(20, 1390)), title: 4 });
     start();
     g().check();
     const help = account();
     expect(help).toMatchObject({ checks: 1 });
     expect(startOver()).toBe(true);
-    expect(now()).toMatchObject({ number: null, title: null, finished: 0, moved: null });
+    expect(now()).toMatchObject({ number: null, title: null, nextTitle: null, finished: 0, moved: null });
     expect(account()).toEqual(help);
     // restarted too, it is a puzzle solved with help, and it counts
     g().restart();
@@ -596,15 +595,15 @@ describe('a title', () => {
   });
 
   it('tells which way the last puzzle moved the number, and nothing while one is worked out', () => {
-    const lines = had([...times(10, 1390), 1700]);
+    const lines = had([...times(20, 1390), 1700]);
     expect(ratingFrom(lines).moved).toBe('up');
     expect(ratingFrom([...lines, ...had([900], { of: RATED.slice(40), day: '2026-12-02' })]).moved).toBeNull();
-    const { parts: _, ...waits } = lines[10];
-    expect(ratingFrom([...lines.slice(0, 10), waits]).moved).toBeNull();
+    const { parts: _, ...waits } = lines[20];
+    expect(ratingFrom([...lines.slice(0, 20), waits]).moved).toBeNull();
   });
 
   it('is not celebrated again after a reload, nor for a copy brought in', async () => {
-    useRatingHistory.setState({ lines: had(times(10, 1370)) });
+    useRatingHistory.setState({ lines: had([...times(6, 1370), ...times(4, 1500)]) });
     await finish();
     expect(freshCredit(kept(), WORKED)).toMatchObject({ title: 3 });
     const { lines, notes } = kept();
@@ -623,20 +622,57 @@ describe('a title', () => {
   });
 
   it('that had been reached before is not told as new', async () => {
-    useRatingHistory.setState({ lines: had(times(10, 1370)), title: 3 });
+    useRatingHistory.setState({ lines: had([...times(16, 1370), ...times(4, 1500)]), title: 3 });
     await finish();
     expect(now()).toMatchObject({ number: 1400, title: 3 });
     expect(freshCredit(kept(), WORKED)).toMatchObject({ credit: 1730, title: null });
   });
 
+  it('that a tester had by the first rule stays, in a save, through a write, and in a copy made there', async () => {
+    /** the save as the builds before the rule of 26 December 2026 wrote it: without a rule */
+    const asBefore = (lines: ReturnType<typeof had>, title: number | null = null) => {
+      eraseRating();
+      const { version } = JSON.parse(storage.get(RATING_KEY)!);
+      storage.set(RATING_KEY, JSON.stringify({ state: { engine: VERSION, lines: lines.map((line) => lineText(line as never)), notes: {}, title }, version }));
+      return useRatingHistory.persist.rehydrate();
+    };
+    // three puzzles near 1800 among five were a Strategist, told as 1800 from 1780. The new rule has nothing for five
+    await asBefore(had([1780, 1780, 1780, 900, 900]));
+    expect(ratingFrom(kept().lines).title).toBeNull();
+    expect(now()).toMatchObject({ number: null, title: 5, nextTitle: null, finished: 5, missing: 5 });
+    // it is written with the next change, with the rule's own mark, and is not worked out by the old rule again
+    g().check();
+    expect(inBrowser()).toMatchObject({ rule: 2, title: 5 });
+    useRatingHistory.setState({ lines: [], title: null });
+    useRatingHistory.setState({ lines: had([2500, 2500, 2500, 900, 900]) });
+    await useRatingHistory.persist.rehydrate();
+    expect(now().title).toBeNull();
+    // one that had been stored there already is kept too, and the higher of the two stands
+    await asBefore(had([1780, 1780, 1780, 900, 900]), 7);
+    expect(now().title).toBe(7);
+    await asBefore(had([1780, 1780, 1780, 900, 900]), 2);
+    expect(now().title).toBe(5);
+    // a copy made by such a build carries the title it told
+    eraseRating();
+    useRatingHistory.setState(joinCopy(kept(), { engine: VERSION, title: 5, lines: had([1780, 1780, 1780, 900, 900]) as never, notes: {} }));
+    expect(now()).toMatchObject({ title: 5, finished: 5 });
+    // and the solve that brings the first number of the new rule does not bring that title again
+    await asBefore(had([...times(4, 1410), ...times(5, 1000)]));
+    expect(now()).toMatchObject({ number: null, title: 3 });
+    start();
+    await finish();
+    expect(freshCredit(kept(), WORKED)).toMatchObject({ first: 1400, title: null });
+    expect(ratingFrom(kept().lines).title).toBe(3);
+  });
+
   it('once reached stays through a new version of the engine that rates the puzzles lower', async () => {
-    // five puzzles this version rates under 1350, as an older one had them at 1800
-    useRatingHistory.setState({ lines: had(times(5, 1800), { of: RATED.slice(10).filter(({ rating }) => rating < 1350) }) });
+    // ten puzzles this version rates under 1350, as an older one had them at 1800
+    useRatingHistory.setState({ lines: had(times(10, 1800), { of: RATED.slice(10).filter(({ rating }) => rating < 1350) }) });
     expect(now()).toMatchObject({ number: 1800, title: 5 });
     const stored = JSON.parse(storage.get(RATING_KEY)!);
     storage.set(RATING_KEY, JSON.stringify({ ...stored, state: { ...stored.state, engine: '0.9' } }));
     await useRatingHistory.persist.rehydrate();
-    expect(now()).toMatchObject({ number: null, title: 5, waiting: 5 });
+    expect(now()).toMatchObject({ number: null, title: 5, waiting: 10 });
     await settle();
     expect(now()).toMatchObject({ title: 5, waiting: 0 });
     expect(now().number).toBeLessThan(1400);
@@ -648,13 +684,15 @@ describe('a title', () => {
   });
 
   it('once reached stays through a copy brought in whose puzzles bring the number down, and the higher of two is kept', () => {
-    const [here, there] = [had(times(5, 1800)), had(times(10, 1000), { of: RATED.slice(40), day: '2026-11-01' })];
+    const [here, there] = [had([...times(4, 1800), 2100, ...times(6, 900)]), had(times(24, 1000), { of: RATED.slice(40), day: '2026-11-01' })];
     const copyOf = (lines: typeof here) => ({ engine: VERSION, title: highestOf({ lines, title: null }), lines, notes: {} });
     const at = (lines: typeof here) => ({ ...kept(), lines, title: null });
     const joined = joinCopy(at(here), copyOf(there));
-    expect(joined.lines).toHaveLength(15);
-    expect(ratingFrom(joined.lines)).toMatchObject({ number: 1250, title: 2 });
-    expect(ratingFrom(joined.lines, joined.title)).toMatchObject({ number: 1250, title: 5 });
+    expect(joined.lines).toHaveLength(35);
+    // (the number starts from the copy's twenty: they are older)
+    expect(ratingFrom(joined.lines).number).toBeLessThan(1300);
+    expect(ratingFrom(at(here).lines)).toMatchObject({ number: 1800, title: 5 });
+    expect(ratingFrom(joined.lines, joined.title)).toMatchObject({ title: 5 });
     // the same on the other device, and brought in twice
     expect(joinCopy(at(there), copyOf(here))).toEqual(joined);
     expect(joinCopy({ ...at(here), ...joined }, copyOf(there))).toEqual(joined);
@@ -666,13 +704,13 @@ describe('a title', () => {
     expect(now().title).toBe(6);
     eraseRating();
     for (const state of [kept(), inBrowser()]) expect(state).toMatchObject({ lines: [], notes: {}, title: null });
-    expect(now()).toMatchObject({ number: null, title: null, finished: 0, missing: 5 });
+    expect(now()).toMatchObject({ number: null, title: null, finished: 0, missing: 10 });
     await useRatingHistory.persist.rehydrate();
     expect(now().title).toBeNull();
   });
 
   it('that is none is not believed from the storage', async () => {
-    useRatingHistory.setState({ lines: had(times(5, 1500)) });
+    useRatingHistory.setState({ lines: had(times(10, 1500)) });
     const stored = JSON.parse(storage.get(RATING_KEY)!);
     for (const bad of [undefined, null, 'x', 9, -1, 2.5, {}]) {
       storage.set(RATING_KEY, JSON.stringify({ ...stored, state: { ...stored.state, title: bad } }));
@@ -684,10 +722,10 @@ describe('a title', () => {
 
   it('and number are not told while a long history is being worked out, so that nothing runs up through them', () => {
     const waiting = (n: number) => had(times(n, 0), { of: RATED.slice(60), day: '2026-12-02' }).map(({ parts: _, ...line }) => line);
-    const lines = had(times(5, 1500));
+    const lines = had(times(10, 1500));
     // up to five that wait, it stands as it was before the first of them
-    expect(ratingFrom([...lines, ...waiting(5)])).toMatchObject({ number: 1500, title: 3, waiting: 5, finished: 5, missing: 0 });
-    expect(ratingFrom([...lines, ...waiting(6)])).toMatchObject({ number: null, title: null, waiting: 6, finished: 5, missing: 0 });
+    expect(ratingFrom([...lines, ...waiting(5)])).toMatchObject({ number: 1500, title: 3, waiting: 5, finished: 10, missing: 0 });
+    expect(ratingFrom([...lines, ...waiting(6)])).toMatchObject({ number: null, title: null, waiting: 6, finished: 10, missing: 0 });
     // but for a title reached before
     expect(ratingFrom([...lines, ...waiting(6)], 4)).toMatchObject({ number: null, title: 4 });
   });
@@ -740,11 +778,11 @@ describe('storage and the engine’s work', () => {
     await finish();
     expect(kept().lines[0].parts).toBeUndefined();
     expect(freshCredit(kept(), HARD)).toBeNull();
-    expect(ratingFrom(kept().lines)).toMatchObject({ number: null, waiting: 1, finished: 0, missing: 4 });
+    expect(ratingFrom(kept().lines)).toMatchObject({ number: null, waiting: 1, finished: 0, missing: 9 });
     // a number that is there already stays as it was
     const parts = report(WORKED).parts;
-    const done = Array.from({ length: 6 }, (_, i) => ({ ...kept().lines[0], id: `${i}`.repeat(8), parts }));
-    expect(ratingFrom([...done, ...kept().lines])).toMatchObject({ number: 1750, waiting: 1, finished: 6, missing: 0 });
+    const done = Array.from({ length: 11 }, (_, i) => ({ ...kept().lines[0], id: `${i}`.repeat(8), parts }));
+    expect(ratingFrom([...done, ...kept().lines])).toMatchObject({ number: 1700, waiting: 1, finished: 11, missing: 0 });
   });
 
   it('is read back as it was written, and worked out afresh for another version of the engine', async () => {

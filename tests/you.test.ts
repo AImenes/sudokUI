@@ -37,7 +37,7 @@ const OFF = [{ ratingShown: 'hodoku' }, { personalRating: false }, { showProgres
 
 /** puzzles this player has finished, each rated 1730 */
 const PARTS = { open: 53, digits: 1_000_000, simple: 0, simpleRounds: 0, hard: 0, hardRounds: 0 };
-const finished = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `${i}`.repeat(8), puzzle: `${i + 1}`.padEnd(81, '0'), day: '2026-12-01', no: i + 1, alone: true, parts: PARTS }));
+const finished = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `${i}`.padStart(8, '0'), puzzle: `${i + 1}`.padEnd(81, '0'), day: '2026-12-01', no: i + 1, alone: true, parts: PARTS }));
 
 /** drawn with the stores as they stand (a server render reads their first state: give it the one set here) */
 function drawn(component: () => React.ReactNode): string {
@@ -92,26 +92,26 @@ describe('the switches', () => {
 
 describe('the way to You in the top bar', () => {
   it('is there with a number and its title, in words for a screen reader too', () => {
-    useRatingHistory.setState({ lines: finished(5) });
-    expect(said(useYouChip)).toEqual({ title: 4, name: 'Tactician', number: '1750', label: 'You: Tactician, about 1750' });
+    useRatingHistory.setState({ lines: finished(10) });
+    expect(said(useYouChip)).toEqual({ title: 4, name: 'Tactician', number: '1700', label: 'You: Tactician, about 1700' });
   });
 
   it('wears the highest title reached, not the one the number stands at', () => {
-    useRatingHistory.setState({ lines: finished(5), title: 6 });
-    expect(said(useYouChip)).toMatchObject({ title: 6, name: 'Expert', number: '1750' });
+    useRatingHistory.setState({ lines: finished(10), title: 6 });
+    expect(said(useYouChip)).toMatchObject({ title: 6, name: 'Expert', number: '1700' });
   });
 
-  it('waits for the fifth puzzle, and while a long history is worked out', () => {
+  it('waits for the tenth puzzle, and while a long history is worked out', () => {
     expect(said(useYouChip)).toBeNull();
-    useRatingHistory.setState({ lines: finished(4) });
+    useRatingHistory.setState({ lines: finished(9) });
     expect(said(useYouChip)).toBeNull();
     // also with a title from before: the title alone says less than the bar has room for
-    useRatingHistory.setState({ lines: finished(6).map(({ parts: _, ...line }) => line), title: 6 });
+    useRatingHistory.setState({ lines: finished(11).map(({ parts: _, ...line }) => line), title: 6 });
     expect(said(useYouChip)).toBeNull();
   });
 
   it('is gone with its own switch, and with anything that hides the rating', () => {
-    useRatingHistory.setState({ lines: finished(5) });
+    useRatingHistory.setState({ lines: finished(10) });
     for (const off of [...OFF, { titleInBar: false }]) {
       useSettings.setState({ ...SHOWN, ...off });
       expect(said(useYouChip), JSON.stringify(off)).toBeNull();
@@ -170,7 +170,7 @@ describe('You', () => {
   });
 
   it('with HoDoKu’s rating chosen there is no title, no number and no best five, and all else is there', () => {
-    useRatingHistory.setState({ lines: finished(5), title: 4 });
+    useRatingHistory.setState({ lines: finished(10), title: 4 });
     useStats.setState({ bands: { Easy: { solves: 3, unassisted: 2, bestMs: 0, totalMs: 0 } }, techs: { X_WING: { unaided: 1, hinted: 0, lastUsed: '' } }, logoRecords: { 's1-Easy-1': 1000 }, dailyDays: ['2026-12-01'] });
     openYou();
     expect(you().to).toEqual(['options', 'rating', 'five', 'records', 'daily', 's', 'finds', 'copy']);
@@ -186,7 +186,7 @@ describe('You', () => {
   });
 
   it('with the progress hidden, whatever it was opened at shows the switches and the way to the copies alone', () => {
-    useRatingHistory.setState({ lines: finished(5) });
+    useRatingHistory.setState({ lines: finished(10) });
     useStats.setState({ bands: { Easy: { solves: 3, unassisted: 2, bestMs: 0, totalMs: 0 } }, dailyDays: ['2026-12-01'] });
     useSettings.setState({ showProgress: false });
     for (const page of ['home', 'rating', 'five', 'records', 'daily', 's', 'finds', 'options'] as const) {

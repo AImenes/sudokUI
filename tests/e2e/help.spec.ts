@@ -391,8 +391,8 @@ test.describe('the help at a desk', () => {
 
   test('the shortcut to You is in the list while the bar has it, drawn as it stands there, and in one column never', async ({ page }) => {
     await page.addInitScript(([key, lines]) => {
-      localStorage.setItem(key as string, JSON.stringify({ version: 1, state: { engine: '1.0', lines, notes: {}, title: null } }));
-    }, [RATING, finished([1500, 1600, 1550, 1200, 1400, 1650])]);
+      localStorage.setItem(key as string, JSON.stringify({ version: 1, state: { engine: '1.0', rule: 2, lines, notes: {}, title: null } }));
+    }, [RATING, finished([1500, 1600, 1550, 1200, 1400, 1650, 1610, 1620, 1000, 1100])]);
     const dialog = await openHelp(page, 'en', { ratingShown: 'sudokui' });
     const names = dialog.getByRole('group', { name: 'At the top of the screen', exact: true }).locator('.legend-name');
     await expect(names).toHaveText(['Level and rating', 'You', 'Timer and pause', 'Presets', 'How to play', 'Settings']);
