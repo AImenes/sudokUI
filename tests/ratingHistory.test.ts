@@ -27,6 +27,8 @@ let deaf = false;
 /** how many of its next workers die before they answer; and one puzzle it always dies of */
 let broken = 0;
 let deadly = '';
+/** those it never answers for */
+let slow = new Set<string>();
 /** a puzzle it has no rating for */
 let tooHard = '';
 let asked: string[] = [];
@@ -37,15 +39,16 @@ let asked: string[] = [];
     asked.push(puzzle);
     if (puzzle === deadly || (broken && broken--)) return queueMicrotask(() => this.onerror?.({} as ErrorEvent));
     const answer = puzzle === tooHard ? { ...report(puzzle), answer: { version: VERSION, status: 'beyond' }, parts: null } : report(puzzle);
-    if (!deaf) queueMicrotask(() => this.onmessage?.({ data: answer } as MessageEvent));
+    if (!deaf && !slow.has(puzzle)) queueMicrotask(() => this.onmessage?.({ data: answer } as MessageEvent));
   }
   terminate() {}
 };
 
 const { useGame } = await import('../src/state/gameStore');
 const { useSettings, showsYourRating } = await import('../src/state/settings');
-const { useRatingHistory, ratingFrom, freshCredit, eraseRating, startOver, helpOf, unmetLast, boardWord, highestOf, joinCopy, leftOut, noteHelp, noteUntold, tryAgain, workOut, NOTES_KEPT, RATING_KEY } = await import('../src/state/ratingHistory');
+const { useRatingHistory, ratingFrom, freshCredit, eraseRating, startOver, helpOf, unmetLast, boardWord, highestOf, joinCopy, leftOut, noteHelp, noteUntold, askAgain, tryAgain, workOut, NOTES_KEPT, RATING_KEY } = await import('../src/state/ratingHistory');
 const { ownRatingRequests } = await import('../src/state/ownRating');
+const { useAppStatus } = await import('../src/state/appStatus');
 const { useTelemetry } = await import('../src/state/telemetry');
 const { lineText } = await import('../src/personalRating/history');
 const { newAccount } = await import('../src/personalRating/help');
@@ -91,6 +94,7 @@ const inBrowser = () => JSON.parse(storage.get(RATING_KEY)!).state;
 beforeEach(async () => {
   full = deaf = false;
   tooHard = deadly = '';
+  slow = new Set();
   broken = 0;
   await settle();
   eraseRating();
@@ -1149,8 +1153,13 @@ describe('storage and the engine’s work', () => {
   describe('a worker that dies', () => {
     /** lines without their parts, of puzzles the engine has not had in this file */
     let from = 0;
-    const others = RATED.filter(({ fixedForm: form, parts }) => form && parts).reverse();
-    const unmet = (many: number) => Array.from({ length: many }, (_, i) => ({ id: `waiting${i + 1}0`.padEnd(8, '0'), puzzle: others[from++].fixedForm, day: '2026-12-24', no: i + 1, alone: true }));
+    const others = [...new Map(RATED.filter(({ fixedForm: form, parts }) => form && parts).map((one) => [one.fixedForm, one])).values()].reverse();
+    // (the engine keeps its answers for the visit, those from the tests above too)
+    const next = () => {
+      while (ownRatingRequests.peek(givens(others[from].fixedForm))) from++;
+      return others[from++].fixedForm;
+    };
+    const unmet = (many: number) => Array.from({ length: many }, (_, i) => ({ id: `waiting${i + 1}0`.padEnd(8, '0'), puzzle: next(), day: '2026-12-24', no: i + 1, alone: true }));
     const still = () => kept().lines.filter((line) => line.parts === undefined).length;
 
     it('the puzzle has another try when the rating is shown again, and when You is opened', async () => {
@@ -1241,20 +1250,90 @@ describe('storage and the engine’s work', () => {
         expect(new Set(asked).size).toBe(6);
         deaf = false;
         // a solve, or another answer, is no reason to spend a phone's battery on those three again
-        const slow = kept().lines[5];
-        useRatingHistory.setState({ lines: [slow] });
+        const late = kept().lines[5];
+        useRatingHistory.setState({ lines: [late] });
         asked = [];
         const letGo = ownRatingRequests.want(givens(unmet(1)[0].puzzle));
         await minute();
         expect(asked).toHaveLength(1);
         tryAgain();
         await minute();
-        expect(asked).toEqual([asked[0], givens(slow.puzzle)]);
+        expect(asked).toEqual([asked[0], givens(late.puzzle)]);
         expect(still()).toBe(0);
         letGo();
       } finally {
         vi.useRealTimers();
       }
+    });
+
+    it('one that took too long is there once the header has its number: the player pressed Try again on its card, from the win screen', async () => {
+      const [{ puzzle }] = unmet(1);
+      vi.useFakeTimers();
+      try {
+        slow.add(givens(puzzle));
+        start(givens(puzzle));
+        const letGo = ownRatingRequests.want(givens(puzzle));
+        const over = finish();
+        await vi.advanceTimersByTimeAsync(25_000);
+        await over;
+        expect(still()).toBe(1);
+        expect(freshCredit(kept(), givens(puzzle))).toBeNull();
+        slow.clear();
+        ownRatingRequests.retry(givens(puzzle));
+        await vi.advanceTimersByTimeAsync(10);
+        expect(still()).toBe(0);
+        expect(freshCredit(kept(), givens(puzzle))).toMatchObject({ alone: true });
+        letGo();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('those it always fails on do not shut out the others: the one tried longest ago comes first', async () => {
+      vi.useFakeTimers();
+      try {
+        const lines = unmet(5);
+        slow = new Set(lines.map(({ puzzle }) => givens(puzzle)));
+        useRatingHistory.setState({ lines });
+        for (let i = 0; i < 2; i++) {
+          tryAgain();
+          await vi.advanceTimersByTimeAsync(61_000);
+        }
+        expect(new Set(asked).size).toBe(5);
+        for (const { puzzle } of lines.slice(3)) slow.delete(givens(puzzle));
+        for (let i = 0; i < 2; i++) {
+          tryAgain();
+          await vi.advanceTimersByTimeAsync(61_000);
+        }
+        expect(still()).toBe(3);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('the reload is offered where nothing at all is answered after Try again, there is a connection, and the player asked', async () => {
+      const [dies, goes] = unmet(2);
+      const bar = async (press: () => void, onLine = true) => {
+        vi.stubGlobal('navigator', { onLine });
+        useAppStatus.setState({ updateReady: false, reason: null });
+        press();
+        await settle();
+        vi.unstubAllGlobals();
+        return useAppStatus.getState().reason;
+      };
+      useRatingHistory.setState({ lines: [dies] });
+      broken = Infinity;
+      expect(await bar(tryAgain)).toBeNull();
+      expect(await bar(askAgain, false)).toBeNull();
+      expect(await bar(askAgain)).toBe('chunk');
+      expect(await bar(tryAgain)).toBeNull();
+      // it answers for another, so it is there: a reload would change nothing
+      broken = 0;
+      deadly = givens(dies.puzzle);
+      useRatingHistory.setState({ lines: [dies, goes] });
+      expect(await bar(askAgain)).toBeNull();
+      expect(still()).toBe(1);
+      useAppStatus.setState({ updateReady: false, reason: null });
     });
 
     it('a puzzle it always dies of holds up no other, and is tried once a round', async () => {

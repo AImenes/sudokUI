@@ -207,10 +207,11 @@ export function boardWord(cells: readonly CellState[]): string {
 
 /**
  * It has had help, so where the puzzle has no account of any, there was
- * some that nobody noted. Not so in practice, whose help is not noted; nor
+ * some that nobody noted. Not so in practice, where the jump to its technique
+ * leaves the same mark (`untimed`) as the solution shown; nor
  * once it is solved, when only Start over can have left no trace of it; and
  * a link made with auto candidates on opens as helped, though nobody here
- * asked for them.
+ * asked for them: whether there was some small help besides, nothing tells.
  */
 const helpUntold = ({ info, assisted, solved, untimed }: HelpedGame): boolean =>
   assisted && !solved && !info.practiceTech && (!!untimed || !(info.opening && decodePosition(info.opening)?.autoCandidates));
@@ -261,9 +262,8 @@ function withUntold({ lines, notes }: Pick<RatingHistory, 'lines' | 'notes'>): R
 
 /**
  * The games in hand have been read from their save, which an older version
- * may have written; or a line has gone, and with it the reason why help
- * with its puzzle was only study. From here on their accounts tell of it,
- * and Restart, or the same puzzle opened afresh, does not make it go away.
+ * may have written. From here on their accounts tell of the help it had, and
+ * Restart, or the same puzzle opened afresh, does not make it go away.
  */
 export function noteUntold(): void {
   if (!play.mayWrite()) return;
@@ -281,8 +281,7 @@ export function noteSolved({ info, assisted, autoCandidates, ms }: { info: GameI
     return;
   }
   // (a fault that stopped the engine's work may be over)
-  round++;
-  inARow = 0;
+  newRound();
   if (ms < FASTEST_MS * info.puzzle.replace(/[1-9]/g, '').length) return;
   const form = formOf(info);
   const { lines, notes } = useRatingHistory.getState();
@@ -314,8 +313,9 @@ const randomName = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), 
  * Start over: the player's rating thrown away, on this device alone; the
  * puzzles then count anew. The help on puzzles not finished yet stays: the
  * game on the board would otherwise count for nothing, or, once restarted,
- * as solved without help. So does that of a game under way whose puzzle had
- * been finished before: nobody noted how much it was, so that one is out.
+ * as solved without help. So a puzzle whose solution was shown stays out,
+ * finished or not; and out goes a game under way with help whose puzzle had
+ * its line already, from here or from a copy: how much it was, nothing tells.
  * (A daily or a door that had help before it was
  * finished does not count anew: the app remembers that it had some, and how
  * much it was goes with its line, as the question before this says.)
@@ -368,24 +368,23 @@ export function leftOut(copy: Pick<RatingHistory, 'notes'>, here: Pick<RatingHis
 // time, in the worker the header's number uses, and only in the page that plays
 
 /**
- * Puzzles the worker had no answer for on this visit. An attempt that failed
- * says nothing about the puzzle (ratingRequests.ts), so each has one more try
- * in every new round: when an answer has come since, for whoever asked, when
- * a puzzle has been solved, and when the player has come back to it
+ * Puzzles the worker had no answer for on this visit, the one tried longest
+ * ago first. An attempt that failed says nothing about the puzzle
+ * (ratingRequests.ts), so each has one more try in every new round: when an
+ * answer has come since, for whoever asked, when a puzzle has been solved,
+ * when the connection is back, and when the player has come back to it
  * (tryAgain). One that took all its time is left until the player comes
  * back: a slow phone would work at it after every solve.
  */
 const failed = new Map<string, { slow: boolean; at: number }>();
 let round = 0;
 let visit = 0;
-const isDue = ({ puzzle }: Line): boolean => {
-  const had = failed.get(puzzle);
-  return !had || had.at !== (had.slow ? visit : round);
-};
 /** after so many failures in a row the engine rests until the next round: a long history does not start a worker for every line of it, or wait out the time of each */
 const STOPS_AFTER = 3;
 let inARow = 0;
-/** Try again was pressed, and this is the attempt */
+/** the last attempt failed because the worker died, or could not be loaded */
+let died = false;
+/** Try again was pressed, and nothing has been answered since */
 let asked = false;
 /** nothing is at work, though lines wait: You says so, and offers another try */
 const useStuck = create<{ stuck: boolean }>(() => ({ stuck: false }));
@@ -412,11 +411,18 @@ export function workOut(): void {
   const untried = open.filter((line) => !failed.has(line.puzzle));
   // the puzzle just solved first: its win screen is open. And what has failed comes after what has not been tried
   const first = untried.find((line) => line.id === fresh?.id);
-  const next = inARow < STOPS_AFTER ? (first ?? untried[0] ?? open.find(isDue))?.puzzle : undefined;
+  const waiting = new Set(open.map((line) => line.puzzle));
+  const due = () => [...failed].find(([puzzle, { slow, at }]) => waiting.has(puzzle) && at !== (slow ? visit : round))?.[0];
+  const next =
+    // (answered meanwhile for the header: there is nothing to work out)
+    [...failed.keys()].find((puzzle) => waiting.has(puzzle) && ownRatingRequests.peek(puzzle)?.state === 'answered') ??
+    (inARow < STOPS_AFTER ? (first?.puzzle ?? untried[0]?.puzzle ?? due()) : undefined);
   if (!next) {
-    asked = false;
     writeAnswers();
     useStuck.setState({ stuck: open.length > 0 });
+    // (a new version of the app may have taken the worker's file away: only a reload helps then, and the update bar offers it)
+    if (asked && died && open.length && navigator.onLine) useAppStatus.getState().setUpdateReady('chunk');
+    asked = false;
     return;
   }
   useStuck.setState({ stuck: false });
@@ -431,10 +437,10 @@ export function workOut(): void {
       failed.delete(next);
     } else {
       const slow = now.why === 'timeout';
+      failed.delete(next);
       failed.set(next, { slow, at: slow ? began.visit : began.round });
       inARow++;
-      // (a new version of the app has taken the worker's file away: only a reload helps, and the update bar offers it)
-      if (asked && !slow && navigator.onLine) useAppStatus.getState().setUpdateReady('chunk');
+      died = !slow;
     }
     if (first || answers.size >= WRITTEN_EVERY) writeAnswers();
     done();
@@ -449,16 +455,19 @@ export function workOut(): void {
 // an answer has come, for the header's number or for the work above: the worker can be had again
 ownRatingRequests.subscribe((now) => {
   if (now?.state !== 'answered') return;
-  round++;
-  inARow = 0;
+  asked = false;
+  newRound();
   if (failed.size) workOut();
 });
-
-/** one more try for each puzzle that could not be worked out: You was opened, the rating is shown again, or the connection is back */
-export function tryAgain(): void {
+function newRound(): void {
   round++;
-  visit++;
   inARow = 0;
+}
+
+/** one more try for each puzzle that could not be worked out: You was opened, or the rating is shown again */
+export function tryAgain(): void {
+  visit++;
+  newRound();
   workOut();
 }
 /** and because the player pressed Try again */
@@ -480,7 +489,7 @@ useSettings.subscribe((now, before) => {
   tryAgain();
 });
 // and what failed offline is tried again once there is a connection
-if (typeof window !== 'undefined') window.addEventListener('online', tryAgain);
+if (typeof window !== 'undefined') window.addEventListener('online', () => (newRound(), workOut()));
 
 // ---- what is told
 

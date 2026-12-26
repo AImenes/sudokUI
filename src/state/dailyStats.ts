@@ -334,7 +334,12 @@ export const useDailyStats = create<DailyStatsState>()(
         const saved = savedHelp();
         const kept = newest<Helped>({ ...helped, ...saved, [no]: told || saved[no] === 'told' ? 'told' : 'used' });
         if (!kept[no]) return;
-        set({ helped: kept });
+        // (each on its own: what the browser has no room for stands in memory, and the help itself goes on)
+        try {
+          set({ helped: kept });
+        } catch {
+          /* (as above) */
+        }
         try {
           play.storage().setItem(DAILY_HELP_KEY, JSON.stringify(kept));
         } catch {

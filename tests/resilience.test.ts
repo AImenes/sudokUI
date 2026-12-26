@@ -299,6 +299,41 @@ describe('a browser with no room left', () => {
   });
 });
 
+describe('a browser with no room left, on a daily', () => {
+  it('help is given at once, and noted for the day and for the player’s own rating', async () => {
+    const { useGame } = await import('../src/state/gameStore');
+    const { useSettings } = await import('../src/state/settings');
+    const { useDailyStats } = await import('../src/state/dailyStats');
+    const { useRatingHistory } = await import('../src/state/ratingHistory');
+    const g = useGame.getState;
+    const helps: [string, () => void][] = [
+      ['a hint', () => g().requestHint()],
+      ['Check', () => g().check()],
+      ['Fill', () => g().fillCandidates()],
+      ['Auto', () => g().toggleAutoCandidates()],
+      ['Steps', () => g().viewSolution()]
+    ];
+    for (const [no, [name, help]] of helps.entries()) {
+      useRatingHistory.setState({ notes: {} });
+      useSettings.getState().set({ hideMarks: true });
+      g().startGame('..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..', 200, 'Easy', null, '2026-12-24');
+      useGame.setState((s) => ({ info: { ...s.info!, dailyNo: 900 + no } }));
+      full = true;
+      try {
+        help();
+        expect(g().assisted, name).toBe(true);
+        expect(useDailyStats.getState().helped[900 + no], name).toBeTruthy();
+        expect(Object.keys(useRatingHistory.getState().notes), name).toHaveLength(1);
+        if (name === 'a hint') expect(g().hint).not.toBeNull();
+        if (name === 'Fill') expect(g().cells.some((c) => c.corner || c.center)).toBe(true);
+        if (name === 'Auto') expect(g().autoCandidates).toBe(true);
+      } finally {
+        full = false;
+      }
+    }
+  });
+});
+
 describe('app status', () => {
   it('a chunk failure outranks a routine update, and dismiss clears both', async () => {
     const { useAppStatus } = await import('../src/state/appStatus');

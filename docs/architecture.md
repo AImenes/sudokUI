@@ -255,6 +255,15 @@ empty, a moment before it opens its game (the start waits for the play):
 a browser test whose first act is a key waits for the game, not the
 board ([tests/e2e/ready.ts](../tests/e2e/ready.ts)).
 
+A browser with no room left refuses a write, and the refusal comes in the
+middle of the action that wrote. The game and the record are written
+during a move, so their storage (`play.storageInPlay()`) swallows it: the
+move stands on the page, and the next write that finds room has it all.
+The other saves pass the refusal on (`play.storage()`), because Start
+over, Erase and a copy need to know that nothing was written. Help on a
+daily and the marks shown again (`noteHelp` in dailyStats.ts, `showMarks`
+in gameStore.ts) also happen during a move, and catch it themselves.
+
 - **Who takes it.** A page in view when it starts takes the play (the
   player opened it: a new tab, a link from a chat app, a Learn page's
   Practice link, a reload). It asks the holder over a `BroadcastChannel`
