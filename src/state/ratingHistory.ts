@@ -276,12 +276,13 @@ export function noteUntold(): void {
 export function noteSolved({ info, assisted, autoCandidates, ms }: { info: GameInfo; assisted: boolean; autoCandidates: boolean; ms: number }): void {
   // (told once)
   if (useRatingHistory.getState().fresh) keep(() => ({ fresh: null }));
+  // (a fault that stopped the engine's work may be over, whatever this puzzle comes to; its own line goes first)
+  newRound();
+  queueMicrotask(workOut);
   if (!countsForRating(info)) {
     if (!info.practiceTech) keep(() => ({ fresh: { puzzle: info.puzzle, begun: true } }));
     return;
   }
-  // (a fault that stopped the engine's work may be over)
-  newRound();
   if (ms < FASTEST_MS * info.puzzle.replace(/[1-9]/g, '').length) return;
   const form = formOf(info);
   const { lines, notes } = useRatingHistory.getState();
@@ -408,15 +409,17 @@ export function workOut(): void {
   if (working || !showsYourRating(useSettings.getState()) || !play.mayWrite()) return;
   const { lines, fresh } = useRatingHistory.getState();
   const open = lines.filter((line) => waits(line) && !answers.has(line.puzzle));
-  const untried = open.filter((line) => !failed.has(line.puzzle));
-  // the puzzle just solved first: its win screen is open. And what has failed comes after what has not been tried
-  const first = untried.find((line) => line.id === fresh?.id);
   const waiting = new Set(open.map((line) => line.puzzle));
+  // the puzzle just solved, whose win screen is open. The header asks for it as it was dealt, so that is how it is asked for here: one worker does for both
+  const last = open.find((line) => line.id === fresh?.id)?.puzzle;
+  const asDealt = (puzzle: string) => (puzzle === last && fresh ? fresh.puzzle : puzzle);
+  // it goes first, and what has failed comes after what has not been tried
+  const untried = [last, ...waiting].find((puzzle) => puzzle && !failed.has(puzzle));
   const due = () => [...failed].find(([puzzle, { slow, at }]) => waiting.has(puzzle) && at !== (slow ? visit : round))?.[0];
   const next =
     // (answered meanwhile for the header: there is nothing to work out)
-    [...failed.keys()].find((puzzle) => waiting.has(puzzle) && ownRatingRequests.peek(puzzle)?.state === 'answered') ??
-    (inARow < STOPS_AFTER ? (first?.puzzle ?? untried[0]?.puzzle ?? due()) : undefined);
+    [...failed.keys()].find((puzzle) => waiting.has(puzzle) && ownRatingRequests.peek(asDealt(puzzle))?.state === 'answered') ??
+    (inARow < STOPS_AFTER ? (untried ?? due()) : undefined);
   if (!next) {
     writeAnswers();
     useStuck.setState({ stuck: open.length > 0 });
@@ -428,8 +431,9 @@ export function workOut(): void {
   useStuck.setState({ stuck: false });
   working = next;
   const began = { round, visit };
+  const request = asDealt(next);
   const look = () => {
-    const now = ownRatingRequests.peek(next);
+    const now = ownRatingRequests.peek(request);
     if (!now || now.state === 'waiting') return;
     stop();
     if (now.state === 'answered') {
@@ -442,12 +446,12 @@ export function workOut(): void {
       inARow++;
       died = !slow;
     }
-    if (first || answers.size >= WRITTEN_EVERY) writeAnswers();
+    if (next === last || answers.size >= WRITTEN_EVERY) writeAnswers();
     done();
     working = null;
     queueMicrotask(workOut);
   };
-  const done = ownRatingRequests.want(next);
+  const done = ownRatingRequests.want(request);
   const stop = ownRatingRequests.subscribe(look);
   look(); // it may be known, or have failed at once
 }

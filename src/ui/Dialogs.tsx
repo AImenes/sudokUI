@@ -2741,7 +2741,7 @@ export function VictoryDialog({
     const result = before ? keptResult : dailyResultOf(useGame.getState());
     if (!result) return;
     setSent('sending');
-    setSent(await useDailyStats.getState().submit(result).catch(() => 'unavailable' as const));
+    setSent(await useDailyStats.getState().submit(result));
   };
 
   const sendTimeButton = (

@@ -2361,14 +2361,16 @@ describe('a file no app of ours wrote', () => {
     const phone = new Device();
     phone.solves(3, { puzzle: 0, day: '2026-12-01' });
     const was = word(everything());
+    // (without its parts: they would not fit the other puzzle)
+    const { parts: _, ...one } = useRatingHistory.getState().lines[0];
     const strange: Partial<Copy>[] = [
       { counts: { abcdefghijkl: {} } },
       { counts: { abcdefghijkl: { 'Hard.solved': 9_999_999_999_999, 'Hard.ms': 9_999_999_999_999 } } },
       { counts: { abcdefghijkl: { 'Hard.alone': 5 }, abcdefghijkm: { 'Hard.ms': 5 }, abcdefghijkn: { 'Hard.timed': 1 } } },
       { bests: { Easy: [0, 0], Hard: [0, 1], Extreme: [1, 0] } },
       { s: { 's1-Easy-1': 0, 's1-Easy-2': null } },
-      { lines: [{ ...useRatingHistory.getState().lines[0], id: 'zzzzzzzzzzzz' }] },
-      { lines: [{ ...useRatingHistory.getState().lines[0], day: '9999-12-31', no: 999_999_999, puzzle: infoOf(4).puzzle.replaceAll('.', '0') }] },
+      { lines: [{ ...one, id: 'zzzzzzzzzzzz' }] },
+      { lines: [{ ...one, day: '9999-12-31', no: 999_999_999, puzzle: infoOf(4).puzzle.replaceAll('.', '0') }] },
       { notes: { ['0'.repeat(81)]: { digits: 999_999, simple: 0, hard: 0, marks: true, checks: 999_999, shown: true, seen: {} } } },
       { engine: 'of tomorrow', title: 8 }
     ];

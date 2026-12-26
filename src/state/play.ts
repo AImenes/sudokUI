@@ -16,6 +16,7 @@
 // as one window does.
 import { create } from 'zustand';
 import type { StateStorage } from 'zustand/middleware';
+import { quietWrites } from './quietWrites';
 
 /** the lock and the channel the app's pages share */
 export const PLAY_NAME = 'sudokui-play';
@@ -254,23 +255,11 @@ export class Play {
 
   /**
    * The same for the saves written in the middle of a move, the game's and
-   * the records': a browser with no room for them, or one closed to the
-   * page, must not stop the move half way (the last digit once brought no
-   * win). It stands on this page, and the next write that finds room has
-   * it all.
+   * the records': no room for them must not stop the move half way (the
+   * last digit once brought no win).
    */
   storageInPlay(): StateStorage {
-    const storage = this.storage();
-    return {
-      ...storage,
-      setItem: (name, value) => {
-        try {
-          storage.setItem(name, value);
-        } catch {
-          /* (as above) */
-        }
-      }
-    };
+    return quietWrites(this.storage());
   }
 
   /**

@@ -274,11 +274,7 @@ export function listLayer(mode: EntryMode): MarkLayer {
  */
 function showMarks(): void {
   const settings = useSettings.getState();
-  try {
-    if (settings.hideMarks) settings.set({ hideMarks: false });
-  } catch {
-    /* (no room to write it: it holds on this page, and the move goes on) */
-  }
+  if (settings.hideMarks) settings.set({ hideMarks: false });
 }
 
 /** the chain trainer's switch to auto candidates, which Close undoes

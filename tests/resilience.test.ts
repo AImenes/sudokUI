@@ -332,6 +332,49 @@ describe('a browser with no room left, on a daily', () => {
       }
     }
   });
+
+  it('the win stands on this page, and its time is not said to go in later, nor sent: nothing could note that it went', async () => {
+    const { useGame } = await import('../src/state/gameStore');
+    const { useSettings } = await import('../src/state/settings');
+    const { useDailyStats } = await import('../src/state/dailyStats');
+    const g = useGame.getState;
+    const send = vi.fn(async () => new Response('{}', { status: 503 }));
+    vi.stubGlobal('fetch', send);
+    useSettings.getState().set({ autoSendDaily: false });
+    g().startGame('..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..', 200, 'Easy', null, '2026-12-24');
+    const dailyNo = 920;
+    useGame.setState((s) => ({ info: { ...s.info!, dailyNo } }));
+    const { solution } = g().info!;
+    full = true;
+    try {
+      // (a setting that is written as the win screen is drawn)
+      expect(() => useSettings.getState().set({ countPlaysAsked: true })).not.toThrow();
+      for (let i = 0; i < 81 && !g().won; i++) if (!g().cells[i].value) {
+        g().select([i], false);
+        g().input(Number(solution[i]));
+      }
+      expect(g().won).toBe(true);
+      const { submit, ...daily } = useDailyStats.getState();
+      expect(daily.played[dailyNo]).toMatchObject({ assisted: false });
+      const result = { no: dailyNo, grid: solution, seconds: 600, hints: 0, unassisted: true };
+      expect(await submit(result)).toBe('refused');
+      expect(useDailyStats.getState()).toMatchObject({ pending: {}, inFlight: {} });
+      expect(send).not.toHaveBeenCalled();
+      full = false;
+      // room again: it goes, and this one waits for the server
+      expect(await submit(result)).toBe('unavailable');
+      expect(send).toHaveBeenCalledTimes(1);
+      // one that waits already is not dropped for want of room
+      full = true;
+      expect(await submit(result)).toBe('unavailable');
+      expect(send).toHaveBeenCalledTimes(1);
+      expect(Object.keys(useDailyStats.getState().pending)).toEqual([String(dailyNo)]);
+    } finally {
+      full = false;
+      vi.unstubAllGlobals();
+      useDailyStats.setState({ pending: {} });
+    }
+  });
 });
 
 describe('app status', () => {

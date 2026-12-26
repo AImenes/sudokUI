@@ -368,7 +368,8 @@ describe('what counts', () => {
   it('not a puzzle beyond the rating, and the win screen says so once that is known', async () => {
     const its = unseen();
     const puzzle = givens(its.puzzle);
-    tooHard = givens(its.fixedForm);
+    // (it is asked for as it was dealt, as the header asks)
+    tooHard = puzzle;
     start(puzzle);
     await finish();
     const [{ parts, ...line }] = kept().lines;
@@ -1218,21 +1219,6 @@ describe('storage and the engine’s work', () => {
       known();
     });
 
-    it('and when the header’s own Try again brings the number of that very puzzle', async () => {
-      const [line] = unmet(1);
-      broken = 2;
-      useRatingHistory.setState({ lines: [line] });
-      const letGo = ownRatingRequests.want(givens(line.puzzle));
-      await settle();
-      workOut();
-      await settle();
-      expect(still()).toBe(1);
-      ownRatingRequests.retry(givens(line.puzzle));
-      await settle();
-      expect(still()).toBe(0);
-      letGo();
-    });
-
     it('a worker that never answers is given up after a few puzzles, not after each has had its time; and a puzzle that takes too long waits for the player', async () => {
       vi.useFakeTimers();
       try {
@@ -1266,27 +1252,78 @@ describe('storage and the engine’s work', () => {
       }
     });
 
-    it('one that took too long is there once the header has its number: the player pressed Try again on its card, from the win screen', async () => {
-      const [{ puzzle }] = unmet(1);
+    /** puzzles as they are dealt, whose fixed form is another: so is every one the app deals, and the header asks for it as it was dealt */
+    const deal = () => {
+      while (ownRatingRequests.peek(others[from].puzzle)) from++;
+      const { puzzle, fixedForm: form } = others[from++];
+      expect(puzzle).not.toBe(givens(form));
+      return puzzle;
+    };
+
+    it('the puzzle on the board is worked out once, for the header and for its line', async () => {
+      const puzzle = deal();
       vi.useFakeTimers();
       try {
-        slow.add(givens(puzzle));
-        start(givens(puzzle));
-        const letGo = ownRatingRequests.want(givens(puzzle));
+        slow.add(puzzle);
+        start(puzzle);
+        const letGo = ownRatingRequests.want(puzzle);
         const over = finish();
-        await vi.advanceTimersByTimeAsync(25_000);
+        await vi.advanceTimersByTimeAsync(5000);
         await over;
         expect(still()).toBe(1);
-        expect(freshCredit(kept(), givens(puzzle))).toBeNull();
-        slow.clear();
-        ownRatingRequests.retry(givens(puzzle));
-        await vi.advanceTimersByTimeAsync(10);
-        expect(still()).toBe(0);
-        expect(freshCredit(kept(), givens(puzzle))).toMatchObject({ alone: true });
+        expect(asked).toEqual([puzzle]);
+        // (until its time is up)
+        await vi.advanceTimersByTimeAsync(20_000);
         letGo();
       } finally {
         vi.useRealTimers();
       }
+    });
+
+    for (const [how, fail, mend] of [
+      ['took too long', (puzzle: string) => void slow.add(puzzle), () => slow.clear()],
+      ['died', () => void (broken = Infinity), () => void (broken = 0)]
+    ] as const) {
+      it(`its line is closed as soon as the header has its number: the worker ${how}, and the player pressed Try again on its card from the win screen`, async () => {
+        const puzzle = deal();
+        vi.useFakeTimers();
+        try {
+          fail(puzzle);
+          start(puzzle);
+          const letGo = ownRatingRequests.want(puzzle);
+          const over = finish();
+          await vi.advanceTimersByTimeAsync(65_000);
+          await over;
+          expect(still()).toBe(1);
+          expect(freshCredit(kept(), puzzle)).toBeNull();
+          mend();
+          ownRatingRequests.retry(puzzle);
+          await vi.advanceTimersByTimeAsync(10);
+          expect(still()).toBe(0);
+          expect(freshCredit(kept(), puzzle)).toMatchObject({ alone: true });
+          letGo();
+        } finally {
+          vi.useRealTimers();
+        }
+      });
+    }
+
+    it('every puzzle that is finished starts a new try, one that counts for nothing new too', async () => {
+      await finish();
+      await settle();
+      const [line] = unmet(1);
+      broken = Infinity;
+      useRatingHistory.setState({ lines: [...kept().lines, line] });
+      tryAgain();
+      await settle();
+      expect(still()).toBe(1);
+      broken = 0;
+      // (its number is known already, so the header asks the engine for nothing)
+      start();
+      await finish();
+      expect(freshCredit(kept(), WORKED)).toBe('again');
+      await settle();
+      expect(still()).toBe(0);
     });
 
     it('those it always fails on do not shut out the others: the one tried longest ago comes first', async () => {
@@ -1373,10 +1410,13 @@ describe('storage and the engine’s work', () => {
   });
 
   it('a line waits for the engine, and the number with it', async () => {
-    deaf = true;
+    vi.useFakeTimers();
+    slow.add(HARD);
     // (one the engine has not had in this file: its answers are kept for the visit)
     start(HARD);
-    await finish();
+    const over = finish();
+    await vi.advanceTimersByTimeAsync(5000);
+    await over;
     expect(kept().lines[0].parts).toBeUndefined();
     expect(freshCredit(kept(), HARD)).toBeNull();
     expect(ratingFrom(kept().lines)).toMatchObject({ number: null, waiting: 1, finished: 0, missing: 9 });
@@ -1384,12 +1424,16 @@ describe('storage and the engine’s work', () => {
     const parts = report(WORKED).parts;
     const done = Array.from({ length: 11 }, (_, i) => ({ ...kept().lines[0], id: `${i}`.repeat(8), parts }));
     expect(ratingFrom([...done, ...kept().lines])).toMatchObject({ number: 1700, waiting: 1, finished: 11, missing: 0 });
+    // (its time is up, so that the engine is free for the next test)
+    await vi.advanceTimersByTimeAsync(20_000);
+    vi.useRealTimers();
   });
 
   it('is read back as it was written, and worked out afresh for another version of the engine', async () => {
     await finish();
     expect(kept().fresh).not.toBeNull();
     const [line] = kept().lines;
+    expect(line.parts).toEqual(report(WORKED).parts);
     const stored = JSON.parse(storage.get(RATING_KEY)!);
     expect(stored.state.lines).toEqual([lineText(line)]);
     await useRatingHistory.persist.rehydrate();

@@ -310,9 +310,20 @@ export function helpChanged(): boolean {
   }
 }
 
+type Change = Partial<DailyStatsState> | ((s: DailyStatsState) => Partial<DailyStatsState>);
+/** every change a move or a win makes here: it stands on this page also where the browser has no room for it, and false says so */
+function keep(change: Change): boolean {
+  try {
+    useDailyStats.setState(change);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export const useDailyStats = create<DailyStatsState>()(
   persist(
-    (set, get) => ({
+    (_set, get) => ({
       tokens: {},
       submitted: {},
       pending: {},
@@ -321,7 +332,7 @@ export const useDailyStats = create<DailyStatsState>()(
       helped: {},
       inFlight: {},
 
-      recordPlayed: (no, played) => set((s) => ({ played: newest({ ...s.played, [no]: played }) })),
+      recordPlayed: (no, played) => void keep((s) => ({ played: newest({ ...s.played, [no]: played }) })),
 
       // (asked at every change of a helped game, so it writes only what is
       // new: nothing for a day already noted, nor for one so old that the
@@ -334,12 +345,7 @@ export const useDailyStats = create<DailyStatsState>()(
         const saved = savedHelp();
         const kept = newest<Helped>({ ...helped, ...saved, [no]: told || saved[no] === 'told' ? 'told' : 'used' });
         if (!kept[no]) return;
-        // (each on its own: what the browser has no room for stands in memory, and the help itself goes on)
-        try {
-          set({ helped: kept });
-        } catch {
-          /* (as above) */
-        }
+        keep({ helped: kept });
         try {
           play.storage().setItem(DAILY_HELP_KEY, JSON.stringify(kept));
         } catch {
@@ -359,7 +365,7 @@ export const useDailyStats = create<DailyStatsState>()(
           if (!res.ok) return null;
           const stats = asPublicStats(await res.json(), no);
           if (!stats) return null;
-          set((s) => ({ stats: { ...s.stats, [no]: fuller(s.stats[no], stats) } }));
+          keep((s) => ({ stats: { ...s.stats, [no]: fuller(s.stats[no], stats) } }));
           return get().stats[no];
         } catch {
           return null;
@@ -374,14 +380,22 @@ export const useDailyStats = create<DailyStatsState>()(
         // waited (an older build let a restart clear the help, or knew
         // nothing of the copy) goes from the queue unsent
         if (keepsHelp(get(), result.no) || helpedOnDevice(result.no) || stoppedOnDevice(result.no)) {
-          if (get().pending[key]) set((s) => ({ pending: without(s.pending, key) }));
+          if (get().pending[key]) keep((s) => ({ pending: without(s.pending, key) }));
           return 'refused';
         }
+        // A browser with no room to note that it goes would have it go in
+        // again, under another token, when the day is solved once more, and
+        // could not keep it to send later. So nothing goes, and nothing
+        // waits but what waited already
+        const waited = get().pending[key];
+        const notSent = (): SubmitOutcome => {
+          keep((s) => ({ pending: waited ? { ...s.pending, [key]: waited } : without(s.pending, key), inFlight: without(s.inFlight, key) }));
+          return waited ? 'unavailable' : 'refused';
+        };
         const token = get().tokens[key] ?? makeToken();
-        set((s) => ({ tokens: { ...s.tokens, [key]: token } }));
+        if (!keep((s) => ({ tokens: { ...s.tokens, [key]: token } }))) return notSent();
         if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-          set((s) => ({ pending: { ...s.pending, [key]: result } }));
-          return 'offline';
+          return keep((s) => ({ pending: { ...s.pending, [key]: result } })) ? 'offline' : notSent();
         }
         // on its way: the win screen says so, whether a tap or the switch
         // sent it. It waits as sent later until a definite answer, so if
@@ -389,7 +403,7 @@ export const useDailyStats = create<DailyStatsState>()(
         // meanwhile, src/state/play.ts, or the page closed), the page that
         // plays next sends it again with the same token, and the record
         // that it went comes back without asking the player
-        set((s) => ({ inFlight: { ...s.inFlight, [key]: true }, pending: { ...s.pending, [key]: result } }));
+        if (!keep((s) => ({ inFlight: { ...s.inFlight, [key]: true }, pending: { ...s.pending, [key]: result } }))) return notSent();
         try {
           let res: Response;
           try {
@@ -401,16 +415,16 @@ export const useDailyStats = create<DailyStatsState>()(
               body: JSON.stringify({ no: result.no, grid: result.grid, seconds: result.seconds, hints: result.hints, unassisted: result.unassisted, token })
             });
           } catch {
-            set((s) => ({ pending: { ...s.pending, [key]: result } }));
+            keep((s) => ({ pending: { ...s.pending, [key]: result } }));
             return 'unavailable';
           }
           if (res.status === 400) {
             // the server will never take it: nothing to retry
-            set((s) => ({ pending: without(s.pending, key) }));
+            keep((s) => ({ pending: without(s.pending, key) }));
             return 'refused';
           }
           if (!res.ok) {
-            set((s) => ({ pending: { ...s.pending, [key]: result } }));
+            keep((s) => ({ pending: { ...s.pending, [key]: result } }));
             return 'unavailable';
           }
           let body: { accepted?: unknown; stats?: unknown };
@@ -421,11 +435,11 @@ export const useDailyStats = create<DailyStatsState>()(
           }
           const stats = asPublicStats(body?.stats, result.no);
           if (typeof body?.accepted !== 'boolean' || !stats) {
-            set((s) => ({ pending: { ...s.pending, [key]: result } }));
+            keep((s) => ({ pending: { ...s.pending, [key]: result } }));
             return 'unavailable';
           }
           const accepted = body.accepted;
-          set((s) => ({
+          keep((s) => ({
             // the time the server holds is the first one it took
             submitted: { ...s.submitted, [key]: accepted ? result.seconds : (s.submitted[key] ?? result.seconds) },
             stats: { ...s.stats, [key]: fuller(s.stats[key], stats) },
@@ -433,7 +447,7 @@ export const useDailyStats = create<DailyStatsState>()(
           }));
           return accepted ? 'accepted' : 'repeat';
         } finally {
-          set((s) => ({ inFlight: without(s.inFlight, key) }));
+          keep((s) => ({ inFlight: without(s.inFlight, key) }));
         }
       },
 
@@ -457,7 +471,7 @@ export const useDailyStats = create<DailyStatsState>()(
           const door = adventOfNo(result.no);
           if (dayToCome(door ? doorDate(door.year, door.door) : dailyDate(result.no), today)) continue;
           const late = !!door && !doorCounts(door.year, door.door, today);
-          if ((result.auto && !useSettings.getState().autoSendDaily) || late) set((s) => ({ pending: without(s.pending, String(result.no)) }));
+          if ((result.auto && !useSettings.getState().autoSendDaily) || late) keep((s) => ({ pending: without(s.pending, String(result.no)) }));
           else await get().submit(result);
         }
       }

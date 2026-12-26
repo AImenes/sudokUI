@@ -1,7 +1,8 @@
 // User preferences, persisted to localStorage. Kept separate from the game
 // store so changing a setting never touches game state or undo history.
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import { quietWrites } from './quietWrites';
 import { lookAvailable, lookAuto, seasonYear } from '../content/season';
 import { localDateKey } from '../content/dailies';
 import type { HintTechniques } from '../engine/hintOrders';
@@ -446,6 +447,8 @@ export const useSettings = create<Settings>()(
     }),
     {
       name: 'sudokui-settings-v1',
+      // (some are written in the middle of a move, or as the win screen is drawn)
+      storage: createJSONStorage(() => quietWrites(localStorage)),
       // No old preference? Use the new identity. For an existing player
       // fill only missing keys with the familiar settings from 1.x.
       merge: (stored, current) => {
