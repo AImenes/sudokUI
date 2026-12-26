@@ -820,7 +820,7 @@
 .your-rating-body .own-rating-about + .own-rating-about { margin-top: 0; border-top: 1px solid var(--menu-rule); }
 .your-rating-body .own-rating-about[open] { padding-bottom: 12px; }
 .your-rating .learn-link { min-height: 40px; text-align: start; }
-/* the title the number has reached, and all nine: a sudoku box of them, or a list where the names need the room */
+/* the highest title reached, and all nine: a sudoku box of them, or a list where the names need the room */
 .your-title { display: inline-flex; align-items: center; gap: 8px; font-size: 20px; line-height: 1.3; font-weight: 700; color: var(--text); }
 .title-icon { flex: none; display: inline-block; width: 24px; height: 24px; color: var(--accent-text); }
 .title-icon svg { display: block; width: 100%; height: 100%; }

@@ -72,7 +72,7 @@ const savesOf = ({ settings, lines, title = null, stats, daily, history }: Past)
   (
     [
       [SETTINGS, settings && { state: settings, version: 3 }],
-      [RATING, lines && { state: { engine: VERSION, lines, notes: {}, title }, version: 1 }],
+      [RATING, lines && { state: { engine: VERSION, rule: 2, lines, notes: {}, title }, version: 1 }],
       [STATS, stats && { state: stats, version: 0 }],
       [DAILY, daily && { state: { tokens: {}, submitted: {}, pending: {}, played: {}, helped: {}, summaries: {}, ...daily }, version: 2 }],
       [HISTORY, history && { state: history, version: 1 }]

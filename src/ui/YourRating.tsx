@@ -1,5 +1,5 @@
 // The player's own rating (docs/sudokui-rating-app.md, section 3), as You
-// tells it (You.tsx): the number and the title it has reached, both lists of
+// tells it (You.tsx): the number and the highest title reached, both lists of
 // best five, how it works, and starting over. In the rating's own page of
 // the guide, under the card of the puzzle on the board, stand one line of it
 // and what help would take off that puzzle. Which way the last puzzle moved
@@ -10,8 +10,7 @@ import { useT, type Translator } from '../content/i18n';
 import { points } from '../content/points';
 import { nameIfBroken, softHyphens } from '../content/softHyphens';
 import { prices, type Help } from '../personalRating/credit';
-import type { Best } from '../personalRating/number';
-import { wayToNext } from '../personalRating/titles';
+import { TOLD_FROM, type Best } from '../personalRating/number';
 import type { Parts } from '../sudokuiRating';
 import { countsForRating, helpOf, startOver, useRatingHistory, useYourRating, type YourRating } from '../state/ratingHistory';
 import { useGame, useRatingHidden } from '../state/gameStore';
@@ -21,17 +20,16 @@ import { titleNames, TitleIcon } from './titles';
 
 /** "about 1750", or where the number stands while there is none */
 export const ratingWord = (t: Translator, { number, waiting, finished }: YourRating): string =>
-  number !== null ? t('about {n}', { n: points(number) }) : waiting ? t('Working it out…') : t('{n} of 5', { n: finished });
+  number !== null ? t('about {n}', { n: points(number) }) : waiting ? t('Working it out…') : t('{n} of {total}', { n: finished, total: TOLD_FROM });
 
 /**
- * The title, the number, and the way to the next title. `full`: on the page
- * of its own, where a title that is kept and a number that moves are told
- * apart by name.
+ * The title, the number, and how many of the five puzzles for the next title
+ * there are. `full`: on the page of its own, where a title that is kept and
+ * a number that moves are told apart by name.
  */
 export function RatingHead({ you, full = false }: { you: YourRating; full?: boolean }) {
   const t = useT();
-  const { number, title } = you;
-  const next = number !== null && title !== null ? wayToNext(number, title) : null;
+  const { title, nextTitle: next } = you;
   const named = (name: string, what: React.ReactElement) =>
     full && title !== null ? (
       <span className="rating-named">
@@ -56,12 +54,12 @@ export function RatingHead({ you, full = false }: { you: YourRating; full?: bool
         )}
         {named(t('Rating now'), <span className="own-rating-value">{ratingWord(t, you)}</span>)}
       </span>
-      {next && title !== null && (
+      {next && (
         <>
           <span className="own-rating-track" aria-hidden="true">
-            <span className="own-rating-bar" style={{ width: `${next.done * 100}%` }} />
+            <span className="own-rating-bar" style={{ width: `${(100 * next.done) / next.takes}%` }} />
           </span>
-          <span className="own-rating-note">{t('{n} points to {title}', { n: points(next.points), title: titleNames(t)[title + 1] })}</span>
+          <span className="own-rating-note">{t('{n} of {total} puzzles on the way to {title}', { n: next.done, total: next.takes, title: titleNames(t)[next.title] })}</span>
         </>
       )}
     </>
@@ -70,7 +68,7 @@ export function RatingHead({ you, full = false }: { you: YourRating; full?: bool
 
 /**
  * Which way the last puzzle moved the number, in words beside a small arrow.
- * The number is told to the nearest 50 and most moves are smaller, so
+ * The number is told down to a whole 50 and most moves are smaller, so
  * without it a player who gets better sees nothing happen for weeks, and one
  * who sees it fall does not learn why. How many points it was is not told.
  */
@@ -98,7 +96,7 @@ export function RatingNote({ you: { number, waiting }, before }: { you: YourRati
           ? t('Roughly how hard a puzzle you can manage. It moves slowly, it hardly ever falls, and a puzzle you leave costs nothing.')
           : waiting
           ? t('Puzzles still to be worked out: {n}', { n: waiting })
-          : t('It appears once you have finished five puzzles, at any speed and with help if you like.')}
+          : t('It appears once you have finished ten puzzles, at any speed and with help if you like.')}
       </p>
       {number !== null && waiting > 0 && <p>{t('Puzzles still to be worked out: {n}', { n: waiting })}</p>}
       {number === null && !waiting && before && <p>{t('It starts with the puzzles you finish from now on. Your earlier solves are in your records.')}</p>}
@@ -137,8 +135,8 @@ export function HowItWorks() {
   return (
     <>
       <p>{t('Every puzzle you finish counts once, the first time. Without help, it counts as its sudokUI rating. Practice does not count, and neither does a puzzle whose solution you opened with Steps.')}</p>
-      <p>{t('Your first ten puzzles set the number. After that, a puzzle worth more pulls it up a tenth of the way, 50 points at most. An easier one changes nothing.')}</p>
-      <p>{t('It can go down a little, 20 points at most, and only when you were shown a step on a puzzle a little under your number. It is shown to the nearest 50.')}</p>
+      <p>{t('Your first twenty puzzles set the number: it is what you have managed five times, and you see it from the tenth on. After that, a puzzle worth more pulls it up a tenth of the way, 50 points at most. An easier one changes nothing.')}</p>
+      <p>{t('It can go down a little, 20 points at most, and only when you were shown a step on a puzzle a little under your number. It is shown rounded down to a whole 50.')}</p>
       <p>{t('Help takes the work it saved you off that one puzzle: a digit very little, a hard step the most.')} {t('Help stays with a puzzle until you finish it, also when you restart it.')}</p>
       <p>{t('Your rating is worked out on this device and never sent. You can hide it in Settings, and there is no ranking.')}</p>
     </>

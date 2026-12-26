@@ -120,6 +120,8 @@ export class Play {
   everHeld = false;
   /** Play here was pressed, and its attempt is under way (src/main.tsx: a reload it brings takes the play as a page that starts does) */
   hereAsked = false;
+  /** what must be done before this page writes a save again, once (savesTogether.ts, settleFirst) */
+  first: (() => void) | null = null;
   hooks: PlayHooks = { give: () => {}, taken: () => {}, lost: () => {} };
   /** told whenever role or taking changes (the UI's store) */
   onChange: () => void = () => {};
@@ -236,6 +238,9 @@ export class Play {
       },
       setItem: (name, value) => {
         if (!this.mayWrite()) return;
+        const { first } = this;
+        this.first = null;
+        first?.();
         this.deps.storage()?.setItem(name, value);
         this.read(name, value);
       },

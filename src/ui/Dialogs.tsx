@@ -2587,7 +2587,8 @@ export function VictoryDialog({
     reached !== null &&
     came &&
     typeof came === 'object' &&
-    (came.first === null ? t('New title: {title}', { title: titleNames(t)[reached] }) : t('Your first title: {title}', { title: titleNames(t)[reached] }));
+    // (a tester can have one from the first rule, before there was a number)
+    (came.first === null || history.title !== null ? t('New title: {title}', { title: titleNames(t)[reached] }) : t('Your first title: {title}', { title: titleNames(t)[reached] }));
   /** known as the dialog opened: read out with it, else said when it comes */
   const cameFirst = useRef(!!cameLine);
   const titleFirst = useRef(!!titleLine);

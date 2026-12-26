@@ -11,9 +11,9 @@ import { test, expect, Page } from '@playwright/test';
 import { gameOnBoard } from './ready';
 import { cut, finished, RATING, solveBoard, withPast, WORKED } from './progress';
 
-async function open(page: Page, settings: Record<string, unknown> = {}, lines?: string[]) {
+async function open(page: Page, settings: Record<string, unknown> = {}, lines?: string[], title?: number) {
   await page.route('**/api/**', (r) => r.fulfill({ status: 204 }));
-  await withPast(page, { settings, lines });
+  await withPast(page, { settings, lines, title });
   await page.goto(`/#p=${WORKED}`);
   await gameOnBoard(page, WORKED);
 }
@@ -66,7 +66,7 @@ test.describe('without a service worker', () => {
     await expect(toggle).toBeEnabled();
     await done(page);
     await guide(page);
-    await expect(mine(page).locator('.your-rating-open')).toHaveText('0 of 5');
+    await expect(mine(page).locator('.your-rating-open')).toHaveText('0 of 10');
     await page.keyboard.press('Escape');
     // nowhere in the bar while there is no title
     await expect(page.locator('.you-chip')).toHaveCount(0);
@@ -80,36 +80,36 @@ test.describe('without a service worker', () => {
     expect(await kept(page)).toBe(0);
   });
 
-  test('a puzzle solved alone counts as its rating; the fifth brings the number', async ({ page }) => {
+  test('a puzzle solved alone counts as its rating; the tenth brings the number', async ({ page }) => {
     await page.clock.install({ time: new Date('2026-12-25T10:00:00') });
-    await open(page, { ratingShown: 'sudokui' }, finished([1500, 1600, 1550, 1200]));
+    await open(page, { ratingShown: 'sudokui' }, finished([1500, 1600, 1550, 1500, 1200, 1100, 1000, 1150, 1250]));
     await guide(page);
-    await expect(mine(page).locator('.your-rating-open')).toHaveText('4 of 5');
+    await expect(mine(page).locator('.your-rating-open')).toHaveText('9 of 10');
     await page.keyboard.press('Escape');
     const won = await solveIt(page);
-    await expect(won).toContainText('It counts as 1730 for your rating. Your rating is here: about 1550.');
+    await expect(won).toContainText('It counts as 1730 for your rating. Your rating is here: about 1500.');
     await expect(won).toContainText('Your first title: Knight');
-    expect(await kept(page)).toBe(5);
+    expect(await kept(page)).toBe(10);
     await page.reload();
     await won.getByRole('button', { name: 'Close' }).first().click();
     // one line in the guide, which opens the rest
     await guide(page);
-    await expect(mine(page).locator('.your-rating-open')).toHaveText('Knight · about 1550');
+    await expect(mine(page).locator('.your-rating-open')).toHaveText('Knight · about 1500');
     await mine(page).locator('.your-rating-open').click();
-    await expect(you(page).locator('.own-rating-value')).toHaveText('about 1550');
+    await expect(you(page).locator('.own-rating-value')).toHaveText('about 1500');
     // the first page has it too, and a page for the best five
     await you(page).getByRole('button', { name: 'You', exact: true }).click();
-    await expect(you(page).locator('.own-rating-value')).toHaveText('about 1550');
+    await expect(you(page).locator('.own-rating-value')).toHaveText('about 1500');
     await you(page).locator('.you-row[data-to=five]').click();
-    await expect(you(page).locator('.best-five')).toContainText('1730\u00a0· 1600\u00a0· 1550\u00a0· 1500\u00a0· 1200');
+    await expect(you(page).locator('.best-five')).toContainText('1730\u00a0· 1600\u00a0· 1550\u00a0· 1500\u00a0· 1500');
   });
 
   test('a title stands with the number, all nine are a tap away, and the solve that reaches a new one says so once', async ({ page }) => {
     await page.clock.install({ time: new Date('2026-12-25T10:00:00') });
-    await open(page, { ratingShown: 'sudokui' }, finished([1300, 1560, 1570, 1570, 1400, 1500, 1520, 1100, 1450, 1570]));
+    await open(page, { ratingShown: 'sudokui' }, finished([1300, 1640, 1650, 1610, 1400, 1500, 1520, 1100, 1450, 1620]));
     await rating(page);
-    await expect(you(page).locator('.own-rating-line')).toHaveText('Highest title KnightRating now about 1550');
-    await expect(you(page)).toContainText('50 points to Tactician');
+    await expect(you(page).locator('.own-rating-line')).toHaveText('Highest title KnightRating now about 1500');
+    await expect(you(page)).toContainText('4 of 5 puzzles on the way to Tactician');
     const nine = you(page).locator('.titles').getByRole('listitem');
     await expect(nine).toHaveCount(9);
     await expect(you(page).locator('.titles [aria-current]')).toHaveText('4 Knightfrom 1400');
@@ -135,6 +135,22 @@ test.describe('without a service worker', () => {
     await expect(you(page).locator('.own-rating-line')).toHaveText('Highest title TacticianRating now about 1600');
   });
 
+  test('a title from before there was a number stands beside how far there is to go, and the next one is not called the first', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-26T10:00:00') });
+    // (as a tester has it who had come to Scout by the first rule, with nine puzzles)
+    await open(page, { ratingShown: 'sudokui' }, finished([1500, 1600, 1550, 1500, 1200, 1100, 1000, 1150, 1250]), 2);
+    await expect(page.locator('.you-chip')).toHaveCount(0);
+    await rating(page);
+    await expect(you(page).locator('.own-rating-line')).toHaveText('Highest title ScoutRating now 9 of 10');
+    await expect(you(page).locator('.titles [aria-current]')).toHaveText('3 Scoutfrom 1200');
+    await page.keyboard.press('Escape');
+    await expect(you(page)).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    const won = await solveIt(page);
+    await expect(won).toContainText('Your rating is here: about 1500.');
+    await expect(won.locator('.new-title')).toHaveText('New title: Knight');
+  });
+
   for (const [name, reducedMotion, celebrate, moves] of [
     ['draws itself', 'no-preference', true, true],
     ['stands still where less motion is asked for', 'reduce', true, false],
@@ -143,7 +159,7 @@ test.describe('without a service worker', () => {
     test(`a new title ${name}`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion });
       await page.clock.install({ time: new Date('2026-12-25T10:00:00') });
-      await open(page, { ratingShown: 'sudokui', celebrate }, finished([1500, 1600, 1550, 1200]));
+      await open(page, { ratingShown: 'sudokui', celebrate }, finished([1500, 1600, 1550, 1500, 1200, 1100, 1000, 1150, 1250]));
       const won = await solveIt(page);
       await expect(won.locator('.new-title')).toBeVisible();
       expect(await won.locator('.new-title').evaluate((e) => getComputedStyle(e).animationName !== 'none')).toBe(moves);
@@ -254,7 +270,7 @@ test.describe('without a service worker', () => {
   });
 
   test('starting over asks first, takes the focus and gives it back; a copy brings back what was removed', async ({ page }) => {
-    await open(page, { ratingShown: 'sudokui' }, finished([1500, 1600, 1550, 1200, 1400, 1000, 1650], [4]));
+    await open(page, { ratingShown: 'sudokui' }, finished([1500, 1600, 1550, 1200, 1400, 1000, 1650, 1580, 1560, 1100], [4]));
     await rating(page);
     const button = (name: string) => you(page).getByRole('button', { name, exact: true });
     await expect(you(page).locator('.own-rating-value')).toHaveText('about 1550');
@@ -263,7 +279,7 @@ test.describe('without a service worker', () => {
     await you(page).locator('.you-foot').click();
     const [download] = await Promise.all([page.waitForEvent('download'), you(page).getByRole('button', { name: /^Save a copy/ }).click()]);
     const copy = readFileSync(await download.path(), 'utf8');
-    expect(JSON.parse(copy).finished).toHaveLength(7);
+    expect(JSON.parse(copy).finished).toHaveLength(10);
     await button('You').click();
     await you(page).locator('button.you-rating').click();
 
@@ -279,26 +295,26 @@ test.describe('without a service worker', () => {
     await expect(you(page).locator('.rating-copy-said')).toHaveText('Your rating starts over.');
     await expect(you(page).locator('.rating-copy-said')).toBeFocused();
     await expect(button('Start over')).toHaveCount(0);
-    await expect(you(page).locator('.own-rating-value')).toHaveText('0 of 5');
+    await expect(you(page).locator('.own-rating-value')).toHaveText('0 of 10');
     expect(await kept(page)).toBe(0);
 
     await button('You').click();
     await you(page).locator('.you-foot').click();
-    for (const added of ['+7', '0']) {
+    for (const added of ['+10', '0']) {
       await you(page).locator('input[type=file]').setInputFiles({ name: 'copy.json', mimeType: 'application/json', buffer: Buffer.from(copy) });
       const row = you(page).locator('.you-gains tr', { hasText: 'Puzzles for your rating' });
       await expect(row.locator('td').nth(1)).toHaveText(added);
       if (added === '0') await expect(you(page)).toContainText('Everything in this copy is already here.');
       else await button('Bring it in').click();
       await button('Back up and restore').click();
-      expect(await kept(page)).toBe(7);
+      expect(await kept(page)).toBe(10);
     }
     await button('You').click();
     await expect(you(page).locator('.own-rating-value')).toHaveText('about 1550');
   });
 
   test('while the difficulty is hidden the prices of the puzzle on the board are not told', async ({ page }) => {
-    await open(page, { ratingShown: 'sudokui', hideRating: true }, finished([1500, 1600, 1550, 1200, 1400]));
+    await open(page, { ratingShown: 'sudokui', hideRating: true }, finished([1500, 1600, 1550, 1200, 1400, 1510, 1520, 1000, 1100, 1150]));
     await page.locator('.menu-row button').filter({ hasText: 'Learn' }).click();
     await page.locator('.hub-tabs button').last().click();
     await page.locator('.learn-tabs [role=tab]').last().click();
@@ -312,7 +328,7 @@ for (const lang of ['en', 'nb', 'es', 'de', 'fr'])
     await page.clock.install({ time: new Date('2026-12-25T18:00:00') });
     await page.setViewportSize({ width: 390, height: 844 });
     // a rating of 2550: the longest name is the title held, and then the one just reached
-    await open(page, { ratingShown: 'sudokui', lang, langNewsSeen: true }, finished([2550, 2550, 2550, 2550]));
+    await open(page, { ratingShown: 'sudokui', lang, langNewsSeen: true }, finished([2550, 2550, 2550, 2550, 2550, 2550, 2550, 2550, 2550]));
     await solveIt(page);
     await page.setViewportSize({ width: 160, height: 640 });
     await expect(page.locator('.new-title')).toBeVisible();
@@ -338,7 +354,7 @@ test.describe('on a phone', () => {
     for (const width of [320, 160])
       test(`in the guide it keeps inside a phone ${width} px wide, no word cut (${lang})`, async ({ page }) => {
         // (2550: the longest name)
-        await open(page, { ratingShown: 'sudokui', lang, langNewsSeen: true }, finished([2550, 2550, 2550, 2550, 2550, 1000, 1650, 1700], [6]));
+        await open(page, { ratingShown: 'sudokui', lang, langNewsSeen: true }, finished([2550, 2550, 2550, 2550, 2550, 2550, 2550, 1000, 1650, 1700], [8]));
         await guide(page);
         await mine(page).locator('summary').click();
         await expect(mine(page).locator('.help-prices')).toBeVisible();

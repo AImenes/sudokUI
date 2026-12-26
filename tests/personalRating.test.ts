@@ -7,7 +7,8 @@ import type { Step } from '../src/engine/steps';
 import { gameOf, joinLines, lineText, nextPlace, readLine, type Line } from '../src/personalRating/history';
 import { bestFive, lastMove, numberAfter, told, type Game } from '../src/personalRating/number';
 import { copyText, readCopy, type Copy } from '../src/progress/copy';
-import { titleAfter, titleOf, wayToNext, TITLE_FROM } from '../src/personalRating/titles';
+import { firstRuleTitle } from '../src/personalRating/firstRule';
+import { TITLE_FROM, titleAfter, wayTo } from '../src/personalRating/titles';
 
 /** the puzzle worked by hand in docs/sudokui-rating.md, rated 1730 */
 const WORKED = '..6.....3.5.4...7..7.2...61.3.81.6..5.......7..8.59.4.12...4.8..4...8.3.6.....1..';
@@ -87,28 +88,33 @@ const times = (n: number, game: Game) => Array.from({ length: n }, () => game);
 
 describe('the number (docs/sudokui-rating-app.md, section 3, "The number")', () => {
   const TEN = [1000, 1400, 1500, 1600, 1100, 1500, 1200, 1300, 1700, 1500].map(alone);
+  /** ten more that leave the number at 1500: it is set by now */
+  const TWENTY = [...TEN, ...times(10, alone(900))];
 
-  it('comes with the fifth puzzle, and is the third best until the tenth', () => {
-    expect(numberAfter(TEN.slice(0, 4))).toBeNull();
-    expect(numberAfter(TEN.slice(0, 5))).toBe(1400);
+  it('comes with the tenth puzzle, and is the fifth best until the twentieth, in whatever order they came', () => {
+    expect(numberAfter(TEN.slice(0, 9))).toBeNull();
     expect(numberAfter(TEN)).toBe(1500);
+    expect(numberAfter(TWENTY)).toBe(1500);
+    expect(numberAfter([...TWENTY].reverse())).toBe(1500);
+    expect(numberAfter([...TEN, ...times(9, alone(900)), alone(1700)])).toBe(1500);
+    expect(numberAfter([...TEN, ...times(7, alone(900)), ...times(3, alone(1700))])).toBe(1600);
   });
 
   it('then moves a tenth of the way up, 50 at most, and one 2200 makes nobody a 2200 player', () => {
-    expect(numberAfter([...TEN, alone(1700)])).toBe(1520);
-    expect(numberAfter([...TEN, alone(2200)])).toBe(1550);
-    expect(numberAfter([...TEN, ...times(10, alone(2200))])).toBeGreaterThan(1900);
-    expect(numberAfter([...TEN, ...times(10, alone(2200))])).toBeLessThan(1960);
+    expect(numberAfter([...TWENTY, alone(1700)])).toBe(1520);
+    expect(numberAfter([...TWENTY, alone(2200)])).toBe(1550);
+    expect(numberAfter([...TWENTY, ...times(10, alone(2200))])).toBeGreaterThan(1900);
+    expect(numberAfter([...TWENTY, ...times(10, alone(2200))])).toBeLessThan(1960);
   });
 
   it('an easier puzzle, a hard one solved with much help, or a hint on a much easier one changes nothing', () => {
-    for (const game of [alone(900), shown(2200, 900), shown(1200, 500), { ...alone(1490), credit: 1380, alone: false }]) expect(numberAfter([...TEN, game])).toBe(1500);
+    for (const game of [alone(900), shown(2200, 900), shown(1200, 500), { ...alone(1490), credit: 1380, alone: false }]) expect(numberAfter([...TWENTY, game])).toBe(1500);
   });
 
   it('a step shown on a puzzle a little under it takes a tenth of what the step took: 20 at most, and never past that puzzle', () => {
-    expect(numberAfter([...TEN, shown(1300, 100)])).toBe(1490);
-    expect(numberAfter([...TEN, shown(1300, 600)])).toBe(1480);
-    expect(numberAfter([...TEN, shown(1490, 600)])).toBe(1490);
+    expect(numberAfter([...TWENTY, shown(1300, 100)])).toBe(1490);
+    expect(numberAfter([...TWENTY, shown(1300, 600)])).toBe(1480);
+    expect(numberAfter([...TWENTY, shown(1490, 600)])).toBe(1490);
   });
 
   it('more help on a puzzle that counts never leaves a higher number', () => {
@@ -120,11 +126,11 @@ describe('the number (docs/sudokui-rating-app.md, section 3, "The number")', () 
       const simpleRounds = random(5);
       const p = parts(200000 + random(500000), simpleRounds * (20000 + random(90000)), hardRounds * (60000 + random(500000)), 45 + random(15), simpleRounds, hardRounds);
       const rating = creditFor(p, NO_HELP);
-      // the number the ten before it leave stands a little under, at or a little over the puzzle
-      const ten = times(10, alone(rating - 100 + 10 * random(45)));
-      const before = numberAfter(ten)!;
+      // the number the twenty before it leave stands a little under, at or a little over the puzzle
+      const before20 = times(20, alone(rating - 100 + 10 * random(45)));
+      const before = numberAfter(before20)!;
       let had: Help = { ...NO_HELP };
-      let last = numberAfter([...ten, gameOf(played(p, had))!])!;
+      let last = numberAfter([...before20, gameOf(played(p, had))!])!;
       for (let more = 0; more < 12; more++) {
         const kind = random(6);
         had =
@@ -136,7 +142,7 @@ describe('the number (docs/sudokui-rating-app.md, section 3, "The number")', () 
           : { ...had, checks: had.checks + 1 };
         const game = gameOf(played(p, had));
         if (!game) break;
-        const now = numberAfter([...ten, game])!;
+        const now = numberAfter([...before20, game])!;
         expect(now, JSON.stringify({ p, had })).toBeLessThanOrEqual(last);
         if (now < before) lowered++;
         last = now;
@@ -147,27 +153,29 @@ describe('the number (docs/sudokui-rating-app.md, section 3, "The number")', () 
 
   it('a digit asked for after a step was shown doesn’t soften what the step took', () => {
     const p = report(WORKED).parts!;
-    const ten = times(10, alone(1850));
+    const before20 = times(20, alone(1850));
     const step = help({ simple: 2, shown: true });
-    const number = numberAfter([...ten, gameOf(played(p, step))!]);
+    const number = numberAfter([...before20, gameOf(played(p, step))!]);
     expect(number).toBe(1846);
-    for (const more of [{ digits: 9 }, { digits: 45 }, { marks: true }, { checks: 20 }, { digits: 45, marks: true, checks: 20 }]) expect(numberAfter([...ten, gameOf(played(p, { ...step, ...more }))!])).toBe(number);
+    for (const more of [{ digits: 9 }, { digits: 45 }, { marks: true }, { checks: 20 }, { digits: 45, marks: true, checks: 20 }]) expect(numberAfter([...before20, gameOf(played(p, { ...step, ...more }))!])).toBe(number);
   });
 
   it('tells which way the last puzzle moved it, and nothing where it did not move or had not been told yet', () => {
     expect(lastMove([])).toBeNull();
-    expect(lastMove(TEN.slice(0, 5))).toBeNull();
-    expect(lastMove([...TEN, alone(1501)])).toBe('up');
-    expect(lastMove([...TEN, shown(1300, 100)])).toBe('down');
-    for (const game of [alone(1500), alone(900), shown(2200, 900)]) expect(lastMove([...TEN, alone(2200), game])).toBeNull();
+    expect(lastMove(TEN)).toBeNull();
+    expect(lastMove([...TWENTY, alone(1501)])).toBe('up');
+    expect(lastMove([...TWENTY, shown(1300, 100)])).toBe('down');
+    // while it is being found it can only go up
+    expect(lastMove([...TEN, ...times(3, alone(1700))])).toBe('up');
+    for (const game of [alone(1500), alone(900), shown(2200, 900)]) expect(lastMove([...TWENTY, alone(2200), game])).toBeNull();
   });
 
-  it('never moves by more than 50 up or 20 down from the eleventh puzzle on, and stays on the scale', () => {
+  it('never moves by more than 50 up or 20 down from the twenty-first puzzle on, and stays on the scale', () => {
     let seed = 7;
     const random = (n: number) => (seed = (seed * 48271) % 2147483647) % n;
     const games = Array.from({ length: 2000 }, () => (random(3) ? alone(400 + random(260) * 10) : shown(400 + random(260) * 10, random(40) * 10)));
-    let last = numberAfter(games.slice(0, 10))!;
-    for (let n = 11; n <= games.length; n += 1 + random(9)) {
+    let last = numberAfter(games.slice(0, 20))!;
+    for (let n = 21; n <= games.length; n += 1 + random(9)) {
       const before = numberAfter(games.slice(0, n - 1))!;
       const now = numberAfter(games.slice(0, n))!;
       expect(now - before).toBeLessThanOrEqual(50);
@@ -179,7 +187,7 @@ describe('the number (docs/sudokui-rating-app.md, section 3, "The number")', () 
     expect(last).toBeGreaterThan(0);
   });
 
-  it('is told to the nearest 50', () => expect([1524, 1525, 1549.9, 3000].map(told)).toEqual([1500, 1550, 1550, 3000]));
+  it('is told down to a whole 50', () => expect([1500, 1525, 1549.9, 1550, 3000].map(told)).toEqual([1500, 1500, 1500, 1550, 3000]));
 
   it('the two lists hold five each, by how the puzzle was solved', () => {
     const { alone: a, helped } = bestFive([...TEN, shown(2000, 200)]);
@@ -270,58 +278,125 @@ describe('the nine titles (docs/sudokui-rating-app.md, section 3, "Nine titles")
     expect(TITLE_FROM).toHaveLength(9);
   });
 
-  it('go by the number as it is told, to the point', () => {
-    expect(TITLE_FROM.slice(1).flatMap((from) => [titleOf(from - 50), titleOf(from), titleOf(from + 50)])).toEqual(Array.from({ length: 8 }, (_, i) => [i, i + 1, i + 1]).flat());
-    // the number that is told as 1800 has the title from 1800, and the one just under it has not
-    expect(titleAfter(times(5, alone(1770)))).toBe(4);
-    expect(titleAfter(times(5, alone(1780)))).toBe(5);
-    expect(titleAfter(times(5, alone(0)))).toBe(0);
-    expect(titleAfter(times(5, alone(3900)))).toBe(8);
+  /** a puzzle solved with this left to the player's credit */
+  const helped = (rating: number, credit: number): Game => ({ rating, credit, alone: false, shown: true, stepsTook: rating - credit });
+  const easy = times(10, alone(900));
+
+  it('come with the number, at the tenth puzzle', () => {
+    expect(titleAfter([])).toBeNull();
+    expect(titleAfter(times(9, alone(2600)))).toBeNull();
+    expect(titleAfter(times(10, alone(2600)))).toBe(8);
+    expect(titleAfter(easy)).toBe(0);
+    expect(titleAfter(times(10, alone(3900)))).toBe(8);
   });
 
-  it('come with the number, at the fifth puzzle', () => {
-    expect(titleAfter(times(4, alone(2600)))).toBeNull();
-    expect(titleAfter(times(5, alone(2600)))).toBe(8);
+  it.each([1, 2, 3, 4, 5, 6, 7, 8])('title %i takes five puzzles that counted as much, to the point', (title) => {
+    const from = TITLE_FROM[title];
+    expect(titleAfter([...easy, ...times(4, alone(from)), alone(from - 10)])).toBeLessThan(title);
+    expect(titleAfter([...easy, ...times(5, alone(from))])).toBe(title);
   });
 
-  it('one hard puzzle gives nobody a title it is far above', () => expect(titleAfter([...times(10, alone(1500)), alone(3000)])).toBe(titleAfter(times(10, alone(1500)))));
-
-  it('can go up by two at once while the number is being found', () => {
-    const start = [alone(1000), alone(1000), alone(1300), alone(1700), alone(1700)];
-    expect(titleAfter(start)).toBe(2);
-    expect(titleAfter([...start, alone(1700)])).toBe(4);
+  it('every one of them, the highest too, takes graded help: a puzzle counts as the player’s own part', () => {
+    expect(titleAfter([...easy, ...times(5, helped(2900, 2500))])).toBe(8);
+    expect(titleAfter([...easy, ...times(5, helped(2900, 2490))])).toBe(7);
   });
 
-  it('are kept when the number goes down again, and the way to the next one is told from the number', () => {
-    const top = times(10, alone(1800));
-    const after = [...top, ...times(5, shown(1600, 500))];
-    expect(told(numberAfter(after)!)).toBe(1700);
-    expect(titleAfter(after)).toBe(5);
-    expect(wayToNext(1700, 5)).toEqual({ points: 300, done: 0 });
-    // and never fall for anything that can be finished
+  it('look at the last twenty challenges, which an easier puzzle takes no place among', () => {
+    const spread = (between: Game) => [alone(2000), ...times(4, between), alone(2000), ...times(4, between), alone(2000), ...times(4, between), alone(2000), ...times(5, between), alone(2000)];
+    // four, four, four and five between them: the five are 22 apart from the first to the last
+    expect(titleAfter([...easy, ...spread(alone(1590))])).toBe(6);
+    expect(titleAfter([...easy, ...spread(alone(1600))])).toBe(4);
+    // fifteen between them: exactly twenty
+    const within = [alone(2000), ...times(15, alone(1600)), ...times(4, alone(2000))];
+    expect(titleAfter([...easy, ...within])).toBe(6);
+    expect(titleAfter([...easy, alone(2000), ...times(16, alone(1600)), ...times(4, alone(2000))])).toBe(4);
+    // a hard puzzle solved with much help is a challenge too
+    expect(titleAfter([...easy, alone(2000), ...times(16, helped(2400, 900)), ...times(4, alone(2000))])).toBeLessThan(6);
+  });
+
+  it('are never lost, whatever is finished after them', () => {
     let seed = 11;
     const random = (n: number) => (seed = (seed * 48271) % 2147483647) % n;
-    const games = Array.from({ length: 300 }, () => (random(3) ? alone(900 + random(180) * 10) : shown(900 + random(180) * 10, random(40) * 10)));
+    const games = Array.from({ length: 400 }, () => (random(3) ? alone(900 + random(180) * 10) : shown(900 + random(180) * 10, random(40) * 10)));
     let last = 0;
-    for (let n = 5; n <= games.length; n++) {
+    for (let n = 10; n <= games.length; n++) {
       const now = titleAfter(games.slice(0, n))!;
       expect(now).toBeGreaterThanOrEqual(last);
       last = now;
     }
+    const top = [...easy, ...times(5, alone(1800))];
+    expect(titleAfter([...top, ...times(60, shown(1600, 700))])).toBe(5);
   });
 
-  it('the way to the next title, and none after the last', () => {
-    expect(wayToNext(1750, 4)).toEqual({ points: 50, done: 0.75 });
-    expect(wayToNext(900, 0)).toEqual({ points: 100, done: 0.5 });
-    expect(wayToNext(700, 0)).toEqual({ points: 300, done: 0 });
-    expect(wayToNext(2500, 8)).toBeNull();
-    expect(wayToNext(2300, 8)).toBeNull();
+  it('say the same as the number until the twentieth puzzle, and can differ after it, both ways', () => {
+    let seed = 5;
+    const random = (n: number) => (seed = (seed * 48271) % 2147483647) % n;
+    const titleOf = (number: number) => TITLE_FROM.filter((from) => number >= from).length - 1;
+    for (let i = 0; i < 200; i++) {
+      const games = Array.from({ length: 20 }, () => (random(3) ? alone(700 + random(220) * 10) : shown(900 + random(200) * 10, random(60) * 10)));
+      for (let n = 10; n <= 20; n++) expect(titleAfter(games.slice(0, n)), `${i}: ${n}`).toBe(titleOf(told(numberAfter(games.slice(0, n))!)));
+    }
+    // thirty easy ones and then five hard: the title keeps up, the number moves slowly
+    const late = [...times(30, alone(1100)), ...times(5, alone(2000))];
+    expect([titleAfter(late), titleOf(told(numberAfter(late)!))]).toEqual([6, 2]);
+    // and now and then a harder one: the number creeps up, and no title comes of it
+    const slow = [...times(20, alone(1300)), ...Array.from({ length: 60 }, () => [alone(1500), ...times(6, alone(1300))]).flat()];
+    expect([titleAfter(slow), titleOf(told(numberAfter(slow)!))]).toEqual([2, 3]);
   });
 
-  it('ten puzzles give the same title in any order (Astra’s Easy and Hard S 1 to 5)', () => {
-    const [easy, hard] = [[920, 1010, 860, 830, 950], [1560, 1580, 1650, 1680, 1590]].map((list) => list.map(alone));
-    expect(titleAfter([...easy, ...hard])).toBe(4);
-    expect(titleAfter([...hard, ...easy])).toBe(4);
+  it('come in either order (Astra’s case: a few hard ones and many easy)', () => {
+    const [low, high] = [times(10, alone(920)), times(3, alone(2500))];
+    expect(titleAfter([...low, ...high])).toBe(titleAfter([...high, ...low]));
+    const [more, five] = [times(20, alone(920)), times(5, alone(2500))];
+    expect([titleAfter([...more, ...five]), titleAfter([...five, ...more])]).toEqual([8, 8]);
+  });
+
+  it('the way to a title is told by the puzzles that count towards it now', () => {
+    expect(wayTo(6, [...easy, ...times(3, alone(2100))])).toEqual({ title: 6, done: 3, takes: 5 });
+    expect(wayTo(6, [...easy, ...times(3, alone(2100)), ...times(17, alone(1700))])).toMatchObject({ done: 3 });
+    expect(wayTo(6, [...easy, ...times(3, alone(2100)), ...times(18, alone(1700))])).toMatchObject({ done: 2 });
+    expect(wayTo(6, [...easy, ...times(3, alone(2100)), ...times(99, alone(1500))])).toMatchObject({ done: 3 });
+    expect(wayTo(1, times(12, alone(1500)))).toMatchObject({ done: 5 });
+    expect(wayTo(9, easy)).toBeNull();
+  });
+});
+
+describe('the title a tester had by the first rule (firstRule.ts)', () => {
+  /** lines that count as these ratings, solved alone */
+  const lines = (...ratings: number[]): Line[] =>
+    ratings.map((rating, i) => ({ id: `${i}`.padStart(8, '0'), puzzle: '', day: '2026-12-25', no: i + 1, alone: true, parts: parts(Math.round(100_000 * (2 ** (rating / 500) - 1)), 0, 0, 51, 0, 0) }));
+  const of = (n: number, rating: number): number[] => Array(n).fill(rating);
+
+  it('came at the fifth puzzle, by the third best of ten told to the nearest 50', () => {
+    expect(firstRuleTitle(lines(...of(4, 2600)))).toBeNull();
+    expect(firstRuleTitle(lines(...of(5, 2600)))).toBe(8);
+    expect(firstRuleTitle(lines(...of(5, 1770)))).toBe(4);
+    expect(firstRuleTitle(lines(...of(5, 1780)))).toBe(5);
+    expect(firstRuleTitle(lines(...of(3, 2500), ...of(10, 900)))).toBe(8);
+    expect(firstRuleTitle(lines(...of(10, 900), ...of(3, 2500)))).toBe(1);
+    // the third, not the second, and of ten, not of nine or eleven
+    expect(firstRuleTitle(lines(2500, 2500, 1500, 900, 900))).toBe(3);
+    expect(firstRuleTitle(lines(...of(7, 900), ...of(3, 2500)))).toBe(8);
+    expect(firstRuleTitle(lines(...of(8, 900), ...of(3, 2500)))).toBe(0);
+  });
+
+  it('was the highest the number had come to, also where the steps shown were weighed the way they first were', () => {
+    // game 6 of this list had a step and every other help: from what that had left, the step took less
+    const p = parts(404216, 57800, 540312, 53, 1, 1);
+    const had = (help: Help): Line => ({ ...played(p, help), alone: false });
+    const twice = [...lines(...of(10, 1790)), had(help({ simple: 2, shown: true, digits: 40 })), ...lines(1790, 1790, 1790)];
+    expect(firstRuleTitle(twice)).toBe(5);
+    expect(firstRuleTitle([...twice, ...lines(...of(30, 900))])).toBe(5);
+    // two such puzzles take the number from 1780 to 1740 as it was measured later, and what was told before stands
+    const steps = [had(help({ shown: true, hard: p.hard })), had(help({ shown: true, hard: p.hard }))];
+    expect(firstRuleTitle([...lines(...of(10, 1780)), ...steps])).toBe(5);
+    // from 1960 it falls too, and the next does not bring it to 2000. From 2220 a puzzle of 1730 is too far down to take anything
+    expect(firstRuleTitle([...lines(...of(10, 1960)), ...steps, ...lines(2200)])).toBe(5);
+    expect(firstRuleTitle(lines(...of(10, 1960), 2200))).toBe(6);
+    expect(firstRuleTitle([...lines(...of(10, 2220)), ...steps, ...lines(2420)])).toBe(7);
+    // with the other help weighed last, as at first, the step took less, and six of 2000 were enough
+    const first = had(help({ simple: 2, shown: true, digits: 40 }));
+    expect(firstRuleTitle([...lines(...of(10, 1960)), first, first, ...lines(...of(6, 2000))])).toBe(6);
   });
 });
 
@@ -429,7 +504,7 @@ describe('what is kept, as the document shows it (docs/sudokui-rating-app.md)', 
 
 describe('the worked examples, game by game (docs/sudokui-rating-app.md, section 3)', () => {
   const doc = readFileSync('docs/sudokui-rating-app.md', 'utf8');
-  const rows = [...doc.matchAll(/^\| (\d+) \| (\d+) \| ([a-z][^|]*) \| ([^|]+) \|([^|]*)\|([^|]*)\|([^|]*)\|$/gm)].map(([, ...cells]) => cells.map((c) => c.trim()));
+  const rows = [...doc.matchAll(/^\| (\d+) \| (\d+) \| ([a-z][^|]*) \| ([^|]+) \|([^|]*)\|([^|]*)\|([^|]*)\|([^|]*)\|$/gm)].map(([, ...cells]) => cells.map((c) => c.trim()));
   /** the parts the document gives for the puzzles solved with help, by game */
   const given = new Map([...doc.matchAll(/^\| (\d+) \| (\d+) \| (\d+) \| (\d+) \| (\d+) \| (\d+) \| (\d+) \|$/gm)].map(([, game, d, s, h, open, nS, nH]) => [+game, parts(+d, +s, +h, +open, +nS, +nH)]));
   const HELP: Record<string, Partial<Help>> = {
@@ -443,20 +518,22 @@ describe('the worked examples, game by game (docs/sudokui-rating-app.md, section
     'a hint for every digit': { digits: 51 },
     'a hint on its one hard step': { hard: 2, shown: true }
   };
+  /** the names, from the document's own table */
+  const NAMES = [...doc.matchAll(/^\| [1-9] \| ([A-Z][a-z]+) \| (?:under|from) \d+ \|/gm)].map(([, name]) => name);
   const list = ({ credits, average }: { credits: number[]; average: number | null }) => (average === null ? `${credits.length} of 5` : `${average}`);
 
   it('are what the code answers', () => {
-    expect(rows).toHaveLength(24);
+    expect(rows).toHaveLength(29);
     const games: Game[] = [];
-    for (const [no, puzzle, what, counts, number, alone, helped] of rows) {
+    for (const [no, puzzle, what, counts, number, title, alone, helped] of rows) {
       const work = Math.round((2 ** (+puzzle / 500) - 1) * 100) * 1000;
       const p = given.get(+no) ?? parts(work, 0, 0, 51, 0, 0);
       if (/^\d/.test(counts)) games.push(gameOf({ id: 'x', puzzle: '', day: '2026-12-25', no: +no, alone: !HELP[what], help: HELP[what] && help(HELP[what]), parts: p })!);
       else expect(counts, no).toBe('nothing');
       if (counts !== 'nothing') expect(games.at(-1)!.rating, `game ${no}`).toBe(Math.min(+puzzle, 3000));
       if (counts !== 'nothing') expect(`${games.at(-1)!.credit}${HELP[what] ? '*' : ''}`, `game ${no}`).toBe(counts);
-      const now = numberAfter(games);
-      expect([now === null ? '' : `${Math.round(now)} (${told(now)})`, list(bestFive(games).alone), list(bestFive(games).helped)], `game ${no}`).toEqual([number, alone, helped]);
+      const [now, reached] = [numberAfter(games), titleAfter(games)];
+      expect([now === null ? '' : `${Math.round(now)} (${told(now)})`, reached === null ? '' : NAMES[reached], list(bestFive(games).alone), list(bestFive(games).helped)], `game ${no}`).toEqual([number, title, alone, helped]);
     }
   });
 });

@@ -18,6 +18,9 @@ import { createElement } from 'react';
 let disk = new Map<string, string>();
 let writes: string[] = [];
 let fails: ((key: string, value: string) => boolean) | null = null;
+/** the characters it holds at the most, for the page that opens after one that died too */
+let quota = Infinity;
+const sizeOf = (all: Map<string, string>) => [...all].reduce((sum, [key, value]) => sum + key.length + value.length, 0);
 /** what the storage held after each change of it, for a page that dies there */
 let film: Map<string, string>[] | null = null;
 /** a browser set to keep nothing for the site: no storage to be had, or one that takes everything and holds nothing */
@@ -25,7 +28,7 @@ let blocked: 'closed' | 'deaf' | null = null;
 const browserStorage = {
   getItem: (k: string) => disk.get(k) ?? null,
   setItem: (k: string, v: string) => {
-    if (fails?.(k, v)) throw new DOMException('full', 'QuotaExceededError');
+    if (fails?.(k, v) || sizeOf(disk) - (disk.get(k)?.length ?? -k.length) + v.length > quota) throw new DOMException('full', 'QuotaExceededError');
     if (blocked) return;
     writes.push(k);
     disk.set(k, v);
@@ -237,9 +240,12 @@ class Device {
     keepCopy();
     fails = null;
     // (what the page before had in its memory is of another device)
+    const room = quota;
+    quota = Infinity;
     disk = held(new Map());
     for (const store of STORES) store.setState(store.getInitialState(), true);
     disk = held(this.disk);
+    quota = room;
     // (each store reads its save as its module loads, and the page mends once it has the play)
     const read = () => STORES.forEach((store) => disk.has(store.persist.getOptions().name!) && store.persist.rehydrate());
     read();
@@ -355,6 +361,7 @@ const opened = (text: string): FoundCopy => {
 };
 
 beforeEach(() => {
+  quota = Infinity;
   vi.useFakeTimers({ toFake: ['Date'] });
   on('2026-12-10');
   // names made at random, but the same in every run
@@ -1215,8 +1222,8 @@ describe('a storage that fails, and a page that has lost the play', () => {
       expect(word(everything())).toBe(all);
       got.push(ok);
     }
-    // (one write that fails is put right, and it is tried once more)
-    expect(got.every(Boolean)).toBe(true);
+    // a write that fails is a no, whether it is the note's or one of the four saves'. (Before them the storage is tried, and after them the stores write what is there)
+    expect(got).toEqual(got.map((_, n) => n < 1 || n > 5));
   });
 
   /** what the next page finds, had this one died after each of the writes it makes there (or before the first) */
@@ -1258,9 +1265,34 @@ describe('a storage that fails, and a page that has lost the play', () => {
     bringIn(opened(file.text).copy);
     const all = word(everything());
     const found = afterDying(() => takeOut());
-    const turn = found.indexOf(was);
-    expect(turn).toBeGreaterThan(3);
-    expect(found).toEqual(found.map((_, i) => (i < turn ? all : was)));
+    // (the note, and the first of the saves: from there on the next page finishes it)
+    expect(found.length).toBeGreaterThan(5);
+    expect(found).toEqual(found.map((_, i) => (i < 2 ? all : was)));
+  });
+
+  it('while the old texts of a page that died cannot be put back, nothing new is written over their note', () => {
+    const { phone, file } = scene();
+    phone.use();
+    const was = word(everything());
+    film = [];
+    bringIn(opened(file.text).copy);
+    const half = film.filter((one) => one.has(UNDO_KEY)).at(-2)!;
+    film = null;
+    const next = new Device().open();
+    half.forEach((text, key) => next.disk.set(key, text));
+    // (the storage takes the note's own key alone: the rest is full)
+    fails = (key) => key !== UNDO_KEY;
+    expect(bringIn(opened(file.text).copy)).toBe('full');
+    expect(next.disk.get(UNDO_KEY)).toBe(half.get(UNDO_KEY));
+    // where they can, that is done first, and the copy comes in
+    fails = null;
+    const later = next.clone().open();
+    half.forEach((text, key) => later.disk.set(key, text));
+    expect(bringIn(opened(file.text).copy)).toBe('in');
+    expect(later.disk.has(UNDO_KEY)).toBe(false);
+    next.disk = half;
+    next.open();
+    expect(word(everything())).toBe(was);
   });
 
   it('what an older build wrote after a page died stays as it wrote it', () => {
@@ -1376,25 +1408,91 @@ describe('a storage that fails, and a page that has lost the play', () => {
     expect(bringIn(opened(file.text).copy)).toBe('full');
   });
 
+  /** the most a device holds on the way through it, the note with it. Without the note that is never more than at one of the two ends: what shrinks goes first */
+  const mostOf = (what: () => unknown): number => {
+    const from = sizeOf(disk);
+    film = [];
+    what();
+    const seen = film;
+    film = null;
+    const saves = (all: Map<string, string>) => sizeOf(all) - UNDO_KEY.length - all.get(UNDO_KEY)!.length;
+    const onTheWay = seen.filter((all) => all.has(UNDO_KEY)).map(saves);
+    expect(onTheWay.length).toBeGreaterThan(3);
+    expect(Math.max(...onTheWay)).toBeLessThanOrEqual(Math.max(from, sizeOf(disk)));
+    return Math.max(...seen.map(sizeOf));
+  };
+
   it('bringIn: with any amount of room, from none to enough, all or nothing', () => {
     const { phone, file } = scene();
-    const size = (all: Map<string, string>) => [...all].reduce((sum, [key, value]) => sum + key.length + value.length, 0);
     const whole = phone.clone();
     whole.bring(file);
-    const [from, to] = [size(phone.disk), size(whole.disk)];
     const was = word(phone.use() && everything());
     const all = word(whole.open() && everything());
+    phone.clone().use();
+    const [from, to] = [sizeOf(phone.disk), mostOf(() => bringIn(opened(file.text).copy))];
+    expect(to).toBeGreaterThan(sizeOf(whole.disk));
     const got = new Set<boolean>();
     for (let room = from; room < to + 60; room += 60) {
       const copy = phone.clone().use();
-      fails = (key, value) => size(disk) - (disk.get(key)?.length ?? -key.length) + value.length > room;
+      quota = room;
       const ok = bringIn(opened(file.text).copy) === 'in';
+      // (room for the copy alone is not enough: the note stands beside it on the way)
+      expect(ok).toBe(room >= to);
       expect(word(everything())).toBe(ok ? all : was);
+      expect(disk.has(UNDO_KEY), `${room}, the note left behind`).toBe(false);
+      quota = Infinity;
       copy.open();
       expect(word(everything())).toBe(ok ? all : was);
       got.add(ok);
     }
     expect(got.size).toBe(2);
+  });
+
+  it('a copy that found just room enough to come in finds it to go out again', () => {
+    // (much on the tablet, and hardly anything here: a note with the copy in it would take twice that room)
+    const [phone, tablet] = [new Device(), new Device()];
+    for (let puzzle = 3; puzzle < 103; puzzle++) tablet.solve({ puzzle });
+    const file = tablet.file();
+    phone.solve({ puzzle: 0 });
+    const before = phone.clone();
+    const was = word(phone.use() && everything());
+    const { copy } = opened(file.text);
+    const there = mostOf(() => bringIn(copy));
+    before.use();
+    quota = there + 200;
+    expect(bringIn(copy)).toBe('in');
+    expect(sizeOf(disk)).toBeGreaterThan(8_000);
+    expect(takeOut()).toBe(true);
+    expect(word(everything())).toBe(was);
+    quota = Infinity;
+    before.open();
+    expect(word(everything())).toBe(was);
+  });
+
+  it('bringIn and takeOut: with any amount of room, a device that dies after any of the writes comes back whole', () => {
+    // (Astra found it: with room for the saves and none for the note, they were once written without it)
+    const { phone, file } = scene();
+    const whole = phone.clone();
+    whole.bring(file);
+    const was = word(phone.use() && everything());
+    const all = word(whole.open() && everything());
+    for (const out of [false, true]) {
+      const got = new Set<string>();
+      for (let spare = 0; spare < 6000; spare += 150) {
+        const copy = phone.clone().use();
+        if (out) expect(bringIn(opened(file.text).copy)).toBe('in');
+        quota = sizeOf(disk) + spare;
+        let done = false;
+        const found = afterDying(() => (done = out ? takeOut() : bringIn(opened(file.text).copy) === 'in'));
+        for (const [n, now] of found.entries()) expect([was, ...(done || out ? [all] : [])].includes(now) && (done || now === (out ? all : was)), `${out ? 'out' : 'in'}, ${spare} to spare, dead after write ${n} of ${found.length - 1}`).toBe(true);
+        expect(disk.has(UNDO_KEY)).toBe(false);
+        copy.open();
+        expect(word(everything())).toBe(done === out ? was : all);
+        got.add(`${done}`);
+        quota = Infinity;
+      }
+      expect([...got].sort()).toEqual(['false', 'true']);
+    }
   });
 
   it('bringIn and takeOut: with one save that shrinks and others that grow, so that the way back needs the room the way there took', () => {
@@ -1406,32 +1504,36 @@ describe('a storage that fails, and a page that has lost the play', () => {
     tablet.solve({ puzzle: 3 });
     for (let no = 50; no < 80; no++) useDailyStats.getState().noteHelp(no);
     const file = tablet.file();
-    const size = (all: Map<string, string>) => [...all].reduce((sum, [key, value]) => sum + key.length + value.length, 0);
     const was = word(phone.use() && everything());
-    const whole = phone.clone();
-    whole.bring(file);
+    const whole = phone.clone().use();
+    const { copy: found } = opened(file.text);
+    const there = mostOf(() => bringIn(found));
     const all = word(everything());
-    const [least, most] = [size(phone.disk), size(whole.disk)].sort((a, b) => a - b);
+    const back = mostOf(takeOut);
+    whole.bring(file);
+    const least = Math.min(sizeOf(phone.disk), sizeOf(whole.disk));
     const grown = Object.fromEntries([HISTORY_KEY, RATING_KEY, DAILY_KEY, DAILY_HELP_KEY].map((key) => [key, (whole.disk.get(key)?.length ?? 0) - (phone.disk.get(key)?.length ?? 0)]));
     expect(grown[RATING_KEY]).toBeLessThan(-grown[HISTORY_KEY]);
     expect(grown[DAILY_KEY]).toBeGreaterThan(grown[HISTORY_KEY]);
     const got = new Set<string>();
-    for (let room = least; room < most + 1500; room += 25) {
+    for (let room = least; room < Math.max(there, back) + 50; room += 25) {
       const copy = phone.clone().use();
-      const { copy: found } = opened(file.text);
-      const limit = Math.max(room, size(copy.disk));
-      const tight = (key: string, value: string) => size(disk) - (disk.get(key)?.length ?? -key.length) + value.length > limit;
-      fails = tight;
-      const there = bringIn(found) === 'in';
-      expect(word(everything()), `${room}`).toBe(there ? all : was);
-      // with room for the whole it is in: what shrinks went first
-      if (room >= most) expect(there, `${room}`).toBe(true);
-      const back = there && takeOut();
-      if (there) expect(word(everything()), `${room}, and back`).toBe(back ? was : all);
+      quota = Math.max(room, sizeOf(copy.disk));
+      const isIn = bringIn(found) === 'in';
+      expect(word(everything()), `${room}`).toBe(isIn ? all : was);
+      expect(disk.has(UNDO_KEY), `${room}, the note left behind`).toBe(false);
+      // with room for the note and the larger of the two it is in: what shrinks went first
+      expect(isIn, `${room}`).toBe(quota >= there);
+      const isOut = isIn && takeOut();
+      if (isIn) expect(isOut, `${room}`).toBe(quota >= back);
+      if (isIn) expect(word(everything()), `${room}, and back`).toBe(isOut ? was : all);
+      expect(disk.has(UNDO_KEY), `${room}, the note left behind on the way back`).toBe(false);
+      quota = Infinity;
       copy.open();
-      expect(word(everything()), `${room}, in the browser`).toBe(there && !back ? all : was);
-      got.add(`${there} ${back}`);
+      expect(word(everything()), `${room}, in the browser`).toBe(isIn && !isOut ? all : was);
+      got.add(`${isIn} ${isOut}`);
     }
+    expect(got).toContain('false false');
     expect(got).toContain('true true');
   });
 
@@ -1510,6 +1612,77 @@ describe('a storage that fails, and a page that has lost the play', () => {
     page.role = 'solo';
     phone.open().bring(file);
     phone.right();
+  });
+
+  it('and as it takes the copy out: wherever the other window takes the play, both end with the copy, or both without it', () => {
+    const { phone, file } = scene();
+    const got = new Set<boolean>();
+    for (let after = 0; after < 5; after++) {
+      const here = phone.clone().open();
+      const was = word(everything());
+      page.role = 'player';
+      disk.set(HOLDER_KEY, page.id);
+      expect(bringIn(opened(file.text).copy)).toBe('in');
+      const all = word(everything());
+      let n = 0;
+      fails = () => {
+        if (n++ === after) disk.set(HOLDER_KEY, 'another');
+        return false;
+      };
+      const out = takeOut();
+      expect(n, `${after}`).toBeGreaterThan(after);
+      // (what the player was told is what this page shows, and what the window that has the play now finds)
+      expect(word(everything()), `${after}`).toBe(out ? was : all);
+      fails = null;
+      page.role = 'solo';
+      here.open();
+      expect(word(everything()), `${after}, in the other window`).toBe(out ? was : all);
+      expect(here.disk.has(UNDO_KEY)).toBe(false);
+      got.add(out);
+    }
+    expect(got.size).toBe(2);
+  });
+
+  it.each([
+    ['a copy of all kinds', () => scene()],
+    // (the rating is then the save that shrinks most on the way out, and goes first)
+    ['a copy of rated puzzles', () => {
+      const [phone, tablet] = [new Device(), new Device()];
+      for (const puzzle of [0, 1]) phone.solve({ puzzle });
+      for (let puzzle = 3; puzzle < 33; puzzle++) tablet.solve({ puzzle });
+      return { phone, file: tablet.file() };
+    }]
+  ])('%s that can neither come in or go out whole, nor go back: the page and the next one both do without it, and what is played since stays', (_, made) => {
+    const { phone, file } = made();
+    // the storage takes the note and so many of the saves, then nothing for a while (but it lets go of a save that was not there before)
+    const stood = { in: 0, out: 0 };
+    for (const out of [false, true])
+      for (const left of [1, 2])
+        for (const alone of [false, true]) {
+          const name = `${out ? 'out' : 'in'}, ${left} written${alone ? ', closed before anything else' : ''}`;
+          const here = phone.clone().open();
+          const { copy } = opened(file.text);
+          const was = word(everything());
+          if (out) bringIn(copy);
+          const all = word(everything());
+          let n = 0;
+          fails = (key) => key !== UNDO_KEY && n++ >= left;
+          const told = out ? takeOut() : bringIn(copy);
+          fails = null;
+          const stands = disk.has(UNDO_KEY);
+          if (stands) stood[out ? 'out' : 'in']++;
+          if (!out) expect(told, name).toBe('full');
+          else if (stands) expect(told, name).toBe(true);
+          expect(word(everything()), name).toBe(told === false ? all : was);
+          if (!alone) {
+            here.solve({ puzzle: 40, level: 'Easy' });
+            expect(disk.has(UNDO_KEY), name).toBe(false);
+          }
+          const now = word(everything());
+          here.open();
+          expect(word(everything()), `${name}: on the next page`).toBe(now);
+        }
+    expect(Math.min(stood.in, stood.out)).toBeGreaterThan(1);
   });
 
   it('takeOut: all as it was, here and in the browser, and once', () => {
@@ -1592,26 +1765,25 @@ describe('a storage that fails, and a page that has lost the play', () => {
     }
   });
 
-  it('takeOut: with no more room than there was, all or nothing, whether the copy had made things larger or smaller', () => {
+  it('takeOut: with little room, all or nothing, whether the copy had made things larger or smaller', () => {
     const { phone, file } = scene();
-    const size = (all: Map<string, string>) => [...all].reduce((sum, [key, value]) => sum + key.length + value.length, 0);
     phone.use();
     const without = word(everything());
     const got = new Set<boolean>();
-    for (const spare of [0, 20, 100, 300, 1000, 3000]) {
+    for (const spare of [0, 20, 100, 300, 1000, 3000, 9000]) {
       const copy = phone.clone();
       copy.bring(file);
       const within = word(everything());
-      const room = size(disk) + spare;
-      fails = (key, value) => size(disk) - (disk.get(key)?.length ?? -key.length) + value.length > room;
+      quota = sizeOf(disk) + spare;
       const out = takeOut();
       expect(word(everything()), `${spare} to spare`).toBe(out ? without : within);
+      quota = Infinity;
       copy.open();
       expect(word(everything()), `${spare} to spare, in the browser`).toBe(out ? without : within);
       got.add(out);
     }
-    // (what was there before the copy takes less room than what there is with it)
-    expect([...got]).toEqual([true]);
+    // (what was there before the copy takes less room than what there is with it, but the note takes some on the way)
+    expect([...got]).toEqual([false, true]);
   });
 
   it.each([0, 1, 2, 3])('takeOut: a write that fails (number %i) leaves nothing half done, or it says so', (n) => {
@@ -1961,17 +2133,17 @@ describe('what the question before a copy says', () => {
       for (let i = 0; i < 60; i++) await new Promise((done) => setTimeout(done));
     };
     const [phone, tablet] = [new Device(), new Device()];
-    for (const puzzle of [0, 3, 6, 9, 12, 15]) phone.solve({ puzzle });
+    for (const puzzle of [0, 3, 6, 9, 12, 15, 18, 21, 24, 27]) phone.solve({ puzzle });
     await settle();
     const file = phone.file();
     const { number, title } = ratingFrom(useRatingHistory.getState().lines);
     expect(number).toBeGreaterThan(500);
-    for (const puzzle of [1, 4, 7, 10, 13, 16]) tablet.solve({ puzzle, alone: false });
+    for (const puzzle of [1, 4, 7, 10, 13, 16, 19, 22, 25, 28]) tablet.solve({ puzzle, alone: false });
     await settle();
     const found = tablet.bring(file);
     expect(found.number).toMatchObject({ waiting: false });
     expect(found.number!.then).not.toBeNull();
-    expect(found.rated).toEqual({ here: 6, added: 6 });
+    expect(found.rated).toEqual({ here: 10, added: 10 });
     // the other way round it comes to the same number and title
     const there = [found.number!.then, ratingFrom(useRatingHistory.getState().lines, useRatingHistory.getState().title).title];
     const back = tablet.file();

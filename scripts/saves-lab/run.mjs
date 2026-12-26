@@ -20,9 +20,9 @@
 // copies.mjs   two copies compared by what they say
 // m1.mjs ...   the cases, one file for each finding
 //
-// Nothing of the build is changed, but in three cases the browser is made to
-// be a bad one by a script before the app: killed (the storage dies after so
-// many writes), quiet-storage, and the count of writes in refused-*.
+// Nothing of the build is changed, but in some cases the browser is made to
+// be a bad one by a script before the app: killed and killed-full (the storage
+// dies after so many writes), quiet-storage, and the count of writes in refused-*.
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';

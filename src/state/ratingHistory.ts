@@ -9,9 +9,10 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { NO_HELP, type Help } from '../personalRating/credit';
 import { afterHelp, joinAccounts, newAccount, readAccount, type Account, type Act } from '../personalRating/help';
+import { firstRuleTitle } from '../personalRating/firstRule';
 import { gameOf, joinLines, lineText, nextPlace, readLine, type Line } from '../personalRating/history';
 import { bestFive, lastMove, numberAfter, told, TOLD_FROM, type Best, type Game } from '../personalRating/number';
-import { TITLE_FROM, titleAfter } from '../personalRating/titles';
+import { TITLE_FROM, titleAfter, wayTo, type Way } from '../personalRating/titles';
 import { fixedForm, inFixedForm, type InFixedForm } from '../sudokuiRating/fixedForm';
 import { VERSION } from '../sudokuiRating/parameters';
 import type { Parts } from '../sudokuiRating';
@@ -37,9 +38,10 @@ export interface RatingHistory {
   /** the help of puzzles that are not finished yet, by their fixed form; the latest last */
   notes: Record<string, Account>;
   /**
-   * The highest title reached before a copy came in or the engine changed: a
-   * title is kept once it is reached, also where the lines would now come to
-   * less. Null: none, or none the lines do not come to themselves
+   * The highest title reached before a copy came in, or the engine or the
+   * rule changed: a title is kept once it is reached, also where the lines
+   * would now come to less. Null: none, or none the lines do not come to
+   * themselves
    */
   title: number | null;
   /**
@@ -52,9 +54,13 @@ export interface RatingHistory {
 
 export const RATING_KEY = 'sudokui-rating-v1';
 
+/** the rule the titles are earned by (titles.ts). The first one, of 25 December 2026, wrote none (firstRule.ts) */
+const RULE = 2;
+
 /** as it is stored: lines as text, and the version of the engine their parts are from */
 interface Kept {
   engine: string;
+  rule: number;
   lines: string[];
   notes: Record<string, Account>;
   title: number | null;
@@ -65,17 +71,22 @@ export const useRatingHistory = create<RatingHistory>()(
     name: RATING_KEY,
     version: 1,
     storage: createJSONStorage<Kept>(() => play.storage()),
-    partialize: ({ lines, notes, title }): Kept => ({ engine: VERSION, lines: lines.map(lineText), notes, title }),
+    partialize: ({ lines, notes, title }): Kept => ({ engine: VERSION, rule: RULE, lines: lines.map(lineText), notes, title }),
     merge: (stored, current) => {
-      const { engine, lines, notes, title } = (stored ?? {}) as Partial<Kept>;
+      const { engine, rule, lines, notes, title } = (stored ?? {}) as Partial<Kept>;
       const read = (Array.isArray(lines) ? lines : []).map(readLine).filter((line) => !!line);
       const accounts = Object.entries(notes ?? {}).flatMap(([form, value]) => {
         const account = /^\d{81}$/.test(form) && readAccount(value);
         return account ? [[form, account] as const] : [];
       });
       const all = joinLines(read);
-      // (the title the last version of the engine had told stays)
-      const kept = highest(typeof title === 'number' && TITLE_FROM[title] !== undefined ? title : null, engine === VERSION ? null : titleAfter(gamesOf(known(all))));
+      // the title told by the last version of the engine, or by the first rule, stays. (An older build may write
+      // a save of this rule back without its mark, so both are asked. Of a rule that is not known here, nothing is)
+      const kept = highest(
+        typeof title === 'number' && TITLE_FROM[title] !== undefined ? title : null,
+        engine === VERSION ? null : titleAfter(gamesOf(known(all))),
+        rule === undefined ? firstRuleTitle(known(all)) : null
+      );
       // (what the last solve came to was told by this page alone: with other lines beside it, it may no longer be so)
       return { ...current, lines: ofThisEngine(engine, all), notes: Object.fromEntries(accounts), title: kept, fresh: null };
     },
@@ -301,10 +312,12 @@ if (typeof window !== 'undefined')
 // ---- what is told
 
 export interface YourRating {
-  /** the number to the nearest 50, or null */
+  /** the number, down to a whole 50, or null */
   number: number | null;
-  /** the highest title it has reached: a place in TITLE_FROM (src/personalRating/titles.ts) */
+  /** the highest title reached: a place in TITLE_FROM (src/personalRating/titles.ts) */
   title: number | null;
+  /** the title after that one, and how many of the puzzles it takes are there; null where there is none, or no number yet */
+  nextTitle: Way | null;
   /** the puzzles that count, and how many more it takes for a number */
   finished: number;
   missing: number;
@@ -344,9 +357,11 @@ export function ratingFrom(lines: readonly Line[], kept: number | null = null): 
   const waiting = lines.filter(waits).length;
   const settled = waiting > CATCHING_UP ? [] : gamesOf(known(lines));
   const number = numberAfter(settled);
+  const title = highest(kept, titleAfter(settled));
   return {
     number: number === null ? null : told(number),
-    title: highest(kept, titleAfter(settled)),
+    title,
+    nextTitle: number === null || title === null ? null : wayTo(title + 1, settled),
     finished: games.length,
     missing: Math.max(0, TOLD_FROM - games.length - waiting),
     waiting,

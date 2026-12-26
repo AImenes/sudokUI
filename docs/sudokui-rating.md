@@ -133,9 +133,10 @@ Neither thing on the right is needed for the preview.
 
 ## 6. Your rating
 
-**In the app** since 25 December 2026. It belongs to sudokUI's rating, and is shown by default with it. A setting of its own, *Personal rating*, hides it. The puzzles you finish are kept whichever rating is chosen, so the number is there the day you want to see it. It is inspired by chess and climbing, and has two parts:
+**In the app** since 25 December 2026. It belongs to sudokUI's rating, and is shown by default with it. A setting of its own, *Personal rating*, hides it. The puzzles you finish are kept whichever rating is chosen, so the number is there the day you want to see it. It is inspired by chess and climbing, and has three parts:
 
-- **A number,** such as "about 1850". It works like a moving average. Your first ten puzzles set it. After that, a puzzle worth more pulls it up by a tenth of the gap, 50 points at most. One solved 2200 doesn't make you a 2200 player. It hardly ever falls, and a puzzle you leave costs nothing.
+- **A number,** such as "about 1850". It works like a moving average. Your first twenty puzzles set it: it is what you have managed five times, and you see it from the tenth on. After that, a puzzle worth more pulls it up by a tenth of the gap, 50 points at most. One solved 2200 doesn't make you a 2200 player. It hardly ever falls, and a puzzle you leave costs nothing.
+- **Nine titles,** from Novice to Grandmaster. Each takes five puzzles that counted for that much, among the last twenty that came close to it. The first one comes with the number, at the tenth puzzle. A title is yours to keep, whatever the number does.
 - **Two lists,** kept apart: your *best five without help*, and your *best five with help*. With help a puzzle counts as the part you did yourself. A hint takes one share of its own kind of step, a Check takes 10 points, and automatic pencil marks take 100.
 
 No clock, no account and no ranking. It is kept on the device, and in the file you save yourself. It is never sent. The exact rule, with worked examples, is in [sudokui-rating-app.md](sudokui-rating-app.md), section 3.

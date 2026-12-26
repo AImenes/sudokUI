@@ -11,8 +11,8 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { LANDING_PAGES, OUR_RATING_LINKS, OUR_RATING_URL, PAIRS_IN_ORDER, RATING_URL } from '../src/content/landing';
 import { buildLearnPages } from '../src/content/learnPages';
 import { ESTIMATE_FROM, POINTS_PER_DOUBLING, SHOWN_UP_TO, SOLVERS, VERSION } from '../src/sudokuiRating/parameters';
-import { FINDING, MOST_UP, SHARE } from '../src/personalRating/number';
-import { TITLE_FROM } from '../src/personalRating/titles';
+import { FINDING, MANAGED, MOST_UP, SHARE, TOLD_FROM } from '../src/personalRating/number';
+import { AMONG, CHALLENGE, TAKES, TITLE_FROM } from '../src/personalRating/titles';
 import { ownRatingText } from '../src/ui/ownRatingText';
 import { report } from '../src/sudokuiRating';
 import { makeTranslator } from '../src/content/i18n';
@@ -153,12 +153,13 @@ describe('the figures of the article', () => {
     expect(unsure).toContain(`as ${short('1....7.9..3..2...8..96..5....53..9...1..8...26....4...3......1..4......7..7...3..')}.`);
     expect(unsure).toContain(`${SHOWN_UP_TO}+`);
     expect(saying('which version your numbers come from')).toContain(`This one is ${VERSION}.`);
-    const words: Record<number, string> = { 9: 'Nine', 10: 'ten' };
+    const words: Record<number, string> = { 5: 'five', 9: 'Nine', 20: 'twenty' };
     const moving = saying('a little like a moving average');
-    expect(moving).toContain(`Your first ${words[FINDING]} puzzles set it.`);
+    expect(moving).toContain(`Your first ${words[FINDING]} puzzles set it: it is what you have managed ${words[MANAGED]} times, and you see it from the tenth on.`);
+    expect(TOLD_FROM).toBe(10);
     expect(SHARE).toBe(10);
     expect(moving).toContain(`by a tenth of the gap, ${MOST_UP} points at most`);
-    expect(saying('does not make you a 2200 player')).toContain(`${words[TITLE_FROM.length]} titles mark the way`);
+    expect(saying('does not make you a 2200 player')).toContain(`${words[TITLE_FROM.length]} titles mark the way, from Novice to Grandmaster. The first comes with your number. Each of the others has a limit, from ${TITLE_FROM[1]} to ${TITLE_FROM.at(-1)}, and takes ${words[TAKES]} puzzles that counted for at least that much, among your last ${words[AMONG]} rated at most ${CHALLENGE} under it.`);
   });
 });
 

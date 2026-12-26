@@ -335,7 +335,7 @@ function saveOf<S, K>({ getState, persist }: { getState: () => S; persist: { get
  * in this page. The marks that tell of an erase in an older build stand
  * before it, so that it is seen from the moment a copy is in.
  */
-function write(next: Whole): Written {
+function write(next: Whole, back = false): Written {
   const { marked } = markSaves();
   const history = { ...next.history, counted: true, marked: marked || next.history.marked };
   const { helped } = next;
@@ -344,7 +344,7 @@ function write(next: Whole): Written {
     [RATING_KEY]: saveOf(useRatingHistory, next.rating),
     [DAILY_KEY]: saveOf(useDailyStats, { helped }),
     [DAILY_HELP_KEY]: JSON.stringify(helped)
-  });
+  }, back);
   if (written !== 'in') return written;
   for (const show of [() => useHistory.setState(history), () => useRatingHistory.setState(next.rating), () => useDailyStats.setState({ helped })]) {
     try {
@@ -539,7 +539,7 @@ export function bringIn(copy: Copy): Written {
 /** the last copy brought in, out again: all as it was, here and in the browser. False when it stays: there is none, something else has changed since, or the browser would not write it */
 export function takeOut(): boolean {
   const before = stillOut();
-  if (!before || write(before) !== 'in') return false;
+  if (!before || write(before, true) !== 'in') return false;
   keepCopy();
   workOut();
   return true;

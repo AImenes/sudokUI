@@ -11,8 +11,8 @@ const settings = 'sudokui-settings-v1';
 const read = (page: Page, key: string) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? 'null'), key);
 
 /** the player's own rating, with its title, and what a copy from another device brought in (src/state/ratingHistory.ts, history.ts) */
-const LINES = finished([1500, 1600, 1550, 1200, 1400, 1650]);
-const own = { version: 1, state: { engine: '1.0', lines: LINES, notes: {}, title: 3 } };
+const LINES = finished([1500, 1600, 1550, 1200, 1400, 1650, 1610, 1620, 1000, 1100]);
+const own = { version: 1, state: { engine: '1.0', rule: 2, lines: LINES, notes: {}, title: 3 } };
 const brought = { version: 1, state: {
   name: 'thisdevice01', since: '2026-12-01', start: '', counted: true, own: {}, others: { otherdevice1: 'Hard.alone=30 Hard.solved=40 X_WING.own=12' },
   bests: { Hard: 30_000 }, s: { 's1-Easy-3': 99_000 }, days: ['2027-01-02'], doors: ['2026-5'], stops: [130]

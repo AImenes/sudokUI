@@ -4364,7 +4364,7 @@ test.describe('the HoDoKu rating in the top bar', () => {
 
   /** the player's own title and number beside the timer (src/ui/youChip.ts), the widest there is, with sudokUI's rating of the puzzle */
   const grandmaster = (page: Page, settings: Record<string, unknown>) =>
-    withPast(page, { settings: { ratingShown: 'sudokui', ...settings }, lines: finished([2550, 2550, 2550, 2550, 2550, 2550]) });
+    withPast(page, { settings: { ratingShown: 'sudokui', ...settings }, lines: finished([2550, 2550, 2550, 2550, 2550, 2550, 2550, 2550, 2550, 2550]) });
   /** the shortcut and what has to stand whole while it is there: every word of it, and the puzzle's level, words and number */
   const besideChip = (page: Page) =>
     page.evaluate(() => {

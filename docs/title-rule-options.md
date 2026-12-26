@@ -1,6 +1,14 @@
-# The title rule: what to choose before the release
+# The title rule: how it was chosen
 
-25 December 2026, for the owner and Astra. **Nothing here is built.** The app still has the rule in [sudokui-rating-app.md](sudokui-rating-app.md#nine-titles). It should be settled before the release: nobody outside the testers has a title yet, and a changed rule can take one away.
+**Decided on 26 December 2026 by the owner and Astra: C for the title, D for the number.** Both are built. The rule as it stands is in [sudokui-rating-app.md](sudokui-rating-app.md#nine-titles).
+
+- A title is a permanent personal achievement. Nobody should stay away from a puzzle for fear of losing it, so the title may say something else than the number.
+- The number is first shown after ten puzzles that count.
+- Help that is weighed counts towards every title, Grandmaster too.
+- Opening the solution stays free.
+- The titles that testers had already earned are kept. The scale of the puzzles is unchanged.
+
+Below is the proposal of 25 December 2026, as the two of them read it. "Today" in it is the first rule, which was never in a release. One figure in it was wrong, and is corrected where it stands.
 
 All players in the study are made up. They can compare two rules. They can't prove one.
 
@@ -51,7 +59,7 @@ The study adds one: about a third of the titles come with only three or four puz
 
 **What it costs, said plainly**
 
-- **Title and number can say different things.** After a hundred puzzles they do for one made-up player in four. The title is then usually the higher one: 20 of 100 have a title above their number, 5 have one below. Someone will ask why "about 1900" is an Expert. The answer is that the title says what you have done, and the number moves slowly.
+- **Title and number can say different things.** After a hundred puzzles they do for 29 of 100 made-up players, and after a thousand for 40. The title is then usually the higher one: after a hundred puzzles 24 of 100 have a title above their number and 5 have one below. After a thousand it is 26 and 14. (This said one in four. That count set the title beside the highest title the number had ever reached, not beside the number the player sees. Astra found it. The app's own script, with other made-up players, gives 30 and 42 of 100.) Someone will ask why "about 1900" is an Expert. The answer is that the title says what you have done, and the number moves slowly.
 - **The first number is less exact.** After ten puzzles it is about 290 points too low on average, today about 150. From the twentieth puzzle on the two are about equally exact. What D buys is that the order of the first twenty doesn't matter.
 - **It can jump** between the tenth and the twentieth puzzle. For 43% of the made-up players it rises 100 or more at once.
 - **The first titles take longer:** 13 puzzles to the title of one's own level in the middle case, today 7.
@@ -62,14 +70,14 @@ The study adds one: about a third of the titles come with only three or four puz
 
 **If the first number must stay at five puzzles, take B.** The number is then nearly as good early on as today. The titles aren't: after five puzzles 58% are more than one title too low, today 29%.
 
-## Four questions to settle
+## Four questions, and the answers
 
-1. **May the title and the number say different things (C and D), or must they be one (D alone)?** I say they may.
-2. **May the first number wait until the tenth puzzle?** I say yes.
-3. **Can a puzzle with hints help you to a title?** I say yes, for the part you did yourself. Today someone who has a hint in every puzzle can become Grandmaster, and that would stay so. Where the study asked for five without a hint, a weaker player hardly ever stood above a stronger one. But someone who takes a hint in every puzzle would then stay Novice for good.
-4. **Should it cost something to open the full solution, or to be given every digit?** Today it costs nothing: the puzzle doesn't count, like one you leave. So a player who had a step shown can lose up to 20 points, and one who goes on to the solution loses none. I would keep it so. Otherwise it would be cheaper to leave a puzzle than to look at how it is solved.
+1. **May the title and the number say different things (C and D), or must they be one (D alone)?** I say they may. **They may.**
+2. **May the first number wait until the tenth puzzle?** I say yes. **Yes.**
+3. **Can a puzzle with hints help you to a title?** I say yes, for the part you did yourself. Today someone who has a hint in every puzzle can become Grandmaster, and that would stay so. Where the study asked for five without a hint, a weaker player hardly ever stood above a stronger one. But someone who takes a hint in every puzzle would then stay Novice for good. **Yes, for all nine titles.**
+4. **Should it cost something to open the full solution, or to be given every digit?** Today it costs nothing: the puzzle doesn't count, like one you leave. So a player who had a step shown can lose up to 20 points, and one who goes on to the solution loses none. I would keep it so. Otherwise it would be cheaper to leave a puzzle than to look at how it is solved. **It stays free.**
 
-**About the testers.** With the first number at the tenth puzzle, a tester with five to nine puzzles has no number and no title until then. Of the made-up players with ten puzzles about half would lose a title, and with twenty or more between one in ten and one in five. A title once reached is kept, so the app should first store the old one, or the testers must be told.
+**About the testers.** With the first number at the tenth puzzle, a tester with five to nine puzzles has no number and no title until then. Of the made-up players with ten puzzles about half would lose a title, and with twenty or more between one in ten and one in five. A title once reached is kept, so the app should first store the old one, or the testers must be told. **It stores the old one.** A tester with five to nine puzzles keeps the title, and waits for the number.
 
 ## Where the figures come from
 

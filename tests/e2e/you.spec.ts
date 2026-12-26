@@ -4,7 +4,7 @@
  * what was open; its pages, and the way back through them; the keys and the
  * clock while it is open; what each screen no longer tells while the
  * progress is hidden, and that it is kept all the same; what it says with
- * HoDoKu's rating chosen, under five puzzles and with nothing solved; a copy
+ * HoDoKu's rating chosen, under ten puzzles and with nothing solved; a copy
  * saved here and brought in on another device, seen first, taken out again,
  * refused when it is something else; that no time is sent for a daily that
  * came that way; and that every word of every page can be read on the
@@ -31,10 +31,10 @@ const techs = {
 const game = { unaided: {}, hinted: {}, errors: 0, beyond: 0 };
 const played = (date: string, seconds = 320) => ({ date, level: 'Hard', score: 700, seconds, assisted: false });
 
-/** a player with something on every page: a Knight at about 1550, 36 solves, a streak of two days */
+/** a player with something on every page: a Knight at about 1550, one puzzle from the next title, 36 solves, a streak of two days */
 const PAST: Past = {
   settings: { ratingShown: 'sudokui' },
-  lines: finished([1500, 1600, 1550, 1200, 1400, 1650], [3]),
+  lines: finished([1500, 1600, 1550, 1200, 1400, 1650, 1610, 1620, 1000, 1100], [3]),
   stats: {
     techs,
     game,
@@ -279,12 +279,9 @@ const TOLD = [/It counts as [\d,]+ for your rating/, /New title: Tactician/, /Yo
 
 test.describe('Show my progress', () => {
   test.use({ viewport: { width: 1280, height: 900 } });
-  // (1570 now, and what today's daily is worth pulls it over 1575: told as 1600, a new title)
-  const near: Past = { ...PAST, lines: finished([1560, 1570, 1570, 1570, 1570, 1570, 1570, 1570, 1570, 1570]) };
-
   test('off, every screen keeps quiet about it, and it is kept all the same; on again, it is all there, with no celebration', async ({ page }) => {
     test.setTimeout(90_000);
-    await open(page, near, `/daily/${TODAY}`);
+    await open(page, PAST, `/daily/${TODAY}`);
     await expect(page.locator('.you-chip')).toHaveAccessibleName('You: Knight, about 1550');
     let dialog = await openYou(page);
     await dialog.getByRole('button', { name: 'What is shown' }).click();
@@ -375,7 +372,7 @@ test.describe('Show my progress', () => {
   });
 
   test('on, the win screen of the same solve tells all four', async ({ page }) => {
-    await open(page, near, `/daily/${TODAY}`);
+    await open(page, PAST, `/daily/${TODAY}`);
     await page.clock.fastForward('10:00');
     await solveBoard(page);
     const won = page.locator('.victory[role=dialog]');
@@ -407,7 +404,7 @@ test('with HoDoKu’s rating chosen there is no number and no title, the rest wo
   expect(await heard(won)).not.toMatch(/your rating|title/i);
   await page.keyboard.press('Escape');
   await expect(won).toHaveCount(0);
-  expect((await save(page, RATING)).lines).toHaveLength(7);
+  expect((await save(page, RATING)).lines).toHaveLength(11);
   // chosen, the engine works out what was solved without it
   await page.locator('.topbar .gear').click();
   await page.locator('[data-section=playing]').click();
@@ -417,7 +414,7 @@ test('with HoDoKu’s rating chosen there is no number and no title, the rest wo
   await expect(page.locator('.new-title')).toHaveCount(0);
 });
 
-test('it says plainly where there is little or nothing: nothing solved, under five, solves from before the rating, a long list to work out', async ({ page }) => {
+test('it says plainly where there is little or nothing: nothing solved, under ten, solves from before the rating, a long list to work out', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await open(page, { settings: { ratingShown: 'sudokui' } });
   const dialog = you(page);
@@ -429,23 +426,23 @@ test('it says plainly where there is little or nothing: nothing solved, under fi
     await page.reload();
     await gameOnBoard(page, WORKED);
   };
-  const lines = (lines: string[]) => ({ [RATING]: { state: { engine: '1.0', lines, notes: {}, title: null }, version: 1 } });
+  const lines = (lines: string[]) => ({ [RATING]: { state: { engine: '1.0', rule: 2, lines, notes: {}, title: null }, version: 1 } });
 
   await openYou(page);
-  await expect(dialog.locator('.own-rating-line')).toHaveText('Your rating0 of 5');
+  await expect(dialog.locator('.own-rating-line')).toHaveText('Your rating0 of 10');
   await expect(dialog.locator('.you-figures, .you-row')).toHaveCount(0);
   await expect(dialog).toContainText('No finished games yet.');
   await expect(dialog.locator('.you-foot')).toBeVisible();
   await row(page, 'rating').click();
-  await expect(dialog).toContainText('It appears once you have finished five puzzles, at any speed and with help if you like.');
+  await expect(dialog).toContainText('It appears once you have finished ten puzzles, at any speed and with help if you like.');
   await expect(dialog.locator('.titles [aria-current], .title-reached')).toHaveCount(0);
   await expect(dialog.getByRole('button', { name: 'Start over' })).toHaveCount(0);
 
-  // three of five: on its page, and not in the bar
+  // three of ten: on its page, and not in the bar
   await become({ ...lines(finished([1500, 1600, 1550])), [STATS]: { state: { techs, game, bands: { Easy: band(3, 3) }, dailyDays: ['2026-12-20'], logoRecords: {} }, version: 0 } });
   await expect(page.locator('.you-chip')).toHaveCount(0);
   await openYou(page);
-  await expect(dialog.locator('.own-rating-line')).toHaveText('Your rating3 of 5');
+  await expect(dialog.locator('.own-rating-line')).toHaveText('Your rating3 of 10');
   // one day is no streak, and one that broke is not brought up
   await expect(dialog.locator('.you-figures')).toHaveText('Solved3Unassisted3Daily puzzles1');
   await expect(dialog).not.toContainText(/streak/i);
@@ -458,12 +455,12 @@ test('it says plainly where there is little or nothing: nothing solved, under fi
 
   // a history the engine has not seen: no number runs up through the titles meanwhile
   await page.route('**/ownRatingWorker*', () => {});
-  await become(lines(finished([1, 1, 1, 1, 1, 1, 1], [], { worked: false })));
+  await become(lines(finished([1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [], { worked: false })));
   await expect(page.locator('.you-chip')).toHaveCount(0);
   await openYou(page);
   await expect(dialog.locator('.own-rating-line')).toHaveText('Your ratingWorking it out…');
   await row(page, 'rating').click();
-  await expect(dialog).toContainText('Puzzles still to be worked out: 7');
+  await expect(dialog).toContainText('Puzzles still to be worked out: 11');
 });
 
 // ---- a copy, from one device to another
@@ -534,7 +531,7 @@ test.describe('a copy', () => {
 
     await choose(other, copy);
     await at(other, 'found');
-    const seen = ['Solved 8 +36 44', 'Daily puzzles 2 +2 4', 'Advent doors 0 +1 1', 'S puzzles 1 +2 3', 'Puzzles for your rating 3 +6 9'];
+    const seen = ['Solved 8 +36 44', 'Daily puzzles 2 +2 4', 'Advent doors 0 +1 1', 'S puzzles 1 +2 3', 'Puzzles for your rating 3 +10 13'];
     expect(await gains(other)).toEqual(seen);
     await expect(dialog).toContainText('Nothing shows that this copy is from one of your own devices. Make sure it is yours.');
     await expect(dialog).toContainText('Your rating, worked out from all the puzzles together: about 1550.');
@@ -563,7 +560,7 @@ test.describe('a copy', () => {
     await dialog.getByRole('button', { name: 'You', exact: true }).click();
     await expect(dialog.locator('.own-rating-line')).toHaveText('Knightabout 1550');
     await expect(dialog.locator('.you-figures')).toHaveText('Solved44Unassisted37Daily streak2 days');
-    await expect.poll(() => rows(other)).toEqual(['Your best five1540 without help', 'Records by level', 'Daily puzzles4 solved', 'S collection3 of 250', 'Your techniques2']);
+    await expect.poll(() => rows(other)).toEqual(['Your best five1606 without help', 'Records by level', 'Daily puzzles4 solved', 'S collection3 of 250', 'Your techniques2']);
     // each result the better of the two
     await row(other, 's').click();
     await expect(dialog.locator('.you-list div').first()).toHaveText('Easy2/50 solved · 2 unaided');
@@ -873,7 +870,7 @@ test('a daily that came with a copy sends no time, also with automatic sending o
 
 /** a long history: the highest title, large counts, every S puzzle, a daily for each day of two years */
 const LONG: Past = {
-  lines: finished([2550, 2550, 2550, 2550, 2550, 2550, 1700, 1650], [6, 7]),
+  lines: finished([2550, 2550, 2550, 2550, 2550, 2550, 2550, 2550, 1700, 1650], [8, 9]),
   stats: {
     techs: Object.fromEntries(['NAKED_SINGLE', 'HIDDEN_SINGLE', 'LOCKED_CANDIDATES_1', 'UNIQUENESS_4', 'FINNED_SWORDFISH', 'GROUPED_CONTINUOUS_NICE_LOOP', 'GROUPED_DISCONTINUOUS_NICE_LOOP', 'BUG_PLUS_1'].map((tech) => [tech, { unaided: 123_456, hinted: 12_345, lastUsed: '2026-12-24' }])),
     game,

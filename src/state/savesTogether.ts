@@ -9,8 +9,16 @@
 // that grow, so there is never less room on the way than at one of its ends.
 // Each is read back. If one is not there, the old texts go back the same way:
 // they stood there a moment ago, so they fit. For a page that dies on the
-// way, a note with the old texts stands beside them until the last one is
-// in. The next page that plays finds it, and puts them back.
+// way, a note with the texts of one end stands beside them until the last
+// one is in. The next page that plays finds it, and goes to that end.
+// Nothing is written without that note: where it finds no room, the answer
+// is no.
+//
+// The end in the note is the one without the copy, whichever way it goes: a
+// page that dies on the way in leaves nothing of it, and one that dies on
+// the way out is finished by the next. That is the smaller end, so the way
+// out takes the room the way in took, give or take a line, and not twice as
+// much: what could come in can be taken out again.
 import type { StateStorage } from 'zustand/middleware';
 import { play, SAVES } from './play';
 
@@ -23,7 +31,7 @@ export type Written = 'in' | 'full' | 'closed';
 export const UNDO_KEY = 'sudokui-undo-v1';
 const PROBE_KEY = 'sudokui-probe';
 
-/** the old texts, and a word for each new one */
+/** the texts of the end it goes to, and a word for each of the other end */
 interface Undo {
   was: Texts;
   now: Record<string, string>;
@@ -85,45 +93,73 @@ export function keepsSaves(): boolean {
   }
 }
 
-function leaveNote(was: Texts, texts: Texts): boolean {
-  const now = Object.fromEntries(Object.entries(texts).map(([key, text]) => [key, wordOf(text)]));
+function leaveNote(was: Texts, others: Texts): boolean {
+  const now = Object.fromEntries(Object.entries(others).map(([key, text]) => [key, wordOf(text)]));
   return put({ [UNDO_KEY]: JSON.stringify({ was, now } satisfies Undo) }, play.storage());
 }
 const dropNote = (): boolean => put({ [UNDO_KEY]: null }, play.storage());
 
 /**
  * All of them, or none. Only the page that holds the play writes, and what
- * it has in memory is its caller's to change, once they are in.
+ * it has in memory is its caller's to change, once they are in. `back`: they
+ * are what stood here before the last ones, and a page that dies half way is
+ * to end with them.
  */
-export function writeTogether(texts: Texts): Written {
-  if (!play.mayWrite()) return keepsSaves() ? 'full' : 'closed';
+export function writeTogether(texts: Texts, back = false): Written {
+  const written = tryTogether(texts, back);
+  settleFirst();
+  return written;
+}
+
+/**
+ * A note that could not go, or whose end could not be reached: this page has
+ * that end in its memory. So before it writes any save again, the others are
+ * brought there too. Else one it wrote since would tell the next page
+ * nothing, and the rest could stay at the other end.
+ */
+function settleFirst(): void {
+  try {
+    if (localStorage.getItem(UNDO_KEY) !== null)
+      play.first = () => {
+        undoHalfWritten();
+        settleFirst();
+      };
+  } catch {
+    /* closed: there is nothing to settle */
+  }
+}
+
+function tryTogether(texts: Texts, back: boolean): Written {
+  const no = (): Written => (keepsSaves() ? 'full' : 'closed');
+  if (!play.mayWrite()) return no();
   undoHalfWritten();
   const was: Texts = {};
   try {
+    // (one from before that cannot be put back now: its note is all there is of the old texts)
+    if (localStorage.getItem(UNDO_KEY) !== null) return no();
     for (const key of Object.keys(texts)) was[key] = localStorage.getItem(key);
   } catch {
     return 'closed';
   }
-  // the note takes room too, as much as the saves had: where there is none
-  // for it, or none left beside it, they are written without. What fails is
-  // put back all the same, and only a page that dies on the way leaves a part
-  for (const noted of [true, false]) {
-    if (noted && !leaveNote(was, texts)) continue;
+  // the note takes room too, as much as the saves at its end, and must be there to the letter before any of them is touched
+  if (back ? leaveNote(texts, was) : leaveNote(was, texts)) {
     if (put(texts, play.storage())) {
       dropNote();
       return 'in';
     }
-    // (this page has lost the play: the note stays for the one that has it)
-    if (!put(was, play.storage())) break;
-    dropNote();
+    // Neither end can be reached: another page has taken the play, or the storage takes nothing now. The note stays, and
+    // its end is where the next page goes, and this one (settleFirst). It is without the copy: a no on the way in, a yes on the way out
+    if (!put(was, play.storage())) return back ? 'in' : no();
   }
-  return keepsSaves() ? 'full' : 'closed';
+  dropNote();
+  return no();
 }
 
 /**
- * Puts back what a page that died left half written; true when something
- * was. Half of it was in where one of the saves is still as it was before.
- * Where none is, all of them were in and only the note was left: they stay.
+ * Goes to the end in the note, where a page that died left it half written;
+ * true when something was. It is half written where one of the saves is as
+ * the note has it, and another is not. Where none is, all of them are at the
+ * other end and only the note was left: they stay.
  * A save that is neither what it was nor what it was to be has been written
  * since, by an older build that knows nothing of the note. It stays as it is,
  * and tells nothing of how far that page came.
