@@ -870,6 +870,8 @@ a Safari before 14.1 does not know.
 ## sudokUI puzzles
 
 A plain first visit draws a random Easy puzzle from the collection.
+The opening draw skips S28 (sudokUI 1660, next highest 1340). It is
+still available by number and in subsequent random draws.
 Opening a saved game, a shared position, a daily puzzle or a practice
 link takes precedence. The first visit from 1 to 24 December still opens
 the day’s Advent door. The standard level list still uses the generator.

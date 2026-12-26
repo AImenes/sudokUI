@@ -2573,7 +2573,7 @@ export function VictoryDialog({
       : came === 'again'
       ? t('You have finished this puzzle before, as it is or turned round, so it does not count for your rating again.')
       : came === 'begun'
-      ? t('It does not count for your rating, because it opened with more than its given digits on the board.')
+      ? t('This game started with entries or pencil marks already in place, so it does not count toward your rating.')
       : came === 'beyond'
       ? t('This puzzle is beyond the sudokUI rating, so it does not count for your rating.')
       : came &&

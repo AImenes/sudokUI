@@ -288,7 +288,7 @@ function Rating({ you, progress }: { you: YourRating; progress: Progress }) {
       </div>
       <RatingNote you={you} before={!you.finished && !you.waiting && solvesOf(progress.bands).solved > 0} />
       <h4 id={`${parts}t`}>{t('The nine titles')}</h4>
-      <Titles reached={you.title} />
+      <Titles reached={you.title} next={you.nextTitle?.title ?? null} />
       <details className="own-rating-about">
         <summary>{softHyphens(t('How your rating works'))}</summary>
         <HowItWorks />

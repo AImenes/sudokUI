@@ -173,7 +173,15 @@ describe('the figures of the article', () => {
     expect(moving).toContain(`It appears after ${words[TOLD_FROM]} qualifying solves. Until the twentieth it is your fifth highest credit.`);
     expect(SHARE).toBe(10);
     expect(moving).toContain(`by a tenth of the gap, ${MOST_UP} points at most`);
-    expect(saying('does not make you a 2200 player')).toContain(`${words[TITLE_FROM.length]} titles mark the way, from Novice to Grandmaster. The first comes with your number. Each of the others has a limit, from ${TITLE_FROM[1]} to ${TITLE_FROM.at(-1)}, and takes ${words[TAKES]} puzzles that counted for at least that much, among your last ${words[AMONG]} rated at most ${CHALLENGE} under it.`);
+    expect(moving).toContain(`up to ${SHOWN_UP_TO} points`);
+    const titles = saying('does not make you a 2200 player');
+    expect(titles).toContain(`${words[TITLE_FROM.length]} titles mark the way, from Novice to Grandmaster. The first comes with your rating.`);
+    expect(titles).toContain(`other targets range from ${TITLE_FROM[1]} to ${TITLE_FROM.at(-1)}`);
+    const window = saying('We look at your last');
+    expect(window).toContain(`last ${AMONG} qualifying solves`);
+    expect(window).toContain(`more than ${CHALLENGE} points below`);
+    expect(window).toContain(`For Expert, puzzles rated ${TITLE_FROM[6] - CHALLENGE} or higher`);
+    expect(window.toLowerCase()).toContain(`${words[TAKES]} must earn at least ${TITLE_FROM[6]} points each after help`);
   });
 });
 

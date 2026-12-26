@@ -167,7 +167,7 @@ export function OtherRatings({ puzzle, hodoku }: { puzzle: string; hodoku: strin
       <SeRatingLine puzzle={puzzle} />
       <div className="hodoku-rating">
         <p className="other-rating">{hodoku}</p>
-        <p className="own-rating-note">{t('Adds up a price for every step of a solution. The levels come from this rating.')}</p>
+        <p className="own-rating-note">{t('Adds up the points for each step. The total and the hardest technique determine the level.')}</p>
       </div>
     </div>
   );

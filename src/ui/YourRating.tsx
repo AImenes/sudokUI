@@ -139,10 +139,10 @@ export function HowItWorks() {
   const t = useT();
   return (
     <>
-      <p>{t('Every puzzle you finish counts once, the first time. Without help, it counts as its sudokUI rating. Practice does not count. Neither does a puzzle whose solution you opened with Steps, or one that opened with more than its given digits on the board, pencil marks included.')}</p>
-      <p>{t('Your first twenty puzzles set the number: it is what you have managed five times, and you see it from the tenth on. After that, a puzzle worth more pulls it up a tenth of the way, 50 points at most. An easier one changes nothing.')}</p>
-      <p>{t('It can go down a little, 20 points at most, and only when you were shown a step on a puzzle a little under your number. It is shown rounded down to a whole 50.')}</p>
-      <p>{t('Help takes the work it saved you off that one puzzle: a digit very little, a hard step the most.')} {t('Help stays with a puzzle until you finish it, also when you restart it.')}</p>
+      <p>{t('Only the first finish of a distinct puzzle can count, up to 3000 points. Practice, imported positions with entries or marks, and puzzles revealed through Steps are excluded.')}</p>
+      <p>{t('From your 10th qualifying solve through your 20th, your rating is your fifth highest score after help. After that, a higher score closes a tenth of the gap, up to 50 points.')}</p>
+      <p>{t('Only seeing a step on a puzzle just below your rating can lower it, by up to 20 points. The display rounds down in steps of 50. A change from 1800 to 1780 therefore shows as 1750.')}</p>
+      <p>{t('Naming a technique can reduce your credit. Seeing the step can cost more.')} {t('Help stays with a puzzle until you finish it, also when you restart it.')}</p>
       <p>{t('Your rating is worked out on this device and never sent. You can hide it in Settings, and there is no ranking.')}</p>
     </>
   );
@@ -206,7 +206,7 @@ function Prices({ parts, had }: { parts: Parts; had: Help }) {
   return (
     <details className="own-rating-about">
       <summary>{softHyphens(t('What help takes from this puzzle'))}</summary>
-      <p>{t('Points for a new hint or check. Naming a step costs about half. If you already know its name, revealing it can cost less. Naming a digit is free.')}</p>
+      <p>{t('These points come off your credit for this puzzle. For a Single or Full House, the technique name is free. Revealing the digit can cost points. For other steps, the name alone can cost points.')}</p>
       <dl className="help-prices">
         {rows.map(([name, price]) => price !== null && (
           <div key={name}>

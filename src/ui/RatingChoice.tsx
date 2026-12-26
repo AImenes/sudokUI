@@ -60,7 +60,7 @@ function RatingChoice({ note }: { note: string }) {
             )}
           </dd>
           <dt>HoDoKu</dt>
-          <dd>{t('Adds up a price for every step of a solution. The levels come from this rating.')}</dd>
+          <dd>{t('Adds up the points for each step. The total and the hardest technique determine the level.')}</dd>
           <dt>{t('What the choice changes')}</dt>
           <dd>
             {t(

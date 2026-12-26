@@ -9,6 +9,7 @@ import { play, usePlay, markActed } from '../state/play';
 import { cellName, PEERS } from '../engine/board';
 import { useSettings, applySeason, nextPreset } from '../state/settings';
 import { takeLogoPuzzle } from '../state/logoPuzzles';
+import { numberedLogoPuzzle } from '../content/logoPuzzles';
 import { lookAvailable, calendarOpen } from '../content/season';
 import { useShownTheme, applyTheme, tellDoorLook } from './theme';
 import { useToday } from './useToday';
@@ -894,7 +895,9 @@ export default function App() {
         if (!plain) await start({ kind: 'level', level: 'Easy' }, { auto: true });
         await chosenSettled();
         if (!empty()) return;
-        const { puzzle, score, level } = takeLogoPuzzle('Easy');
+        // Easy S28 is an outlier for a first game (1660 vs 730–1340).
+        // Leave it in the deck for the next draw and in the numbered collection.
+        const { puzzle, score, level } = takeLogoPuzzle('Easy', numberedLogoPuzzle('Easy', 28).puzzle);
         openUnderNotice(() => useGame.getState().startGame(puzzle, score, level));
       } finally {
         clearTimeout(slow);

@@ -138,6 +138,18 @@ test.describe('without a service worker', () => {
     await expect(you(page).locator('.own-rating-line')).toHaveText('Highest title TacticianRating now about 1600');
   });
 
+  test('the explanation uses the nearest title even when it skips two thresholds', async ({ page }) => {
+    // Four Master scores stay in its window. Only two remain in the windows
+    // for Strategist and Expert, where the later 1650s take places too.
+    const scores = [...Array(5).fill(1650), ...Array(4).fill(2300), ...Array(18).fill(1650)];
+    await open(page, { ratingShown: 'sudokui' }, finished(scores));
+    await rating(page);
+    await expect(you(page).locator('.titles [aria-current]')).toContainText('Tactician');
+    await expect(you(page)).toContainText('4 of 5 puzzles on the way to Master');
+    await expect(you(page)).toContainText('For Master, only your last 20 qualifying puzzles rated 1850 or higher count.');
+    await expect(you(page)).toContainText('Earn at least 2250 points on 5 of them after help is deducted.');
+  });
+
   test('a title from before there was a number stands beside how far there is to go, and the next one is not called the first', async ({ page }) => {
     await page.clock.install({ time: new Date('2026-12-26T10:00:00') });
     // (as a tester has it who had come to Scout by the first rule, with nine puzzles)
@@ -289,7 +301,7 @@ test.describe('without a service worker', () => {
     // (Loki, one of the hardest there are)
     const beyond = '57....9..........8.1.........168..4......28.9..2.9416.....2.....6.9.82.4...41.6..';
     for (const [hash, puzzle, board, line] of [
-      [`#s=${encodePosition(cells, false)}`, WORKED, begun, 'It does not count for your rating, because it opened with more than its given digits on the board.'],
+      [`#s=${encodePosition(cells, false)}`, WORKED, begun, 'This game started with entries or pencil marks already in place, so it does not count toward your rating.'],
       [`#p=${beyond}`, beyond, beyond, 'This puzzle is beyond the sudokUI rating, so it does not count for your rating.']
     ]) {
       await page.goto('about:blank');
