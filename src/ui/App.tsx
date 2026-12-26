@@ -1249,9 +1249,19 @@ export default function App() {
   // the board still empty after a wait anyone can notice (firstGame): said
   // for as long as it lasts, where nothing else is said or open
   const loadingUp = firstDue && !info && !custom && !gameToast && !away && !dialogUp;
-  const offlineUp = useAppStatus((s) => s.offlineReady && !s.updateReady) && !gameToast && !away && !dialogUp && !loadingUp;
+  const boardSave = useAppStatus((s) => s.boardSave);
+  const saveWarning = t('Could not save this game. Closing or reloading may lose your moves.');
+  const warningUp = boardSave === 'failed' && !gameToast && !away && !dialogUp && !loadingUp;
+  useEffect(() => {
+    if (!warningUp) return;
+    const id = setTimeout(() => {
+      if (useAppStatus.getState().boardSave === 'failed') useAppStatus.setState({ boardSave: 'warned' });
+    }, Math.max(6000, saveWarning.length * 70));
+    return () => clearTimeout(id);
+  }, [warningUp, saveWarning]);
+  const offlineUp = useAppStatus((s) => s.offlineReady && !s.updateReady) && !warningUp && !gameToast && !away && !dialogUp && !loadingUp;
   const offlineLine = t('sudokUI is ready to play offline.');
-  const toast = gameToast || (loadingUp ? t('Loading…') : offlineUp ? offlineLine : '');
+  const toast = gameToast || (loadingUp ? t('Loading…') : warningUp ? saveWarning : offlineUp ? offlineLine : '');
   useEffect(() => {
     if (!offlineUp) return;
     const id = setTimeout(useAppStatus.getState().offlineSaid, Math.max(3500, offlineLine.length * 70));
@@ -1995,6 +2005,7 @@ export default function App() {
                 </div>
               </div>
             )}
+            {boardSave === 'warned' && <p className="dialog-note">{saveWarning}</p>}
             <footer className="app-footer" inert={resting ? '' : undefined}>
               <BuildLinks />
               <span className="dedication">{t('for thth ♥')}</span>

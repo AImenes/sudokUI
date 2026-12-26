@@ -364,6 +364,7 @@ const ui: Dictionary = {
   "A new version of sudokUI is ready. Reload when it suits you; your game is saved.": "En ny versjon av sudokUI er klar. Last inn på nytt når det passer deg; spillet ditt er lagret.",
   "Reload": "Last inn på nytt",
   "Later": "Senere",
+  "Could not save this game. Closing or reloading may lose your moves.": "Spillet kunne ikke lagres. Du kan miste trekk hvis du lukker eller laster inn siden på nytt.",
   "sudokUI is ready to play offline.": "sudokUI kan nå spilles uten nett.",
   "Daily puzzle for {date}. Everyone gets this same board today": "Dagens oppgave for {date}. Alle får det samme brettet i dag",
   "The daily for {date}": "Dagens oppgave for {date}",

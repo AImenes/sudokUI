@@ -360,6 +360,7 @@ const ui: Dictionary = {
   "A new version of sudokUI is ready. Reload when it suits you; your game is saved.": "Hay una nueva versión de sudokUI lista. Recarga cuando te venga bien; tu partida está guardada.",
   "Reload": "Recargar",
   "Later": "Más tarde",
+  "Could not save this game. Closing or reloading may lose your moves.": "No se pudo guardar la partida. Si cierras o recargas la página, podrías perder tus jugadas.",
   "sudokUI is ready to play offline.": "sudokUI ya se puede jugar sin conexión.",
   "Daily puzzle for {date}. Everyone gets this same board today": "Sudoku del día, {date}. Hoy todo el mundo recibe este mismo tablero",
   "The daily for {date}": "El sudoku del día {date}",

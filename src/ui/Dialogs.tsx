@@ -1,6 +1,7 @@
 // Game dialogs: new game, import/export,
 // generation progress and victory — plus useNewGame, the hook that ties the
 // puzzle pools, the generation worker and the game store together.
+import { useAppStatus } from '../state/appStatus';
 import { controlArt } from './controlArt';
 import React, { useState, useEffect, useLayoutEffect, useRef, useMemo } from 'react';
 import {
@@ -2535,6 +2536,7 @@ export function VictoryDialog({
 }) {
   const info = useGame((s) => s.info);
   const assisted = useGame((s) => s.assisted);
+  const boardSave = useAppStatus((s) => s.boardSave);
   // the solution handed over during play: the solve's own, as recorded
   // (gameStore.ts, winClock), whatever was studied since
   const untimed = useGame((s) => s.untimed);
@@ -2865,6 +2867,7 @@ export function VictoryDialog({
               : t('Solved with assistance. Restart the puzzle for an unassisted run')
             : t('Unassisted solve: no help, every mark your own')}
         </p>
+        {boardSave && <p className="solve-assisted" role="status">{t('Could not save this game. Closing or reloading may lose your moves.')}</p>}
         {cameLine && <p className="solve-record" id={`${summaryId}you`}>{cameLine}</p>}
         {titleLine && reached !== null && (
           <p className={celebrate ? 'new-title party' : 'new-title'}>

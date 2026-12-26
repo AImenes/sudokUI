@@ -53,6 +53,29 @@ const done = (page: Page) => page.locator('.pref-done').click();
 test.describe('without a service worker', () => {
   test.use({ serviceWorkers: 'block' });
 
+  test('an unsaved move warns once, stays playable, and the next successful save clears the warning', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await open(page);
+    await page.evaluate(() => {
+      const save = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (name, value) {
+        if (name === 'sudokui-game-v1') throw new DOMException('No room', 'QuotaExceededError');
+        save.call(this, name, value);
+      };
+      (window as any).restoreSave = () => { Storage.prototype.setItem = save; };
+    });
+    await enterFresh(page, WORKED, 1);
+    await expect(page.locator('.toast')).toContainText('Could not save this game');
+    await expect(page.locator('.toast')).toHaveCSS('pointer-events', 'none');
+    await page.evaluate(() => (window as any).restoreSave());
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Digit9');
+    await expect(page.getByText(/Could not save this game/)).toHaveCount(0);
+    await expect.poll(() => page.evaluate(() =>
+      JSON.parse(localStorage.getItem('sudokui-game-v1')!).state.cells.slice(0, 2).map((cell: { value: number }) => cell.value)
+    )).toEqual([2, 9]);
+  });
+
   test('it comes with sudokUI’s rating, on, and goes with its switch or with HoDoKu’s; what is kept stays', async ({ page }) => {
     await open(page);
     const toggle = await settings(page);

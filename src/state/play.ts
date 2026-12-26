@@ -16,6 +16,7 @@
 // as one window does.
 import { create } from 'zustand';
 import type { StateStorage } from 'zustand/middleware';
+import { useAppStatus } from './appStatus';
 import { quietWrites } from './quietWrites';
 
 /** the lock and the channel the app's pages share */
@@ -242,7 +243,20 @@ export class Play {
         const { first } = this;
         this.first = null;
         first?.();
-        this.deps.storage()?.setItem(name, value);
+        const storage = this.deps.storage();
+        if (name === 'sudokui-game-v1') {
+          // A failed save must not stop the move. Keep the warning outside
+          // the persisted game so changing it cannot itself cause a write.
+          const previous = useAppStatus.getState().boardSave;
+          try {
+            storage?.setItem(name, value);
+          } catch (error) {
+            if (!previous) useAppStatus.setState({ boardSave: 'failed' });
+            throw error; // storageInPlay handles the refusal
+          }
+          if (!storage && !previous) useAppStatus.setState({ boardSave: 'failed' });
+          if (storage && previous) useAppStatus.setState({ boardSave: null });
+        } else storage?.setItem(name, value);
         this.read(name, value);
       },
       removeItem: (name) => {
