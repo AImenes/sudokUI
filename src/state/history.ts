@@ -517,9 +517,11 @@ export function useCopyPreview(original: FoundCopy, asking: boolean): FoundCopy 
   const [revision, refresh] = useState(0);
   useLayoutEffect(() => {
     if (!asking) return;
+    // Zustand omits the persistence API when the browser blocks site
+    // storage. Leave the copy readable and let Found explain the refusal.
     const stops = [useHistory, useRatingHistory, useStats, useDailyStats, useSettings].map(store =>
-      store.persist.onFinishHydration(() => refresh(n => n + 1)));
-    return () => stops.forEach(stop => stop());
+      store.persist?.onFinishHydration(() => refresh(n => n + 1)));
+    return () => stops.forEach(stop => stop?.());
   }, [asking]);
   return useMemo(() => asking && revision ? previewOf(original.copy) : original, [original, asking, revision]);
 }
