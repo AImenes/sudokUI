@@ -49,7 +49,7 @@ export function ratingRequests<Answer>(makeWorker: () => RatingWorker<Answer>, v
   const ratings = new Map<string, Rated>();
   const wanted = new Map<string, number>();
   const running = new Map<string, () => void>();
-  const listeners = new Set<() => void>();
+  const listeners = new Set<(now?: Rated) => void>();
 
   const settle = (key: string, rating: Rated) => {
     ratings.delete(key);
@@ -58,7 +58,7 @@ export function ratingRequests<Answer>(makeWorker: () => RatingWorker<Answer>, v
       if (ratings.size <= kept) break;
       if (!wanted.has(old)) ratings.delete(old);
     }
-    for (const tell of [...listeners]) tell();
+    for (const tell of [...listeners]) tell(rating);
   };
 
   const start = (key: string) => {
@@ -123,7 +123,8 @@ export function ratingRequests<Answer>(makeWorker: () => RatingWorker<Answer>, v
     }
   };
 
-  const subscribe = (tell: () => void) => {
+  /** told at every change, with what a puzzle's rating has come to */
+  const subscribe = (tell: (now?: Rated) => void) => {
     listeners.add(tell);
     return () => {
       listeners.delete(tell);

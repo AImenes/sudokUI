@@ -12,7 +12,7 @@ import { nameIfBroken, softHyphens } from '../content/softHyphens';
 import { prices, type Help } from '../personalRating/credit';
 import { TOLD_FROM, type Best } from '../personalRating/number';
 import type { Parts } from '../sudokuiRating';
-import { countsForRating, helpOf, startOver, tryAgain, useRatingHistory, useYourRating, type YourRating } from '../state/ratingHistory';
+import { askAgain, countsForRating, helpOf, startOver, useRatingHistory, useYourRating, type YourRating } from '../state/ratingHistory';
 import { useGame, useRatingHidden } from '../state/gameStore';
 import { useOwnRating } from '../state/ownRating';
 import { openYou } from '../state/you';
@@ -96,21 +96,21 @@ export function RatingMoved({ you: { moved } }: { you: YourRating }) {
 export function RatingNote({ you: { number, waiting, stuck }, before }: { you: YourRating; before: boolean }) {
   const t = useT();
   const line = useRef<HTMLParagraphElement>(null);
+  const reflects = t('Your rating reflects the puzzles you’ve finished and the help you used. You lose nothing by taking a break or leaving a puzzle.');
   return (
     <>
+      {/* (what waits comes first: Try again gives the keyboard's place to this line, and it stays when nothing waits any more) */}
       <p ref={line} tabIndex={-1}>
-        {number !== null
-          ? t('Your rating reflects the puzzles you’ve finished and the help you used. You lose nothing by taking a break or leaving a puzzle.')
-          : waiting
-          ? t('Puzzles still to be worked out: {n}', { n: waiting })
-          : t('Finish {n} different puzzles with some credit left to see your rating. Take your time. You can use hints.', { n: TOLD_FROM })}
+        {waiting > 0 ? t('Puzzles still to be worked out: {n}', { n: waiting }) : number !== null ? reflects : t('Finish {n} different puzzles with some credit left to see your rating. Take your time. You can use hints.', { n: TOLD_FROM })}
       </p>
-      {number !== null && waiting > 0 && <p>{t('Puzzles still to be worked out: {n}', { n: waiting })}</p>}
-      {waiting > 0 && stuck && (
-        <p>
-          {t('Not worked out this time.')} <OnceButton line={line} onClick={tryAgain}>{t('Try again')}</OnceButton>
-        </p>
-      )}
+      <div role="status">
+        {waiting > 0 && stuck && (
+          <p>
+            {t('Not worked out this time.')} <OnceButton line={line} onClick={askAgain}>{t('Try again')}</OnceButton>
+          </p>
+        )}
+      </div>
+      {waiting > 0 && number !== null && <p>{reflects}</p>}
       {number === null && !waiting && before && <p>{t('It starts with the puzzles you finish from now on. Your earlier solves are in your records.')}</p>}
     </>
   );
@@ -172,7 +172,9 @@ export function YourRatingHere() {
   const asked = you && info && !custom && !secret && countsForRating(info) ? info : null;
   const rating = useOwnRating(asked?.puzzle);
   const assisted = useGame((s) => s.assisted);
-  const had = useRatingHistory((s) => asked && helpOf(s, { info: asked, assisted }));
+  const solved = useGame((s) => s.solved);
+  const untimed = useGame((s) => s.untimed);
+  const had = useRatingHistory((s) => asked && helpOf(s, { info: asked, assisted, solved, untimed }));
   if (!you) return null;
   const parts = rating?.state === 'answered' ? rating.report.parts : null;
   const line = you.title === null ? ratingWord(t, you) : `${titleNames(t)[you.title]} · ${ratingWord(t, you)}`;

@@ -21,6 +21,7 @@ import { gridToString, parseGrid } from '../engine/board';
 import { solve } from '../engine/bruteForce';
 import type { Step } from '../engine/steps';
 import type { CellState, GameInfo } from './gameStore';
+import { useAppStatus } from './appStatus';
 import { ownRatingRequests } from './ownRating';
 import { play } from './play';
 import { decodePosition } from './positionCode';
@@ -130,15 +131,25 @@ function keepOwn(change: (s: RatingHistory) => Partial<RatingHistory>): void {
   onlyHere = false;
 }
 
+function nothingKept(): boolean {
+  try {
+    return localStorage.getItem(RATING_KEY) === null;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Thrown away, and only once the browser has let go of it: a page that
  * showed an empty rating over a save that is still there would bring it all
  * back when it opens again. False: nothing has changed, here or there.
+ * (Where the browser never had room for a save of it, there is nothing to
+ * come back.)
  */
 function throwAway(change: Partial<RatingHistory>): boolean {
   if (!play.mayWrite()) return false;
   const was = useRatingHistory.getState();
-  if (keep(() => change)) return true;
+  if (keep(() => change) || nothingKept()) return true;
   onlyHere = true;
   keep(() => was);
   onlyHere = false;
@@ -173,14 +184,17 @@ function onFixedForm(act: Act, info: GameInfo): Act {
   return { ...act, step: { ...act.step, placements: moved(act.step.placements), eliminations: moved(act.step.eliminations) } };
 }
 
+/** a game on the board, or kept beside it: what is asked of it here. `untimed`: its solution was handed over */
+export type HelpedGame = { info: GameInfo; assisted: boolean; solved?: boolean; untimed?: boolean };
+
 /** the games the player can go on with at once: on the board, set aside, and what either brings back (gameStore.ts tells) */
-let inHand: () => (GameInfo | null | undefined)[] = () => [];
+let inHand: () => HelpedGame[] = () => [];
 export const asksForGames = (games: typeof inHand): void => void (inHand = games);
 
 /** the accounts in the order they are forgotten in, the first first: those of the games in hand last of all */
 function toKeep(notes: [string, Account][]): [string, Account][] {
   if (notes.length <= SEEN_KEPT) return notes;
-  const held = new Set(inHand().flatMap((info) => (info ? [formOf(info)] : [])));
+  const held = new Set(inHand().map(({ info }) => formOf(info)));
   return [...notes.filter(([form]) => !held.has(form)), ...notes.filter(([form]) => held.has(form))].slice(-NOTES_KEPT);
 }
 
@@ -191,11 +205,15 @@ export function boardWord(cells: readonly CellState[]): string {
   return (word >>> 0).toString(36);
 }
 
-/** a game on the board: what is asked of it here */
-export type HelpedGame = { info: GameInfo; assisted: boolean };
-
-/** it has had help that its account, if there is one, may not know of. A link made with auto candidates on opens that way, and nobody here asked for them */
-const helpUntold = ({ info, assisted }: HelpedGame): boolean => assisted && !(info.opening && decodePosition(info.opening)?.autoCandidates);
+/**
+ * It has had help, so where the puzzle has no account of any, there was
+ * some that nobody noted. Not so in practice, whose help is not noted; nor
+ * once it is solved, when only Start over can have left no trace of it; and
+ * a link made with auto candidates on opens as helped, though nobody here
+ * asked for them.
+ */
+const helpUntold = ({ info, assisted, solved, untimed }: HelpedGame): boolean =>
+  assisted && !solved && !info.practiceTech && (!!untimed || !(info.opening && decodePosition(info.opening)?.autoCandidates));
 const gaveAway = (): Account => afterHelp(newAccount(), { act: 'gaveAway' });
 
 /**
@@ -211,35 +229,47 @@ const gaveAway = (): Account => afterHelp(newAccount(), { act: 'gaveAway' });
  * the same. Of practice, which is help from its first move, only that the
  * solution was shown: the puzzle can be met again outside it.
  */
-export function noteHelp({ info, assisted }: { info: GameInfo | null; assisted: boolean }, ...all: Act[]): void {
+export function noteHelp({ info, ...game }: Omit<HelpedGame, 'info'> & { info: GameInfo | null }, ...all: Act[]): void {
   const acts = info?.practiceTech ? all.filter(({ act }) => act === 'gaveAway') : all;
   if (!info || !acts.length) return;
   const form = formOf(info);
   const { lines, notes } = useRatingHistory.getState();
   if (lines.some((line) => line.puzzle === form)) return;
   // (an account opened now cannot know the help from before it)
-  const had = notes[form] ?? (helpUntold({ info, assisted }) ? gaveAway() : newAccount());
+  const had = notes[form] ?? (helpUntold({ ...game, info }) ? gaveAway() : newAccount());
   const now = acts.reduce((account, act) => afterHelp(account, onFixedForm(act, info)), had);
   if (now === notes[form]) return;
   setNote(form, now);
 }
 
-function setNote(form: string, now: Account): void {
-  const { [form]: _, ...others } = useRatingHistory.getState().notes;
+function withNote(notes: Record<string, Account>, form: string, now: Account): Record<string, Account> {
+  const { [form]: _, ...others } = notes;
   const all = toKeep([...Object.entries(others), [form, now]]);
-  keep(() => ({ notes: Object.fromEntries(all.map(([key, note], i) => [key, i < all.length - SEEN_KEPT ? { ...note, seen: {} } : note])) }));
+  return Object.fromEntries(all.map(([key, note], i) => [key, i < all.length - SEEN_KEPT ? { ...note, seen: {} } : note]));
+}
+const setNote = (form: string, now: Account): void => void keep(({ notes }) => ({ notes: withNote(notes, form, now) }));
+
+/** the accounts, with one for each game in hand that is not solved and had help that neither they nor the lines tell of: such a puzzle can't count */
+function withUntold({ lines, notes }: Pick<RatingHistory, 'lines' | 'notes'>): Record<string, Account> {
+  for (const game of inHand()) {
+    if (!helpUntold(game)) continue;
+    const form = formOf(game.info);
+    if (!notes[form] && !lines.some((line) => line.puzzle === form)) notes = withNote(notes, form, gaveAway());
+  }
+  return notes;
 }
 
 /**
- * The game on the board is started again from its givens. Help that no
- * account tells of (a game saved by an older version) goes with the puzzle
- * from here on, as nothing else will tell of it.
+ * The games in hand have been read from their save, which an older version
+ * may have written; or a line has gone, and with it the reason why help
+ * with its puzzle was only study. From here on their accounts tell of it,
+ * and Restart, or the same puzzle opened afresh, does not make it go away.
  */
-export function noteRestart(game: HelpedGame): void {
-  if (game.info.practiceTech || !helpUntold(game)) return;
-  const form = formOf(game.info);
+export function noteUntold(): void {
+  if (!play.mayWrite()) return;
   const { lines, notes } = useRatingHistory.getState();
-  if (!notes[form] && !lines.some((line) => line.puzzle === form)) setNote(form, gaveAway());
+  const all = withUntold({ lines, notes });
+  if (all !== notes) keep(() => ({ notes: all }));
 }
 
 /** the game on the board was solved, for the first time in this game (gameStore.ts, recordWin) */
@@ -251,6 +281,7 @@ export function noteSolved({ info, assisted, autoCandidates, ms }: { info: GameI
     return;
   }
   // (a fault that stopped the engine's work may be over)
+  round++;
   inARow = 0;
   if (ms < FASTEST_MS * info.puzzle.replace(/[1-9]/g, '').length) return;
   const form = formOf(info);
@@ -283,13 +314,15 @@ const randomName = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), 
  * Start over: the player's rating thrown away, on this device alone; the
  * puzzles then count anew. The help on puzzles not finished yet stays: the
  * game on the board would otherwise count for nothing, or, once restarted,
- * as solved without help. (A daily or a door that had help before it was
+ * as solved without help. So does that of a game under way whose puzzle had
+ * been finished before: nobody noted how much it was, so that one is out.
+ * (A daily or a door that had help before it was
  * finished does not count anew: the app remembers that it had some, and how
  * much it was goes with its line, as the question before this says.)
  * False: the browser would not write it, and all is as it was.
  */
 export function startOver(): boolean {
-  return throwAway({ lines: [], title: null, fresh: null });
+  return throwAway({ lines: [], title: null, fresh: null, notes: withUntold({ lines: [], notes: useRatingHistory.getState().notes }) });
 }
 
 /** all of it, the help too: with Erase play history alone */
@@ -335,17 +368,25 @@ export function leftOut(copy: Pick<RatingHistory, 'notes'>, here: Pick<RatingHis
 // time, in the worker the header's number uses, and only in the page that plays
 
 /**
- * Puzzles the worker had no answer for on this visit, by the round they were
- * last tried in. An attempt that failed says nothing about the puzzle
- * (ratingRequests.ts), so there is a new round, and each has one more try in
- * it, when something has gone right since, or the player has come back to it
- * (tryAgain).
+ * Puzzles the worker had no answer for on this visit. An attempt that failed
+ * says nothing about the puzzle (ratingRequests.ts), so each has one more try
+ * in every new round: when an answer has come since, for whoever asked, when
+ * a puzzle has been solved, and when the player has come back to it
+ * (tryAgain). One that took all its time is left until the player comes
+ * back: a slow phone would work at it after every solve.
  */
-const failed = new Map<string, number>();
+const failed = new Map<string, { slow: boolean; at: number }>();
 let round = 0;
-/** so many failures in a row, but for those of puzzles that took too long, are the worker's own fault: a long history then waits for the next round, and does not start a worker for every line of it */
+let visit = 0;
+const isDue = ({ puzzle }: Line): boolean => {
+  const had = failed.get(puzzle);
+  return !had || had.at !== (had.slow ? visit : round);
+};
+/** after so many failures in a row the engine rests until the next round: a long history does not start a worker for every line of it, or wait out the time of each */
 const STOPS_AFTER = 3;
 let inARow = 0;
+/** Try again was pressed, and this is the attempt */
+let asked = false;
 /** nothing is at work, though lines wait: You says so, and offers another try */
 const useStuck = create<{ stuck: boolean }>(() => ({ stuck: false }));
 /** what it has worked out and is not written yet: a long history is written now and then, not once for each line */
@@ -371,15 +412,16 @@ export function workOut(): void {
   const untried = open.filter((line) => !failed.has(line.puzzle));
   // the puzzle just solved first: its win screen is open. And what has failed comes after what has not been tried
   const first = untried.find((line) => line.id === fresh?.id);
-  const next = inARow < STOPS_AFTER ? (first ?? untried[0] ?? open.find((line) => failed.get(line.puzzle) !== round))?.puzzle : undefined;
+  const next = inARow < STOPS_AFTER ? (first ?? untried[0] ?? open.find(isDue))?.puzzle : undefined;
   if (!next) {
+    asked = false;
     writeAnswers();
     useStuck.setState({ stuck: open.length > 0 });
     return;
   }
   useStuck.setState({ stuck: false });
   working = next;
-  const began = round;
+  const began = { round, visit };
   const look = () => {
     const now = ownRatingRequests.peek(next);
     if (!now || now.state === 'waiting') return;
@@ -387,28 +429,42 @@ export function workOut(): void {
     if (now.state === 'answered') {
       answers.set(next, now.report.parts);
       failed.delete(next);
-      inARow = 0;
-      round++;
     } else {
-      failed.set(next, began);
-      if (now.why === 'error') inARow++;
+      const slow = now.why === 'timeout';
+      failed.set(next, { slow, at: slow ? began.visit : began.round });
+      inARow++;
+      // (a new version of the app has taken the worker's file away: only a reload helps, and the update bar offers it)
+      if (asked && !slow && navigator.onLine) useAppStatus.getState().setUpdateReady('chunk');
     }
     if (first || answers.size >= WRITTEN_EVERY) writeAnswers();
     done();
     working = null;
     queueMicrotask(workOut);
   };
-  let done = () => {};
+  const done = ownRatingRequests.want(next);
   const stop = ownRatingRequests.subscribe(look);
-  done = ownRatingRequests.want(next);
-  look();
+  look(); // it may be known, or have failed at once
 }
 
-/** one more try for each puzzle that could not be worked out: You was opened, the rating is shown again, the connection is back, or Try again was pressed */
-export function tryAgain(): void {
+// an answer has come, for the header's number or for the work above: the worker can be had again
+ownRatingRequests.subscribe((now) => {
+  if (now?.state !== 'answered') return;
   round++;
   inARow = 0;
+  if (failed.size) workOut();
+});
+
+/** one more try for each puzzle that could not be worked out: You was opened, the rating is shown again, or the connection is back */
+export function tryAgain(): void {
+  round++;
+  visit++;
+  inARow = 0;
   workOut();
+}
+/** and because the player pressed Try again */
+export function askAgain(): void {
+  asked = true;
+  tryAgain();
 }
 
 // what was left undone goes on when a page takes the play, once it has read
@@ -424,8 +480,7 @@ useSettings.subscribe((now, before) => {
   tryAgain();
 });
 // and what failed offline is tried again once there is a connection
-if (typeof window !== 'undefined')
-  window.addEventListener('online', tryAgain);
+if (typeof window !== 'undefined') window.addEventListener('online', tryAgain);
 
 // ---- what is told
 

@@ -19,7 +19,7 @@ import { VERSION } from '../sudokuiRating/parameters';
 import { DAILY_HELP_KEY, DAILY_KEY, helpChanged, helpHere, newest, type Helped, useDailyStats } from './dailyStats';
 import { drawsMarked, markDraws } from './logoPuzzles';
 import { play } from './play';
-import { eraseRating, joinCopy as joinRating, highestOf, leftOut, ratingFrom, RATING_KEY, roomToWorkOut, useRatingHistory, workOut, type RatingHistory } from './ratingHistory';
+import { eraseRating, joinCopy as joinRating, highestOf, leftOut, noteUntold, ratingFrom, RATING_KEY, roomToWorkOut, useRatingHistory, workOut, type RatingHistory } from './ratingHistory';
 import { keepsSaves, undoHalfWritten, writeTogether, type Texts, type Written } from './savesTogether';
 import { showsYourRating, useSettings } from './settings';
 import { useStats, type LogoRecords, type Stats } from './stats';
@@ -544,6 +544,8 @@ export function takeOut(): boolean {
   const before = stillOut();
   if (!before || write(before) !== 'in') return false;
   keepCopy();
+  // (help had while the copy said the puzzle was finished)
+  noteUntold();
   workOut();
   return true;
 }

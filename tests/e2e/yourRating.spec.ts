@@ -316,6 +316,21 @@ test.describe('without a service worker', () => {
     expect(await kept(page)).toBe(0);
   });
 
+  test('a game under way from a version that noted no help: the help it had stays with the puzzle, through Restart', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-25T10:00:00') });
+    await open(page, { ratingShown: 'sudokui', confirmAssist: false });
+    await page.getByRole('button', { name: 'Check', exact: true }).first().click();
+    // (as such a version leaves it: the game with its help, and no save of the rating)
+    await page.evaluate((key) => localStorage.removeItem(key), RATING);
+    await page.reload();
+    await gameOnBoard(page, WORKED);
+    await page.locator('.menu-row').getByRole('button', { name: 'Restart' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Restart' }).click();
+    const won = await solveIt(page);
+    await expect(won).toContainText('You had help with this puzzle earlier, so it does not count for your rating.');
+    expect(await kept(page)).toBe(0);
+  });
+
   test('a puzzle that could not be worked out: You says so and offers another try, and opening it is one', async ({ page }) => {
     let broken = true;
     let asked = 0;
@@ -337,8 +352,42 @@ test.describe('without a service worker', () => {
     await again.click();
     await expect(value).toHaveText('about 1700');
     await expect(again).toHaveCount(0);
-    // the button is gone, and the keyboard's place is still in the dialog
-    expect(await page.evaluate(() => !!document.activeElement?.closest('.you-dialog'))).toBe(true);
+    // the button is gone, and the keyboard's place is on the line it stood under
+    await expect(dialog.locator('.you-panel p:focus')).toContainText('Your rating reflects the puzzles');
+  });
+
+  test('with a number there already, another try in vain is told, and one that only a reload can help offers it', async ({ page }) => {
+    // (a new version of the app has taken the worker's file away)
+    await page.route(/ownRating.*\.js/, (r) => r.fulfill({ status: 404, body: '' }));
+    await open(page, { ratingShown: 'sudokui' }, [...finished(Array(10).fill(1700)), ...finished([1700], [], { from: 10, day: '2026-12-02', worked: false })]);
+    const dialog = await rating(page);
+    await expect(dialog.locator('.own-rating-value')).toHaveText('about 1700');
+    const again = dialog.getByRole('button', { name: 'Try again' });
+    const told = dialog.locator('[role=status]').filter({ hasText: 'Not worked out this time.' });
+    await expect(told).toBeVisible();
+    // opening You was a try nobody asked for: no bar for that
+    await expect(page.locator('.update-bar')).toHaveCount(0);
+    const status = await told.elementHandle();
+    await again.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.update-bar')).toContainText('Reload to continue');
+    await expect(again).toBeVisible();
+    await expect(dialog.locator('p:focus')).toHaveText('Puzzles still to be worked out: 1');
+    // (the same place on the page, so a screen reader hears what comes into it)
+    expect(await status!.evaluate((e) => e.isConnected && /Not worked out/.test(e.textContent!))).toBe(true);
+  });
+
+  test('a number that could not be worked out is there as soon as the engine answers for the next puzzle', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-25T10:00:00') });
+    let broken = true;
+    await page.route(/ownRating.*\.js/, (r) => (broken ? r.abort() : r.continue()));
+    await open(page, { ratingShown: 'sudokui' }, finished(Array(9).fill(1700)));
+    const won = await solveIt(page);
+    await expect(won).toBeVisible();
+    await expect(page.locator('.you-chip')).toHaveCount(0);
+    broken = false;
+    await page.goto(`/#p=..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..`);
+    await expect(page.locator('.you-chip')).toBeVisible();
   });
 
   test('a finished puzzle that can’t count says why: a board that opened partly filled in, and a puzzle beyond the rating', async ({ page }) => {

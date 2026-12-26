@@ -21,7 +21,7 @@ import { useGame, asRead, keepHelp } from './state/gameStore';
 import type { SavedGame, SetAside } from './state/gameStore';
 import { useStats } from './state/stats';
 import { useDailyStats, takePlayMarker, putPlayMarkerBack } from './state/dailyStats';
-import { useRatingHistory, workOut } from './state/ratingHistory';
+import { noteUntold, useRatingHistory, workOut } from './state/ratingHistory';
 import { countHere, mend, useHistory } from './state/history';
 import { historyErasedElsewhere } from './state/eraseHistory';
 import { play, startPlay, acted, clearing, SAVES } from './state/play';
@@ -245,8 +245,10 @@ const readAgain = () => {
   takeStock();
   if (changed.includes(GAME)) void STORES[GAME]?.persist.rehydrate();
   // a daily helped under a build from before that was noted, under way in
-  // the saves as they stand: noted now, before anything can clear it
+  // the saves as they stand: noted now, before anything can clear it. And so
+  // for the player's own rating, whatever puzzle it was
   keepHelp();
+  noteUntold();
 };
 
 play.hooks = {

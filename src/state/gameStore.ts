@@ -37,7 +37,7 @@ import { useStats } from './stats';
 import type { GameTally } from './stats';
 import { useTelemetry, type PlayKind } from './telemetry';
 import { isTimed } from './timing';
-import { asksForGames, boardWord, noteHelp, noteRestart, noteSolved } from './ratingHistory';
+import { asksForGames, boardWord, noteHelp, noteSolved } from './ratingHistory';
 import { useDailyStats, keepsHelp, helpedOnDevice } from './dailyStats';
 import { countHere, isStopped } from './history';
 import type { DailyResult, PlayedDaily } from './dailyStats';
@@ -1886,7 +1886,6 @@ export const useGame = create<GameStore>()(
           return;
         }
         if (!s.info) return;
-        noteRestart({ info: s.info, assisted: s.assisted });
         const { challenge, dailyNo, fromLink, pastDailyHidden, adventYear, adventDoor, secret } = s.info;
         get().startGame(s.info.puzzle, s.info.score, s.info.level, s.info.practiceTech, s.info.dailyKey, s.info.generation);
         const t = translator();
@@ -2666,7 +2665,8 @@ export const useGame = create<GameStore>()(
           ...afterEdit(s, cells),
           notice
         });
-        noteHelp(s, { act: 'marks' });
+        // (on the way out they have been noted, unless a link brought them)
+        if (!s.autoCandidates) noteHelp(s, { act: 'marks' });
       },
 
       /**
@@ -3186,7 +3186,7 @@ export const useGame = create<GameStore>()(
         const notice = handover ? autoOn(cells, s.markContract) : null;
         // and seen: the trainer is played on them, so Hide marks goes off
         showMarks();
-        noteHelp(s, { act: 'marks' });
+        if (handover) noteHelp(s, { act: 'marks' });
         // pressed again while the trainer is open, on the auto candidates
         // it switched on: the handover stands, and Close still switches them off
         set({
@@ -4316,12 +4316,16 @@ export function countFirstMove(s: GameStore, prev: GameStore) {
 useGame.subscribe(countFirstMove);
 
 /** a game as keepHelp looks at it: the one on the board, in the slot, or behind a puzzle being typed in */
-type Helpable = { info: GameInfo | null; assisted?: boolean; won: boolean; solved?: boolean };
+type Helpable = { info: GameInfo | null; assisted?: boolean; won: boolean; solved?: boolean; untimed?: boolean };
 
 /** the games the player can go on with at once: the one on the board, the one set aside, and what either gives back */
 const gamesInHand = (s: GameStore): (Helpable | null | undefined)[] => [s, s.customBackup, s.setAside, s.setAside?.customBackup];
 // (their help is the last to be forgotten: ratingHistory.ts)
-asksForGames(() => gamesInHand(useGame.getState()).map((game) => game?.info));
+asksForGames(() =>
+  gamesInHand(useGame.getState()).flatMap((game) =>
+    game?.info ? [{ info: game.info, assisted: !!game.assisted, solved: !!game.solved || game.won, untimed: !!game.untimed }] : []
+  )
+);
 
 /**
  * A daily, or a door of the advent calendar, keeps its help (the owner's

@@ -329,9 +329,12 @@ export function Controls({
   // asked about as any other help
   const stepsAt = useGame(stepsWarns);
   // and so where only the puzzle's place in the player's own rating is at
-  // stake (src/state/ratingHistory.ts)
-  const unsolved = useGame((s) => (s.solved ? null : s.info));
-  const forRating = useStillCounts(unsolved && { info: unsolved, assisted });
+  // stake (src/state/ratingHistory.ts): solved too, where the board opened
+  // part-way, so that only a new start from its givens can count
+  const info = useGame((s) => s.info);
+  const solved = useGame((s) => s.solved);
+  const untimed = useGame((s) => s.untimed);
+  const forRating = useStillCounts(info && { info, assisted, solved, untimed });
   const stepsGuarded = (run: () => void) => (stepsAt || forRating ? () => askAssist('Steps') : guarded('Steps', run));
   const stepsQuestion = pending === 'Steps' && (stepsAt || forRating);
   // what each named assist runs once the question is answered; the keyboard

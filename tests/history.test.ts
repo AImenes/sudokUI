@@ -69,7 +69,7 @@ const { report } = await import('../src/sudokuiRating');
 const { bringIn, countHere, historyCopy, isStopped, keepCopy, mend, openCopy, progressOf, solvesOf, takeOut, useHistory, HISTORY_KEY } = await import('../src/state/history');
 const { useStats } = await import('../src/state/stats');
 const { useDailyStats, keepsHelp, DAILY_HELP_KEY } = await import('../src/state/dailyStats');
-const { useRatingHistory, noteHelp, noteSolved, ratingFrom, startOver, RATING_KEY } = await import('../src/state/ratingHistory');
+const { asksForGames, useRatingHistory, noteHelp, noteSolved, ratingFrom, startOver, RATING_KEY } = await import('../src/state/ratingHistory');
 const { useGame, keepHelp } = await import('../src/state/gameStore');
 const { useSettings } = await import('../src/state/settings');
 const { play: page, HOLDER_KEY } = await import('../src/state/play');
@@ -82,6 +82,7 @@ const { adventNo } = await import('../src/content/advent');
 const { dailyDate, dailyNumber } = await import('../src/content/dailies');
 const { numberedLogoPuzzle, logoKey } = await import('../src/content/logoPuzzles');
 const { LEVELS } = await import('../src/engine/ratings');
+const { fixedForm } = await import('../src/sudokuiRating/fixedForm');
 const { gridToString, parseGrid } = await import('../src/engine/board');
 const { solve: solutionOf } = await import('../src/engine/bruteForce');
 const { VERSION } = await import('../src/sudokuiRating/parameters');
@@ -1735,6 +1736,28 @@ describe('a storage that fails, and a page that has lost the play', () => {
     expect(takeOut()).toBe(false);
     phone.open();
     expect(word(everything())).toBe(was);
+  });
+
+  it('takeOut: help had while the copy said the puzzle was finished does not go with it', () => {
+    const { phone, file } = scene();
+    // (one the copy has finished, on the board; and one finished here, played again)
+    const games = [3, 0].map((puzzle) => ({ info: infoOf(puzzle), assisted: false }));
+    const formOf = (puzzle: number) => fixedForm(infoOf(puzzle).puzzle, infoOf(puzzle).solution);
+    asksForGames(() => games);
+    try {
+      phone.bring(file);
+      for (const game of games) {
+        noteHelp(game, { act: 'check', board: 'b' });
+        game.assisted = true;
+      }
+      expect(Object.keys(useRatingHistory.getState().notes)).not.toContain(formOf(3));
+      expect(takeOut()).toBe(true);
+      const { notes } = useRatingHistory.getState();
+      expect(notes[formOf(3)]).toMatchObject({ noCredit: true });
+      expect(notes[formOf(0)]).toBeUndefined();
+    } finally {
+      asksForGames(() => []);
+    }
   });
 
   it('takeOut takes out the last copy alone, and does nothing after a solve or once You has closed', () => {
