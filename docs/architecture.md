@@ -130,7 +130,8 @@ takes only the scale and the steps' types from the rest of the app.
 is chosen and whether the player's own is shown or not. The number is never
 stored: `ratingFrom` works it out from the lines. The highest title is
 stored only when the lines alone may no longer tell of it: when a copy came
-in, or when the scale or the rule for the titles has a new version. `showsYourRating` (settings.ts) says
+in, when the scale or the rule for the titles has a new version, or when a
+hidden rating is shown again. `showsYourRating` (settings.ts) says
 whether any of it is shown. While it says no, the engine works nothing out
 for it (`workOut`). [YourRating.tsx](../src/ui/YourRating.tsx) draws it, in
 You.
@@ -388,7 +389,9 @@ board ([tests/e2e/ready.ts](../tests/e2e/ready.ts)).
   left it by then.
 - **Limits.** Without Web Locks (an old browser) there is no cover and no
   hand-over: every page plays as one window does, and two of them write
-  over each other's saves, the last write winning. Where the browser
+  over each other's saves, the last write winning. (The rating's save is
+  read first when another page has written it since: `readNewer` in
+  ratingHistory.ts.) Where the browser
   refuses the lock (the site may keep no data: its storage cannot be
   read either) a page plays alone in the same way, with no cover, and
   keeps its game only while it is open. A daily time on its way as the play goes is in the

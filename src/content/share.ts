@@ -28,6 +28,7 @@ import { parseDailyUrl, dailyPath, findDaily, dailyNumber, localDateKey, dayToCo
 import type { Daily } from './dailies';
 import { parseAdventUrl, adventPath, findDoor, doorDate, doorDay } from './advent';
 import type { AdventDoor } from './advent';
+import { puzzleFromStart } from '../state/positionCode';
 import { ADVENT_PAGE, adventCardPath, fillAdvent } from './adventPage';
 import * as namesNb from './locales/names.nb';
 import * as namesEs from './locales/names.es';
@@ -107,8 +108,10 @@ export function parseShareUrl(url: { pathname: string; search: string }): ShareP
  * and colours), over the puzzle a share address names; a daily's day
  * (/daily/<date>, or #daily for today's); a puzzle, from a share address
  * (/p/<puzzle>: someone's link) or a bare #p= (mostly the Learn pages'
- * own); each with a challenger's time (?vs=) where one rides along. Null
- * when the address names none of these.
+ * own); each with a challenger's time (?vs=) where one rides along. A
+ * position shared before anything was put on the board is the puzzle from
+ * its start, and is read as the address without it: the day's, the door's
+ * or the puzzle's. Null when the address names none of these.
  */
 export interface AppLink {
   position?: string;
@@ -142,6 +145,11 @@ export function readAppLink(url: { pathname: string; search: string; hash: strin
   // a puzzle string may write its empty cells as zeros; the app writes dots
   const cells = (share?.puzzle ?? params.get('p') ?? '').replace(/[^0-9.]/g, '').replace(/0/g, '.');
   if (cells.length === 81) link.puzzle = share?.vs ? { cells, share: true, vs: share.vs } : { cells, share: !!share };
+  const fresh = position && puzzleFromStart(position);
+  if (fresh && (link.daily || link.advent || !link.puzzle || link.puzzle.cells === fresh)) {
+    delete link.position;
+    if (!link.daily && !link.advent && !link.puzzle) link.puzzle = { cells: fresh, share: true };
+  }
   return link.position || link.daily || link.advent || link.puzzle ? link : null;
 }
 

@@ -95,6 +95,15 @@ export const useRatingHistory = create<RatingHistory>()(
   })
 );
 
+/**
+ * Without Web Locks every open tab writes (play.ts). What another tab has
+ * written since is read before this one adds to it, or its older history
+ * would take the place of the newer one.
+ */
+function readNewer(): void {
+  if (play.role === 'solo' && play.changedSaves().includes(RATING_KEY)) void useRatingHistory.persist.rehydrate();
+}
+
 /** the player's own rating is shown (Settings, Playing, Personal rating; and You, Show my progress) */
 export const useShowsYourRating = (): boolean => useSettings(showsYourRating);
 
@@ -168,6 +177,7 @@ export function boardWord(cells: readonly CellState[]): string {
  */
 export function noteHelp({ info, assisted }: { info: GameInfo | null; assisted: boolean }, ...acts: Act[]): void {
   if (!info || !acts.length || !countsForRating(info)) return;
+  readNewer();
   const form = formOf(info);
   const { lines, notes } = useRatingHistory.getState();
   if (lines.some((line) => line.puzzle === form)) return;
@@ -182,6 +192,7 @@ export function noteHelp({ info, assisted }: { info: GameInfo | null; assisted: 
 
 /** the game on the board was solved, for the first time in this game (gameStore.ts, recordWin) */
 export function noteSolved({ info, assisted, autoCandidates, ms }: { info: GameInfo; assisted: boolean; autoCandidates: boolean; ms: number }): void {
+  readNewer();
   // (told once)
   if (useRatingHistory.getState().fresh) keep(() => ({ fresh: null }));
   if (!countsForRating(info)) {
@@ -277,6 +288,7 @@ function writeAnswers(): void {
   if (!answers.size) return;
   const got = new Map(answers);
   answers.clear();
+  readNewer();
   keep(({ lines }) => ({ lines: lines.map((line) => (line.parts === undefined && got.has(line.puzzle) ? { ...line, parts: got.get(line.puzzle) } : line)) }));
 }
 
@@ -309,14 +321,13 @@ export function workOut(): void {
 // the saves another page wrote (main.tsx), and when the rating is shown again.
 // The title that was told before is kept then: it stands while the puzzles
 // finished meanwhile wait for the engine. The last solve's own is left out,
-// as its win screen may be open and tell it. Without Web Locks every open
-// tab hears of the setting: one whose save has been written by another tab
-// writes nothing, or it would put its older history over that one
+// as its win screen may be open and tell it
 useSettings.subscribe((now, before) => {
   if (!showsYourRating(now) || showsYourRating(before)) return;
+  readNewer();
   const had = useRatingHistory.getState();
   const title = highestOf({ lines: had.lines.filter(({ id }) => id !== had.fresh?.id), title: had.title });
-  if (title !== had.title && !play.changedSaves().includes(RATING_KEY)) keep(() => ({ title }));
+  if (title !== had.title) keep(() => ({ title }));
   workOut();
 });
 // and what failed offline is tried again once there is a connection

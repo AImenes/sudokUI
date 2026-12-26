@@ -51,7 +51,7 @@ import type { Translator } from '../content/i18n';
 import type { TextPosition } from '../content/textGrid';
 import { formatPencilGrid, givensOf } from '../content/textGrid';
 import { allowedBy } from '../content/earlier';
-import { encodePosition, decodePosition, readPosition } from './positionCode';
+import { encodePosition, decodePosition, readPosition, begunOn } from './positionCode';
 import type { PositionRefusal } from './positionCode';
 import { faultReason, unratedText } from '../content/importWords';
 import { rateOff } from './rateOff';
@@ -3544,7 +3544,8 @@ export const useGame = create<GameStore>()(
             // show (a link made before strikes went with auto off) goes
             const cells = !decoded.autoCandidates && s.info ? dropHiddenSlips(decoded.cells, s.info.solution) : decoded.cells;
             // (a link made before anything was put on the board is the puzzle from its start)
-            const begun = decoded.autoCandidates || cells.some((c) => c.colors.length || (!c.given && (c.value || c.corner || c.center || c.excluded)));
+            // (readAppLink reads such a link as the puzzle's own; one whose only strike went just above comes here)
+            const begun = begunOn(cells, decoded.autoCandidates);
             return {
               // a position link is someone's share, counted as one when it
               // opens with moves on it, in this same change; what it opened
@@ -3554,7 +3555,7 @@ export const useGame = create<GameStore>()(
               autoCandidates: decoded.autoCandidates,
               // auto candidates count as help, whoever switched them on
               ...(decoded.autoCandidates ? { assisted: true } : {}),
-              notice: t('Shared position loaded, with entries, marks and colours')
+              ...(begun ? { notice: t('Shared position loaded, with entries, marks and colours') } : {})
             };
           });
           return true;
