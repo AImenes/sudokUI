@@ -148,7 +148,7 @@ const ui: Dictionary = {
   "This file is not a copy of sudokUI progress.": "Diese Datei enthält keinen Fortschritt aus sudokUI.",
   "This removes your rating, your title, both lists and the finished puzzles they are made from. Your other records stay. A copy you have saved can bring back what is in it.": "Das entfernt deine Wertung, deinen Titel, beide Listen und die beendeten Sudokus, aus denen sie berechnet werden. Deine übrige Statistik bleibt. Aus einer gespeicherten Kopie kannst du zurückholen, was darin steht.",
   "Remove my rating": "Meine Wertung entfernen",
-  "Could not save this reset. Your previous rating may return when you reopen the app.": "Das Zurücksetzen konnte nicht gespeichert werden. Beim nächsten Öffnen kann deine bisherige Wertung wieder erscheinen.",
+  "Could not save this reset. Nothing has changed.": "Das Zurücksetzen konnte nicht gespeichert werden. Es hat sich nichts geändert.",
   "Your rating starts over.": "Deine Wertung fängt neu an.",
   // You: the page with the player's own progress, and its copies (src/ui/You.tsx)
   "You||the page with your own progress": "Du",

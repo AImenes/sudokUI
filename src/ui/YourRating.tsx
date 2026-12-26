@@ -12,15 +12,16 @@ import { nameIfBroken, softHyphens } from '../content/softHyphens';
 import { prices, type Help } from '../personalRating/credit';
 import { TOLD_FROM, type Best } from '../personalRating/number';
 import type { Parts } from '../sudokuiRating';
-import { countsForRating, helpOf, startOver, useRatingHistory, useYourRating, type YourRating } from '../state/ratingHistory';
+import { countsForRating, helpOf, startOver, tryAgain, useRatingHistory, useYourRating, type YourRating } from '../state/ratingHistory';
 import { useGame, useRatingHidden } from '../state/gameStore';
 import { useOwnRating } from '../state/ownRating';
 import { openYou } from '../state/you';
+import { OnceButton } from './OwnRating';
 import { titleNames, TitleIcon } from './titles';
 
 /** "about 1750", or where the number stands while there is none */
-export const ratingWord = (t: Translator, { number, waiting, finished }: YourRating): string =>
-  number !== null ? t('about {n}', { n: points(number) }) : waiting ? t('Working it out…') : t('{n} of {total}', { n: finished, total: TOLD_FROM });
+export const ratingWord = (t: Translator, { number, waiting, stuck, finished }: YourRating): string =>
+  number !== null ? t('about {n}', { n: points(number) }) : waiting ? (stuck ? t('no number') : t('Working it out…')) : t('{n} of {total}', { n: finished, total: TOLD_FROM });
 
 /**
  * Name the earned title and the current number separately, including on
@@ -92,11 +93,12 @@ export function RatingMoved({ you: { moved } }: { you: YourRating }) {
 }
 
 /** what the number is, or what it waits for. `before`: puzzles were finished before the app noted them, and stand in the records alone */
-export function RatingNote({ you: { number, waiting }, before }: { you: YourRating; before: boolean }) {
+export function RatingNote({ you: { number, waiting, stuck }, before }: { you: YourRating; before: boolean }) {
   const t = useT();
+  const line = useRef<HTMLParagraphElement>(null);
   return (
     <>
-      <p>
+      <p ref={line} tabIndex={-1}>
         {number !== null
           ? t('Your rating reflects the puzzles you’ve finished and the help you used. You lose nothing by taking a break or leaving a puzzle.')
           : waiting
@@ -104,6 +106,11 @@ export function RatingNote({ you: { number, waiting }, before }: { you: YourRati
           : t('Finish {n} different puzzles with some credit left to see your rating. Take your time. You can use hints.', { n: TOLD_FROM })}
       </p>
       {number !== null && waiting > 0 && <p>{t('Puzzles still to be worked out: {n}', { n: waiting })}</p>}
+      {waiting > 0 && stuck && (
+        <p>
+          {t('Not worked out this time.')} <OnceButton line={line} onClick={tryAgain}>{t('Try again')}</OnceButton>
+        </p>
+      )}
       {number === null && !waiting && before && <p>{t('It starts with the puzzles you finish from now on. Your earlier solves are in your records.')}</p>}
     </>
   );
@@ -247,7 +254,7 @@ export function StartOver() {
             <button type="button" className="learn-link" onClick={() => {
               const saved = startOver();
               setAsk(false);
-              setSaid(saved ? t('Your rating starts over.') : t('Could not save this reset. Your previous rating may return when you reopen the app.'));
+              setSaid(saved ? t('Your rating starts over.') : t('Could not save this reset. Nothing has changed.'));
               line.current?.focus();
             }}>
               {t('Remove my rating')}

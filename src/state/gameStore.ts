@@ -37,7 +37,7 @@ import { useStats } from './stats';
 import type { GameTally } from './stats';
 import { useTelemetry, type PlayKind } from './telemetry';
 import { isTimed } from './timing';
-import { asksForGames, boardWord, noteHelp, noteSolved } from './ratingHistory';
+import { asksForGames, boardWord, noteHelp, noteRestart, noteSolved } from './ratingHistory';
 import { useDailyStats, keepsHelp, helpedOnDevice } from './dailyStats';
 import { countHere, isStopped } from './history';
 import type { DailyResult, PlayedDaily } from './dailyStats';
@@ -1886,6 +1886,7 @@ export const useGame = create<GameStore>()(
           return;
         }
         if (!s.info) return;
+        noteRestart({ info: s.info, assisted: s.assisted });
         const { challenge, dailyNo, fromLink, pastDailyHidden, adventYear, adventDoor, secret } = s.info;
         get().startGame(s.info.puzzle, s.info.score, s.info.level, s.info.practiceTech, s.info.dailyKey, s.info.generation);
         const t = translator();
@@ -3585,11 +3586,13 @@ export const useGame = create<GameStore>()(
       // the Steps dialog open during play shows the whole route: help, and
       // the solution handed over, so the time no longer counts (timing.ts).
       // On a board whose solve is recorded (solved, even after an Undo) it
-      // is study, and changes nothing of that solve
+      // is study, and changes nothing of that solve. (To the player's own
+      // rating it is told all the same: one that opened part-way did not
+      // count, and could once it is started again)
       viewSolution: () => {
         const s = get();
-        if (s.won || resting(s)) return;
-        set({ assisted: true, ...(s.solved ? {} : { untimed: true }) });
+        if (resting(s)) return;
+        if (!s.won) set({ assisted: true, ...(s.solved ? {} : { untimed: true }) });
         noteHelp(s, { act: 'gaveAway' });
       },
 

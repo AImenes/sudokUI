@@ -1469,6 +1469,44 @@ describe('a storage that fails, and a page that has lost the play', () => {
     expect(word(everything())).toBe(was);
   });
 
+  it('nor does one come in that would find no room to go out again: on a new phone, and where the puzzles are still to be worked out', async () => {
+    const tablet = new Device();
+    for (let puzzle = 3; puzzle < 28; puzzle++) tablet.solve({ puzzle });
+    const known = tablet.file();
+    // (made where HoDoKu’s rating is chosen, it has the puzzles without their parts, and they are written here once the engine has them)
+    const bare = { ...known, text: JSON.stringify({ ...JSON.parse(known.text), finished: JSON.parse(known.text).finished.map((line: string) => line.replace(/ [^ ]*$/, ' ')) }) };
+    const used = new Device();
+    used.solve({ puzzle: 0, alone: false });
+    for (const [what, from] of [['a new phone', new Device()], ['one that has been played on', used]] as const)
+      for (const file of [known, bare]) {
+        from.use();
+        useSettings.getState().set({ ratingShown: 'sudokui' });
+        const whole = from.clone().use();
+        const [least, most] = [sizeOf(whole.disk), mostOf(() => bringIn(opened(file.text).copy))];
+        const got = new Set<boolean>();
+        // (each character of room there is around the edge, and some far from it)
+        for (const room of [least, (least + most) >> 1, ...Array.from({ length: 240 }, (_, i) => most - 230 + i)]) {
+          const phone = from.clone().use();
+          quota = room;
+          const was = word(everything());
+          const isIn = bringIn(opened(file.text).copy) === 'in';
+          got.add(isIn);
+          if (isIn) {
+            // (the engine's answers, which come before anybody can press a button)
+            await vi.advanceTimersByTimeAsync(50);
+            expect(useRatingHistory.getState().lines.every((line) => line.parts !== undefined)).toBe(true);
+            expect(takeOut(), `${what}, ${room} characters`).toBe(true);
+          }
+          expect(word(everything())).toBe(was);
+          expect(disk.has(UNDO_KEY)).toBe(false);
+          quota = Infinity;
+          phone.open();
+          expect(word(everything())).toBe(was);
+        }
+        expect(got.size).toBe(2);
+      }
+  });
+
   it('bringIn and takeOut: with any amount of room, a device that dies after any of the writes comes back whole', () => {
     // (Astra found it: with room for the saves and none for the note, they were once written without it)
     const { phone, file } = scene();

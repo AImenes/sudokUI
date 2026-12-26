@@ -17,8 +17,9 @@
 // The end in the note is the one without the copy, whichever way it goes: a
 // page that dies on the way in leaves nothing of it, and one that dies on
 // the way out is finished by the next. That is the smaller end, so the way
-// out takes the room the way in took, give or take a line, and not twice as
-// much: what could come in can be taken out again.
+// out takes about the room the way in took, and not twice as much. What it
+// takes more, the way in asks for too (`wayOut`): a copy that finds no room
+// to go out again does not come in.
 import type { StateStorage } from 'zustand/middleware';
 import { play, SAVES } from './play';
 
@@ -93,20 +94,33 @@ export function keepsSaves(): boolean {
   }
 }
 
-function leaveNote(was: Texts, others: Texts): boolean {
+function noteOf(was: Texts, others: Texts): string {
   const now = Object.fromEntries(Object.entries(others).map(([key, text]) => [key, wordOf(text)]));
-  return put({ [UNDO_KEY]: JSON.stringify({ was, now } satisfies Undo) }, play.storage());
+  return JSON.stringify({ was, now } satisfies Undo);
 }
+const leaveNote = (note: string): boolean => put({ [UNDO_KEY]: note }, play.storage());
+
+const sizeOf = (texts: Texts): number => Object.entries(texts).reduce((sum, [key, text]) => sum + size(key, text), 0);
+
+/** what a way there takes at its height: its note, beside the larger of its two ends */
+const height = (note: string, from: Texts, to: Texts): number => note.length + Math.max(sizeOf(from), sizeOf(to));
 const dropNote = (): boolean => put({ [UNDO_KEY]: null }, play.storage());
+
+/** the way out of what is about to come in: the texts it will write, and how much what came in may have grown by then */
+export interface WayOut {
+  texts: Texts;
+  grows: number;
+}
 
 /**
  * All of them, or none. Only the page that holds the play writes, and what
- * it has in memory is its caller's to change, once they are in. `back`: they
- * are what stood here before the last ones, and a page that dies half way is
- * to end with them.
+ * it has in memory is its caller's to change, once they are in. `wayOut`:
+ * they come in only where there is room to go out again. Without it they are
+ * what stood here before the last ones, and a page that dies half way is to
+ * end with them.
  */
-export function writeTogether(texts: Texts, back = false): Written {
-  const written = tryTogether(texts, back);
+export function writeTogether(texts: Texts, wayOut?: WayOut): Written {
+  const written = tryTogether(texts, wayOut);
   settleFirst();
   return written;
 }
@@ -129,7 +143,8 @@ function settleFirst(): void {
   }
 }
 
-function tryTogether(texts: Texts, back: boolean): Written {
+function tryTogether(texts: Texts, wayOut?: WayOut): Written {
+  const back = !wayOut;
   const no = (): Written => (keepsSaves() ? 'full' : 'closed');
   if (!play.mayWrite()) return no();
   undoHalfWritten();
@@ -142,7 +157,10 @@ function tryTogether(texts: Texts, back: boolean): Written {
     return 'closed';
   }
   // the note takes room too, as much as the saves at its end, and must be there to the letter before any of them is touched
-  if (back ? leaveNote(texts, was) : leaveNote(was, texts)) {
+  let note = back ? noteOf(texts, was) : noteOf(was, texts);
+  // (blanks after it: what the way out will take more than this one does)
+  if (wayOut) note = note.padEnd(note.length + height(noteOf(wayOut.texts, texts), texts, wayOut.texts) + wayOut.grows - height(note, was, texts));
+  if (leaveNote(note)) {
     if (put(texts, play.storage())) {
       dropNote();
       return 'in';

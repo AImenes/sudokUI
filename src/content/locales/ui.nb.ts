@@ -95,7 +95,7 @@ const ui: Dictionary = {
   "under {n}||a rating": "under {n}",
   "Your first title comes after ten qualifying solves. You keep every title you earn, even if your rating falls.": "Du får din første tittel etter ti tellende løsninger. Du beholder alle titler du har oppnådd, selv om ratingen synker.",
   "The progress bar tracks the title you are closest to earning. It can change as older results drop out.": "Linjen viser tittelen du er nærmest å få. Fremgangen kan endre seg når eldre resultater faller ut.",
-  "For {title}, only your last {window} qualifying puzzles rated {floor} or higher count. Earn at least {target} points on {needed} of them after help is deducted.": "For {title} teller de siste {window} tellende oppgavene med rating fra {floor}. Du må få minst {target} poeng på {needed} av dem etter fratrekk for hjelp.",
+  "For {title}, only your last {window} qualifying puzzles rated {floor} or higher count. Earn at least {target} points on {needed} of them after help is deducted.": "For {title} teller de siste {window} tellende oppgavene med vanskelighetsgrad fra {floor}. Du må få minst {target} poeng på {needed} av dem etter fratrekk for hjelp.",
   "New title: {title}": "Ny tittel: {title}",
   "Your first title: {title}": "Din første tittel: {title}",
   "Novice||a title: 1 of 9": "Novise",
@@ -190,7 +190,7 @@ const ui: Dictionary = {
   "The last copy you brought in stands beside what was already here.": "Den siste kopien du hentet inn, er lagt til det som var her fra før.",
   "This removes your rating, your title, both lists and the finished puzzles they are made from. Your other records stay. A copy you have saved can bring back what is in it.": "Dette fjerner ratingen og tittelen din, begge listene og de fullførte oppgavene de bygger på. De andre resultatene dine blir værende. Har du lagret en kopi, kan du hente tilbake det som er i den.",
   "Remove my rating": "Fjern ratingen min",
-  "Could not save this reset. Your previous rating may return when you reopen the app.": "Kunne ikke lagre nullstillingen. Den gamle ratingen kan dukke opp igjen neste gang du åpner appen.",
+  "Could not save this reset. Nothing has changed.": "Kunne ikke lagre nullstillingen. Ingenting er endret.",
   "Your rating starts over.": "Ratingen din begynner på nytt.",
   // the page with the player's own progress (src/ui/You.tsx) and its ways in: Min side
   "You||the page with your own progress": "Min side",

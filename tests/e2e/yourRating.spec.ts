@@ -291,6 +291,56 @@ test.describe('without a service worker', () => {
     await expect(won).toContainText('You had help with this puzzle earlier, so it does not count for your rating.');
   });
 
+  test('a puzzle pasted with its pencil marks keeps the help it had as any other does: the solution shown there, then Restart', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-25T10:00:00') });
+    await open(page, { ratingShown: 'sudokui', confirmAssist: false });
+    await page.locator('.menu-row').getByRole('button', { name: 'Import' }).click();
+    const box = page.getByRole('dialog');
+    await box.locator('textarea').fill(`:0000:x:${WORKED}:::`);
+    await box.getByRole('button', { name: 'Load puzzle' }).click();
+    await expect(box).toHaveCount(0);
+    await gameOnBoard(page, WORKED);
+    await page.getByRole('button', { name: 'Steps', exact: true }).first().click();
+    // the question before it says so here too: started again from its givens, the puzzle could still count
+    const question = page.getByRole('dialog', { name: 'View the solution?' });
+    await expect(question).toContainText('The puzzle will not count for your rating either.');
+    await question.getByRole('button', { name: 'View steps' }).click();
+    await expect(page.getByRole('dialog', { name: 'Solution path' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await page.locator('.menu-row').getByRole('button', { name: 'Restart' }).click();
+    const restart = page.getByRole('dialog');
+    await expect(restart).toContainText('For your rating, the help you had stays with this puzzle.');
+    await restart.getByRole('button', { name: 'Restart' }).click();
+    const won = await solveIt(page);
+    await expect(won).toContainText('You had help with this puzzle earlier, so it does not count for your rating.');
+    expect(await kept(page)).toBe(0);
+  });
+
+  test('a puzzle that could not be worked out: You says so and offers another try, and opening it is one', async ({ page }) => {
+    let broken = true;
+    let asked = 0;
+    await page.route(/ownRating.*\.js/, (r) => (asked++, broken ? r.abort() : r.continue()));
+    await open(page, { ratingShown: 'sudokui' }, [...finished([1700], [], { worked: false }), ...finished(Array(10).fill(1700), [], { from: 1 })]);
+    const dialog = await rating(page);
+    const value = dialog.locator('.own-rating-value');
+    const again = dialog.getByRole('button', { name: 'Try again' });
+    await expect(value).toHaveText('no number');
+    await expect(dialog).toContainText('Puzzles still to be worked out: 1');
+    await expect(dialog).toContainText('Not worked out this time.');
+    await expect(dialog).not.toContainText('Working it out');
+    // pressed in vain, it is there again
+    const before = asked;
+    await again.click();
+    await expect.poll(() => asked).toBeGreaterThan(before);
+    await expect(again).toBeVisible();
+    broken = false;
+    await again.click();
+    await expect(value).toHaveText('about 1700');
+    await expect(again).toHaveCount(0);
+    // the button is gone, and the keyboard's place is still in the dialog
+    expect(await page.evaluate(() => !!document.activeElement?.closest('.you-dialog'))).toBe(true);
+  });
+
   test('a finished puzzle that can’t count says why: a board that opened partly filled in, and a puzzle beyond the rating', async ({ page }) => {
     test.setTimeout(90_000);
     await page.clock.install({ time: new Date('2026-12-25T10:00:00') });

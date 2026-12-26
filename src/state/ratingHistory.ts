@@ -23,6 +23,7 @@ import type { Step } from '../engine/steps';
 import type { CellState, GameInfo } from './gameStore';
 import { ownRatingRequests } from './ownRating';
 import { play } from './play';
+import { decodePosition } from './positionCode';
 import { showsYourRating, useSettings } from './settings';
 
 /** a puzzle finished faster than this for each open cell was copied, not solved */
@@ -129,6 +130,21 @@ function keepOwn(change: (s: RatingHistory) => Partial<RatingHistory>): void {
   onlyHere = false;
 }
 
+/**
+ * Thrown away, and only once the browser has let go of it: a page that
+ * showed an empty rating over a save that is still there would bring it all
+ * back when it opens again. False: nothing has changed, here or there.
+ */
+function throwAway(change: Partial<RatingHistory>): boolean {
+  if (!play.mayWrite()) return false;
+  const was = useRatingHistory.getState();
+  if (keep(() => change)) return true;
+  onlyHere = true;
+  keep(() => was);
+  onlyHere = false;
+  return false;
+}
+
 /** practice, and a board that opened with more than its givens (digits, or only pencil marks), are not counted */
 export const countsForRating = (info: GameInfo): boolean => !info.practiceTech && !info.fromPosition && !info.opening;
 
@@ -164,7 +180,7 @@ export const asksForGames = (games: typeof inHand): void => void (inHand = games
 /** the accounts in the order they are forgotten in, the first first: those of the games in hand last of all */
 function toKeep(notes: [string, Account][]): [string, Account][] {
   if (notes.length <= SEEN_KEPT) return notes;
-  const held = new Set(inHand().flatMap((info) => (info && countsForRating(info) ? [formOf(info)] : [])));
+  const held = new Set(inHand().flatMap((info) => (info ? [formOf(info)] : [])));
   return [...notes.filter(([form]) => !held.has(form)), ...notes.filter(([form]) => held.has(form))].slice(-NOTES_KEPT);
 }
 
@@ -175,25 +191,55 @@ export function boardWord(cells: readonly CellState[]): string {
   return (word >>> 0).toString(36);
 }
 
+/** a game on the board: what is asked of it here */
+export type HelpedGame = { info: GameInfo; assisted: boolean };
+
+/** it has had help that its account, if there is one, may not know of. A link made with auto candidates on opens that way, and nobody here asked for them */
+const helpUntold = ({ info, assisted }: HelpedGame): boolean => assisted && !(info.opening && decodePosition(info.opening)?.autoCandidates);
+const gaveAway = (): Account => afterHelp(newAccount(), { act: 'gaveAway' });
+
 /**
  * Help the player is having with the game on the board, which stands here
  * as it was before it (`assisted`: it had had help already). Nothing is said
  * of it here: the win screen says what the puzzle came to. A puzzle that
  * has been finished once is done with, and help on it is only study. Several
  * acts of one press are one write.
+ *
+ * The account is the puzzle's, not the game's: a board that opened with more
+ * than its givens does not count (countsForRating), but Restart, or the same
+ * puzzle opened afresh, makes one of it that does. So its help is noted all
+ * the same. Of practice, which is help from its first move, only that the
+ * solution was shown: the puzzle can be met again outside it.
  */
-export function noteHelp({ info, assisted }: { info: GameInfo | null; assisted: boolean }, ...acts: Act[]): void {
-  if (!info || !acts.length || !countsForRating(info)) return;
+export function noteHelp({ info, assisted }: { info: GameInfo | null; assisted: boolean }, ...all: Act[]): void {
+  const acts = info?.practiceTech ? all.filter(({ act }) => act === 'gaveAway') : all;
+  if (!info || !acts.length) return;
   const form = formOf(info);
   const { lines, notes } = useRatingHistory.getState();
   if (lines.some((line) => line.puzzle === form)) return;
   // (an account opened now cannot know the help from before it)
-  const had = notes[form] ?? (assisted ? afterHelp(newAccount(), { act: 'gaveAway' }) : newAccount());
+  const had = notes[form] ?? (helpUntold({ info, assisted }) ? gaveAway() : newAccount());
   const now = acts.reduce((account, act) => afterHelp(account, onFixedForm(act, info)), had);
   if (now === notes[form]) return;
-  const { [form]: _, ...others } = notes;
+  setNote(form, now);
+}
+
+function setNote(form: string, now: Account): void {
+  const { [form]: _, ...others } = useRatingHistory.getState().notes;
   const all = toKeep([...Object.entries(others), [form, now]]);
   keep(() => ({ notes: Object.fromEntries(all.map(([key, note], i) => [key, i < all.length - SEEN_KEPT ? { ...note, seen: {} } : note])) }));
+}
+
+/**
+ * The game on the board is started again from its givens. Help that no
+ * account tells of (a game saved by an older version) goes with the puzzle
+ * from here on, as nothing else will tell of it.
+ */
+export function noteRestart(game: HelpedGame): void {
+  if (game.info.practiceTech || !helpUntold(game)) return;
+  const form = formOf(game.info);
+  const { lines, notes } = useRatingHistory.getState();
+  if (!notes[form] && !lines.some((line) => line.puzzle === form)) setNote(form, gaveAway());
 }
 
 /** the game on the board was solved, for the first time in this game (gameStore.ts, recordWin) */
@@ -204,13 +250,18 @@ export function noteSolved({ info, assisted, autoCandidates, ms }: { info: GameI
     if (!info.practiceTech) keep(() => ({ fresh: { puzzle: info.puzzle, begun: true } }));
     return;
   }
+  // (a fault that stopped the engine's work may be over)
+  inARow = 0;
   if (ms < FASTEST_MS * info.puzzle.replace(/[1-9]/g, '').length) return;
   const form = formOf(info);
   const { lines, notes } = useRatingHistory.getState();
   if (lines.some((line) => line.puzzle === form)) return void keep(() => ({ fresh: { puzzle: info.puzzle, again: true } }));
   let help = notes[form];
-  // the solution was shown, or there was help nobody noted (in an older version of the app): no line
-  if (help?.noCredit || (assisted && !help)) return void keep(() => ({ fresh: { puzzle: info.puzzle } }));
+  // the solution was shown, or there was help nobody noted (in an older version of the app): no line, and not after Restart either
+  if (help?.noCredit || (assisted && !help)) {
+    if (!help) setNote(form, gaveAway());
+    return void keep(() => ({ fresh: { puzzle: info.puzzle } }));
+  }
   if (help && autoCandidates) help = afterHelp(help, { act: 'marks' });
   const id = randomName();
   const { [form]: _, ...others } = notes;
@@ -235,14 +286,15 @@ const randomName = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), 
  * as solved without help. (A daily or a door that had help before it was
  * finished does not count anew: the app remembers that it had some, and how
  * much it was goes with its line, as the question before this says.)
+ * False: the browser would not write it, and all is as it was.
  */
 export function startOver(): boolean {
-  return keep(() => ({ lines: [], title: null, fresh: null }));
+  return throwAway({ lines: [], title: null, fresh: null });
 }
 
 /** all of it, the help too: with Erase play history alone */
 export function eraseRating(): boolean {
-  return keep(() => ({ lines: [], notes: {}, title: null, fresh: null }));
+  return throwAway({ lines: [], notes: {}, title: null, fresh: null });
 }
 
 // ---- a copy brought in (src/state/history.ts)
@@ -282,11 +334,27 @@ export function leftOut(copy: Pick<RatingHistory, 'notes'>, here: Pick<RatingHis
 // new version of the engine, or a win before the engine was done. One at a
 // time, in the worker the header's number uses, and only in the page that plays
 
-/** puzzles the worker had no answer for on this visit */
-const gaveUp = new Set<string>();
+/**
+ * Puzzles the worker had no answer for on this visit, by the round they were
+ * last tried in. An attempt that failed says nothing about the puzzle
+ * (ratingRequests.ts), so there is a new round, and each has one more try in
+ * it, when something has gone right since, or the player has come back to it
+ * (tryAgain).
+ */
+const failed = new Map<string, number>();
+let round = 0;
+/** so many failures in a row, but for those of puzzles that took too long, are the worker's own fault: a long history then waits for the next round, and does not start a worker for every line of it */
+const STOPS_AFTER = 3;
+let inARow = 0;
+/** nothing is at work, though lines wait: You says so, and offers another try */
+const useStuck = create<{ stuck: boolean }>(() => ({ stuck: false }));
 /** what it has worked out and is not written yet: a long history is written now and then, not once for each line */
 const answers = new Map<string, Parts | null>();
 const WRITTEN_EVERY = 25;
+/** more characters than the parts of any line take (lineText; 29 in the longest of the 106 puzzles in the tests) */
+const PARTS_TEXT = 48;
+/** the room the save will take more, once the engine has worked these lines out */
+export const roomToWorkOut = (lines: readonly Line[]): number => lines.filter(waits).length * PARTS_TEXT;
 let working: string | null = null;
 
 function writeAnswers(): void {
@@ -299,18 +367,32 @@ function writeAnswers(): void {
 export function workOut(): void {
   if (working || !showsYourRating(useSettings.getState()) || !play.mayWrite()) return;
   const { lines, fresh } = useRatingHistory.getState();
-  const open = (line: Line) => waits(line) && !gaveUp.has(line.puzzle) && !answers.has(line.puzzle);
-  // the puzzle just solved first: its win screen is open
-  const first = lines.find((line) => line.id === fresh?.id && open(line));
-  const next = (first ?? lines.find(open))?.puzzle;
-  if (!next) return writeAnswers();
+  const open = lines.filter((line) => waits(line) && !answers.has(line.puzzle));
+  const untried = open.filter((line) => !failed.has(line.puzzle));
+  // the puzzle just solved first: its win screen is open. And what has failed comes after what has not been tried
+  const first = untried.find((line) => line.id === fresh?.id);
+  const next = inARow < STOPS_AFTER ? (first ?? untried[0] ?? open.find((line) => failed.get(line.puzzle) !== round))?.puzzle : undefined;
+  if (!next) {
+    writeAnswers();
+    useStuck.setState({ stuck: open.length > 0 });
+    return;
+  }
+  useStuck.setState({ stuck: false });
   working = next;
+  const began = round;
   const look = () => {
     const now = ownRatingRequests.peek(next);
     if (!now || now.state === 'waiting') return;
     stop();
-    if (now.state === 'answered') answers.set(next, now.report.parts);
-    else gaveUp.add(next);
+    if (now.state === 'answered') {
+      answers.set(next, now.report.parts);
+      failed.delete(next);
+      inARow = 0;
+      round++;
+    } else {
+      failed.set(next, began);
+      if (now.why === 'error') inARow++;
+    }
     if (first || answers.size >= WRITTEN_EVERY) writeAnswers();
     done();
     working = null;
@@ -321,6 +403,14 @@ export function workOut(): void {
   done = ownRatingRequests.want(next);
   look();
 }
+
+/** one more try for each puzzle that could not be worked out: You was opened, the rating is shown again, the connection is back, or Try again was pressed */
+export function tryAgain(): void {
+  round++;
+  inARow = 0;
+  workOut();
+}
+
 // what was left undone goes on when a page takes the play, once it has read
 // the saves another page wrote (main.tsx), and when the rating is shown again.
 // The title that was told before is kept then: it stands while the puzzles
@@ -331,14 +421,11 @@ useSettings.subscribe((now, before) => {
   const had = useRatingHistory.getState();
   const title = highestOf({ lines: had.lines.filter(({ id }) => id !== had.fresh?.id), title: had.title });
   if (title !== had.title) keepOwn(() => ({ title }));
-  workOut();
+  tryAgain();
 });
 // and what failed offline is tried again once there is a connection
 if (typeof window !== 'undefined')
-  window.addEventListener('online', () => {
-    gaveUp.clear();
-    workOut();
-  });
+  window.addEventListener('online', tryAgain);
 
 // ---- what is told
 
@@ -354,6 +441,8 @@ export interface YourRating {
   missing: number;
   /** puzzles the engine is still to work out: the number is told as it stood before the first of them */
   waiting: number;
+  /** and nothing works on them: the last tries failed, and it takes another (tryAgain) */
+  stuck: boolean;
   /** which way the last puzzle moved the number, where it did and nothing waits */
   moved: 'up' | 'down' | null;
   alone: Best;
@@ -396,6 +485,7 @@ export function ratingFrom(lines: readonly Line[], kept: number | null = null): 
     finished: games.length,
     missing: Math.max(0, TOLD_FROM - games.length - waiting),
     waiting,
+    stuck: false,
     moved: waiting ? null : lastMove(settled),
     ...bestFive(games)
   };
@@ -407,31 +497,29 @@ export function useYourRating(): YourRating | null {
   const on = useShowsYourRating();
   const lines = useRatingHistory((s) => s.lines);
   const kept = useRatingHistory((s) => s.title);
+  const stuck = useStuck((s) => s.stuck);
   if (!on) return null;
-  if (last?.lines !== lines || last.kept !== kept) last = { lines, kept, you: ratingFrom(lines, kept) };
+  if (last?.lines !== lines || last.kept !== kept || last.you.stuck !== stuck) last = { lines, kept, you: { ...ratingFrom(lines, kept), stuck } };
   return last.you;
 }
 
-/** a game on the board: what is asked of it below */
-export type HelpedGame = { info: GameInfo; assisted: boolean };
-
-/** the puzzle on the board can still count, so Steps' question says that its solution would end that */
+/** the puzzle on the board can still count, if only once it is started again, so Steps' question says that its solution would end that */
 export function useStillCounts(game: HelpedGame | null): boolean {
   const on = useShowsYourRating();
-  return useRatingHistory((s) => on && !!game && countsForRating(game.info) && !!helpOf(s, game));
+  return useRatingHistory((s) => on && !!game && !game.info.practiceTech && !!helpOf(s, game));
 }
 
 /** the puzzle on the board has had help that stays with it, whatever is started over (Restart's question) */
 export function useKeptHelp(info: GameInfo | null): boolean {
   const on = useShowsYourRating();
-  return useRatingHistory((s) => on && !!info && countsForRating(info) && !!Object.keys(s.notes).length && !!s.notes[formOf(info)]);
+  return useRatingHistory((s) => on && !!info && !info.practiceTech && !!Object.keys(s.notes).length && !!s.notes[formOf(info)]);
 }
 
 /** the help the puzzle on the board has had until now; null where it counts no more, so more help takes nothing */
-export function helpOf({ lines, notes }: Pick<RatingHistory, 'lines' | 'notes'>, { info, assisted }: HelpedGame): Help | null {
-  const form = formOf(info);
+export function helpOf({ lines, notes }: Pick<RatingHistory, 'lines' | 'notes'>, game: HelpedGame): Help | null {
+  const form = formOf(game.info);
   const had = notes[form];
-  if (had?.noCredit || (assisted && !had) || lines.some((line) => line.puzzle === form)) return null;
+  if (had?.noCredit || (!had && helpUntold(game)) || lines.some((line) => line.puzzle === form)) return null;
   return had ?? NO_HELP;
 }
 

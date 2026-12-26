@@ -95,9 +95,12 @@ test('a rejected save never says the rating was reset successfully', async ({ pa
     };
   }, RATING);
   await dialog.getByRole('button', { name: 'Remove my rating' }).click();
-  await expect(dialog.locator('.rating-copy-said')).toHaveText('Could not save this reset. Your previous rating may return when you reopen the app.');
+  await expect(dialog.locator('.rating-copy-said')).toHaveText('Could not save this reset. Nothing has changed.');
   await expect(dialog.locator('.rating-copy-said')).toBeFocused();
   expect(await save(page, RATING)).toEqual(before);
+  // and the page shows what is still there
+  await expect(dialog.locator('.own-rating-value')).toHaveText(/^about \d{4}$/);
+  await expect(dialog.getByRole('button', { name: /^Start over/ })).toBeVisible();
 });
 
 // ---- a copy
