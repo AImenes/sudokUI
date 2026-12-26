@@ -162,6 +162,13 @@ ${['overview','today','week','goal','christmas','sources','play','tables'].map(i
 .coverage{font-size:14px;line-height:1.5;border-left:2px solid var(--chart);padding:3px 12px}
 .focus-table td:first-child{white-space:normal}
 .focus-table th{min-width:0}
+.rating-pairs small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+.rating-pairs tbody td:nth-last-child(-n+2){font-weight:600}
+@media(max-width:450px){
+  .rating-pairs table{font-size:13px}
+  .rating-pairs table :is(td,th){padding:8px 4px;min-width:0}
+  .rating-pairs small{font-size:11px}
+}
 .wide:has(table.labels) th:not(:first-child){min-width:6em}
 .wide th{max-width:20em;text-wrap:balance}
 .wide:has(th:nth-child(8)) th{min-width:5em}

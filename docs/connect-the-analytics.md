@@ -40,6 +40,47 @@ To review the layout offline after `npm ci`, run
 `npx vite-node scripts/admin-preview.ts /tmp/sudokui-insights.html`
 with a new filename outside the site. The preview uses only test data.
 
+### Reading the rating comparison
+
+Under **Play**, the comparison asks which puzzle in a pair took longer
+for people who finished without help and sent their time. It uses only
+the existing `daily_hist` totals in D1. No configuration change, new event,
+database migration or upload is needed. A read failure is reported on
+`/admin` and `/admin?check`. The dev Worker has no production database.
+
+- **Same** is the most useful comparison. Both puzzles are in the same
+  published HoDoKu level. **All** also includes comparisons across levels.
+  A level gets its own row when at least ten distinct puzzles contribute
+  and more than one level has comparable pairs.
+- Daily uses the last 365 closed dates at most. Advent uses the most
+  recent season with a closed door. Both wait for late submissions and
+  the UTC grace period, including the calendar's earlier year-end cutoff.
+  The pools never mix. The opening dates, number of eligible puzzles and
+  unassisted times are listed beside each pool.
+- A puzzle needs ten submitted unassisted times, a score from each
+  engine and a median below the two-hour ceiling. The private median
+  is the 15-second bucket of the upper middle observation. The SQL
+  returns no median below ten. Public summaries keep their coarser
+  snapshots. Neither report exports the time histogram.
+- Suppose A took longer than B. An engine scores one if it rated A
+  higher, half if the scores tie and zero otherwise. Identical median
+  buckets drop out for both. Every pair counts once. Rates stay blank
+  until ten different puzzles contribute. Estimated sudokUI ratings use
+  their underlying numbers and are identified in the coverage count.
+- These are descriptive results. A single puzzle occurs in many pairs,
+  players choose which days to play and which times to send, and nobody
+  knows how many abandoned the puzzle. Do not infer player skill, engine
+  adoption, a statistically significant lead or a population success rate.
+  When changing the model, choose the evaluation dates before fitting it.
+  Reserve new puzzles and new players for independent validation.
+
+The comparison uses the score pinned to each calendar entry for HoDoKu.
+Regenerate the sudokUI lookup with
+`npx vite-node scripts/rating-insights.ts` when changing the engine or
+calendar files. Commit `worker/calendarRatings.json` with the change.
+`tests/adminRatings.test.ts` re-rates every calendar entry for parity.
+The Worker reads the lookup and never runs the solver on an admin request.
+
 ## What you are connecting, in plain words
 
 - **The counts.** The app sends one short line when a game starts and one

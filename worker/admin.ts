@@ -83,6 +83,7 @@ import {
 } from './adminModel';
 import { accessKeys, cameThroughAccess, type AccessEnv, type AccessKeys } from './access';
 import type { D1Like } from './daily';
+import { ratingBlock, ratingInsights } from './adminRatings';
 import { PLAY_KINDS, PLAY_LANGS, SHARE_KINDS, type LandingFrom, type PlayKind, type PlayLang, type ShareKind } from './telemetry';
 import advent from '../src/content/advent.json';
 import { ADVENT_BASE, ADVENT_DOORS, adventNo, calendarYears, daysBetween, findDoor, type AdventDoor } from '../src/content/advent';
@@ -554,6 +555,7 @@ export interface AdminExtras {
   breakdowns?: Pick<MoreMetrics, 'levels' | 'practice' | 'times' | 'versions'>;
   landingDays?: Block;
   dailySent?: Block | null;
+  comparison?: Block;
   /** the all-time numbers, from the days kept in the database, under Today so far (gameDays.ts, allTimeBlock), as HTML */
   allTime?: string;
 }
@@ -581,7 +583,7 @@ const KIND_NOTES =
   `Kind and language are what a start or a solve says about itself, from the builds of November 2026 on: Daily is the daily puzzle, From a share link a puzzle or position opened from a link someone shared, Practice a practice puzzle, and New any other (a new one by band, an import, a grid typed, pasted or scanned, a Learn page's example); the language is the one the app was set to. Lines from older builds say neither and are Not recorded. Practice puzzles are counted from November 2026, at the player's own first move since they open part-way through, and are left out of Starts, Completed, Offline, In installed app, In Play app, New and Returning and the numbers above, so those read as they did before.`;
 
 const RATING_NOTES =
-  "A rating check is a pasted puzzle's level and HoDoKu rating shown before the puzzle is played: in the Import dialog, once the player presses Reveal rating (from the builds of December 2026; the first of them showed it under the box as soon as a puzzle was pasted, and counted it then), or on the rating page, /sudoku-difficulty-rating/ in each language, once the visitor presses Rate this puzzle (from 9 December 2026; before, that button opened the puzzle in the app, which counted nothing). One line once the figure shows, not while it says Rating…, with the level shown, where it ran and the version; the page's line says it came from the page (its source, page), which is how the two columns are told apart; never the puzzle, its score, its crux or the site it came from. In Import, a puzzle pasted without Reveal counts nothing; after Reveal, each puzzle pasted until the dialog closes shows its rating and counts. Each puzzle counts once while the page is open, in Import and on the rating page alike, so an edit of the box that leaves the same puzzle, the same puzzle pasted again or the dialog opened again counts nothing more (an edit that makes another puzzle counts that one), and a reload counts it afresh; a puzzle Load refuses shows no rating and counts nothing, nor does a player who hides the difficulty while playing, who sees none in Import. The rating page's Reveal the crux counts nothing. Sent live from a device not left out of the counts (the page reads the app's own switch on the same device); offline nothing is sent and nothing kept. A rating check is no start and no game: it is in none of the games' numbers (Starts, Completed, the 100 a day, the days kept), and no landing.";
+  "A rating check is a pasted puzzle's level and HoDoKu rating shown before the puzzle is played: in the Import dialog, once the player presses Reveal rating (from the builds of December 2026; the first of them showed it under the box as soon as a puzzle was pasted, and counted it then), or on the rating page, /sudoku-difficulty-rating/ in each language, once the visitor presses Rate this puzzle (from 9 December 2026; before, that button opened the puzzle in the app, which counted nothing). One line once the figure shows, not while it says Rating…, with the level shown, where it ran and the version; the page's line says it came from the page (its source, page), which is how the two columns are told apart; never the puzzle, its score, its crux or the site it came from. In Import, a puzzle pasted without Reveal counts nothing; after Reveal, each puzzle pasted until the dialog closes shows its rating and counts. Each puzzle counts once while the page is open, in Import and on the rating page alike, so an edit of the box that leaves the same puzzle, the same puzzle pasted again or the dialog opened again counts nothing more (an edit that makes another puzzle counts that one), and a reload counts it afresh; a puzzle Load refuses shows no rating and counts nothing, nor does a player who hides the difficulty while playing, who sees none in Import. The public page can show three ratings for one check. The count records the HoDoKu level once. It cannot tell which number the visitor used. The rating page's Reveal the crux counts nothing. Sent live from a device not left out of the counts (the page reads the app's own switch on the same device); offline nothing is sent and nothing kept. A rating check is no start and no game: it is in none of the games' numbers (Starts, Completed, the 100 a day, the days kept), and no landing.";
 
 /** ratings checked: in the Import dialog and on the rating page, each today so far and the last 7 days, by the level shown, then anything else the data holds */
 export function ratingChecksBlock(today: DayRow, week: Totals): Block {
@@ -736,6 +738,7 @@ export function renderAdmin(m: Metrics, extras: AdminExtras = {}): string {
         aboutTitle: 'What a kind and a language are'
       }),
       block(ratingChecksBlock(m.today, w)),
+      extras.comparison ? block(extras.comparison) : '',
       ...(more ? [block(more.help), block(more.levels), block(more.times)] : [])
     ]
       .filter(Boolean)
@@ -1327,7 +1330,7 @@ export async function handleAdmin(request: Request, env: AdminEnv, options: Admi
   const more = moreBlocks(moreMetrics);
   // landings per day by word, 28 days (adminMore.ts): one more
   const landingDays = landingDaysBlock(await landingDaysFor(env, now, doFetch, sqlApi(env.ADMIN_ACCOUNT_ID)));
-  const sent = await dailySent(env.DB, now);
+  const [sent, comparison] = await Promise.all([dailySent(env.DB, now), ratingInsights(env.DB, now)]);
   const metrics = metricsOf(rows, now);
   // the games of every day kept in the database, the closed days still missing kept now, and all time (gameDays.ts): one query more, and the database
   const allTime = allTimeBlock(await allTimeFor(env, now, doFetch, gameDayOf(metrics.today)));
@@ -1346,6 +1349,7 @@ export async function handleAdmin(request: Request, env: AdminEnv, options: Admi
     breakdowns: moreMetrics,
     landingDays,
     dailySent: dailySentBlock(rows, sent),
+    comparison: comparison === undefined ? undefined : ratingBlock(comparison),
     allTime
   });
   return request.method === 'HEAD' ? page('', 200) : page(html);
@@ -1470,6 +1474,13 @@ async function handleCheck(request: Request, env: AdminEnv, now: Date, doFetch: 
           run: async () => {
             const times = await adventTimes(db, year);
             return times ? { ok: true, rows: times.size } : { ok: false, error: 'The read failed.' };
+          }
+        },
+        {
+          name: 'Rating comparison, closed Daily and Advent puzzles',
+          run: async () => {
+            const data = await ratingInsights(db, now);
+            return data ? { ok: true, rows: data.reduce((n, s) => n + s.eligible, 0) } : { ok: false, error: 'The read failed.' };
           }
         },
         {

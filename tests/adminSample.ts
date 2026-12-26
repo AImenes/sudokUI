@@ -15,6 +15,7 @@ import { handleAdmin, adminQuery, adventQuery, adventYearOn, type AdminEnv } fro
 import { levelsQuery, timesQuery, countriesQuery, versionsQuery, hoursQuery, landingDaysQuery } from '../worker/adminMore';
 import { gameDaysQuery } from '../worker/gameDays';
 import { sqliteD1, type SqliteD1 } from './sqliteD1';
+import { ratingSql } from '../worker/adminRatings';
 import { ALONE, HELPED } from '../worker/telemetry';
 import { adventNo } from '../src/content/advent';
 import { ACCESS_HEADER } from '../worker/access';
@@ -360,8 +361,15 @@ export function sampleAnswers(now: Date, s = sampleData(now)): Map<string, unkno
 
 /** a database that answers the page's reads: the daily's times sent, and the doors' histogram; and every day's games kept, in a real SQLite (tests/sqliteD1.ts), empty unless given, as on the first load after the table came */
 export function sampleDatabase(s: Sample, kept: SqliteD1 = sqliteD1()) {
+  // Run the real window query, including its submission threshold, on synthetic histograms.
+  const times = sqliteD1(['migrations/0001_daily.sql']);
+  for (const r of s.hist) {
+    times.prepare('INSERT INTO daily_hist VALUES (?, ?, ?, ?) ON CONFLICT(puzzle_no, bucket) DO UPDATE SET n = n + excluded.n, n_unassisted = n_unassisted + excluded.n_unassisted')
+      .bind(r.puzzle_no, r.bucket, r.n, r.n_unassisted).run();
+  }
   return {
     prepare: (sql: string) => {
+      if (sql === ratingSql) return times.prepare(sql);
       if (sql.includes('game_days')) return kept.prepare(sql);
       const st = {
         bind: () => st,
@@ -375,6 +383,8 @@ export function sampleDatabase(s: Sample, kept: SqliteD1 = sqliteD1()) {
 
 export interface SampleOptions {
   seed?: number;
+  /** Illustrative times for the offline rating comparison only. */
+  comparison?: boolean;
   /** Give the offline preview a mix of current and earlier releases. */
   release?: string;
   /** the days the database keeps: an empty table by default, as on the first load after it came */
@@ -388,6 +398,12 @@ export interface SampleOptions {
 /** a load of the dashboard at `now`, from the made-up month, through the real handleAdmin: its status, its page, and the queries it asked */
 export async function sampleRun(now: Date, options: SampleOptions = {}): Promise<{ status: number; html: string; asked: string[] }> {
   const s = sampleData(now, options.seed ?? 7);
+  if (options.comparison) {
+    for (let i = 1; i <= 60; i++) {
+      const n = 6 + (i * 11) % 21;
+      s.hist.push({ puzzle_no: i, n, n_unassisted: n, bucket: 25 + (i * 53) % 94 });
+    }
+  }
   if (options.release) {
     for (const row of s.versions) {
       if (row.version === '1.0.0+ac5e4a2') row.version = options.release + '+ac5e4a2';

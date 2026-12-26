@@ -36,7 +36,13 @@ for (const [width, height, colorScheme] of [[320,568,'dark'],[390,844,'light'],[
       await page.locator('.tools > summary').click();
       await page.locator('#page-text-box summary').click();
       await expect(page.locator('#page-text')).toHaveValue(/Chart: Starts, recent\/previous/);
+      await expect(page.locator('#page-text')).toHaveValue(/Which rating predicted the longer solve/);
       await page.locator('.tools > summary').click();
+      const comparison = page.locator('.rating-pairs').first();
+      await expect(comparison).toBeVisible();
+      await expect(comparison).toContainText('HoDoKu');
+      await expect(comparison).toContainText(/\d+\.\d%/);
+      expect(await comparison.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
       for (const target of ['today', 'play', 'tables', 'overview']) {
         await page.locator(`.toc a[href="#${target}"]`).click();
         const heading = await page.locator('#'+target+' h2').first().boundingBox();

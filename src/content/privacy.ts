@@ -130,7 +130,8 @@ export const PRIVACY: Record<Lang, PrivacyCopy> = {
           'The finish screen and the Share dialog can request the puzzle’s results separately. This request identifies the puzzle and sends no player data.',
           'The public summary shows the number of unassisted submissions. From ten submissions it also shows a typical time. We leave out the fastest and slowest 30% (rounding down on each side) and average the remaining times.',
           'We round to five minutes until we have thirty submissions. After that we round to the minute for times under 20 minutes and to five minutes otherwise. The estimate updates only after ten more submissions.',
-          'Individual times stay on the server. Public summaries show no personal rank. The private admin page shows the count for each Advent door and, from ten submissions, the median from the 15-second buckets.'
+          'Individual times stay on the server. Public summaries show no personal rank. The private admin page shows the count for each Advent door and, from ten submissions, the median from the 15-second buckets.',
+          'For closed daily and Advent puzzles with at least ten unassisted times each, the private page compares the two puzzle ratings with the median times. It shows how often each rating picked the puzzle that took longer. Your personal rating stays on your device.'
         ]
       },
       {
@@ -320,7 +321,8 @@ export const PRIVACY: Record<Lang, PrivacyCopy> = {
           'Seiersskjermen og delingsvinduet kan hente resultatene for oppgaven separat. Forespørselen oppgir hvilken oppgave det gjelder og inneholder ingen spilleropplysninger.',
           'Alle kan se antall innsendte tider for løsninger uten hjelp. Fra ti innsendte tider vises også en typisk tid. Vi utelater de raskeste og de langsomste 30 % (avrundet ned på hver side) og tar gjennomsnittet av resten.',
           'Vi runder av til fem minutter til vi har tretti tider. Deretter runder vi av til hele minutter under 20 minutter og ellers til fem minutter. Anslaget oppdateres først når det har kommet ti nye tider.',
-          'Enkelttider blir på tjeneren. Ingen plassering vises. Den private administrasjonssiden viser antall tider for hver kalenderluke og, fra ti tider, medianen fra intervallene på 15 sekunder.'
+          'Enkelttider blir på tjeneren. Ingen plassering vises. Den private administrasjonssiden viser antall tider for hver kalenderluke og, fra ti tider, medianen fra intervallene på 15 sekunder.',
+          'Når fristen for å sende inn tider er ute, sammenligner vi de to vurderingene av oppgaven med mediantidene. Bare dagens sudoku og kalenderluker med minst ti innsendte tider uten hjelp er med. Den private siden viser hvor ofte hver vurdering traff på hvilken oppgave som tok lengst tid. Din egen rating blir på enheten.'
         ]
       },
       {
@@ -510,7 +512,8 @@ export const PRIVACY: Record<Lang, PrivacyCopy> = {
           'La pantalla de victoria y la ventana de compartir pueden consultar los resultados por separado. Esta petición identifica el sudoku y no incluye datos del jugador.',
           'El resumen público muestra el número de resultados enviados de partidas resueltas sin ayuda. A partir de diez se muestra también un tiempo típico. Excluimos el 30 % más rápido y el 30 % más lento (redondeando hacia abajo en cada extremo) y calculamos la media del resto.',
           'Redondeamos a cinco minutos hasta recibir treinta tiempos. Después redondeamos al minuto para tiempos inferiores a 20 minutos y a cinco minutos para los demás. La estimación solo se actualiza cada diez envíos más.',
-          'Los tiempos individuales se quedan en el servidor. No se muestra la posición de nadie. La página privada de administración muestra el total por casilla de adviento y, a partir de diez tiempos, la mediana de los intervalos de 15 segundos.'
+          'Los tiempos individuales se quedan en el servidor. No se muestra la posición de nadie. La página privada de administración muestra el total por casilla de adviento y, a partir de diez tiempos, la mediana de los intervalos de 15 segundos.',
+          'Una vez cerrado el plazo de envío, la página privada compara las dos puntuaciones de dificultad con los tiempos medianos de los sudokus diarios y de adviento que tengan al menos diez tiempos sin ayuda cada uno. Muestra con qué frecuencia cada sistema acertó cuál de dos sudokus llevó más tiempo. Tu puntuación personal se queda en tu dispositivo.'
         ]
       },
       {
@@ -700,7 +703,8 @@ export const PRIVACY: Record<Lang, PrivacyCopy> = {
           'Der Abschlussbildschirm und der Teilen-Dialog können die Ergebnisse getrennt abrufen. Die Anfrage enthält die Rätselnummer und keine Spielerdaten.',
           'Öffentlich ist die Anzahl der eingereichten Ergebnisse für Lösungen ohne Hilfe. Ab zehn Zeiten erscheint auch eine typische Zeit. Wir lassen die schnellsten und langsamsten 30 % weg (auf beiden Seiten abgerundet) und bilden den Durchschnitt der übrigen Zeiten.',
           'Bis dreißig Zeiten vorliegen, runden wir auf fünf Minuten. Danach runden wir Zeiten unter 20 Minuten auf ganze Minuten und alle anderen auf fünf Minuten. Der Schätzwert wird erst nach zehn weiteren Einsendungen aktualisiert.',
-          'Einzelne Zeiten bleiben auf dem Server. Es gibt keine Platzierung. Die private Verwaltungsseite zeigt für jedes Adventstürchen die Anzahl und ab zehn Zeiten den Median aus den 15-Sekunden-Intervallen.'
+          'Einzelne Zeiten bleiben auf dem Server. Es gibt keine Platzierung. Die private Verwaltungsseite zeigt für jedes Adventstürchen die Anzahl und ab zehn Zeiten den Median aus den 15-Sekunden-Intervallen.',
+          'Nach Einsendeschluss vergleicht die private Seite beide Schwierigkeitsbewertungen mit den Medianzeiten der Tages- und Adventsrätsel. Es zählen nur Rätsel mit mindestens zehn Zeiten ohne Hilfe. Die Seite zeigt, wie oft jede Bewertung das Rätsel mit der längeren Lösungszeit richtig vorhergesagt hat. Deine persönliche Wertung bleibt auf deinem Gerät.'
         ]
       },
       {
@@ -890,7 +894,8 @@ export const PRIVACY: Record<Lang, PrivacyCopy> = {
           'L’écran de victoire et la fenêtre de partage peuvent demander les résultats séparément. Cette requête indique la grille et ne contient aucune donnée sur le joueur.',
           'Le résumé public indique le nombre de résultats envoyés pour des grilles résolues sans aide. Dès dix envois, il affiche aussi un temps habituel. Nous écartons les 30 % les plus rapides et les 30 % les plus lents (arrondis à l’entier inférieur de chaque côté) et calculons la moyenne des autres temps.',
           'Nous arrondissons à cinq minutes jusqu’à trente envois. Ensuite, nous arrondissons à la minute en dessous de 20 minutes et à cinq minutes au-delà. Cette estimation ne change qu’après dix envois supplémentaires.',
-          'Les temps individuels restent sur le serveur. Aucun classement personnel ne s’affiche. La page privée d’administration indique le nombre d’envois par porte de l’Avent et, dès dix envois, la médiane des intervalles de 15 secondes.'
+          'Les temps individuels restent sur le serveur. Aucun classement personnel ne s’affiche. La page privée d’administration indique le nombre d’envois par porte de l’Avent et, dès dix envois, la médiane des intervalles de 15 secondes.',
+          'Après la clôture des envois, la page privée compare les deux évaluations de difficulté aux temps médians des grilles du jour et de l’Avent ayant chacune au moins dix temps sans aide. Elle indique à quelle fréquence chaque évaluation a permis de prévoir laquelle de deux grilles prendrait le plus de temps. Votre cote personnelle reste sur votre appareil.'
         ]
       },
       {
