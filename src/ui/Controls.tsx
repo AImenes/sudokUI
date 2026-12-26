@@ -10,6 +10,7 @@ import { bit } from '../engine/board';
 import { useSettings, MarkLayer } from '../state/settings';
 import { stepsWarns } from '../state/timing';
 import { useStillCounts } from '../state/ratingHistory';
+import { CHECK_POINTS, MARKS_POINTS } from '../personalRating/credit';
 import { Modal } from './Dialogs';
 import { PALETTE, colourName } from './Grid';
 import { TapGate } from './keyTap';
@@ -736,7 +737,10 @@ export function Controls({
         <Modal title={t('Use {name}?', { name: t(pending) })} onClose={() => askAssist(null)}>
           <p className="dialog-note">{textOf(t, pending)}</p>
           <p className="dialog-note">
-            {t('Using it counts as help, so this solve will no longer be unassisted. Everything else stays as it is.')}
+            {t('This solve will count as assisted.')}
+            {forRating && pending === 'Check' && ` ${t('Each check costs up to {n} points of credit for this puzzle.', { n: CHECK_POINTS })}`}
+            {forRating && pending === 'Hint' && ` ${t('Revealing a step can reduce the credit for this puzzle.')}`}
+            {forRating && (pending === 'Fill once' || pending === 'Auto candidates') && ` ${t('Filling candidates costs up to {n} points once per puzzle.', { n: MARKS_POINTS })}`}
           </p>
           <div className="hint-actions">
             <button onClick={() => use(false)}>{t('Use {name}', { name: t(pending) })}</button>

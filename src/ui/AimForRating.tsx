@@ -251,7 +251,7 @@ export function AimSection({ onPlay }: { onPlay: (entry: PoolEntry) => void }) {
 
   // the aim is on HoDoKu's scale; with sudokUI's own number in the top bar the part says so
   const named = useShowsOwnRating();
-  const title = t('Aim for a rating');
+  const title = named ? t('Aim for a HoDoKu rating') : t('Aim for a rating');
   const plain = nameIfHeadingBroken(title);
   const chartTitle = t('Where each level’s ratings lie');
   const from = lo;

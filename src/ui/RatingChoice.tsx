@@ -96,7 +96,7 @@ export function TitleToggle() {
     <Toggle
       label={t('Show my title in the top bar')}
       hint={enabled
-        ? t('On wide screens, select your title by the timer to open You.')
+        ? t('Once you earn a title, its badge opens You. It appears when there’s room beside the timer.')
         : t('Available with Personal rating in Ratings.')}
       sub
       disabled={!enabled}
@@ -106,7 +106,7 @@ export function TitleToggle() {
   );
 }
 
-export function RatingPreferences({ inYou = false }: { inYou?: boolean }) {
+export function RatingPreferences({ inYou = false, children }: { inYou?: boolean; children?: React.ReactNode }) {
   const s = useSettings();
   const own = useShowsOwnRating();
   const secret = useGame((g) => !!g.info?.secret);
@@ -116,6 +116,7 @@ export function RatingPreferences({ inYou = false }: { inYou?: boolean }) {
   return (
     <div className="rating-preferences">
       <RatingChoice note={inYou ? 'you-rating-choice-note' : 'rating-choice-note'} />
+      {children}
       <HeaderSample hidden={s.hideRating || secret} />
       <Toggle
         label={t('Show rating gauge')}

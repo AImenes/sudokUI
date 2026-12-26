@@ -393,8 +393,8 @@ export function ButtonHelp({ t }: { t: Translator }) {
           }
         ]
       : []),
-    // (only a wide screen has room for it)
-    ...(chip && !oneColumn
+    // A narrow header shows just the badge.
+    ...(chip
       ? [
           {
             name: msg('You||the page with your own progress'),
@@ -402,10 +402,10 @@ export function ButtonHelp({ t }: { t: Translator }) {
             copy: (
               <span className="you-chip">
                 <TitleIcon title={chip.title} />
-                <strong>{chip.number}</strong>
+                {!oneColumn && <strong>{chip.number}</strong>}
               </span>
             ),
-            line: msg('Your title and your rating. Opens your records, your progress and backups.'),
+            line: oneColumn ? msg('Your title badge opens your progress, records and backups.') : msg('Your title and your rating. Opens your records, your progress and backups.'),
             more: [msg('It steps aside when the bar is short of room. Settings has the same page, under You.')]
           }
         ]

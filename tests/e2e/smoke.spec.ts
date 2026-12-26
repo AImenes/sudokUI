@@ -4443,9 +4443,20 @@ test.describe('the HoDoKu rating in the top bar', () => {
         for (const side of [turns.filter((w) => w >= 1024), turns.filter((w) => w < 1024)]) expect(side.length, `${lang}, ${what}: it turns at ${turns.join(', ')} px`).toBeLessThanOrEqual(1);
         if (!('developerMode' in settings)) expect(turns.length, `${lang}, ${what}: it turns at ${turns.join(', ')} px`).toBeLessThanOrEqual(1);
       }
-      // a phone and a small tablet have none, and a practice puzzle has its own line there
-      await page.setViewportSize({ width: 860, height: 800 });
-      await expect(page.locator('.you-chip')).toBeHidden();
+      // Only the personal badge remains on tablets and phones. The puzzle
+      // still owns the number on the left. Practice has its own line.
+      for (const width of [860, 768, 412, 390]) {
+        await page.setViewportSize({ width, height: 800 });
+        await twoFrames(page);
+        const badge = page.locator('.topbar .you-chip');
+        await expect(badge.locator('.title-icon')).toBeVisible();
+        await expect(badge.locator('strong')).toBeHidden();
+        await expect(badge.locator(':scope > span:not(.title-icon)')).toBeHidden();
+        expect((await besideChip(page)).loose).toEqual([]);
+      }
+      await page.locator('.topbar .you-chip').click();
+      await expect(page.locator('.you-panel[data-page=home]')).toBeVisible();
+      await page.keyboard.press('Escape');
       await page.setViewportSize({ width: 1440, height: 800 });
       await page.goto('/#practice=X_WING');
       await expect(page.locator('.practice-badge')).toBeVisible({ timeout: 15_000 });

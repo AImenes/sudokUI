@@ -389,7 +389,7 @@ test.describe('the help at a desk', () => {
     }
   });
 
-  test('the shortcut to You is in the list while the bar has it, drawn as it stands there, and in one column never', async ({ page }) => {
+  test('the shortcut to You shows the rating on desktop and just the badge on a narrow screen', async ({ page }) => {
     await page.addInitScript(([key, lines]) => {
       localStorage.setItem(key as string, JSON.stringify({ version: 1, state: { engine: '1.0', lines, notes: {}, title: null } }));
     }, [RATING, finished([1500, 1600, 1550, 1200, 1400, 1650])]);
@@ -412,9 +412,13 @@ test.describe('the help at a desk', () => {
     const seen = await shown(dialog);
     expect(seen.loose).toEqual([]);
     expect(seen.sideways).toEqual({ page: 0, dialog: 0 });
-    // as on a phone, which has no shortcut
+    // The badge stays on the phone, without a second score.
     await page.setViewportSize({ width: 412, height: 800 });
-    await expect(names).toHaveText(['Level and rating', 'Timer and pause', 'How to play', 'Settings']);
+    await expect(names).toHaveText(['Level and rating', 'You', 'Timer and pause', 'How to play', 'Settings']);
+    await expect(real.locator('.title-icon')).toBeVisible();
+    await expect(copy.locator('.title-icon')).toBeVisible();
+    await expect(copy.locator('strong')).toHaveCount(0);
+    await expect(entryOf(dialog, 'You').locator('.legend-line')).toHaveText('Your title badge opens your progress, records and backups.');
   });
 
   test('a copy cannot be pressed and is not read out: assistive technology gets the name, and Tab goes from row to row', async ({ page }) => {

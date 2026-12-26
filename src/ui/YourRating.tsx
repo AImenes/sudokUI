@@ -179,6 +179,7 @@ export function YourRatingHere() {
           <span>{softHyphens(line)}</span>
           <Next />
         </button>
+        {asked && !won && !had && <p className="own-rating-note">{t('This puzzle no longer counts toward your rating.')}</p>}
         {parts && had && <Prices parts={parts} had={had} />}
       </div>
     </section>
@@ -197,7 +198,7 @@ function Prices({ parts, had }: { parts: Parts; had: Help }) {
   const t = useT();
   const { digit, simple, hard, marks, check } = prices(parts, had);
   const rows: [string, number | null][] = [
-    [t('A digit'), digit],
+    [t('Revealing a digit'), digit],
     [t('A locked candidate or pair'), simple],
     [t('A harder step'), hard],
     [t('Candidates filled in for you'), marks],

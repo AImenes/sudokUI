@@ -29,8 +29,9 @@ import { Records } from './Records';
 import { canShareFile, saveFile, sendFile, type Sent } from './send';
 import { ProgressToggle, RatingPreferences, TitleToggle } from './RatingChoice';
 import { Titles } from './titles';
+import { TOLD_FROM } from '../personalRating/number';
 import { useToday } from './useToday';
-import { BestFives, HowItWorks, Next, RatingHead, RatingMoved, RatingNote, StartOver } from './YourRating';
+import { BestFives, HowItWorks, Next, RatingHead, RatingMoved, RatingNote, ratingWord, StartOver } from './YourRating';
 
 const icons = {
   five: 'M7 4h10v4c0 4-2 6-5 6s-5-2-5-6ZM7 5H3c0 4 1 6 4 6M17 5h4c0 4-1 6-4 6M12 14v5M8 20h8',
@@ -161,7 +162,17 @@ export function You({ first }: { first: YouPage }) {
       {/* (tabbed to, it scrolls with the keys: a page of figures has nothing else in it to stand on) */}
       <div className="you-panel" ref={panel} tabIndex={0} role="region" aria-label={title} data-page={page}>
         {page === 'home' && <Home progress={progress} you={you} go={go} />}
-        {page === 'ratings' && <RatingPreferences inYou />}
+        {page === 'ratings' && (
+          <RatingPreferences inYou>
+            {you && (
+              <button type="button" className="you-rating-link" data-to="rating" onClick={() => go('rating')}>
+                <span>{headingWords(titleOf(t, 'rating'))}</span>
+                <strong>{ratingWord(t, you)}</strong>
+                <Next />
+              </button>
+            )}
+          </RatingPreferences>
+        )}
         {page === 'rating' && you && <Rating you={you} progress={progress} />}
         {page === 'five' && you && <BestFives you={you} />}
         {page === 'records' && (Object.keys(progress.bands).length ? <Records bands={progress.bands} /> : <Nothing />)}
@@ -230,14 +241,20 @@ function Home({ progress, you, go }: { progress: Progress; you: YourRating | nul
           <SplitS />
           <span>
             <strong>{t('Discover your rating')}</strong>
-            <small>{softHyphens(t('See your rating and titles with sudokUI. Eligible solves already count.'))}</small>
+            <small>{softHyphens(t('Choose sudokUI to see your rating and titles after {n} qualifying solves. HoDoKu games count too.', { n: TOLD_FROM }))}</small>
           </span>
           <Next />
         </button>
       )}
       {you && (
         <button type="button" className="you-rating" data-to="rating" onClick={() => go('rating')}>
-          <RatingHead you={you} />
+          <span className="you-rating-content">
+            <RatingHead you={you} />
+            {you.number === null && !you.waiting && (
+              <span className="own-rating-note">{softHyphens(t('Finish {n} different puzzles with some credit left to see your rating. Take your time. You can use hints.', { n: TOLD_FROM }))}</span>
+            )}
+          </span>
+          <Next />
         </button>
       )}
       {solved > 0 && (

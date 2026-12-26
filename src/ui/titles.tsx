@@ -1,6 +1,8 @@
 // The nine titles of a player's own rating, as they are drawn and named
 // (docs/sudokui-rating-app.md, "Nine titles"; the rule is in
-// src/personalRating/titles.ts). The drawings are Astra's.
+// src/personalRating/titles.ts). The drawings are Astra's. Add a chevron
+// through Scout, then a curved bar through Strategist. The last three
+// keep all six stripes and add a diamond, a star or a crown.
 import React from 'react';
 import { useT, type Translator } from '../content/i18n';
 import { points } from '../content/points';

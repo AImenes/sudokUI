@@ -343,9 +343,13 @@ export function useNewGame() {
 // (useLearnLocale.ts) or, until that arrives, in English from the content
 // modules: the guide itself stays in its own chunk.
 
-/** what a level asks of you, in plain words, then the techniques behind it */
-const levelDescription = (loc: LearnLocale | undefined, level: LevelPick) =>
-  `${(loc?.bandLeads ?? BAND_LEADS)[level]}: ${(loc?.bandNotes ?? BAND_NOTES)[level]}`;
+/** For a narrower pick, explain the level the player will see on the board. */
+const levelDescription = (loc: LearnLocale | undefined, level: LevelPick, t: Translator) => {
+  const note = (loc?.bandNotes ?? BAND_NOTES)[level];
+  const parent = pickLevel(level);
+  if (parent !== level) return t('Shown as {level} · {note}', { level: t.level(parent), note });
+  return `${(loc?.bandLeads ?? BAND_LEADS)[level]}: ${note}`;
+};
 
 /** the scores a row of the menu covers; a pick's row is drawn under its level, so it says its own range alone: "up to 400" */
 const rowRange = (pick: LevelPick, t: Translator) => {
@@ -513,7 +517,7 @@ export function NewGameDialog({
         </span>
       </span>
       {!ownNumber && <span className="level-range">{rowRange(level, t)}</span>}
-      <span className="level-line">{ownNumber && level === 'Extreme' ? t('Forcing chains, forcing nets or a long solution') : levelDescription(loc, level)}</span>
+      <span className="level-line">{ownNumber && level === 'Extreme' ? t('Forcing chains, forcing nets or a long solution') : levelDescription(loc, level, t)}</span>
     </button>
   );
   // what Surprise me does, in one short line; how to see the level after
@@ -2851,6 +2855,8 @@ export function VictoryDialog({
                 })
               : counted
               ? t('Solved with assistance')
+              : came && typeof came === 'object'
+              ? t('Solved with assistance. Only your first finish counts for your rating.')
               : t('Solved with assistance. Restart the puzzle for an unassisted run')
             : t('Unassisted solve: no help, every mark your own')}
         </p>

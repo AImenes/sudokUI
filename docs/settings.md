@@ -107,7 +107,7 @@ rating's page in You deletes it, and so does Erase play history.
 progress and not to a section here. **Show my progress** (`showProgress`)
 hides titles, records and streaks all over the app, and stops nothing from
 being kept. **Show my title in the top bar** (`titleInBar`) is the
-shortcut to You on a wide screen. Both are on by default. What each one
+badge shortcut to You in the header. Both are on by default. What each one
 hides, and why, is in [you.md](you.md). Whether the player's number is
 shown is one function, `showsYourRating`.
 
