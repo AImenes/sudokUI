@@ -724,7 +724,7 @@ const nb: LearnLocale = {
       },
       {
         "title": "Slik velger Hint og Steg neste trekk",
-        "text": "Som standard prøver Hint og Steg først teknikkene HoDoKu bruker for å beregne poengsummen. Hvis ingen passer, prøver de resten av teknikkene i sudokUI. De kan finne samme mønster et annet sted på brettet. Derfor kan løsningen din avvike fra den som bestemmer poengsummen. I Innstillinger kan du velge den fulle søkerekkefølgen i sudokUI, som Øving og Skann allerede bruker. Slår du av entydighet, hopper Hint og Steg over teknikker som forutsetter én løsning. Poengsummen er den samme."
+        "text": "Som standard prøver Hint og Steg først teknikkene HoDoKu bruker for å beregne poengsummen. Hvis ingen passer, prøver de resten av teknikkene i sudokUI. De kan finne samme mønster et annet sted på brettet. Derfor kan løsningen din avvike fra den som bestemmer poengsummen. I Innstillinger kan du velge den fulle søkerekkefølgen i sudokUI, som Øving og Skann allerede bruker. Slår du av entydighet, hopper Hint og Steg over teknikker som forutsetter én løsning. Vanskelighetsgraden til oppgaven er den samme."
       },
       {
         "title": "sudokUIs egen vanskelighetsgrad, en forhåndsversjon",
@@ -917,6 +917,7 @@ const nb: LearnLocale = {
       "related": [
         "Slik regnes HoDoKu-vanskelighetsgraden ut",
         "Poeng for hver teknikk",
+        "Hvorfor har sudokUI sin egen vanskelighetsgrad?",
         "HoDoKus egen nettside"
       ]
     },
@@ -957,7 +958,7 @@ const nb: LearnLocale = {
         {
           "heading": "Fra arbeid til tall",
           "paragraphs": [
-            "For å anslå arbeidet med å plassere sifre tar programmet gjennomsnittet av søkene til 101 tenkte løsere. Det legger til arbeidet med å fjerne kandidater og en ekstra kostnad ved den første vanskelige overgangen. I det vanlige området betyr 500 poeng mer omtrent to til to og en halv ganger så mye arbeid.",
+            "For å anslå arbeidet med å plassere sifre tar programmet gjennomsnittet av søkene til 101 tenkte løsere, hver med litt ulikt hell. Det legger til arbeidet med å fjerne kandidater og en ekstra kostnad ved den første vanskelige overgangen. I det vanlige området betyr 500 poeng mer omtrent to til to og en halv ganger så mye arbeid.",
             "Dobbelt så mye arbeid er ikke dobbelt så lang tid. På det britiske nettstedet betydde 1000 poeng mer omtrent dobbelt så lang tid fra en lett oppgave til en vanskelig, og omtrent halvannen gang så lang tid mellom to vanskelige. For spillerne i en kinesisk app øker tiden mer.",
             "En forskjell på under 100 poeng sier lite. Ligger to vanskelige oppgaver så nær hverandre, er rekkefølgen bare litt oftere riktig enn med et myntkast."
           ]
@@ -975,7 +976,7 @@ const nb: LearnLocale = {
             ],
             "coin": "Streken viser 50 %, det et myntkast ville gitt. Vanskelig er nivået til HoDoKu.",
             "after": [
-              "Det var 6403 par, og i 1440 av dem var begge oppgavene Vanskelig eller over. Oppgavene i hvert par kom med høyst 91 dagers mellomrom. Lik tid eller rating ga et halvt poeng. Ett prosentpoeng mellom SE og HoDoKu totalt er for lite til å kåre en vinner. På de vanskelige parene lå HoDoKu elleve prosentpoeng foran i de avrundede tallene.",
+              "Det var 6403 par, og i 1440 av dem var begge oppgavene Vanskelig eller over. Oppgavene i hvert par kom med høyst 91 dagers mellomrom. Lik tid eller vanskelighetsgrad ga et halvt poeng. Ett prosentpoeng mellom SE og HoDoKu totalt er for lite til å kåre en vinner. På de vanskelige parene lå HoDoKu elleve prosentpoeng foran i de avrundede tallene.",
               "Vår rad er den forsiktige. Vanskelighetsgraden er delvis bygd på oppgaver fra det samme nettstedet, og det kunne gitt den hjemmebanefordel. Tre av prisene i den er satt etter folks løsetider, de fleste fra dette nettstedet. Til denne tabellen satte vi de tre på nytt, bare etter tidene fra den kinesiske appen. Versjonen i sudokUI får 81 % og 80 %.",
               "De tre stiller ikke helt likt. HoDoKu- og SE-vanskelighetsgraden er aldri justert etter folks tider, men det er vår. Et annet åpent system som var justert etter tider, fikk 78 % og 71 % i den samme testen, slik en av de to KI-ene som utformet vår, har regnet det ut. Og en forskningsmodell vi bygde av alt HoDoKu og SE vet, justert etter de britiske tidene, gjør det like bra som vår på de vanskelige parene.",
               "Alle testene, med det som ikke virket og det vi droppet, står i {tests}."
@@ -998,10 +999,10 @@ const nb: LearnLocale = {
         {
           "heading": "En rating for deg selv",
           "paragraphs": [
-            "Velg sudokUI-vanskelighetsgraden i appen, så får du også et tall som er ditt eget. Ideen kommer fra sjakk og klatring: et tall som følger det du gjør, og lister over det beste du har klart.",
-            "Ratingen viser hva du har fått til. Den vises etter ti tellende løsninger. Til og med den tjuende er det den femte høyeste poengsummen som teller. Hjelp kan gi færre poeng. Etter tjue øker ratingen med en tidel av forskjellen til en høyere poengsum, høyst 50 poeng. En lettere oppgave påvirker den bare hvis den ligger like under nivået ditt og du fikk se et steg. Da kan den synke med opptil 20.",
+            "Velg sudokUI-vanskelighetsgraden i appen, under Innstillinger › Ratinger, så får du også et tall som er ditt eget. Ideen kommer fra sjakk og klatring: et tall som følger det du gjør, og lister over det beste du har klart.",
+            "Ratingen viser hva du har fått til. Den vises etter ti tellende løsninger. Til og med den tjuende er det den femte høyeste poengsummen som teller. Uten hjelp gir en oppgave like mange poeng som vanskelighetsgraden sin. Hjelp kan gi færre. Etter tjue øker ratingen med en tidel av forskjellen til en høyere poengsum, høyst 50 poeng. En lettere oppgave påvirker den bare hvis den ligger like under nivået ditt og du fikk se et steg. Da kan den synke med opptil 20.",
             "Du blir ikke en 2200-spiller av å løse én på 2200. Klokken teller ikke, og en oppgave du går fra, koster ingenting. Ni titler viser hvor langt du har kommet, fra Novise til Stormester. Den første kommer sammen med tallet. Hver av de andre har en grense, fra 1000 til 2500, og krever fem oppgaver som telte minst så mye, blant de siste tjue med vanskelighetsgrad høyst 400 under. En tittel du har nådd, beholder du.",
-            "Historikken blir på denne enheten. Du kan skjule ratingen og fortsatt lagre løsningene, eller slette historikken separat. Det finnes ingen konto eller resultatliste. Regelen er prøvd ut med simulerte spillere. Vi må fortsatt teste den med mennesker."
+            "Historikken blir på denne enheten. Du kan skjule ratingen og fortsatt lagre løsningene, eller slette historikken separat. Det finnes ingen konto eller rangliste. Regelen er prøvd ut med simulerte spillere. Vi må fortsatt teste den med mennesker."
           ]
         },
         {

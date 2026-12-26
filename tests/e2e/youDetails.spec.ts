@@ -60,8 +60,8 @@ const out = (page: Page) => you(page).getByRole('button', { name: 'Take it out a
 // ---- the title and the number
 
 for (const [what, last, line] of [
-  ['up', { rating: 2400, helped: '' }, 'Your last puzzle moved your rating up.'],
-  ['down', { rating: 1450, helped: '0.0.2.0.0.1' }, 'Your last puzzle moved your rating down a little, because you were shown a step.'],
+  ['up', { rating: 2400, helped: '' }, 'The last puzzle that counted moved your rating up.'],
+  ['down', { rating: 1450, helped: '0.0.2.0.0.1' }, 'The last puzzle that counted moved your rating down a little, because you were shown a step.'],
   ['nowhere', { rating: 1000, helped: '' }, null]
 ] as const)
   test(`the rating’s own page names the title and the number, and says in one line that the last puzzle moved it ${what}`, async ({ page }) => {
@@ -238,9 +238,10 @@ test('opened by the shortcut and closed in a window too narrow for it, the focus
   await page.locator('.you-chip').click();
   await at(page, 'home');
   await page.setViewportSize({ width: 600, height: 800 });
+  // (the bar has seen its new width before You is closed)
+  await expect(page.locator('.you-chip')).toBeHidden();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(page.locator('.you-chip')).toBeHidden();
   await expect(page.locator('svg.board')).toBeFocused();
 });
 

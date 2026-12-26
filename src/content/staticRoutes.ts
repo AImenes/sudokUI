@@ -16,6 +16,9 @@ export const STATIC_ROUTES =
 
 export const RATING_URL = '/sudoku-difficulty-rating/';
 
+/** the article about sudokUI's own rating, asked for by the owner on 24 December 2026 (docs/sudokui-rating-app.md, section 8); its words are in src/content/landing.ts */
+export const OUR_RATING_URL = '/sudokui-rating/';
+
 /** what the app sends, exactly, in every language (src/content/privacy.ts) */
 export const PRIVACY_URL = '/privacy/';
 

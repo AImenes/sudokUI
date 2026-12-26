@@ -81,8 +81,8 @@ function hadOf(seen: Account['seen'], step: Step): number {
 function grown(account: Account, step: Step, now: 1 | 2): Account {
   const { seen } = account;
   const [tech, ...does] = keyOf(step).split(' ');
-  const shown = shownOf(seen);
-  const known = does.every((one) => shown.has(one)) || stepsOf(seen).some((s) => s.tech === tech && s.level >= now && within(does, s.does));
+  // (under its own name: one that was free because other steps had shown all of it is still that step once it grows)
+  const known = stepsOf(seen).some((s) => s.tech === tech && s.level >= now && within(does, s.does));
   return known ? account : { ...account, seen: { ...seen, [keyOf(step)]: now } };
 }
 

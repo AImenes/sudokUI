@@ -60,8 +60,8 @@ export function resultShare(t: Translator, p: ResultShareIn): ResultShare {
   const vars = { level: t.level(info.level), score: info.score, time: clockOf(secs), link };
   return {
     text: assisted
-      ? t('I solved a {level} sudoku (HoDoKu rating {score}) in {time} with assistance on sudokUI. Can you beat that? {link}', vars)
-      : t('I solved a {level} sudoku (HoDoKu rating {score}) in {time}, no assists, every mark my own on sudokUI. Can you beat that? {link}', vars),
+      ? t('I solved this {level} sudoku (HoDoKu rating {score}) in {time} with assistance on sudokUI. Can you beat that? {link}', vars)
+      : t('I solved this {level} sudoku (HoDoKu rating {score}) in {time}, no assists, every mark my own on sudokUI. Can you beat that? {link}', vars),
     puzzleOnly: false
   };
 }

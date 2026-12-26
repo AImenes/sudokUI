@@ -450,7 +450,8 @@ describe('the rest of the help is eight parts that open', () => {
       'sudokUI adds up the points for each step in HoDoKu’s solution.',
       'The score and the hardest technique determine the level.',
       'Your hints may follow a different path.',
-      'How the HoDoKu rating works, in full'
+      'How the HoDoKu rating works, in full',
+      'How the sudokUI rating works'
     ]);
     expect(parts[3].html).toContain('<button class="learn-link">How the HoDoKu rating works, in full</button>');
     expect([...parts[3].html.matchAll(/<tr[^>]*><td>(.*?)<\/td><td>(.*?)<\/td><\/tr>/g)].map((r) => `${plain(r[1])}: ${plain(r[2])}`)).toEqual([

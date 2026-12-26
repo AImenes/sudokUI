@@ -17,6 +17,7 @@ import { KIN } from '../content/kin';
 import { INTUITION, INTUITION_URL } from '../content/intuition';
 import { intuitionDiagram, DIAGRAM_IDS } from '../content/intuitionDiagrams';
 import { GLOSSARY, GLOSSARY_GROUPS } from '../content/glossary';
+import { OUR_RATING_URL } from '../content/staticRoutes';
 import { techSlug, slugify } from '../content/slugs';
 import { linkGlossary, techniqueExclusion } from '../content/glossaryLinks';
 import { boardSvg, legendOf, swatchStyle, Example } from '../content/boardSvg';
@@ -399,6 +400,12 @@ export function RatingExplainer() {
   return (
     <>
       <CurrentRating />
+      {/* the way from the number in the top bar to the article about our own rating, with either of the two chosen (asked for by the owner, 26 December 2026) */}
+      <p className="learn-acts learn-between">
+        <a className="learn-act" href={`${langPrefix(lt.lang)}${OUR_RATING_URL}`} target="_blank" rel="noopener">
+          {softHyphens(t('How the sudokUI rating works'))}
+        </a>
+      </p>
       <YourRatingHere />
       {/* under a tab named for sudokUI's own rating, what follows needs its name */}
       {own && <h4>{softHyphens(t('HoDoKu rating'))}</h4>}

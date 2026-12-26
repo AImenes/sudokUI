@@ -4,8 +4,9 @@
 // (state/settings.ts, ratingShown). The words under the question mark say
 // what the choice changes and what it leaves alone.
 import React, { useState } from 'react';
-import { useT } from '../content/i18n';
-import { softHyphens } from '../content/softHyphens';
+import { langRoot, useT } from '../content/i18n';
+import { nameIfBroken, softHyphens } from '../content/softHyphens';
+import { OUR_RATING_URL } from '../content/staticRoutes';
 import { useSettings } from '../state/settings';
 import { useShowsOwnRating } from '../state/playerRating';
 import { useGame } from '../state/gameStore';
@@ -45,6 +46,11 @@ function RatingChoice({ note }: { note: string }) {
         ))}
       </div>
       <small className="rating-stays">{softHyphens(t('HoDoKu sets the level. Your choice leaves hints and records unchanged.'))}</small>
+      <p className="dialog-note">
+        <a href={`${langRoot(t.lang)}${OUR_RATING_URL.slice(1)}`} target="_blank" rel="noopener" aria-label={nameIfBroken(t('How the sudokUI rating works'))}>
+          {softHyphens(t('How the sudokUI rating works'))}
+        </a>
+      </p>
       <div id={note} className="hint-engine-note" hidden={!explained}>
         <dl>
           <dt>sudokUI</dt>

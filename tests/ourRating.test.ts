@@ -73,6 +73,19 @@ describe('the links of the article about our rating', () => {
   });
 });
 
+describe('the way to the article about our rating', () => {
+  // (from the app: the number in the top bar, tests/e2e/ratingGuide.spec.ts)
+  it.each(['/learn/', '/hodoku/', RATING_URL])('stands in %s itself, in every language, and says what it leads to', (url) => {
+    for (const lang of LANGS) {
+      const page = pages.find((p) => p.url === at(lang, url))!.html;
+      const main = /<main[^>]*>([\s\S]*)<\/main>/.exec(page)![1];
+      const links = [...main.matchAll(/<a [^>]*href="([^"#]+)"[^>]*>([\s\S]*?)<\/a>/g)].filter(([, href]) => href === at(lang, OUR_RATING_URL));
+      expect(links.length, `${lang} ${url}`).toBeGreaterThan(0);
+      for (const [, , words] of links) expect(withoutTags(words), `${lang} ${url}`).toContain('sudokUI');
+    }
+  });
+});
+
 describe('the figures of the article', () => {
   const evidence = readFileSync('docs/sudokui-rating-evidence.md', 'utf8');
   const section = (heading: RegExp, end: RegExp) => {

@@ -287,7 +287,7 @@ test.describe('Show my progress', () => {
     await expect(page.locator('.you-chip')).toHaveAccessibleName('You: Knight, about 1550');
     let dialog = await openYou(page);
     await dialog.getByRole('button', { name: 'What is shown' }).click();
-    const shows = dialog.getByRole('switch', { name: 'Show my progress' });
+    const shows = dialog.getByRole('switch', { name: /^Show my progress/ });
     await shows.click();
     await expect(dialog.getByRole('switch', { name: 'Show my title in the top bar' })).toBeDisabled();
     // what is left of You: the switches and the copies, with no page before them

@@ -479,7 +479,12 @@ export function ButtonHelp({ t }: { t: Translator }) {
   const menu = {
     id: 'menu',
     caption: oneColumn ? msg('The last row, under the Assist box') : msg('The first row beside the board'),
-    entries: MENU.map((m): Drawn => ({ ...m, copy: keyCopy('menu', m.icon, t(m.name)) }))
+    entries: MENU.map((m): Drawn => ({
+      ...m,
+      // (New game names the scale it aims on while sudokUI's number is shown: AimForRating.tsx)
+      ...(ownNumber && m.name === 'New' ? { more: [m.more![0], msg('There, "Aim for a HoDoKu rating" finds a puzzle of the level and the rating you set.')] } : {}),
+      copy: keyCopy('menu', m.icon, t(m.name))
+    }))
   };
   const groups: { id: string; caption: string; note?: string; entries: Drawn[] }[] = [
     { id: 'top', caption: msg('At the top of the screen'), entries: top },

@@ -86,8 +86,10 @@ is space and disappears along with a hidden rating.
 **Ratings → Puzzle rating** picks whose number is shown: HoDoKu’s, the default, or
 the sudokUI rating, a preview (`ratingShown`). The example header uses the same S puzzle on both scales (Easy #9). The two marks are the choice,
 sudokUI’s to the left, and the question mark beside the name says what the
-choice changes and what stays (`RatingChoice.tsx`). It changes the number in the
-header, the tab’s title, the win screen and Import. Levels, records, links,
+choice changes and what stays (`RatingChoice.tsx`). Under the choice a link
+opens the article on how the sudokUI rating works. It changes the number in the
+header, the tab’s title, the win screen and Import, and the words in New game
+and Aim for a rating. Levels, records, links,
 pictures, the S puzzles and dailies stay HoDoKu’s. With HoDoKu
 chosen, no rating of ours is shown or worked out, but the finished puzzles
 are kept for the player's own rating. With sudokUI chosen, a tap on the

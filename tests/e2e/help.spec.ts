@@ -506,7 +506,8 @@ test.describe('the help at a desk', () => {
       'sudokUI adds up the points for each step in HoDoKu’s solution.',
       'The score and the hardest technique determine the level.',
       'Your hints may follow a different path.',
-      'How the HoDoKu rating works, in full'
+      'How the HoDoKu rating works, in full',
+      'How the sudokUI rating works'
     ]);
     await expect(page.locator('svg.board')).toBeVisible();
     expect(errors).toEqual([]);
@@ -622,7 +623,8 @@ test.describe('the help at a desk', () => {
       'sudokUI adds up the points for each step in HoDoKu’s solution.',
       'The score and the hardest technique determine the level.',
       'Your hints may follow a different path.',
-      'How the HoDoKu rating works, in full'
+      'How the HoDoKu rating works, in full',
+      'How the sudokUI rating works'
     ]);
     await expect(rating.locator('table.band-table tr')).toHaveCount(7);
     await expect(rating.locator('table.band-table tr').last()).toBeVisible();

@@ -47,6 +47,7 @@ export const PAGE_KEYS: readonly string[] = [
   'Every cell is filled, so there is nothing to rate.',
   'Beyond this rating: the puzzle has one solution, but this version cannot tell how a person would get there.',
   'Experimental score. Few puzzles this hard have human timing data.',
+  'Experimental score. The rating’s own short list of methods was not enough for this puzzle.',
   'Show the experimental score',
   'Estimated work',
   'Placing digits',

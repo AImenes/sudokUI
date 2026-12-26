@@ -776,7 +776,7 @@ const es: LearnLocale = {
       },
       {
         "title": "Cómo eligen la jugada Pista y Pasos",
-        "text": "Por defecto, Pista y Pasos prueban primero las técnicas de HoDoKu. Si ninguna funciona, prueban las demás técnicas de sudokUI. Pueden encontrar el mismo patrón en otra parte del tablero y seguir un camino distinto del que se usó para calcular la dificultad. En Ajustes puedes elegir el orden de búsqueda completo de sudokUI, que ya usan Práctica y Explorar. Si desactivas la unicidad, Pista y Pasos omiten las técnicas que dependen de ella. La puntuación se mantiene."
+        "text": "Por defecto, Pista y Pasos prueban primero las técnicas de HoDoKu. Si ninguna funciona, prueban las demás técnicas de sudokUI. Pueden encontrar el mismo patrón en otra parte del tablero y seguir un camino distinto del que se usó para calcular la dificultad. En Ajustes puedes elegir el orden de búsqueda completo de sudokUI, que ya usan Práctica y Explorar. Si desactivas la unicidad, Pista y Pasos omiten las técnicas que dependen de ella. La dificultad del sudoku no cambia."
       },
       {
         "title": "La dificultad propia de sudokUI, en versión preliminar",
@@ -969,6 +969,7 @@ const es: LearnLocale = {
       "related": [
         "Cómo se calcula la dificultad HoDoKu",
         "Puntuación de cada técnica",
+        "¿Por qué existe la dificultad sudokUI?",
         "La web de HoDoKu"
       ]
     },
@@ -1009,7 +1010,7 @@ const es: LearnLocale = {
         {
           "heading": "Del esfuerzo al número",
           "paragraphs": [
-            "Para estimar el esfuerzo de colocar cifras, el programa calcula la media de las búsquedas de 101 jugadores imaginarios. Suma el trabajo de eliminar candidatos y el esfuerzo extra del primer salto de dificultad. En el intervalo habitual, 500 puntos más suponen de dos a dos veces y media el trabajo.",
+            "Para estimar el esfuerzo de colocar cifras, el programa calcula la media de las búsquedas de 101 jugadores imaginarios, cada uno con una suerte algo distinta. Suma el trabajo de eliminar candidatos y el esfuerzo extra del primer salto de dificultad. En el intervalo habitual, 500 puntos más suponen de dos a dos veces y media el trabajo.",
             "El doble de esfuerzo no es el doble de tiempo. En ese sitio británico, 1000 puntos más supusieron más o menos el doble de tiempo al pasar de un sudoku fácil a uno difícil, y cerca de una vez y media el tiempo entre dos difíciles. En el caso de los jugadores de una app china, el tiempo aumenta más.",
             "Una diferencia de menos de 100 puntos dice poco. Entre dos sudokus difíciles tan cercanos, el orden acierta solo un poco más que una moneda al aire."
           ]
@@ -1027,7 +1028,7 @@ const es: LearnLocale = {
             ],
             "coin": "La línea marca el 50 %, lo que acertaría una moneda al aire. Difícil es el nivel de HoDoKu.",
             "after": [
-              "Hubo 6403 pares, y en 1440 ambos sudokus eran de nivel Difícil o superior. Los de cada par se publicaron con un máximo de 91 días de diferencia. Los empates de tiempo o puntuación contaron la mitad. Un punto porcentual de diferencia entre SE y HoDoKu en el total no es concluyente. En los pares difíciles, HoDoKu saca once puntos porcentuales según las cifras redondeadas.",
+              "Hubo 6403 pares, y en 1440 ambos sudokus eran de nivel Difícil o superior. Los de cada par se publicaron con un máximo de 91 días de diferencia. Los empates de tiempo o dificultad contaron la mitad. Un punto porcentual de diferencia entre SE y HoDoKu en el total no es concluyente. En los pares difíciles, HoDoKu saca once puntos porcentuales según las cifras redondeadas.",
               "Nuestra fila es la prudente. La dificultad sudokUI se construyó en parte con sudokus de este mismo sitio, y eso podría darle la ventaja de jugar en casa. Tres de sus precios se fijaron con tiempos de resolución de la gente, la mayoría de este sitio. Para esta tabla volvimos a fijar esos tres, solo con los tiempos de la app china. La versión que usa sudokUI obtiene un 81 % y un 80 %.",
               "La comparación no es del todo equilibrada. La dificultad HoDoKu y la dificultad SE nunca se ajustaron a los tiempos de la gente, y la nuestra sí. Otro sistema abierto que también se ajustó a tiempos obtuvo un 78 % y un 71 % en la misma prueba, según el recuento de una de las dos IA que diseñaron la nuestra. Y un modelo de investigación que construimos con todo lo que saben HoDoKu y SE, ajustado a los tiempos británicos, acierta tanto como la nuestra en los pares difíciles.",
               "Todas las pruebas, con lo que falló y lo que descartamos, están en {tests}."
@@ -1050,8 +1051,8 @@ const es: LearnLocale = {
         {
           "heading": "Una puntuación para ti",
           "paragraphs": [
-            "Elige la dificultad sudokUI en la app y tendrás también un número tuyo. La idea viene del ajedrez y de la escalada: un número que sigue lo que haces y listas de lo mejor que has conseguido.",
-            "Tu puntuación refleja tus logros. Aparece tras diez resoluciones válidas. Hasta la vigésima cuenta tu quinto mejor resultado. La ayuda puede restar puntos. Después, un resultado superior suma una décima parte de la diferencia, hasta 50 puntos. Un sudoku más fácil solo influye si ves un paso en uno justo por debajo de tu nivel. En ese caso puedes bajar hasta 20 puntos.",
+            "Elige la dificultad sudokUI en la app, en Ajustes › Puntuaciones, y tendrás también un número tuyo. La idea viene del ajedrez y de la escalada: un número que sigue lo que haces y listas de lo mejor que has conseguido.",
+            "Tu puntuación refleja tus logros. Aparece tras diez resoluciones válidas. Hasta la vigésima cuenta tu quinto mejor resultado. Sin ayuda, un sudoku cuenta por su dificultad. La ayuda puede restar puntos. Después de la vigésima, un resultado superior suma una décima parte de la diferencia, hasta 50 puntos. Un sudoku más fácil solo influye si ves un paso en uno justo por debajo de tu nivel. En ese caso puedes bajar hasta 20 puntos.",
             "Resolver uno de 2200 no te convierte en jugador de 2200. El reloj no cuenta, y un sudoku que dejas no cuesta nada. Nueve títulos marcan el camino, de Principiante a Gran maestro. El primero llega con tu número. Cada uno de los demás tiene un límite, de 1000 a 2500, y pide cinco sudokus que hayan contado al menos tanto, entre los últimos veinte cuya dificultad no queda más de 400 puntos por debajo. El título que alcanzas lo conservas.",
             "El historial se queda en este dispositivo. Puedes ocultar la puntuación y seguir guardando resultados, o borrar el historial por separado. No hay cuentas ni clasificación. De momento solo hemos probado la regla con jugadores simulados."
           ]

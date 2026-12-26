@@ -2655,7 +2655,7 @@ test.describe('a share link', () => {
     await expect(dialog).toContainText(/Challenge beaten: 9:12 to beat, you took \d+:\d\d/);
     await dialog.getByRole('button', { name: /Challenge a friend/ }).click();
     const text = await copied(page);
-    expect(text).toMatch(/^I solved an? [A-Za-z]+ sudoku \(HoDoKu rating \d+\) in \d+:\d\d/);
+    expect(text).toMatch(/^I solved this [A-Za-z]+ sudoku \(HoDoKu rating \d+\) in \d+:\d\d/);
     // the band, the score and the time to beat, never the techniques: a challenge is about the time
     expect(text).toMatch(new RegExp(`https://sudokui\\.app/p/${escapeRe(EASY)}\\?b=[a-z]+&s=\\d+&vs=\\d+$`));
   });

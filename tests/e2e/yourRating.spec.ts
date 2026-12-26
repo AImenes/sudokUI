@@ -9,7 +9,10 @@
 import { readFileSync } from 'node:fs';
 import { test, expect, Page } from '@playwright/test';
 import { gameOnBoard } from './ready';
-import { cut, finished, RATING, solveBoard, withPast, WORKED } from './progress';
+import { cut, enterFresh, finished, RATING, solveBoard, withPast, WORKED } from './progress';
+import { gridToString, parseGrid } from '../../src/engine/board';
+import { solve } from '../../src/engine/bruteForce';
+import { encodePosition } from '../../src/state/positionCode';
 
 async function open(page: Page, settings: Record<string, unknown> = {}, lines?: string[], title?: number) {
   await page.route('**/api/**', (r) => r.fulfill({ status: 204 }));
@@ -274,6 +277,34 @@ test.describe('without a service worker', () => {
     const won = await solveIt(page);
     await expect(won).toContainText('Unassisted solve');
     await expect(won).toContainText('You had help with this puzzle earlier, so it does not count for your rating.');
+  });
+
+  test('a finished puzzle that can’t count says why: a board that opened partly filled in, and a puzzle beyond the rating', async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.clock.install({ time: new Date('2026-12-25T10:00:00') });
+    await open(page, { ratingShown: 'sudokui' }, finished(Array(9).fill(1500)));
+    const solution = gridToString(solve(parseGrid(WORKED)!)!);
+    const begun = solution.slice(0, 2) + WORKED.slice(2);
+    const cells = [...WORKED].map((sign, i) => ({ given: sign !== '.', value: Number(begun[i]) || 0, corner: 0, center: 0, excluded: 0, colors: [] }));
+    // (Loki, one of the hardest there are)
+    const beyond = '57....9..........8.1.........168..4......28.9..2.9416.....2.....6.9.82.4...41.6..';
+    for (const [hash, puzzle, board, line] of [
+      [`#s=${encodePosition(cells, false)}`, WORKED, begun, 'It does not count for your rating, because it opened with digits or pencil marks on the board.'],
+      [`#p=${beyond}`, beyond, beyond, 'This puzzle is beyond the sudokUI rating, so it does not count for your rating.']
+    ]) {
+      await page.goto('about:blank');
+      await page.goto(`/${hash}`);
+      await gameOnBoard(page, puzzle);
+      await page.clock.fastForward('10:00');
+      await enterFresh(page, board, 81);
+      const won = page.locator('.victory[role=dialog]');
+      await expect(won).toContainText(line, { timeout: 30_000 });
+      await expect(won).not.toContainText('counts as');
+      await page.keyboard.press('Escape');
+      await guide(page);
+      await expect(mine(page).locator('.your-rating-open')).toHaveText('9 of 10');
+      await page.keyboard.press('Escape');
+    }
   });
 
   test('what is known only after the win screen opened is said once', async ({ page }) => {

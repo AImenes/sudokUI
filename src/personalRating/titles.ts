@@ -53,3 +53,19 @@ export function wayTo(title: number, games: readonly Game[]): Way | null {
   const { at, challenges } = worthIt(games, title);
   return { title, done: Math.min(TAKES, at.filter((i) => i >= challenges - AMONG).length), takes: TAKES };
 }
+
+/**
+ * The nearest of the titles above this one: the one with the most puzzles
+ * done, the lowest of those. Each title has challenges of its own, so a few
+ * hard puzzles among many easier ones can bring a high title before the one
+ * under it, and the player is told of the one that comes. Null above the
+ * highest.
+ */
+export function nearestAbove(title: number, games: readonly Game[]): Way | null {
+  let nearest = wayTo(title + 1, games);
+  for (let above = title + 2; nearest && above < TITLE_FROM.length; above++) {
+    const way = wayTo(above, games)!;
+    if (way.done > nearest.done) nearest = way;
+  }
+  return nearest;
+}

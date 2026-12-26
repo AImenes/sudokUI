@@ -111,7 +111,7 @@ not from a chat. Where two disagree, the newer one wins, and should be fixed.
   eight sections as rows that open on a tap, and a chip to each under
   the title; what a tap opens, what find-in-page still reaches, and how
   it fits a phone (the owner's decision of December 2026).
-- [Settings](settings.md) covers the seven sections, presets, accessibility,
+- [Settings](settings.md) covers the eight sections, presets, accessibility,
   privacy choices and erasing local play history.
 - [you.md](you.md): You, the one home of the player's own progress (25
   December 2026): what it is for, the ways in, the pages, the shortcut in

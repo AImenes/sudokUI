@@ -1019,6 +1019,7 @@ const de: LearnLocale = {
       "related": [
         "So funktioniert die HoDoKu-Bewertung",
         "Punkte jeder Technik",
+        "Warum eine sudokUI-Bewertung?",
         "Die Website von HoDoKu"
       ]
     },
@@ -1059,7 +1060,7 @@ const de: LearnLocale = {
         {
           "heading": "Vom Aufwand zur Zahl",
           "paragraphs": [
-            "Das Programm mittelt den Suchaufwand von 101 gedachten Personen beim Einsetzen der Ziffern. Dazu kommen die Arbeit beim Streichen von Kandidaten und der Mehraufwand beim ersten schwierigen Übergang. Im üblichen Bereich bedeuten 500 Punkte mehr etwa den zwei- bis zweieinhalbfachen Aufwand.",
+            "Das Programm mittelt den Suchaufwand von 101 gedachten Personen, jede mit etwas anderem Glück, beim Einsetzen der Ziffern. Dazu kommen die Arbeit beim Streichen von Kandidaten und der Mehraufwand beim ersten schwierigen Übergang. Im üblichen Bereich bedeuten 500 Punkte mehr etwa den zwei- bis zweieinhalbfachen Aufwand.",
             "Doppelter Aufwand heißt nicht doppelte Zeit. Auf der britischen Website bedeuteten 1000 Punkte mehr von einem leichten zu einem schweren Sudoku etwa doppelt so viel Zeit und zwischen zwei schweren etwa anderthalbmal so viel. Bei den Spielern einer chinesischen App wächst die Zeit stärker.",
             "Ein Abstand unter 100 Punkten sagt wenig. Liegen zwei schwere Sudokus so nah beieinander, stimmt die Reihenfolge nur etwas öfter als bei einem Münzwurf."
           ]
@@ -1077,7 +1078,7 @@ const de: LearnLocale = {
             ],
             "coin": "Die Linie steht bei 50 %. So viel schafft ein Münzwurf. Schwer ist die Stufe von HoDoKu.",
             "after": [
-              "Es waren 6403 Paare, davon 1440 mit beiden Rätseln ab Stufe Schwer. Zwischen den Rätseln eines Paars lagen höchstens 91 Tage. Gleiche Zeit oder Wertung zählte halb. Ein Prozentpunkt zwischen SE und HoDoKu insgesamt ist zu wenig für ein Urteil. Bei den schweren Paaren lag HoDoKu in den gerundeten Werten elf Prozentpunkte vorn.",
+              "Es waren 6403 Paare, davon 1440 mit beiden Rätseln ab Stufe Schwer. Zwischen den Rätseln eines Paars lagen höchstens 91 Tage. Gleiche Zeit oder Bewertung zählte halb. Ein Prozentpunkt zwischen SE und HoDoKu insgesamt ist zu wenig für ein Urteil. Bei den schweren Paaren lag HoDoKu in den gerundeten Werten elf Prozentpunkte vorn.",
               "Unsere Zeile ist die vorsichtige. Die Bewertung ist zum Teil mit Sudokus genau dieser Website entstanden, und das könnte ihr einen Heimvorteil geben. Drei Preise darin haben wir nach den Lösungszeiten von Menschen festgelegt, und die meisten dieser Zeiten kamen von dieser Website. Für diese Tabelle haben wir die drei neu festgelegt, allein nach den Zeiten der chinesischen App. Die Version in sudokUI kommt auf 81 % und 80 %.",
               "Ganz ausgeglichen ist der Vergleich nicht. Die HoDoKu- und die SE-Bewertung wurden nie an die Zeiten von Menschen angepasst, unsere Bewertung schon. Eine andere offene Bewertung, die an Zeiten angepasst wurde, kam im selben Test auf 78 % und 71 %, ausgezählt von einer der beiden KIs, die unsere entworfen haben. Und ein Forschungsmodell, das wir aus allem gebaut haben, was HoDoKu und SE wissen, und das an die britischen Zeiten angepasst ist, schneidet bei den schweren Paaren so gut ab wie unsere.",
               "Alle Tests, auch was misslungen ist und was wir verworfen haben, stehen in {tests}."
@@ -1100,8 +1101,8 @@ const de: LearnLocale = {
         {
           "heading": "Deine eigene Wertung",
           "paragraphs": [
-            "Wähle in der App die sudokUI-Bewertung, und du bekommst auch selbst eine Zahl. Die Idee kommt aus dem Schach und vom Klettern: eine Zahl, die dem folgt, was du tust, und Listen deiner besten Ergebnisse.",
-            "Deine Wertung zeigt, was du erreicht hast. Sie erscheint nach zehn gewerteten Lösungen. Bis zur zwanzigsten zählt dein fünfthöchstes Ergebnis. Hilfe kann Punkte kosten. Danach steigt deine Wertung bei einem höheren Ergebnis um ein Zehntel des Abstands, höchstens 50 Punkte. Ein leichteres Rätsel ändert nur etwas, wenn es knapp unter deinem Niveau liegt und du dir einen Schritt zeigen lässt. Dann kann die Wertung um bis zu 20 Punkte sinken.",
+            "Wähle in der App unter Einstellungen › Bewertungen die sudokUI-Bewertung, und du bekommst auch selbst eine Zahl. Die Idee kommt aus dem Schach und vom Klettern: eine Zahl, die dem folgt, was du tust, und Listen deiner besten Ergebnisse.",
+            "Deine Wertung zeigt, was du erreicht hast. Sie erscheint nach zehn gewerteten Lösungen. Bis zur zwanzigsten zählt dein fünfthöchstes Ergebnis. Ohne Hilfe zählt ein Rätsel mit seiner Bewertung. Hilfe kann Punkte kosten. Nach der zwanzigsten steigt deine Wertung bei einem höheren Ergebnis um ein Zehntel des Abstands, höchstens 50 Punkte. Ein leichteres Rätsel ändert nur etwas, wenn es knapp unter deinem Niveau liegt und du dir einen Schritt zeigen lässt. Dann kann die Wertung um bis zu 20 Punkte sinken.",
             "Ein einziges gelöstes 2200er macht dich nicht zum 2200er-Spieler. Eine Uhr läuft dabei nicht mit, und ein Sudoku, das du liegen lässt, kostet nichts. Neun Titel markieren den Weg, von Neuling bis Großmeister. Der erste kommt mit deiner Zahl. Jeder weitere hat eine Grenze, von 1000 bis 2500, und verlangt fünf Sudokus, die mindestens so viel gezählt haben. Dabei zählen nur Sudokus, deren Bewertung höchstens 400 Punkte darunter liegt, und davon die letzten zwanzig. Ein erreichter Titel bleibt dir.",
             "Dein Verlauf bleibt auf diesem Gerät. Du kannst die Wertung ausblenden und weiter Lösungen speichern oder den Verlauf separat löschen. Es gibt kein Konto und keine Rangliste. Bisher haben wir die Regel nur mit simulierten Spielern getestet."
           ]

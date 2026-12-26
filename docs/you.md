@@ -60,7 +60,7 @@ line.
 | Page | What it says |
 | --- | --- |
 | You | The title and the number, named "Highest title" and "Rating now", and the way to the next title. Solved, Unassisted, and the daily streak (or how many dailies, below two days). Then a row for each page below that has something in it |
-| Your rating | The same block, which way the last puzzle moved the number, what the number is or what it waits for, the nine titles, How your rating works, Start over |
+| Your rating | The same block, which way the last puzzle that counted moved the number, what the number is or what it waits for, the nine titles, How your rating works, Start over |
 | Your best five | The five puzzles that counted most, without help and with help |
 | Records by level | Solves, unassisted, best and average by level (`Records.tsx`) |
 | Daily puzzles | The streak, how many, the doors of each year's advent calendar, and the count month by month |
@@ -68,6 +68,7 @@ line.
 | Your techniques | Each technique used, on one's own and from a hint |
 | Back up and restore | Save a copy, Send a copy, Bring in a copy, and what is in the file |
 | Bring in a copy | What a file would bring, before anything changes. Then the way to take it out again |
+| Ratings | The same controls as Settings, Ratings: whose number is shown, the gauge, hidden difficulty, progress, the personal rating and the title. Opened from What is shown, or from *Discover your rating* |
 | What is shown | Progress and title switches, a link to Ratings when progress is visible, and what hiding keeps |
 
 Back up and restore stands at the foot of the first page. What is shown is
@@ -96,15 +97,17 @@ starts with the puzzles finished from now on.
 
 **Show my progress** is on by default. Off, it hides:
 
-- in You: every page but What is shown and Back up and restore
+- in You: every page but What is shown and Back up and restore. (Ratings
+  stays open when it is turned off there, so it can be turned on again.
+  After that the way to it is Settings)
 - the title in the top bar
 - on the win screen: the line about the personal rating, a new title, the
   line about the level's record, the streak, and Your record
 - in Learn: the tags, the ticks and the way to the record in the Practice
   list; "Your play" and the order "Learn next first" in Theory; the line
   with the title and what help takes, on the rating's page
-- in Steps and in Restart's question: the sentences about the personal
-  rating
+- in the questions before Check, Hint, Fill and Steps, and in Restart's:
+  the sentences about the personal rating
 - in the S collection's grid: times, counts and the word Aided. A solved
   puzzle has a tick and nothing more
 
@@ -237,8 +240,8 @@ player meets:
   was right: the number is told in steps of 50 and most moves are
   smaller, so somebody who gets better would see nothing happen for weeks,
   and somebody who sees it fall would not learn why. So the page Your
-  rating says which way the last puzzle moved it, and why when it went
-  down. When it did not move, nothing is said. The first page, the top bar
+  rating says which way the last puzzle that counted moved it, and why when
+  it went down. When it did not move, nothing is said. The first page, the top bar
   and the win screen have no arrow.
 - **The title and the number have a name each**, there and on the first
   page: "Highest title" and "Rating now". This was Astra's advice too.
@@ -281,6 +284,7 @@ player meets:
 | --- | --- |
 | `src/ui/You.tsx`, `you.css` | the dialog, its pages and the ways between them |
 | `src/ui/YourRating.tsx` | the rating's parts, the line in Theory and what help takes |
+| `src/ui/RatingChoice.tsx` | the controls of Ratings, in Settings and in You |
 | `src/ui/Records.tsx`, `titles.tsx` | the record by level; the titles' names and drawings |
 | `src/ui/youChip.ts` | what the shortcut in the bar says |
 | `src/ui/RatingGauge.tsx` | `useRatingFit`, the room in the bar |

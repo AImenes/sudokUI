@@ -21,7 +21,7 @@ import { HelpQuestion } from './HelpQuestion';
 import { RatingPreferences } from './RatingChoice';
 import { RATING_SUMMARY } from '../content/rating';
 import { useLearnLocale } from './useLearnLocale';
-import { PRIVACY_URL } from '../content/staticRoutes';
+import { OUR_RATING_URL, PRIVACY_URL } from '../content/staticRoutes';
 import { WHY, WHY_URL } from '../content/why';
 import { YOUTUBERS, CREATORS, DEVELOPER_CHANNEL, CONTACT, creatorLine, mailto, nameParts } from '../content/youtubers';
 import { PALETTE, colourName, renderMarks } from './Grid';
@@ -1031,6 +1031,11 @@ export function InfoDialog({
               <button className="learn-link" aria-label={nameIfBroken(t('How the HoDoKu rating works, in full'))} onClick={() => onLearn({ tab: 'rating' })}>
                 {softHyphens(t('How the HoDoKu rating works, in full'))}
               </button>
+            </li>
+            <li>
+              <a className="learn-link" href={`${langRoot(t.lang)}${OUR_RATING_URL.slice(1)}`} target="_blank" rel="noopener" aria-label={nameIfBroken(t('How the sudokUI rating works'))}>
+                {softHyphens(t('How the sudokUI rating works'))}
+              </a>
             </li>
           </ul>
           <BandTable />

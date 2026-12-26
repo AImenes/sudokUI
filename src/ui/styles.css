@@ -9062,6 +9062,11 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   margin-top: var(--gap-5);
 }
 
+/* the way to the article, between the puzzle's card and the text */
+.learn-acts.learn-between {
+  margin: var(--gap-4) 0;
+}
+
 .learn-act {
   display: inline-flex;
   align-items: center;
