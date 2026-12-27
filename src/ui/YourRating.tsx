@@ -17,6 +17,7 @@ import { useGame, useRatingHidden } from '../state/gameStore';
 import { useOwnRating } from '../state/ownRating';
 import { openYou } from '../state/you';
 import { OnceButton } from './OwnRating';
+import { useConfirmationPress } from './useConfirmationPress';
 import { titleNames, TitleIcon } from './titles';
 
 /** "about 1750", or where the number stands while there is none */
@@ -231,6 +232,7 @@ function Prices({ parts, had }: { parts: Parts; had: Help }) {
 /** quiet, at the very end: the rating thrown away, with the question first */
 export function StartOver() {
   const t = useT();
+  const press = useConfirmationPress();
   const [ask, setAsk] = useState(false);
   const [said, setSaid] = useState('');
   const button = useRef<HTMLButtonElement>(null);
@@ -245,7 +247,7 @@ export function StartOver() {
   return (
     <div className="rating-copy">
       {some && (
-        <button ref={button} type="button" className="learn-link" aria-expanded={ask} onClick={() => { setAsk(!ask); setSaid(''); }}>
+        <button ref={button} type="button" className="learn-link" aria-expanded={ask} onClick={(e) => { press.remember(e); setAsk(!ask); setSaid(''); }}>
           {t('Start over')}
         </button>
       )}
@@ -253,7 +255,8 @@ export function StartOver() {
         <div className="rating-copy-ask">
           <p id={id}>{t('This removes your rating, your title, both lists and the finished puzzles they are made from. Your other records stay. A copy you have saved can bring back what is in it.')}</p>
           <div className="rating-copy-row">
-            <button type="button" className="learn-link" onClick={() => {
+            <button type="button" className="learn-link" onClick={(e) => {
+              if (press.repeated(e)) return;
               const saved = startOver();
               setAsk(false);
               setSaid(saved ? t('Your rating starts over.') : t('Could not save this reset. Nothing has changed.'));

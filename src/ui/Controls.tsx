@@ -9,6 +9,7 @@ import { useGame, EntryMode, NumberPress, useResting, digitsDone } from '../stat
 import { bit } from '../engine/board';
 import { useSettings, MarkLayer } from '../state/settings';
 import { stepsWarns } from '../state/timing';
+import { useConfirmationPress } from './useConfirmationPress';
 import { useStillCounts } from '../state/ratingHistory';
 import { CHECK_POINTS, MARKS_POINTS } from '../personalRating/credit';
 import { Modal } from './Dialogs';
@@ -317,8 +318,10 @@ export function Controls({
   };
 
   const startChain = useGame((s) => s.startChain);
-  const guarded = (name: string, run: () => void) => () => {
-    if (assisted || won || !useSettings.getState().confirmAssist) return run();
+  const assistPress = useConfirmationPress();
+  const guarded = (name: string, run: () => void, alwaysAsk = false) => (e: React.MouseEvent) => {
+    if (!alwaysAsk && (assisted || won || !useSettings.getState().confirmAssist)) return run();
+    assistPress.remember(e);
     askAssist(name);
   };
   // Steps shows the whole solution: opened during a game whose time still
@@ -335,7 +338,6 @@ export function Controls({
   const solved = useGame((s) => s.solved);
   const untimed = useGame((s) => s.untimed);
   const forRating = useStillCounts(info && { info, assisted, solved, untimed });
-  const stepsGuarded = (run: () => void) => (stepsAt || forRating ? () => askAssist('Steps') : guarded('Steps', run));
   const stepsQuestion = pending === 'Steps' && (stepsAt || forRating);
   // what each named assist runs once the question is answered; the keyboard
   // asks through the store (H for a hint), so the answer must find its action here
@@ -661,7 +663,7 @@ export function Controls({
             )}
             {onShowSteps && (
               <button
-                onClick={stepsGuarded(onShowSteps)}
+                onClick={guarded('Steps', onShowSteps, stepsAt || forRating)}
                 title={
                   won
                     ? t('Show every step of one complete solution and jump to any point')
@@ -728,7 +730,7 @@ export function Controls({
             <p className="dialog-note">{stepsAt ? t('The puzzle will not count for your rating either.') : t('Then the puzzle will not count for your rating.')}</p>
           )}
           <div className="hint-actions">
-            <button onClick={() => use(false)}>{t('View steps')}</button>
+            <button onClick={(e) => { if (!assistPress.repeated(e)) use(false); }}>{t('View steps')}</button>
             <button className="ghost" onClick={() => askAssist(null)}>
               {t('Cancel')}
             </button>
@@ -747,11 +749,11 @@ export function Controls({
             {forRating && (pending === 'Fill once' || pending === 'Auto candidates') && ` ${t('Filling candidates costs up to {n} points once per puzzle.', { n: MARKS_POINTS })}`}
           </p>
           <div className="hint-actions">
-            <button onClick={() => use(false)}>{t('Use {name}', { name: t(pending) })}</button>
+            <button onClick={(e) => { if (!assistPress.repeated(e)) use(false); }}>{t('Use {name}', { name: t(pending) })}</button>
             <button className="ghost" onClick={() => askAssist(null)}>
               {t('Cancel')}
             </button>
-            <button className="ghost" onClick={() => use(true)}>
+            <button className="ghost" onClick={(e) => { if (!assistPress.repeated(e)) use(true); }}>
               {t('Use, and stop asking')}
             </button>
           </div>

@@ -835,3 +835,35 @@ describe('one page plays at a time', () => {
     expect(data.has(HOLDER_KEY)).toBe(false);
   });
 });
+
+describe('when the last move will not fit', () => {
+  it('holds the solve and later technique updates until a board save succeeds', async () => {
+    const b = new Browser();
+    const { play, save } = b.page('player');
+    await play.boot();
+    const records = SAVES[1];
+    save.setItem(records, 'three');
+    play.waitForWinSave();
+    save.setItem(records, 'four');
+    save.setItem(records, 'four and technique');
+    expect(b.data.get(records)).toBe('three');
+    save.setItem(GAME, 'saved win');
+    expect(b.data.get(records)).toBe('four and technique');
+    expect(play.changedSaves()).toEqual([]);
+  });
+
+  it('a held solve cannot overwrite another tab’s work', async () => {
+    const b = new Browser();
+    const { play, save } = b.page('player');
+    await play.boot();
+    const records = SAVES[1];
+    save.setItem(records, 'three');
+    play.waitForWinSave();
+    save.setItem(records, 'four');
+    b.data.set(records, 'another save');
+    save.setItem(GAME, 'saved win');
+    expect(b.data.get(records)).toBe('another save');
+    expect(play.changedSaves()).toContain(records);
+    save.getItem(records);
+  });
+});

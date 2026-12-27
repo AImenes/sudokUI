@@ -49,6 +49,7 @@ import {
   ContractDialog
 } from './Dialogs';
 import { readClipboard } from './send';
+import { useConfirmationPress } from './useConfirmationPress';
 import { SettingsDialog, InfoDialog, WhyDialog } from './SettingsInfo';
 import { ReportDialog } from './ReportDialog';
 import type { ReportKind } from './report';
@@ -735,6 +736,7 @@ export default function App() {
     return () => clearTimeout(t);
   }, [playing]);
 
+  const restartPress = useConfirmationPress();
   const [dialog, setDialog] = useState<
     // Learn's two parts: the practice list ('practice') and the guide ('learn')
     'none' | 'new' | 'advent' | 'practice' | 'io' | 'share' | 'shareHint' | 'settings' | 'developer' | 'info' | 'why' | 'restart' | 'steps' | 'scan' | 'learn'
@@ -789,19 +791,19 @@ export default function App() {
   const [scanFor, setScanFor] = useState<Tech | null>(null);
   // what its search held as the pause card came over it
   const scanTyped = useRef<string | null>(null);
-  // Scan belongs to the game it was opened on, and waits behind the pause
+  // Scan and Steps belong to the game they were opened on. Scan waits behind the pause
   // card while that game rests. Should another game take the board there
   // (Back to it, Today's daily, a link), Scan goes: it would open on that
   // game and count as help on it, which nobody asked for. Settled while
-  // drawing, as Scan notes its help in an effect of its own. Told by what
+  // drawing, as both record help in their own effects. Told by what
   // makes it that game: `info` is a new object when only a note on it is
   // put away, and a friend's position is another game than the same puzzle
   const onBoard = info ? [info.puzzle, info.practiceTech, info.dailyNo, info.adventYear, info.adventDoor, info.fromPosition, info.opening].join('/') : '';
-  const [scanGame, setScanGame] = useState(onBoard);
-  if (scanGame !== onBoard) {
-    setScanGame(onBoard);
+  const [assistGame, setAssistGame] = useState(onBoard);
+  if (assistGame !== onBoard) {
+    setAssistGame(onBoard);
     setScanFor(null);
-    if (dialog === 'scan') setDialog('none');
+    if (dialog === 'scan' || dialog === 'steps') setDialog('none');
   }
   const scanFromGuide = (tech: Tech) => {
     const g = useGame.getState();
@@ -1809,7 +1811,7 @@ export default function App() {
                 >
                   <span className="menu-icon" {...controlArt('🔗')} />{t('Share')}
                 </button>
-                <button onClick={() => setDialog('restart')} title={custom ? t('Clear the board') : t('Reset this puzzle and the timer')}>
+                <button onClick={(e) => { restartPress.remember(e); setDialog('restart'); }} title={custom ? t('Clear the board') : t('Reset this puzzle and the timer')}>
                   <span className="menu-icon" {...controlArt('↺')} />{t('Restart')}
                 </button>
               </div>
@@ -2153,7 +2155,8 @@ export default function App() {
             {!custom && <RestartKeepsHelp />}
             <div className="hint-actions">
               <button
-                onClick={() => {
+                onClick={(e) => {
+                  if (restartPress.repeated(e)) return;
                   setDialog('none');
                   // (the guide's question of the attempt that ends here goes with it, below)
                   setScanFor(null);

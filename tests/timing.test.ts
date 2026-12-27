@@ -337,6 +337,9 @@ describe('help that keeps the time', () => {
     const secs = Math.floor(g().elapsedMs() / 1000);
     const share = resultShare(t, { info: g().info!, secs, assisted: false, untimed: false });
     expect(share.text).toContain('no assists, every mark my own');
+    const imported = resultShare(t, { info: { ...g().info!, opening: 'marked' }, secs, assisted: false, untimed: false });
+    expect(imported.text).toContain('with imported pencil marks');
+    expect(imported.text).not.toContain('every mark my own');
     expect(share.text).toContain(`vs=${secs}`);
   });
 
@@ -554,4 +557,41 @@ describe('the numbered S collection on this device', () => {
       expect(useStats.getState().logoRecords).toEqual({});
     }
   });
+});
+
+it('a saved win omits only undo records with no pencil marks to give back', () => {
+  g().startGame(EASY, 196, 'Easy');
+  const none = { corner: 0, center: 0, peerCorner: [], peerCenter: [] };
+  const marks = [none, { ...none, corner: 4 }, { ...none, center: 8 }, { ...none, peerCorner: [2] }, { ...none, peerCenter: [4] }];
+  const cells = g().cells.map((c, i) => ({ ...c, took: marks[i] }));
+  const save = useGame.persist.getOptions().partialize!;
+  const saved = JSON.parse(JSON.stringify(save({ ...g(), cells, won: true })));
+  expect(saved.cells[0].took).toBeUndefined();
+  expect(cells[0].took).toEqual(none);
+  for (let i = 1; i < marks.length; i++) expect(saved.cells[i].took).toEqual(marks[i]);
+});
+
+it('a refused last move cannot advance the saved solve count twice after reload', async () => {
+  g().startGame(EASY, 196, 'Easy');
+  const write = localStorage.setItem;
+  const count = () => JSON.parse(storage.get('sudokui-stats-v1')!).state.bands.Easy?.solves ?? 0;
+  try {
+    localStorage.setItem = (key, value) => {
+      if (key === 'sudokui-game-v1' && JSON.parse(value).state.won) throw new Error('full');
+      write(key, value);
+    };
+    solveAll();
+    await settle();
+    expect(useStats.getState().bands.Easy?.solves).toBe(1);
+    expect(count()).toBe(0);
+    // An unrelated later update must also wait for a durable board.
+    useStats.setState({ ...useStats.getState() });
+    expect(count()).toBe(0);
+  } finally {
+    localStorage.setItem = write;
+  }
+  g().undo();
+  expect(count()).toBe(1);
+  g().redo();
+  expect(count()).toBe(1);
 });

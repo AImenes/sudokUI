@@ -52,7 +52,7 @@ export interface RatingHistory {
    * board opened with more than its givens. None of them: help it had keeps
    * the puzzle from counting
    */
-  fresh: { puzzle: string; id?: string; again?: true; begun?: true } | null;
+  fresh: { puzzle: string; id?: string; again?: true; begun?: true; imported?: true } | null;
 }
 
 export const RATING_KEY = 'sudokui-rating-v1';
@@ -632,6 +632,7 @@ export function freshCredit({ lines, title: kept, fresh }: Pick<RatingHistory, '
   if (!line?.parts) return null;
   const game = gameOf(line);
   if (!game) return 'none';
+  if (fresh.imported) return { credit: game.credit, alone: game.alone, first: null, title: null };
   const { number, finished, title } = ratingFrom(lines, kept);
   const reached = title !== null && title > (ratingFrom(lines.filter((other) => other !== line), kept).title ?? -1);
   return { credit: game.credit, alone: game.alone, first: finished === TOLD_FROM ? number : null, title: reached ? title : null };
