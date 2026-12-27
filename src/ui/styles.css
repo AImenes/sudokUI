@@ -676,7 +676,7 @@ button {
   background: rgba(128, 128, 160, 0.15);
 }
 
-.mini-i {
+.score-btn .mini-i {
   width: 7px;
   height: 7px;
   margin: -3px 3px 0;
@@ -684,6 +684,7 @@ button {
   border-width: 0 1.5px 1.5px 0;
   transform: rotate(45deg);
 }
+.hint-panel .mini-i { font-size: 12px; }
 .topbar .score-btn strong {
   text-decoration: underline dotted;
   text-underline-offset: 3px;
@@ -7570,19 +7571,23 @@ kbd {
     gap: 6px;
   }
 
+  /* The dotted score is the tap cue on phones. Keep the full touch
+     target without drawing a tall box beside the level badge. */
   .score-btn {
     padding: 3px 4px;
     font-size: 13px;
+  }
+  .score-btn, .score-btn:hover { background: none; }
+  .topbar .score-btn:active strong { text-decoration-color: currentColor; }
+  .copy-meta .score-btn strong {
+    text-decoration: underline dotted var(--muted);
+    text-underline-offset: 3px;
   }
 
   .score-btn .rating-word,
   .score-btn .mini-i,
   .rating-gauge {
     display: none;
-  }
-
-  .score-btn {
-    white-space: nowrap;
   }
 
   .score-btn .hodoku-mark { display: block; }

@@ -268,6 +268,31 @@ test('a long level name gives way to the number on every phone, and no digit of 
   }
 });
 
+test.describe('the dotted rating on a phone', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+  for (const ratingShown of ['hodoku', 'sudokui']) {
+    test(`${ratingShown} keeps its touch area without a box, then its full control on a wider screen`, async ({ page }) => {
+      await open(page, WORKED, { ratingShown });
+      await expect(number(page)).toHaveText(ratingShown === 'hodoku' ? '862' : '1730');
+      await expect(number(page)).toHaveCSS('text-decoration-style', 'dotted');
+      await expect(number(page)).toHaveCSS('text-decoration-line', 'underline');
+      await expect(button(page)).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      await expect(button(page).locator('.mini-i')).toBeHidden();
+      const box = (await button(page).boundingBox())!;
+      expect(box.height).toBeGreaterThanOrEqual(40);
+      // The original target still works even below the dotted underline.
+      await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height - 3);
+      await expect(page.locator('.puzzle-ratings')).toBeVisible();
+      await page.locator('.puzzle-ratings .close-btn').tap();
+      await expect(button(page)).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await expect(button(page).locator('.rating-word')).toBeVisible();
+      await expect(button(page).locator('.mini-i')).toBeVisible();
+      await expect(button(page)).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    });
+  }
+});
+
 test('HoDoKu’s number has its H before it on a phone, whole beside the longest number and time, and its name on a wider screen', async ({ page }) => {
   await page.clock.install();
   await page.setViewportSize({ width: 390, height: 640 });
