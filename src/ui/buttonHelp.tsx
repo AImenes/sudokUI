@@ -378,7 +378,7 @@ export function ButtonHelp({ t }: { t: Translator }) {
                     <span className={`level-badge level-${rating.level.toLowerCase()}`}>{t.level(rating.level)}</span>
                     <span className="score-btn">
                       {!own && <HodokuMark />}
-                      <strong>{own ? ownRatingText(own, t).short : rating.score}</strong> <span className="mini-i">ⓘ</span>
+                      <strong>{own ? ownRatingText(own, t).short : rating.score}</strong> <span className="mini-i" aria-hidden="true" />
                     </span>
                   </>
                 )}
@@ -388,7 +388,7 @@ export function ButtonHelp({ t }: { t: Translator }) {
             // the badge is a button that opens New game (App.tsx, .level-chip), hidden or told
             more: [
               msg('Tap the level to open New game.'),
-              hidden ? msg('Difficulty is hidden until you solve the puzzle. Change this in Settings') : own ? msg('Tap the number to see how the rating works.') : msg('Tap the number to see how the rating is calculated.')
+              hidden ? msg('Difficulty is hidden until you solve the puzzle. Change this in Settings') : msg('Tap the number to compare sudokUI, HoDoKu and SE for this puzzle. Choose which score to show on the board.')
             ]
           }
         ]
@@ -482,7 +482,7 @@ export function ButtonHelp({ t }: { t: Translator }) {
     entries: MENU.map((m): Drawn => ({
       ...m,
       // (New game names the scale it aims on while sudokUI's number is shown: AimForRating.tsx)
-      ...(ownNumber && m.name === 'New' ? { more: [m.more![0], msg('There, "Aim for a HoDoKu rating" finds a puzzle of the level and the rating you set.')] } : {}),
+      ...(ownNumber && m.name === 'New' ? { more: [m.more![0], msg('In New, the dial finds a puzzle near the sudokUI rating you choose.')] } : {}),
       copy: keyCopy('menu', m.icon, t(m.name))
     }))
   };

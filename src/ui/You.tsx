@@ -211,7 +211,7 @@ function Home({ progress, you, go }: { progress: Progress; you: YourRating | nul
   const { solved, alone } = solvesOf(progress.bands);
   const own = useShowsOwnRating();
   const enabled = useSettings((s) => s.personalRating && s.showProgress);
-  const discover = enabled && !own;
+  const discover = enabled && !own && !you;
   // (a new day while it is open)
   useToday();
   const streak = dailyStreak(progress.dailyDays);
@@ -244,7 +244,7 @@ function Home({ progress, you, go }: { progress: Progress; you: YourRating | nul
           <SplitS />
           <span>
             <strong>{t('Discover your rating')}</strong>
-            <small>{softHyphens(t('Choose sudokUI to see your rating and titles after {n} qualifying solves. HoDoKu games count too.', { n: TOLD_FROM }))}</small>
+            <small>{softHyphens(t('Keep HoDoKu on the board. Turn on Personal rating to see your sudokUI rating after {n} qualifying solves.', { n: TOLD_FROM }))}</small>
           </span>
           <Next />
         </button>

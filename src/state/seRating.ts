@@ -1,7 +1,6 @@
-// The SE rating of the puzzle in the rating card, for those who know that
-// scale (docs/se-rating.md): shown beside sudokUI's own rating, only when
-// the player has chosen it, and worked out only while the card is open
-// (ratingRequests.ts).
+// Sudoku Explainer is a reference in the board comparison for either
+// preference, and in Learn when sudokUI is selected. Only request it
+// when the player opens one of those views.
 import { useAppStatus } from './appStatus';
 import { ratingRequests, retryAsked, retryOnline, useRating, type Rating, type RatingWorker } from './ratingRequests';
 import type { SeRatingAnswer } from './seRatingWorker';

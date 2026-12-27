@@ -334,10 +334,10 @@ describe('Pick a level', () => {
     expect(hard(menu('2026-12-15', { settings: { useUniqueness: false } }))).toContain('unique rectangles');
   });
 
-  it('Surprise me stands in the heading’s row, the list straight under it; its line, one short one, is the last of the part’s foot and what a screen reader is told of the button', () => {
+  it('Surprise me stands in the heading’s row above the scale and list. Its brief description comes last and is read with the button', () => {
     const html = menu('2026-12-15');
-    // the heading is followed by its list, with nothing about the other button between them
-    const row = /<div class="new-heading-row"><h4 class="new-heading" id="[^"]+">Pick a level<\/h4><button class="surprise-btn" aria-describedby="([^"]+)">(.*?)<\/button><\/div><ul class="level-rows">/.exec(html);
+    // Only the scale belongs between the heading and the list.
+    const row = /<div class="new-heading-row"><h4 class="new-heading" id="[^"]+">Pick a level<\/h4><button class="surprise-btn" aria-describedby="([^"]+)">(.*?)<\/button><\/div><p class="new-note level-scale">All ranges use HoDoKu points\.<\/p><ul class="level-rows">/.exec(html);
     expect(row).not.toBeNull();
     expect(plain(row![2])).toBe('🎲 Surprise me');
     // what it does, and no more: any level, kept secret

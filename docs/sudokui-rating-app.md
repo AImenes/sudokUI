@@ -15,14 +15,16 @@
 
 ## 1. The setting changes the number you see
 
-Settings, Ratings, has one choice, **Puzzle rating**: *HoDoKu* (the default) or *sudokUI*. The name says "puzzle", because the player's own rating is another thing (section 3). Ours is marked as a preview until the gate in [the testing plan](sudokui-rating-next.md), section 4, is passed. With sudokUI chosen, our number takes HoDoKu's place in the header, in the title of the browser tab and in the line you see when you win. Where the header has no room for the name, HoDoKu's number carries a hand-drawn H and ours stands plain, as the header already begins with our logo. The owner chose both on 24 December 2026. The H is drawn from scratch after the lettering of HoDoKu's logo (`src/ui/HodokuMark.tsx`). Every rating is written as one number, without a comma, dot or space, in all languages. In Import it stands under HoDoKu's.
+In **Settings → Ratings → Puzzle rating**, choose *HoDoKu* (the default) or *sudokUI*. The name says "puzzle", because the player's own rating is another thing (section 3). Ours is marked as a preview until the gate in [the testing plan](sudokui-rating-next.md), section 4, is passed. With sudokUI chosen, our number takes HoDoKu's place in the header, in the title of the browser tab and in the line you see when you win. Where the header has no room for the name, HoDoKu's number carries a hand-drawn H and ours stands plain, as the header already begins with our logo. The owner chose both on 24 December 2026. The H is drawn from scratch after the lettering of HoDoKu's logo (`src/ui/HodokuMark.tsx`). Both scores are written without thousands separators in all languages. Import shows HoDoKu and adds sudokUI when selected.
 
-**The card** is at the top of the last tab in Learn, where a tap on the header's number leads. With HoDoKu chosen it shows HoDoKu's rating alone, as it always has. No rating of ours is worked out then, but the puzzles you finish are kept (section 3). With sudokUI chosen our number leads, with what it is made of, and the same puzzle's numbers in two other systems stand small under it: the SE rating and HoDoKu's. The owner decided this on 24 December 2026: only our number while you play, and the others for reference when you tap it, for players who know those scales. HoDoKu's dial and its picture to save are in the card only when HoDoKu is chosen.
+**Tap the number above the board** to compare all three ratings of this puzzle. Under *Show on board*, choose HoDoKu or sudokUI. This changes the same setting as in Settings and You. Sudoku Explainer (SE) is for reference only. *Why the ratings differ* explains what each measures.
+
+**Rating guide** opens the last tab in Learn. Its card shows the selected rating. With sudokUI selected it adds SE and HoDoKu for reference. HoDoKu's gauge and its picture to save are available with HoDoKu selected.
 
 | Never changes with the setting |
 |---|
 | The level names Easy, Medium, Hard, Unfair and Extreme. They stay HoDoKu's |
-| New game's levels, Surprise me and Aim for a rating |
+| New game's level choices and Surprise me |
 | The numbers and the order of the S puzzles |
 | Best times and records per level, streaks, technique records |
 | Links, share texts, pictures, and what the app sends. They keep HoDoKu's number. HoDoKu's name now stands beside it under a shared picture, on the Advent doors and in the line you share for a daily or a door |
@@ -43,13 +45,15 @@ So the header can say "1730 · Hard", and the two say different things: the leve
 | Extreme | 1940 | 2280 | 2640 |
 
 - The small gauge in the header belongs to HoDoKu's score, so it is hidden while our number is shown.
-- "Hide difficulty while playing" hides every rating and the level, and none of ours is even worked out. Once the puzzle is solved, the number and the card are there. The doors of the Advent calendar keep theirs to themselves too, until each is solved.
-- "Aim for a rating" works on HoDoKu's scale whatever you choose. While our number is shown, its heading says so. New game then leaves out the ranges, which are HoDoKu's, and says: "HoDoKu sets the level. The sudokUI score varies by puzzle."
+- "Hide difficulty while playing" hides the puzzle ratings and level, including the comparison. Once the puzzle is solved, the number and the card are there. The doors of the Advent calendar keep theirs to themselves too, until each is solved.
+- [New → Aim for a rating](new-game.md#aim-for-a-rating) uses the selected scale. HoDoKu offers a level filter. The sudokUI dial searches across levels. *Challenge me* looks just above your personal sudokUI rating with either display.
 - Developer mode used to show an older sudokUI figure and subtract HoDoKu's score from it. That figure is a sum of step prices, not this rating. It is now called "path cost", and the subtraction is gone.
 
 **The worked example** on the public page shows two puzzles that differ by one given: 1730 with it missing, 780 with it there. Their numbers and shares are fixed text, held to the engine by `tests/ratingGuide.test.ts`. The first bar compares all the work of the two, and the others divide up the work of one. No text says any more that 500 points is twice the work. The formula is 500 x log2(1 + work / 100), so 500 points is about 2.5 times the work at 780, 2.1 times at 1730, and close to twice only near the top.
 
 ### What the header and the card show
+
+The board comparison uses the short form from the header. The example card below is from Learn with sudokUI selected.
 
 | | Header | Card |
 |---|---|---|
@@ -82,9 +86,9 @@ The levels come from this rating.
 ```
 
 - **None of these numbers goes into another.** They answer different questions, and the card says in a line what each one measures.
-- **SE** is Sudoku Explainer's rating, which many players know from forums. It is worked out while the card is open, in a worker of its own. Most puzzles take a few milliseconds. The hardest known ones take most of a minute, so after 6 seconds it stops and says "at least 11.3". It says "SE" and not the program's full name, because of the owner's rule of 9 December that the app names no other service. The credits are in the repository's README. More in [se-rating.md](se-rating.md).
+- **SE** is Sudoku Explainer's rating, which many players know from forums. It is worked out while the card is open, in a worker of its own. Most puzzles take a few milliseconds. The hardest known ones take most of a minute, so after 6 seconds it stops and says "at least 11.3". The board comparison uses the full name, and Learn uses “SE”. The credits are in the repository's README. More in [se-rating.md](se-rating.md).
 - **The three shares** say what the work is made of: placing digits, locked candidates and pairs, and harder steps. The first wall is among the harder steps. They are under *Puzzle breakdown*, closed until you open it, because they can give away how the puzzle is solved. An experimental score hides them until you ask for the score.
-- **The rating is worked out on the device,** in a background worker of its own, and only while something on the screen needs it. With HoDoKu chosen, no rating of ours is worked out and no worker is started. The app still writes down which puzzles you finish, so that they count if you choose sudokUI's rating one day.
+- **The rating is worked out on the device,** in a background worker of its own, and only while something on the screen needs it. Even with HoDoKu on the board, the comparison, personal rating and *Challenge me* can use the sudokUI rating.
 
 **Not built yet:**
 
@@ -124,7 +128,7 @@ Strategist                          about 1800
 ==================------------
 3 of 5 puzzles on the way to Expert
 Your rating reflects the puzzles you've finished and the help you used.
-You lose nothing by taking a break or leaving a puzzle.
+Solving faster earns no extra credit. You lose nothing by taking a break or leaving a puzzle.
 
 The nine titles
 1 Novice      2 Apprentice   3 Scout
@@ -136,22 +140,22 @@ Without help   Average 2156    3000 · 2400 · 2030 · 1720 · 1630
 With help      Average 1584    1880 · 1800 · 1800 · 1250 · 1190
 ```
 
-- **One setting, Personal rating,** in Settings, Ratings, under Show my progress. It is on by default. With HoDoKu's rating chosen it rests, greyed out, because it is made of our numbers. The owner decided both on 25 December 2026: a player must also be free to do without it, if it starts to feel like a contest.
+- **Settings → Ratings → Personal rating** works with either puzzle score and always uses sudokUI's scale. It starts hidden with HoDoKu and visible with sudokUI. Once enabled it stays on when you switch scales. Turning it off hides it on both scales. The switch is disabled while *Show my progress* is off.
 - **The switch only hides.** The puzzles you finish, and the help you had, are kept whichever rating is chosen and whether the number is shown or not. So the number is there the day you want to see it. *Show my progress* in [You](you.md) hides it too, with the rest of your progress. The engine rests while the number is hidden, and catches up when it is shown again. Only *Start over* and *Erase play history* delete what is kept, and *Start over* leaves the help on puzzles that are not finished, or one could ask for a hint, start over and have the puzzle count as solved alone. Until this version, off meant that nothing new was kept. That was the plan too, but someone who played for a year with HoDoKu's rating would then have started from nothing.
-- **Where it is shown.** In You it has a page with the titles and how it works, and your best five have one beside it. When you win, one quiet line says "It counts as 1730 for your rating", and a new title is told there once. The optional badge in the top bar opens You. It shows your title and number too when there is room on a wide screen. Under the puzzle's card in Learn there is one line, which opens the page. It is never beside another player's, and never with the points gained. Which way the last puzzle that counted moved it is told on its page in You, and nowhere else.
+- **Where it is shown.** In You it has a page with the titles and how it works, and your best five have one beside it. When you win, one quiet line says "It counts as 1730 for your rating", and a new title is told there once. The optional badge in the top bar opens You. It shows your title and number too when there is room on a wide screen. The line under *Your sudokUI rating* in Learn and in the board comparison opens that page. It is never beside another player's, and never with the points gained. Which way the last puzzle that counted moved it is told on its page in You, and nowhere else.
 - **It is never sent.** There is no account, no ranking and no prize, and there may never be one that rests on it.
 
 ### The number
 
 One hard puzzle doesn't make you a player at that level. So the number works like a moving average.
 
-1. **Every puzzle you finish counts once,** the first time you finish it. Solved alone it counts as its sudokUI rating, 3000 at most. With help it counts as the part you did yourself (*What help takes*, below). We call that its credit.
+1. **Each qualifying puzzle counts once,** the first time you finish it. Solved alone it counts as its sudokUI rating, 3000 at most. With help it counts as the part you did yourself (*What help takes*, below). We call that its credit.
 2. **The first twenty puzzles set the number.** It is the fifth best credit so far: what you have managed five times, in whatever order they came. It is shown from the tenth puzzle on.
 3. **After that, a puzzle worth more than the number pulls it up by a tenth of the gap,** at most 50 points.
 4. **A puzzle worth less changes nothing,** with one exception. If a simple or harder step was *shown* to you on a puzzle rated under your number, but by less than 300 points, the number goes down by a tenth of the points that the steps take from the whole puzzle, those only named too. At most 20 points, and never below the rating of that puzzle. A puzzle where you only had the name of a step, a digit, a Check or Auto candidates never lowers it.
 5. **It is told down to a whole 50,** as "about 1850" for anything from 1850 to 1899. It is no more exact than that, and it never says more than you have reached.
 
-There is no clock in it. Nothing falls while you are away, and a puzzle you leave costs nothing.
+For a qualifying solve, time never changes the credit. To discourage copying, a solve averaging less than 0.4 seconds per empty cell is excluded. Nothing falls while you are away, and a puzzle you leave costs nothing.
 
 **What it means.** Roughly how hard a puzzle you can manage. It promises nothing about your next puzzle. It also says little about this week: for someone who is never shown a step it can only rise, and slowly.
 
@@ -179,7 +183,7 @@ One for each digit. They were proposed and drawn by Astra, and the owner asked f
 - **The way to the next one is told in puzzles:** "3 of 5 puzzles on the way to Expert". It names the nearest title above yours: the one with the most puzzles done, and the lowest of those. That is mostly the title right above. But each title has challenges of its own, so someone who solves a few very hard puzzles among many easier ones can be closer to Master than to Strategist, and is told so. It counts the last twenty challenges as they stand now, so it can go down again when the oldest falls out. In the code that is `nextTitle` (`title`, `done` and `takes`) of `YourRating`, in `src/state/ratingHistory.ts`.
 - **It is celebrated once,** on the win screen of the puzzle that reached it, with the highest title if there were two. The drawing draws itself. It is still with *Celebrate a solved puzzle* off, or when your device asks for less motion. A reload, or a copy brought in, celebrates nothing.
 - **It marks how far you have come in sudokUI,** and says nothing about anyone else. There is no list of who has which.
-- **It goes with the rating.** With *Personal rating* off, with your progress hidden, or with HoDoKu's rating chosen, no title is shown either.
+- **It goes with the rating.** Turning off *Personal rating* or *Show my progress* hides the title too.
 
 **What is stored.** The title is worked out from the finished puzzles. But four things can make them tell of a lower one than you have reached, or of none for a while: a copy from another device, whose puzzles come in between yours, a new version of the scale, a new rule for the titles, and a rating that was hidden, since the puzzles you finished meanwhile wait for the engine when it is shown again. So the title reached so far is stored just before any of them. The higher of the two is shown, and it is in the file as well (section 5). Only *Start over* and *Erase play history* take a title away. If the browser refuses to write that you started over, nothing changes, on the page or in the save, and You says so. After it every puzzle on your lists counts anew, also when it is still on the board. But help stays with the puzzles that aren't on them: those not finished yet, and those whose solution was shown. And a game under way with help is out where its puzzle was on the lists already, from here or from a copy: how much that help was, nothing tells. Two such games get by: practice, and small help on a board from a link that came with auto candidates.
 
@@ -225,7 +229,7 @@ What that means in points on the 250 S puzzles: the middle value, and the range 
 
 **The 100, the 10 and the half are judgements, not measurements.** Writing all the pencil marks of a new puzzle takes perhaps 3 to 6 minutes. Up to a rating of about 1900, 100 points stands for less than that. At 2400 it stands for about 6 minutes.
 
-**The prices are no secret.** *What help takes from this puzzle*, under the puzzle's card in Learn, lists what the *next* help would take from the puzzle on the board, after the help it has had. A second hard step costs more points than the first, because points are not work: the less there is left, the more of it each share is. It always gives all of them at once, never which kind comes next, because that would be a hint in itself. While the difficulty is hidden they are not told, because they would give it away.
+**The prices are no secret.** *What help takes from this puzzle*, in Learn and in the board comparison, lists what the *next* help would take from the puzzle on the board, after the help it has had. A second hard step costs more points than the first, because points are not work: the less there is left, the more of it each share is. It always gives all of them at once, never which kind comes next, because that would be a hint in itself. While the difficulty is hidden they are not told, because they would give it away.
 
 ### The exact rule
 
@@ -269,7 +273,7 @@ My first text left out typed, pasted and scanned puzzles, because the app can't 
 
 **Not counted as help,** though they could be: the crux that the public checker shows when you ask for it, *Position as text*, the box that lists a puzzle's techniques in Import, the full text of a step that a mouse shows when it rests on a row in Scan, the reason a Check gives for a wrong digit, and the name of the step that sudokUI also sees beside a hint.
 
-**Cheating.** Solve it, take a picture, start over and type it in fast: that gains nothing, because there is no clock and the help stays. Someone who solves it elsewhere can't be stopped, and it hurts nobody. This is not an app to beat.
+**Cheating.** Solve it, take a picture, start over and type it in fast: that gains nothing, because speed earns no bonus and the help stays. Someone who solves it elsewhere can't be stopped, and it hurts nobody. This is not an app to beat.
 
 ### Worked examples, which are also the test cases
 
@@ -485,7 +489,7 @@ The finished puzzles, the help on unfinished ones and the title are part of the 
 
 **Your usual time** is Astra's idea. One line for each of HoDoKu's levels, from your last 20 solves there without hints. Sort the times, drop a quarter of them from each end, rounded down, and show the shortest and longest of the rest to the nearest minute. Show it from 8 solves. Solves with Auto candidates have a line of their own, for each level. A puzzle you started over or had solved before is left out. Example: 31, 18, 22, 25, 19, 24, 45, 17, 21, 23, 20, 28, 16, 22, 26, 19, 24, 33, 20 and 21 minutes give "20 to 25 minutes". The minutes never become points.
 
-**The price before the first hint,** in the question the app asks before it helps: "On this puzzle a hint costs about 10 points for a digit, 40 for a simple step and 480 for a hard one." The questions before Check, Chain, Fill once and Auto candidates now say the most that help can cost, which is the same for every puzzle: 10 points for a check, 100 for the pencil marks. The one before Hint and Scan says only that it can cost credit. The prices on this puzzle are still only under its card in Learn.
+**The price before the first hint,** in the question the app asks before it helps: "On this puzzle a hint costs about 10 points for a digit, 40 for a simple step and 480 for a hard one." The questions before Check, Chain, Fill once and Auto candidates now say the most that help can cost, which is the same for every puzzle: 10 points for a check, 100 for the pencil marks. The one before Hint and Scan says only that it can cost credit. The prices on this puzzle are in Learn and in the board comparison.
 
 ## 4. New game keeps the puzzle you are in
 
@@ -540,7 +544,7 @@ If the phone dies between two of the writes, the next page that takes the game f
 
 The note never holds the copy itself, which can be large. So taking it out needs about the room that bringing it in did, and not twice as much. Otherwise a copy could come in on a nearly full phone and then not be taken out again.
 
-**What comes in can go out again.** The way out can need a little more room than the way in: on a new phone there was no save of the rating before, and there is an empty one after. The puzzles of a copy made with HoDoKu's rating chosen also take more room once the engine has worked them out here. Astra found a gap of 96 characters in which a copy came in and could not be taken out. So the note is made as much longer, with blanks, as the way out will need. That is so with HoDoKu's rating chosen too, since ours can be switched on before the copy is taken out. Where it doesn't fit, the copy doesn't come in, and the page says that there was no room. What fills the browser afterwards can still stand in the way. Then the copy stays, and the page says so.
+**What comes in can go out again.** The way out can need a little more room than the way in: on a new phone there was no save of the rating before, and there is an empty one after. The puzzles of a copy made with the personal rating hidden also take more room once the engine has worked them out here. Astra found a gap of 96 characters in which a copy came in and could not be taken out. So the note is made as much longer, with blanks, as the way out will need. The player may have switched on the personal rating by then. Where it doesn't fit, the copy doesn't come in, and the page says that there was no room. What fills the browser afterwards can still stand in the way. Then the copy stays, and the page says so.
 
 **Nothing is written without the note.** It takes room too, about as much as the four saves had. When there is no room for it, or an older note can't be put back yet, the app writes nothing and says so. The first version tried once more without a note. Astra then showed that a phone which died in the middle could be left with a part of the copy, so since 26 December 2026 the answer is no. `tests/history.test.ts` tries 40 amounts of room, from none to more than enough, each with a death after every single write, and every amount near the edge, on a new phone and on a used one. The saves lab (below) tries the exact edges in a real browser.
 
@@ -725,7 +729,7 @@ HoDoKu stays the default until the owner is happy, and the gate in [sudokui-rati
 **Built on 25 December 2026.** The owner asked for both, and for the article to wait until the personal rating was in the app.
 
 - **The article** is at `/sudokui-rating/`, "Why the sudokUI rating?", in five languages (`src/content/landing.ts`, its address is `OUR_RATING_URL` in `src/content/staticRoutes.ts`). It says what the number stands for, how it is worked out, how it did against solving times, where it goes wrong, where the code is and how others can use it. A level's name and a number are two different things there. It ends with your rating, which the idea of chess and climbing gave: many solves move it, and one solved 2200 doesn't make anyone a 2200 player.
-- **The way to it.** In the app, "How the sudokUI rating works" stands in three places, with either rating chosen: right under the puzzle's card, where a tap on the number in the top bar leads, in Settings under Ratings, and in the help. It opens in a tab of its own, so the game stays. While the difficulty is hidden there is no number to tap, and the other two ways stand. On the pages: a button on `/learn/`, and a link on `/hodoku/` and in our part of the checker. Until 26 December 2026 the app had no way to it at all, only a worked example on the checker.
+- **The way to it.** In the app, "How the sudokUI rating works" opens the article in a new tab from the board comparison, Learn's rating guide, Ratings in Settings or You, and the help. Hiding the puzzle's difficulty hides the board comparison until the puzzle is solved. On the pages: a button on `/learn/`, and a link on `/hodoku/` and in our part of the checker. Until 26 December 2026 the app had no way to it at all, only a worked example on the checker.
 - **What it doesn't leave out.** A gap under 100 points tells little. A name and a number can disagree. SE and HoDoKu are level over all puzzles, and HoDoKu is ahead of SE on the hard ones. Three prices in our rating were set from people's times, and the other two were never adjusted to any.
 - **Every figure in it has a source.** `tests/ourRating.test.ts` compares each one with [the evidence](sudokui-rating-evidence.md) and with the code. The weak points stand in the article itself, not only here.
 - **HoDoKu gets what it is good at.** The owner thought its score says a lot about how long and tedious a puzzle is, since it adds up every step. That was tested before it was written. Given two puzzles with the same printed grade, the same weekday and the same SE rating, so that their hardest steps are alike, HoDoKu's score picks the one that took people longer 62% of the time (evidence, section 2). That is real, and the article says so. Just counting the steps does about as well, which stands in the evidence and not in the article.

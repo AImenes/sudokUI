@@ -10,10 +10,10 @@ heading (an `h4`; the dialog's title is the `h3`):
 
 | Part | What it holds |
 | --- | --- |
-| Today | "Back to your game in progress", first, when a game is kept aside; the daily and, in its season, the advent calendar: two cards side by side, each its name and one short line over its drawing |
+| Today | Back to your game in progress when one is kept aside, the daily, the Advent calendar in season and Challenge me when a personal rating is available below 3000 |
 | Pick a level | Surprise me, a small button in the heading's row; HoDoKu's five levels in one list, Beginner under Easy and Nightmare under Extreme, each row tagged with whose it is, "HoDoKu" or "sudokUI"; under the list the part's foot, one line on where sudokUI's two lie and one on what Surprise me does |
 | sudokUI puzzles | The S drawn by the starting digits. Expand to pick one of five levels, each with 50 different puzzles |
-| Aim for a rating | A level, a rating on a dial, and Find a puzzle; the ⓘ in its heading opens a chart of where each level's ratings lie |
+| Aim for a rating | Set a target on the selected scale and tap Find a puzzle. HoDoKu also offers a level filter and a chart of ratings by level |
 | Your own puzzle | Four tiles, each an icon and a name: Type it in, Paste, Photo or file, Camera; one line on what becomes of a puzzle brought in |
 
 The owner looked at the first screenshots (December 2026) and asked for
@@ -209,7 +209,7 @@ name.
 **With sudokUI's own rating in the top bar** (Settings → Ratings → Puzzle rating),
 the level names and their origins stay. The menu hides the numeric ranges
 and explains that HoDoKu sets the level and the sudokUI score varies by puzzle.
-The Aim field always uses HoDoKu points and names that scale beside the field.
+The dial in Aim for a rating uses sudokUI's scale.
 An S collection sorted by rating also names HoDoKu.
 
 ### Surprise me keeps the level secret
@@ -307,9 +307,24 @@ however long it was open, and is replaced as it always was.
 
 ## Aim for a rating
 
-The target always uses the HoDoKu scale. With the sudokUI preview selected
-the heading reads “Aim for a HoDoKu rating” to distinguish the target
-from the number in the header and the rating of the player.
+Tap the rating above the board or open Settings → Ratings → Puzzle rating
+to choose the dial's scale. Each scale remembers its own target for the
+current visit. The puzzle's level always comes from HoDoKu.
+
+**sudokUI (preview)** offers a single target from 500 to 3000+ in steps
+of 10. *Find a puzzle* looks across levels. A puzzle in the range shown
+starts directly. If the search finds only a nearby score, *Play this one*
+lets you decide. The last tick asks for 3000 or more.
+
+**Challenge me** near the top of New uses the personal sudokUI rating,
+even when the dial uses HoDoKu. It appears when that rating is visible,
+calculated and below 3000. It aims 150 points higher, bounded to the 500–3000 dial, and
+only accepts a puzzle above the player's rating (`src/ui/AimEffort.tsx`,
+`src/state/effortSearch.ts`).
+
+### HoDoKu targets and levels
+
+The level filter, chart and measurements below apply to the HoDoKu dial.
 
 The owner, December 2026: "a desired rating function that lets you set a
 difficulty wish and rating (within say +-10 in rating or something to get
@@ -593,8 +608,8 @@ With HoDoKu's rating (19 December 2026; docs/hodoku-rater.md, "3.3 and
 | Extreme 3000 | 4 of 4 | 4.3 s | 24.2 s | |
 | Extreme 3990 | 4 of 4 | 9.3 s | 24.1 s | |
 
-With sudokUI's own rating, the ends the review changed, with the window
-as it was then:
+These earlier measurements used sudokUI's original solver points, before
+the switch to HoDoKu. The current sudokUI dial uses estimated effort.
 
 | Aim | Window | Found in a minute | Time to a hit, median | Longest | Closest when none |
 | --- | --- | --- | --- | --- | --- |
@@ -742,11 +757,9 @@ the top bar, and the 🎲 of a hidden level, is a button that opens New game
 (`.level-chip`, `src/ui/App.tsx`): the badge keeps its look (the button
 around it is bare and gives it a finger's height, 40 px as the rating's
 button has), and it is named "Easy: opens New game", "Difficulty hidden:
-opens New game". The rating beside it opens the rating's explanation as
-before. The help's legend says so at both ends: "Tap the level to open New
-game." under Level and rating, "The level at the top of the screen opens
-it too." under New, which also says of the aim: "There, "Aim for a rating"
-finds a puzzle of the level and the rating you set."
+opens New game". Tap the number beside the badge to compare all three
+ratings and switch the scale used on the board and in New. The help's
+legend explains both buttons and describes the dial for the chosen scale.
 
 ## On a phone
 

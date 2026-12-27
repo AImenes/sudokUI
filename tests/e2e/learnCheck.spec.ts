@@ -72,6 +72,7 @@ for (const [path, width, height] of [
       // Reveal ignores the second half of a double tap.
       await page.waitForTimeout(SETTLE_MS + 20);
       await checker.locator('.import-site input').uncheck();
+      if (path === '/') await expect(checker.locator('.import-load')).toHaveText('Back to this puzzle');
       await checker.locator('.import-load').click();
       await expect(tick).not.toBeChecked();
       await expect(current.locator('.import-figure')).toContainText(String(before.info.score));

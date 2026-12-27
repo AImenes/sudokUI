@@ -9,6 +9,7 @@ import { test, expect, Page, BrowserContext } from '@playwright/test';
 import { parseGrid, gridToString } from '../../src/engine/board';
 import { solve } from '../../src/engine/bruteForce';
 import { PRIVACY } from '../../src/content/privacy';
+import { finished, withPast, WORKED } from './progress';
 
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
 const SOLUTION = gridToString(solve(parseGrid(EASY)!)!);
@@ -35,6 +36,45 @@ async function playTheCell(page: Page) {
 /** the service worker has installed (and so precached the app): the page itself stays uncontrolled, as on a first visit */
 async function installed(page: Page) {
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
+}
+
+for (const ratingShown of ['sudokui', 'hodoku']) {
+  test(`first use of Compare and Challenge me after an offline restart (${ratingShown})`, async ({ page, context }) => {
+    await withPast(page, {
+      settings: { lang: 'en', langNewsSeen: true, ratingShown, personalRating: true, personalAlongside: true, dontCount: true, autoSendDaily: false },
+      lines: finished(Array(21).fill(1550))
+    });
+    await page.goto(`/#p=${WORKED}`);
+    const score = page.locator('.topbar .score-btn strong');
+    const original = ratingShown === 'hodoku' ? '862' : '1730';
+    await expect(score).toHaveText(original);
+    await installed(page);
+    await context.setOffline(true);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(score).toHaveText(original);
+    expect(await page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+
+    await score.click();
+    await expect(page.locator('.se-rating .other-rating')).toHaveText('4.2');
+    await page.locator('.puzzle-ratings .close-btn').click();
+    await page.locator('.menu-row button').first().click();
+    await page.locator('.new-stretch').click();
+    await expect(page.locator('.new-dialog')).toHaveCount(0);
+    await score.click();
+    const challenge = page.locator('.puzzle-ratings .own-rating-value');
+    await expect(challenge).toHaveText(/\d+/);
+    expect(Number((await challenge.innerText()).replace(/\D/g, ''))).toBeGreaterThan(1550);
+    await page.locator('.puzzle-ratings .close-btn').click();
+
+    if (ratingShown === 'sudokui') {
+      await page.locator('.menu-row button').first().click();
+      await page.locator('.aim-field').fill('2150');
+      await page.locator('.aim-field').press('Enter');
+      await page.locator('.aim-find').click();
+      await expect(page.locator('.new-dialog')).toHaveCount(0);
+      await expect(score).toHaveText(/21[3-7]0/);
+    }
+  });
 }
 
 /** the app opened again with no connection, as an installed app is relaunched */

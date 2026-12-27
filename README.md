@@ -84,9 +84,13 @@ It runs in your browser and answers three different questions.
 why two almost identical grids can feel completely different. The checker lets you
 save each rating as a transparent PNG. The crux stays hidden until you ask for it.
 
-**On the board**, choose **Settings → Ratings → Puzzle rating → sudokUI (preview)**.
-Tap the number above the puzzle. Open **Puzzle breakdown** only when you want a
-clue about the work ahead. Changing the number leaves your hints and records alone.
+**Tap the number above the board** to compare all three ratings. Under **Show on
+board**, choose **HoDoKu** or **sudokUI (preview)**. SE is for reference only.
+Open **Puzzle breakdown** when you want a clue about the work ahead.
+
+In **New → Aim for a rating**, set the dial on your chosen scale and tap
+**Find a puzzle**. With HoDoKu you can also pick a level. Switching scales
+leaves your hints, levels and records alone.
 
 The [open rating model](src/sudokuiRating/README.md) gives the same puzzle the same
 answer, even if you rotate the grid or rename the digits. It was tuned on solving
@@ -105,8 +109,8 @@ The result describes those puzzles and measures agreement with HoDoKu.
 ## Your rating, at your pace
 
 Open **Settings → You** for your records, daily streak, S puzzles and techniques.
-To see your personal rating, select **sudokUI (preview)** in **Settings → Ratings**.
-Qualifying games played with HoDoKu selected count too.
+In **Settings → Ratings**, turn on **Show my progress** and **Personal rating**.
+Your rating always uses the sudokUI scale, even if the board shows HoDoKu.
 
 <p align="center">
   <img src="docs/images/2.2/ratings.png" width="40%" alt="Ratings settings with the sudokUI preview selected and personal progress visible">
@@ -117,6 +121,9 @@ Qualifying games played with HoDoKu selected count too.
 **Finish ten different qualifying puzzles** to see your first number. Take as many
 evenings as you like. Hints can leave you partial credit. You can see your best five
 with and without help separately. Replaying the same puzzle earns no extra credit.
+
+When your rating is visible and below 3000, **New → Challenge me** looks for
+a puzzle just above your rating.
 
 **Nine titles, from Novice to Grandmaster.** Your number can move in either
 direction. A title you earn is yours to keep. In the example above, two more

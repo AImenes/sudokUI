@@ -23,10 +23,11 @@ sudokUI's full engine with it (the owner's rule).
 Since 24 December 2026 there are two more programs that only rate, and
 neither finds hints, makes puzzles or sets a level. **The sudokUI rating**
 (`src/sudokuiRating`, [sudokui-rating.md](sudokui-rating.md)) is a preview a
-player can choose in Settings; it then stands in the header in place of
-HoDoKu's number. **The SE rating** (`src/explainer`,
-[se-rating.md](se-rating.md)) is worked out in the rating card alone, while
-ours is chosen. Neither runs until then. Their two small files come with the
+player can choose in Settings or by tapping the number on the board.
+It also supplies the score for personal ratings and *Challenge me*.
+**The SE rating** (`src/explainer`, [se-rating.md](se-rating.md)) appears
+for reference when comparing either score on the board, when viewing the
+sudokUI card in Learn and in the public checker. Both come with the
 app's offline copy, as every part does.
 
 ## The two engines
@@ -80,8 +81,9 @@ app's offline copy, as every part does.
 | --- | --- | --- |
 | Level and HoDoKu rating in the header, win screen, share pages | HoDoKu rater | One checkable standard, the same for everyone |
 | The number in the header, the tab, the win line and Import for a player who has chosen sudokUI | The sudokUI rating | A preview. The level beside it stays HoDoKu's |
-| The SE rating in the rating card, with sudokUI chosen | The SE rating | For players who know that scale |
-| New game's levels and the search for a rating | HoDoKu rater for the level and score; sudokUI's engine for the filters | Served by the rating shown; fit to be played |
+| SE in the comparison, Learn and the public checker | The SE rating | For players who know that scale |
+| New game's levels and HoDoKu dial | HoDoKu rater for the level and score, sudokUI's engine for the filters | Search by level and score |
+| The sudokUI dial in New, personal ratings and Challenge me | The sudokUI rating | Search by estimated effort across levels and track personal progress |
 | Daily puzzles and advent doors | HoDoKu rater for the figure | As above; 2026's doors were built by the engine and show HoDoKu's figures |
 | Import's figure, the rating page | HoDoKu rater, figure and crux | The crux is the step the figure is about |
 | Techniques named in a share link | HoDoKu rater's path | Named beside the rating, so from its path |
@@ -203,7 +205,7 @@ stays pinned to HoDoKu's kind, and the number never moves.
 5. **A road to something better.** HoDoKu's score is not a complete view of
    difficulty: it ignores how many useful moves a position offers and where
    people get stuck. sudokUI's own rating, tuned on real solve times and
-   worked out without HoDoKu's score, takes over the header only when the
+   worked out without HoDoKu's score, becomes the default only when the
    seven conditions in [sudokui-rating-next.md](sudokui-rating-next.md),
    section 4, are met. HoDoKu's figure then stays one tap away, and the
    default path moves to sudokUI's full engine with the header.

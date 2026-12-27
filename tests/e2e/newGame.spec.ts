@@ -528,17 +528,20 @@ test.describe('the menu on the main phones', () => {
           const lines = await dialog.locator('.level-line').evaluateAll((all) => all.map((l) => [l.textContent, Math.round(l.getBoundingClientRect().height / parseFloat(getComputedStyle(l).lineHeight))] as const));
           expect(lines).toHaveLength(7);
           expect(lines.filter(([, n]) => n > 2)).toEqual([]);
-          // Pick a level: the heading's row is followed by its list, with nothing about the other button between them;
+          // Pick a level: name the scale just above the ranges, with nothing about the other button between them;
           // under the list the part's foot, two quiet notes close to each other: whose the nested rows are, and, in
           // one line, what Surprise me does
           const part = await dialog.evaluate((d) => {
             const r = (el: Element) => el.getBoundingClientRect();
             const section = d.querySelectorAll('.new-section')[1];
             const [row, list, foot] = [r(section.querySelector('.new-heading-row')!), r(section.querySelector('.level-rows')!), section.querySelector('.new-foot')!];
+            const scale = section.querySelector('.level-scale')!;
             const notes = [...foot.querySelectorAll('.new-note')].map((n) => ({ top: r(n).top, bottom: r(n).bottom, rows: Math.round(r(n).height / parseFloat(getComputedStyle(n).lineHeight)), colour: getComputedStyle(n).color, size: getComputedStyle(n).fontSize }));
             return {
               children: [...section.children].map((c) => c.className),
-              underHeading: list.top - row.bottom,
+              underHeading: r(scale).top - row.bottom,
+              scale: scale.textContent,
+              underScale: list.top - r(scale).bottom,
               underList: notes[0].top - list.bottom,
               between: notes[1].top - notes[0].bottom,
               notes,
@@ -546,8 +549,10 @@ test.describe('the menu on the main phones', () => {
               end: r(section).bottom - notes[1].bottom
             };
           });
-          expect(part.children).toEqual(['new-heading-row', 'level-rows', 'new-foot']);
+          expect(part.children).toEqual(['new-heading-row', 'new-note level-scale', 'level-rows', 'new-foot']);
           expect(part.underHeading).toBe(8);
+          expect(part.scale).toContain('HoDoKu');
+          expect(part.underScale).toBe(8);
           expect(part.underList).toBe(8);
           expect(part.between).toBe(4);
           expect(part.end).toBe(0);
@@ -1000,8 +1005,9 @@ test.describe('the level in the top bar', () => {
     await page.keyboard.press('Enter');
     await expect(dialog).toBeVisible();
     await page.keyboard.press('Escape');
-    // the number is the rating's explanation, as it was
+    // the number opens this grid and its link to the rating guide
     await page.locator('.topbar .score-btn').tap();
+    await page.getByRole('dialog', { name: 'This puzzle' }).getByRole('button', { name: 'Rating guide' }).tap();
     await expect(page.getByRole('dialog', { name: 'Learn' }).getByRole('tab', { name: /rating/i })).toHaveAttribute('aria-selected', 'true');
   });
 

@@ -33,7 +33,7 @@ export const RATING_GUIDE: Record<Lang, Guide> = {
     ],
     limits: 'The first bar compares the total work of the two puzzles. The other three divide up the work in the puzzle you chose. We have little timing data from 2700 up, so scores from 3000 appear as 3000+ during play.',
     tryIt: 'Try your own puzzle',
-    action: 'Choose sudokUI in the app. Paste a puzzle under Import and select Reveal rating. Load it, then tap the number to see the breakdown. HoDoKu still sets the level.'
+    action: 'Select sudokUI to see its score alongside HoDoKu’s in Import. Paste a puzzle and select Reveal rating. After loading it, tap the number above the board to compare all three ratings and open the puzzle breakdown.'
   },
   nb: {
     idea: 'Hva gjør ett ekstra siffer?',
@@ -45,7 +45,7 @@ export const RATING_GUIDE: Record<Lang, Guide> = {
     ],
     limits: 'Den øverste søylen sammenligner det samlede arbeidet i de to oppgavene. De tre andre viser hvordan arbeidet fordeler seg i oppgaven du har valgt. Fra 2700 har vi få løsetider. Derfor vises tall fra 3000 som 3000+ under spillet.',
     tryIt: 'Prøv din egen oppgave',
-    action: 'Velg sudokUI i appen. Lim inn en oppgave under Importer og velg Vis vanskelighetsgrad. Last den inn, og trykk på tallet for å se fordelingen. HoDoKu bestemmer fortsatt nivået.'
+    action: 'Velg sudokUI for å se både sudokUIs og HoDoKus tall under «Importer». Lim inn en oppgave og velg «Vis vanskelighetsgrad». Når du har lastet inn oppgaven, kan du trykke på tallet over brettet for å sammenligne alle tre ratingene og se hvordan arbeidet fordeler seg.'
   },
   es: {
     idea: '¿Qué cambia con un número dado más?',
@@ -57,7 +57,7 @@ export const RATING_GUIDE: Record<Lang, Guide> = {
     ],
     limits: 'La primera barra compara el esfuerzo total de los dos sudokus. Las otras tres muestran cómo se reparte el esfuerzo en el sudoku elegido. A partir de 2700 hay pocos tiempos registrados. Por eso, durante la partida, los valores de 3000 en adelante aparecen como 3000+.',
     tryIt: 'Prueba tu propio sudoku',
-    action: 'Elige sudokUI en la app. Pega un sudoku en Importar y pulsa Ver dificultad. Cárgalo y toca el número para ver el desglose. HoDoKu sigue determinando el nivel.'
+    action: 'Elige sudokUI para ver su puntuación junto a la de HoDoKu en «Importar». Pega un sudoku y pulsa «Ver dificultad». Una vez cargado, toca la cifra sobre el tablero para comparar las tres puntuaciones y ver el desglose.'
   },
   de: {
     idea: 'Was ändert eine zusätzliche Vorgabe?',
@@ -69,7 +69,7 @@ export const RATING_GUIDE: Record<Lang, Guide> = {
     ],
     limits: 'Der erste Balken vergleicht den Gesamtaufwand der beiden Sudokus. Die anderen drei zeigen, wie er sich im gewählten Sudoku verteilt. Ab 2700 gibt es nur wenige Lösungszeiten. Daher erscheinen Werte ab 3000 im Spiel als 3000+.',
     tryIt: 'Eigenes Sudoku ausprobieren',
-    action: 'Wähle sudokUI in der App. Füge unter Importieren ein Sudoku ein und tippe auf „Bewertung zeigen“. Lade es und tippe dann auf die Zahl, um die Aufteilung zu sehen. Die Stufe bestimmt weiterhin HoDoKu.'
+    action: 'Wähle sudokUI, damit du beim Import die Bewertung von sudokUI neben der von HoDoKu siehst. Füge unter „Importieren“ ein Sudoku ein und tippe auf „Bewertung zeigen“. Lade es und tippe auf die Zahl über dem Spielfeld, um alle drei Bewertungen zu vergleichen und die Aufteilung anzusehen.'
   },
   fr: {
     idea: 'Que change un chiffre de plus ?',
@@ -81,6 +81,6 @@ export const RATING_GUIDE: Record<Lang, Guide> = {
     ],
     limits: 'La première barre compare l’effort total des deux grilles. Les trois autres montrent comment il se répartit dans la grille choisie. À partir de 2700, les temps mesurés sont rares. Pendant la partie, les scores de 3000 et plus s’affichent donc 3000+.',
     tryIt: 'Essayez votre grille',
-    action: 'Choisissez sudokUI dans l’application. Collez une grille dans Importer et touchez « Voir la difficulté ». Chargez-la, puis touchez le nombre pour voir la répartition. HoDoKu détermine toujours le niveau.'
+    action: 'Choisissez sudokUI pour voir son évaluation en plus de celle de HoDoKu dans « Importer ». Collez une grille et touchez « Voir la difficulté ». Chargez-la, puis touchez le nombre au-dessus de la grille pour comparer les trois évaluations et voir la répartition de l’effort.'
   }
 };

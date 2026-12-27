@@ -830,7 +830,7 @@ const de: LearnLocale = {
       },
       {
         "title": "Die eigene Bewertung von sudokUI, eine Vorabversion",
-        "text": "Die sudokUI-Bewertung schätzt den Aufwand für ein Sudoku. Sie berücksichtigt das Finden von Ziffern und das Ausschließen von Kandidaten. Reichen die einfachen Schritte zum ersten Mal nicht aus, kommt der Aufwand hinzu, herauszufinden, wie es weitergeht. Deine Zeit und deine Hinweise ändern die Bewertung nie. Sie wurde anhand von Lösungszeiten zweier anderer Websites abgestimmt und bleibt eine Vorabversion, bis sie mit neuen Spielern getestet ist. Die Vorabversion findest du in den Einstellungen unter „Bewertung des Sudokus“. HoDoKu bleibt der Standard und bestimmt die Stufe."
+        "text": "Die sudokUI-Bewertung schätzt den Aufwand für ein Sudoku. Sie berücksichtigt das Finden von Ziffern und das Ausschließen von Kandidaten. Reichen die einfachen Schritte zum ersten Mal nicht aus, kommt der Aufwand hinzu, herauszufinden, wie es weitergeht. Deine Zeit und deine Hinweise ändern die Bewertung nie. Sie wurde anhand von Lösungszeiten zweier anderer Websites abgestimmt und bleibt eine Vorabversion, bis sie mit neuen Spielern getestet ist. Tippe auf die Zahl über dem Spielfeld, um die drei Bewertungen zu vergleichen und HoDoKu oder sudokUI zu wählen. Du kannst auch in den Einstellungen unter „Bewertung des Sudokus“ wechseln. HoDoKu bleibt der Standard und bestimmt die Stufe."
       },
       {
         "title": "Die fünf Stufen von HoDoKu",
@@ -1043,7 +1043,7 @@ const de: LearnLocale = {
           "paragraphs": [
             "HoDoKu zählt die Punkte aller Schritte auf seinem Lösungsweg zusammen. Bei SE zählt der schwierigste Schritt auf dem eigenen Lösungsweg. Vielleicht findest du einen anderen Weg durch dasselbe Sudoku.",
             "Sieht die HoDoKu-Bewertung das wirklich? Wir haben sie an den Lösungszeiten von Menschen auf einer britischen Sudoku-Website überprüft. Nimm zwei Sudokus, die dort in kurzem Abstand erschienen und gleich eingestuft waren und deren schwerster Schritt dieselbe SE-Bewertung hat. Bei 62 % dieser Paare sagt die HoDoKu-Bewertung trotzdem richtig, welches der beiden länger dauert. Ein Münzwurf käme auf 50 %. Sie zählt alle Schritte zusammen, auch die, die eine Bewertung des schwersten Schritts nicht sehen kann.",
-            "Keine der beiden wurde je an Lösungszeiten von Menschen angepasst. Viele Spieler kennen sie gut, deshalb zeigen wir beide neben unserer eigenen Zahl."
+            "Keine der beiden wurde je an Lösungszeiten von Menschen angepasst. Tippe auf die Zahl über dem Spielfeld, um alle drei Bewertungen zu vergleichen. Unter „Auf dem Spielfeld anzeigen“ wählst du HoDoKu oder sudokUI. SE dient nur zum Vergleich. Unter „Neu“ kannst du mit dem Zeiger auf der gewählten Skala ein Sudoku suchen."
           ]
         },
         {
@@ -1101,8 +1101,9 @@ const de: LearnLocale = {
         {
           "heading": "Deine eigene Wertung",
           "paragraphs": [
-            "Wähle in der App unter Einstellungen › Bewertungen die sudokUI-Bewertung, und du bekommst auch selbst eine Zahl. Die Idee kommt aus dem Schach und vom Klettern: eine Zahl, die dem folgt, was du tust, und Listen deiner besten Ergebnisse.",
+            "Wie beim Schach und beim Klettern kannst du deinen Fortschritt an einer eigenen Zahl ablesen. Schalte unter Einstellungen › Bewertungen die Option „Persönliche Wertung“ ein. Sie beruht immer auf der sudokUI-Skala, auch wenn du auf dem Spielfeld die HoDoKu-Bewertung siehst.",
             "Deine Wertung zeigt, was du erreicht hast. Sie erscheint nach zehn gewerteten Lösungen. Bis zur zwanzigsten zählt dein fünfthöchstes Ergebnis. Ohne Hilfe zählt die sudokUI-Bewertung des Rätsels, höchstens 3000 Punkte. Hilfe kann Punkte kosten. Nach der zwanzigsten steigt deine Wertung bei einem höheren Ergebnis um ein Zehntel des Abstands, höchstens 50 Punkte. Ein leichteres Rätsel ändert nur etwas, wenn es knapp unter deinem Niveau liegt und du dir einen Schritt zeigen lässt. Dann kann die Wertung um bis zu 20 Punkte sinken.",
+            "Sobald du eine Wertung hast, kannst du unter Neu › Fordere mich heraus ein Sudoku knapp über deiner Wertung suchen. Die Schaltfläche erscheint, wenn deine Wertung sichtbar ist und unter 3000 liegt.",
             "Ein einziges gelöstes 2200er macht dich nicht zum 2200er-Spieler. Für schnelleres Lösen gibt es keine Extrapunkte. Ein abgebrochenes Rätsel kostet dich nichts. Es gibt neun Titel vom Neuling bis zum Großmeister. Den ersten bekommst du mit deiner Wertung. Die Schwellen für die weiteren Titel reichen von 1000 bis 2500. Einmal verdiente Titel behältst du.",
             "Für jeden Titel betrachten wir die letzten 20 gewerteten Lösungen. Rätsel mit mehr als 400 Punkten unter dem Zielwert überspringen wir. Für den Titel Experte zählen Rätsel ab 1600. Fünf davon müssen nach Abzug der Hilfen je mindestens 2000 Punkte bringen. Ein neues Rätsel kann ein älteres aus den 20 verdrängen. Bis du den Titel erreichst, kann dein Fortschritt daher schwanken.",
             "Dein Verlauf bleibt auf diesem Gerät. Du kannst die Wertung ausblenden und weiter Lösungen speichern oder den Verlauf separat löschen. Es gibt kein Konto und keine Rangliste. Bisher haben wir die Regel nur mit simulierten Spielern getestet."

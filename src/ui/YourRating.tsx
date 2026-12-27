@@ -12,7 +12,8 @@ import { nameIfBroken, softHyphens } from '../content/softHyphens';
 import { prices, type Help } from '../personalRating/credit';
 import { TOLD_FROM, type Best } from '../personalRating/number';
 import type { Parts } from '../sudokuiRating';
-import { askAgain, countsForRating, helpOf, startOver, useRatingHistory, useYourRating, type YourRating } from '../state/ratingHistory';
+import { askAgain, FASTEST_MS, countsForRating, helpOf, startOver, useRatingHistory, useYourRating, type YourRating } from '../state/ratingHistory';
+import { useShowsOwnRating } from '../state/playerRating';
 import { useGame, useRatingHidden } from '../state/gameStore';
 import { useOwnRating } from '../state/ownRating';
 import { openYou } from '../state/you';
@@ -31,6 +32,7 @@ export const ratingWord = (t: Translator, { number, waiting, stuck, finished }: 
  */
 export function RatingHead({ you }: { you: YourRating }) {
   const t = useT();
+  const own = useShowsOwnRating();
   const { number, title, nextTitle: next } = you;
   const named = (name: string, what: React.ReactElement) =>
     title !== null ? (
@@ -44,7 +46,7 @@ export function RatingHead({ you }: { you: YourRating }) {
     <>
       <span className="own-rating-line" aria-live="polite">
         {title === null ? (
-          <span className="your-title">{t('Your rating')}</span>
+          <span className="your-title">{own ? t('Your rating') : t('Your sudokUI rating')}</span>
         ) : (
           named(
             t('Highest title'),
@@ -54,7 +56,7 @@ export function RatingHead({ you }: { you: YourRating }) {
             </span>
           )
         )}
-        {named(t('Rating now'), <span className="own-rating-value">{ratingWord(t, you)}</span>)}
+        {named(own ? t('Rating now') : t('Your sudokUI rating'), <span className="own-rating-value">{ratingWord(t, you)}</span>)}
       </span>
       {number === null && !you.waiting && (
         <span className="rating-calibration" aria-hidden="true">
@@ -97,7 +99,7 @@ export function RatingMoved({ you: { moved } }: { you: YourRating }) {
 export function RatingNote({ you: { number, waiting, stuck }, before }: { you: YourRating; before: boolean }) {
   const t = useT();
   const line = useRef<HTMLParagraphElement>(null);
-  const reflects = t('Your rating reflects the puzzles you’ve finished and the help you used. You lose nothing by taking a break or leaving a puzzle.');
+  const reflects = t('Your rating reflects the puzzles you’ve finished and the help you used. Solving faster earns no extra credit. You lose nothing by taking a break or leaving a puzzle.');
   return (
     <>
       {/* (what waits comes first: Try again gives the keyboard's place to this line, and it stays when nothing waits any more) */}
@@ -148,6 +150,7 @@ export function HowItWorks() {
   return (
     <>
       <p>{t('Only the first finish of a distinct puzzle can count, up to 3000 points. Practice, imported positions with entries or marks, and puzzles revealed through Steps are excluded.')}</p>
+      <p>{t('Take as long as you like. To discourage copying, solves averaging less than {n} seconds per empty cell do not count.', { n: t.num1(FASTEST_MS / 1000) })}</p>
       <p>{t('From your 10th qualifying solve through your 20th, your rating is your fifth highest score after help. After that, a higher score closes a tenth of the gap, up to 50 points.')}</p>
       <p>{t('Only seeing a step on a puzzle just below your rating can lower it, by up to 20 points. The display rounds down in steps of 50. A change from 1800 to 1780 therefore shows as 1750.')}</p>
       <p>{t('Naming a technique can reduce your credit. Seeing the step can cost more.')} {t('Help stays with a puzzle until you finish it, also when you restart it.')}</p>
@@ -178,10 +181,13 @@ export function YourRatingHere() {
   const had = useRatingHistory((s) => asked && helpOf(s, { info: asked, assisted, solved, untimed }));
   if (!you) return null;
   const parts = rating?.state === 'answered' ? rating.report.parts : null;
-  const line = you.title === null ? ratingWord(t, you) : `${titleNames(t)[you.title]} · ${ratingWord(t, you)}`;
+  const number = you.number === null && !you.waiting
+    ? t('{n} of {total} puzzles', { n: you.finished, total: TOLD_FROM })
+    : ratingWord(t, you);
+  const line = you.title === null ? number : `${titleNames(t)[you.title]} · ${number}`;
   return (
     <section className="your-rating" aria-labelledby={id}>
-      <h4 className="learn-label" id={id}>{t('Your rating')}</h4>
+      <h4 className="learn-label" id={id}>{t('Your sudokUI rating')}</h4>
       <div className="your-rating-body">
         <button type="button" className="your-rating-open" aria-label={nameIfBroken(line)} onClick={() => openYou('rating')}>
           {you.title !== null && <TitleIcon title={you.title} />}

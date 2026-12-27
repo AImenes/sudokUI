@@ -123,23 +123,23 @@ With that limit most players will still seldom see an estimate: 2 of 451 dailies
 | In the app now | Not built yet |
 |---|---|
 | **A setting picks the number:** HoDoKu's, or the sudokUI rating as a preview. Levels, S puzzles, records, streaks, links and pictures stay HoDoKu's | "Harder than 38% of our puzzles" |
-| **A card with three ratings** when ours is chosen: sudokUI, SE and HoDoKu. It also says what the work is made of, and what the number doesn't tell. With HoDoKu chosen it holds HoDoKu's alone | The hardest step by name |
+| **Tap the number above the board** to compare all three ratings and choose HoDoKu or sudokUI for the board and the dial in New. SE is for reference only | The hardest step by name |
 | **New game keeps the puzzle you are in.** If two games both hold real work, the app asks | |
 | **A daily keeps its help.** Starting it over no longer turns it into a solve without help | |
-| **Your rating,** the player's own (section 6). It is in [You](you.md), the page with all the player's progress | |
+| **Your rating** is in [You](you.md). *New → Challenge me* looks for a puzzle just above it when it is visible and below 3000 | |
 | **Your whole history as a file** you can save and bring in on another device | |
 
 Neither thing on the right is needed for the preview.
 
 ## 6. Your rating
 
-**In the app** since 25 December 2026. It belongs to sudokUI's rating, and is shown by default with it. A setting of its own, *Personal rating*, hides it. The puzzles you finish are kept whichever rating is chosen, so the number is there the day you want to see it. It is inspired by chess and climbing, and has three parts:
+**In the app** since 25 December 2026. **Settings → Ratings → Personal rating** shows or hides your rating with either puzzle score. It always uses the sudokUI scale. The puzzles you finish are kept whichever rating is chosen, so the number is there the day you want to see it. It is inspired by chess and climbing, and has three parts:
 
 - **A number,** such as "about 1850". It works like a moving average. Your first twenty puzzles set it: it is what you have managed five times, and you see it from the tenth on. After that, a puzzle worth more pulls it up by a tenth of the gap, 50 points at most. One solved 2200 doesn't make you a 2200 player. It hardly ever falls, and a puzzle you leave costs nothing.
 - **Nine titles,** from Novice to Grandmaster. Each takes five puzzles that counted for that much, among the last twenty that came close to it. The first one comes with the number, at the tenth puzzle. A title is yours to keep, whatever the number does.
 - **Two lists,** kept apart: your *best five without help*, and your *best five with help*. With help a puzzle counts as the part you did yourself. A hint takes one share of its own kind of step, a Check takes 10 points, and automatic pencil marks take 100.
 
-No clock, no account and no ranking. It is kept on the device, and in the file you save yourself. It is never sent. The exact rule, with worked examples, is in [sudokui-rating-app.md](sudokui-rating-app.md), section 3.
+There is no speed bonus. Solves averaging less than 0.4 seconds per empty cell are excluded to discourage copying. There is no account or ranking. Your rating stays on the device and in the file you save yourself. It is never sent. The exact rule, with worked examples, is in [sudokui-rating-app.md](sudokui-rating-app.md), section 3.
 
 **Why two lists, and not one number.** Weighing help was the owner's idea, and I tested whether it was a good one. In simulation it is kinder: a finished game with a hint still counts for something. But mixed into one best five, someone who can do 300 points less, and asks, passes a stronger player who never asks 41% of the time instead of 1%. Kept apart, each list means one thing. (The personal number, which counts both kinds of solve, is crossed 29% of the time, and only among those who play mostly easy puzzles. [The table](sudokui-rating-app.md) is in section 3.) No ranking may ever rest on either.
 
@@ -167,7 +167,7 @@ Astra has answered every question in [the review](sudokui-rating-review.md), and
 |---|---|---|---|
 | 1 | Freeze this recipe as version 1.0? | Yes. No more tuning before there are new data | Astra and I |
 | 2 | How are the hardest puzzles shown? | "3000+" while you play. The experimental score is in the card, when you ask for it | The owner |
-| 3 | What does the setting change? | The number you see. The player's own rating is shown with ours. Since 25 December 2026 the finished puzzles are kept whichever is chosen. HoDoKu stays the default | The owner |
+| 3 | What does the setting change? | The number you see and the scale of the dial in New. The player's own rating works with either choice. Since 25 December 2026 the finished puzzles are kept whichever is chosen. HoDoKu stays the default | The owner |
 | 4 | The personal rating | A number that moves like an average, and two lists: the best five without help, and the best five with help. Shown by default with our rating, and easy to hide | The owner |
 | 5 | The name | "sudokUI rating" from the first day, marked as a preview. Never "Elo" | Astra and I |
 | 6 | The engine's licence | **Open.** Both of us would choose MIT, after a check of who wrote what. Until the owner decides, it is GPL-3 like the rest of the repository | The owner |

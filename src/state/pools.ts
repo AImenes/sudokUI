@@ -1,6 +1,6 @@
 // Puzzle pools: puzzles found during background generation, filed per
 // difficulty level and per technique so new games / practice start instantly.
-import { Level, LevelPick, LEVELS, Tech, practiceCeiling, subPick } from '../engine/ratings';
+import { Level, LevelPick, LEVELS, PICKS, Tech, practiceCeiling, subPick } from '../engine/ratings';
 import type { Grid } from '../engine/board';
 import type { Move, Budget } from '../engine/justify';
 import type { Step } from '../engine/steps';
@@ -108,6 +108,22 @@ export function nearestPooled(aim: Aim): { entry: PoolEntry; gap: number } | nul
     }
   }
   return best;
+}
+
+/** A snapshot for the sudokUI aim. A board may be in two level pools, and
+ * only leaves them (dropPooled) once the player accepts it. */
+export function pooledGames(): PoolEntry[] {
+  const pools = load();
+  const games = new Map<string, PoolEntry>();
+  for (const pick of PICKS) {
+    const pool = pools?.[levelKey(pick)];
+    if (!Array.isArray(pool)) continue;
+    for (const entry of pool.slice(0, POOL_CAP)) {
+      if (!entry || entry.fit === false || !LEVELS.includes(entry.level) || !Number.isFinite(entry.score)) continue;
+      if (typeof entry.puzzle === 'string' && /^[.0-9]{81}$/.test(entry.puzzle)) games.set(entry.puzzle, entry);
+    }
+  }
+  return [...games.values()];
 }
 
 /** A puzzle leaves every pool it sits in: it is being played, and should not be met again. */

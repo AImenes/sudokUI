@@ -36,6 +36,7 @@ import {
   useNewGame,
   warmSeededPools,
   NewGameDialog,
+  PuzzleRatingsDialog,
   startFound,
   startExample,
   KeepGameDialog,
@@ -669,9 +670,8 @@ export default function App() {
   const startCustomEntry = useGame((s) => s.startCustomEntry);
   const cancelCustomEntry = useGame((s) => s.cancelCustomEntry);
   const finishCustomEntry = useGame((s) => s.finishCustomEntry);
-  const givenCount = useGame((s) =>
-    s.custom ? s.cells.filter((c) => c.value > 0).length : 0
-  );
+  const customCells = useGame((s) => s.custom ? s.cells : null);
+  const givenCount = customCells?.filter((c) => c.value > 0).length ?? 0;
   const settings = useSettings();
   const { showGauge, showTimer, showPoodle, hideMarks, lang } = settings;
   // the difficulty is hidden by the setting, or for this game by its own mark (Surprise me: gameStore.ts, ratingHidden)
@@ -739,13 +739,17 @@ export default function App() {
   const restartPress = useConfirmationPress();
   const [dialog, setDialog] = useState<
     // Learn's two parts: the practice list ('practice') and the guide ('learn')
-    'none' | 'new' | 'advent' | 'practice' | 'io' | 'share' | 'shareHint' | 'settings' | 'developer' | 'info' | 'why' | 'restart' | 'steps' | 'scan' | 'learn'
+    'none' | 'new' | 'advent' | 'practice' | 'io' | 'share' | 'shareHint' | 'settings' | 'developer' | 'info' | 'why' | 'restart' | 'steps' | 'scan' | 'learn' | 'ratings'
   >('none');
   // A settings change in another tab can disable a panel that is open here.
   useEffect(() => {
     if (dialog === 'developer' && !devInfo) setDialog('none');
   }, [dialog, devInfo]);
   const closeDialog = () => setDialog('none');
+  const canCompare = !!info && !custom && (!hideRating || won);
+  useEffect(() => {
+    if (dialog === 'ratings' && !canCompare) setDialog('none');
+  }, [dialog, canCompare]);
   // the Import dialog, opened by a way in (Dialogs.tsx, ImportWay): New's
   // Paste tile says `paste`, and the clipboard is read here, on that very
   // press, since a browser hands it over only while it still counts the
@@ -840,7 +844,9 @@ export default function App() {
   useLayoutEffect(closeYou, [onBoard]);
   const restart = useGame((s) => s.restart);
   const [victoryDismissed, setVictoryDismissed] = useState(false);
-  const [customError, setCustomError] = useState<string | null>(null);
+  // A refusal belongs to the cells checked. Replacing a digit can
+  // correct the problem without changing the number of givens.
+  const [customError, setCustomError] = useState<{ cells: typeof customCells; reason: string } | null>(null);
   // the report dialog, with the hint it is about when it came from "Looks wrong?"
   const [report, setReport] = useState<{ kind: ReportKind; hint?: Step } | null>(null);
   // a first visit opens straight on the board, an easy puzzle and no
@@ -1368,10 +1374,9 @@ export default function App() {
       // the shortcut a key names: a letter by its character, the rest by
       // its place (shortcutKeys.ts)
       const k = shortcutKey(e);
-      // a dialog is open: its keys must not act on the board behind it
-      // (N stays live, for "next puzzle" from the victory dialog, but not
-      // from You over it)
-      if (document.querySelector('.modal-backdrop') && (k !== 'KeyN' || useYou.getState().at)) return;
+      // Only the win screen takes N for the next practice. Any other
+      // dialog, including one over the win screen, blocks the board's keys.
+      if (document.querySelector(k === 'KeyN' ? '.modal-backdrop:not(.solved-backdrop)' : '.modal-backdrop')) return;
       if (e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLInputElement) return;
       // Space presses a button the player reached with Tab, as anywhere
       // else; on the board, the page or a button the mouse pressed (focus
@@ -1505,7 +1510,7 @@ export default function App() {
           // H walks the hint: ask, then reveal, then apply; the first
           // assist of a clean game asks the same question the button does
           const g = useGame.getState();
-          if (g.chain) break;
+          if (!g.info || g.chain) break;
           if (g.hintStage === 'tech') g.revealHint();
           else if (g.hintStage === 'full' || g.hintStage === 'walk') g.applyHint();
           // (a solved board has no hint to give, and no question to ask)
@@ -1662,12 +1667,13 @@ export default function App() {
                   </button>
                   <button
                     className="score-btn"
-                    onClick={() => openLearn({ tab: 'rating' })}
-                    title={ownText ? t('How the sudokUI rating works') : t('How this rating is calculated')}
+                    onClick={() => setDialog('ratings')}
+                    aria-haspopup="dialog"
+                    title={t('Compare and switch puzzle ratings')}
                     aria-label={
                       ownText
-                        ? t('sudokUI rating: {score}. How the rating works', { score: ownText.words })
-                        : t('HoDoKu rating {score}. How the rating is calculated', { score: rating.score })
+                        ? t('sudokUI rating: {score}. Compare and switch puzzle ratings', { score: ownText.words })
+                        : t('HoDoKu rating {score}. Compare and switch puzzle ratings', { score: rating.score })
                     }
                   >
                     <span className="rating-word">
@@ -1677,7 +1683,7 @@ export default function App() {
                     {/* where the bar has no room for the words, HoDoKu's number
                         carries its H. Ours stands plain: the bar begins with our logo */}
                     {!ownText && <HodokuMark />}
-                    <strong>{ownText ? ownText.short : rating.score}</strong> <span className="mini-i">ⓘ</span>
+                    <strong>{ownText ? ownText.short : rating.score}</strong> <span className="mini-i" aria-hidden="true" />
                   </button>
                   {/* the gauge is HoDoKu's dial, so it does not stand beside another number */}
                   {showGauge && !ownText && <RatingGauge level={rating.level} score={rating.score} puzzle={info.puzzle} />}
@@ -1928,7 +1934,7 @@ export default function App() {
                       { n: givenCount }
                     )}
                   </p>
-                  {customError && <p className="dialog-error">{customError}</p>}
+                  {customError && customError.cells === customCells && <p className="dialog-error">{customError.reason}</p>}
                   <div className="hint-actions">
                     <button
                       className={checking ? 'busy' : undefined}
@@ -1940,7 +1946,7 @@ export default function App() {
                         try {
                           // rated in the worker; typing on, or Cancel, drops it (gameStore.ts)
                           const why = await finishCustomEntry();
-                          if (why !== undefined) setCustomError(why);
+                          if (why !== undefined) setCustomError(why ? { cells: customCells, reason: why } : null);
                         } finally {
                           checkingNow.current = false;
                           setChecking(false);
@@ -2017,6 +2023,9 @@ export default function App() {
 
         {/* while You is open, whatever it was opened from stays as it is behind it: not to be seen, reached or read, and there again when You closes */}
         <div style={{ display: 'contents', visibility: youAt ? 'hidden' : undefined }} {...(youAt ? { inert: '' } : {})}>
+        {dialog === 'ratings' && canCompare && (
+          <PuzzleRatingsDialog onClose={closeDialog} onGuide={() => openLearn({ tab: 'rating' })} />
+        )}
         {dialog === 'new' && (
           <NewGameDialog
             onClose={() => setDialog('none')}
