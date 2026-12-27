@@ -136,6 +136,8 @@ export interface MoreMetrics {
   kinds: { kind: PlayKind | ''; week: Plays; month: Plays }[] | null;
   /** every kind together, per level, MORE_DAYS days: every solve, whatever its kind and help */
   levels: LevelRow[] | null;
+  /** Only the app’s “new” category, split by level for the same closed month. */
+  newLevels: LevelRow[] | null;
   /** the estimate of the solve times per level, the same MORE_DAYS whole days; null when the query failed */
   times: LevelTimes[] | null;
   /** practice alone, per level, MORE_DAYS days */
@@ -205,12 +207,14 @@ export function moreOf(
   const monthFrom = dayBefore(now, MORE_DAYS);
 
   let kinds: MoreMetrics['kinds'] = null;
+  let newLevels: MoreMetrics['newLevels'] = null;
   let levels: MoreMetrics['levels'] = null;
   let times: MoreMetrics['times'] = null;
   let practice: MoreMetrics['practice'] = null;
   if (levelRows) {
     const byKind = new Map<string, { week: Plays; month: Plays }>([...PLAY_KINDS, ''].map((k) => [k, { week: noPlays(), month: noPlays() }]));
     const byLevel = new Map<string, Plays>(LEVELS.map((l) => [l, noPlays()]));
+    const newBy = new Map<string, Plays>(LEVELS.map((l) => [l, noPlays()]));
     const practiceBy = new Map<string, Plays>(LEVELS.map((l) => [l, noPlays()]));
     for (const r of levelRows) {
       const day = r.day.slice(0, 10);
@@ -221,10 +225,12 @@ export function moreOf(
       if (day >= weekFrom) add(k.week, r);
       const l = byLevel.get(r.band);
       if (l) add(l, r);
+      if (l && r.kind === 'new') add(newBy.get(r.band)!, r);
       const p = r.kind === 'practice' ? practiceBy.get(r.band) : undefined;
       if (p) add(p, r);
     }
     kinds = [...byKind].map(([kind, v]) => ({ kind: kind as PlayKind | '', ...v }));
+    newLevels = LEVELS.map((level) => ({ level, ...newBy.get(level)! }));
     levels = LEVELS.map((level) => ({ level, ...byLevel.get(level)! }));
     practice = LEVELS.map((level) => ({ level, ...practiceBy.get(level)! }));
   }
@@ -288,7 +294,7 @@ export function moreOf(
       (byDayHour[at.toISOString().slice(0, 10)] ??= Array.from({ length: 24 }, () => 0))[at.getUTCHours()] += r.n;
     }
   }
-  return { kinds, levels, times, practice, countries, countryCount, versions, hours, weekdays, byDayHour };
+  return { kinds, levels, newLevels, times, practice, countries, countryCount, versions, hours, weekdays, byDayHour };
 }
 
 // ---- the tables ---------------------------------------------------------------------

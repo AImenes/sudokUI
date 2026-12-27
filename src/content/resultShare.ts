@@ -28,7 +28,7 @@ export interface ResultShare {
 }
 
 export interface ResultShareIn {
-  info: Pick<GameInfo, 'puzzle' | 'level' | 'score' | 'dailyNo' | 'dailyKey' | 'practiceTech' | 'fromPosition'>;
+  info: Pick<GameInfo, 'puzzle' | 'level' | 'score' | 'dailyNo' | 'dailyKey' | 'practiceTech' | 'fromPosition' | 'opening'>;
   /** the solve's time, whole seconds */
   secs: number;
   assisted: boolean;
@@ -61,6 +61,8 @@ export function resultShare(t: Translator, p: ResultShareIn): ResultShare {
   return {
     text: assisted
       ? t('I solved this {level} sudoku (HoDoKu rating {score}) in {time} with assistance on sudokUI. Can you beat that? {link}', vars)
+      : info.opening
+      ? t('I solved this {level} sudoku (HoDoKu rating {score}) in {time} on sudokUI with imported pencil marks. Can you beat that? {link}', vars)
       : t('I solved this {level} sudoku (HoDoKu rating {score}) in {time}, no assists, every mark my own on sudokUI. Can you beat that? {link}', vars),
     puzzleOnly: false
   };

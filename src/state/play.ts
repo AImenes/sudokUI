@@ -25,6 +25,15 @@ export const PLAY_NAME = 'sudokui-play';
 export const HOLDER_KEY = 'sudokui-play';
 /** the saves only the page that plays writes */
 export const SAVES = ['sudokui-game-v1', 'sudokui-stats-v1', 'sudokui-daily-v1', 'sudokui-rating-v1', 'sudokui-history-v1'] as const;
+const [BOARD, STATS, , RATING] = SAVES;
+
+function progressSaved(name: string, saved: boolean) {
+  if (name !== STATS && name !== RATING) return;
+  const key = name === STATS ? 'statsUnsaved' : 'ratingUnsaved';
+  const unsaved = !saved;
+  if (useAppStatus.getState()[key] !== unsaved) useAppStatus.setState({ [key]: unsaved });
+}
+
 /** how long the holder is given to answer before the play is taken from it */
 export const WAIT_MS = 1500;
 /** how long a page in view waits, once the holder said it closes, before it takes the play: a page reloading takes it back itself within it (twice as long when the view would reload into the saves, Play.heard) */
@@ -151,6 +160,29 @@ export class Play {
   private nameless = false;
   /** each save as this page last wrote or read it */
   private readonly seen = new Map<string, string | null>();
+  // An unsaved last move can be played again on reload. Hold the stats
+  // (including later technique credits) until the board also sticks.
+  private heldStats: string | null | undefined;
+
+  waitForWinSave() {
+    this.heldStats = null;
+  }
+
+  private finishWinSave(storage: Store) {
+    const pending = this.heldStats;
+    this.heldStats = undefined;
+    if (!pending) return;
+    try {
+      // A different tab may have taken the play since the failed save.
+      if (!this.mayWrite() || storage.getItem(STATS) !== (this.last(STATS) ?? null)) return;
+      storage.setItem(STATS, pending);
+      this.read(STATS, pending);
+      progressSaved(STATS, true);
+    } catch {
+      // The board fit but the record still did not. Its warning stays.
+      progressSaved(STATS, false);
+    }
+  }
 
   constructor(private readonly deps: PlayDeps) {
     this.id = deps.id ?? randomId();
@@ -235,6 +267,7 @@ export class Play {
         } catch {
           value = null;
         }
+        if (name === BOARD || name === STATS) this.heldStats = undefined;
         this.read(name, value);
         return value;
       },
@@ -244,7 +277,12 @@ export class Play {
         this.first = null;
         first?.();
         const storage = this.deps.storage();
-        if (name === 'sudokui-game-v1') {
+        if (name === STATS && this.heldStats !== undefined) {
+          this.heldStats = value;
+          progressSaved(STATS, false);
+          return;
+        }
+        if (name === BOARD) {
           // A failed save must not stop the move. Keep the warning outside
           // the persisted game so changing it cannot itself cause a write.
           const previous = useAppStatus.getState().boardSave;
@@ -256,12 +294,23 @@ export class Play {
           }
           if (!storage && !previous) useAppStatus.setState({ boardSave: 'failed' });
           if (storage && previous) useAppStatus.setState({ boardSave: null });
-        } else storage?.setItem(name, value);
+          if (storage && this.heldStats !== undefined) this.finishWinSave(storage);
+        } else {
+          try {
+            storage?.setItem(name, value);
+            progressSaved(name, !!storage);
+          } catch (error) {
+            progressSaved(name, false);
+            throw error;
+          }
+        }
         this.read(name, value);
       },
       removeItem: (name) => {
         if (!this.mayWrite()) return;
         this.deps.storage()?.removeItem(name);
+        if (name === BOARD || name === STATS) this.heldStats = undefined;
+        progressSaved(name, true);
         this.read(name, null);
       }
     };

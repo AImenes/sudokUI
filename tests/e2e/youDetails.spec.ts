@@ -11,7 +11,7 @@
 import { readFileSync } from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
 import { gameOnBoard } from './ready';
-import { band, cut, finished, HISTORY, RATING, save, withPast, WORKED, type Past } from './progress';
+import { band, cut, finished, HISTORY, RATING, save, solveBoard, withPast, WORKED, type Past } from './progress';
 
 test.use({ serviceWorkers: 'block' });
 
@@ -56,6 +56,20 @@ async function bringIn(page: Page, name = 'copy.json', mimeType = 'application/j
   await expect(you(page).getByRole('status')).toHaveText('It is in, beside what was already here.');
 }
 const out = (page: Page) => you(page).getByRole('button', { name: 'Take it out again' });
+
+test('a tenth puzzle brought in from a copy earns no celebration on the ninth win', async ({ page }) => {
+  await open(page, { settings: PAST.settings, lines: finished(RATINGS.slice(0, 8)) });
+  await page.clock.fastForward('10:00');
+  await solveBoard(page);
+  const win = page.locator('.victory[role=dialog]');
+  await win.locator('.win-toggle').click();
+  await win.getByRole('button', { name: 'Your record' }).click();
+  await back(page);
+  await bringIn(page);
+  await you(page).getByRole('button', { name: 'Done', exact: true }).click();
+  await expect(win).toBeVisible();
+  await expect(win.locator('.new-title')).toHaveCount(0);
+});
 
 // ---- the title and the number
 
@@ -281,3 +295,98 @@ for (const lang of ['en', 'nb', 'es', 'de', 'fr'])
       expect(await you(page).locator('.you-panel').evaluate((e) => e.scrollWidth - e.clientWidth), `at ${width}`).toBeLessThanOrEqual(0);
     }
   });
+
+test('a first credited solve opens the partial best lists without announcing an average', async ({ page }) => {
+  await open(page, { settings: PAST.settings, lines: finished([1450]) });
+  const dialog = await openYou(page);
+  await row(page, 'five').click();
+  await expect(dialog.locator('.best-five')).toContainText('1 of 5');
+  await expect(dialog.locator('.best-five')).toContainText('1450');
+  await expect(dialog.locator('.best-five')).toContainText('0 of 5');
+  await expect(dialog.locator('.best-five')).not.toContainText('Average');
+});
+
+test.describe('confirmations under the opening finger', () => {
+  test.use({ hasTouch: true, isMobile: true });
+  for (const action of ['rating', 'history'] as const) {
+    test('a repeated tap cannot erase the ' + action, async ({ page }) => {
+      const rating = action === 'rating';
+      await page.setViewportSize(rating ? { width: 390, height: 844 } : { width: 320, height: 568 });
+      await open(page, { ...PAST, settings: { ...PAST.settings, lang: rating ? 'en' : 'fr' } });
+      if (rating) {
+        await openYou(page);
+        await row(page, 'rating').click();
+        await at(page, 'rating');
+        await page.locator('.you-panel').evaluate(el => { el.scrollTop = el.scrollHeight; });
+      } else {
+        await page.locator('.topbar .gear').click();
+        await page.locator('.pref-index [data-section="data"]').click();
+      }
+      const trigger = page.locator(rating ? '.rating-copy > button' : '.erase-open');
+      await expect(trigger).toBeVisible();
+      if (!rating) await trigger.evaluate(el => {
+        el.scrollIntoView({ block: 'end' });
+        let parent = el.parentElement;
+        while (parent && !/auto|scroll/.test(getComputedStyle(parent).overflowY)) parent = parent.parentElement;
+        if (parent) parent.scrollTop += 35;
+      });
+      const rect = (await trigger.boundingBox())!;
+      const x = rect.x + rect.width * (rating ? .5 : .88);
+      const y = rect.y + rect.height / 2;
+      await page.touchscreen.tap(x, y);
+      await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+      await page.touchscreen.tap(x, y);
+      await page.reload();
+      await gameOnBoard(page, WORKED);
+      expect((await save(page, RATING)).lines).toHaveLength(RATINGS.length);
+    });
+  }
+});
+
+test.describe('a second tab changes history while the file is open', () => {
+  for (const change of ['preview', 'help alone', 'daily help alone'] as const) {
+    test(change, async ({ page, context }) => {
+      await open(page);
+      await openYou(page);
+      const preview = change === 'preview';
+      if (preview) {
+        await row(page, 'copy').click();
+        await you(page).locator('input[type=file]').setInputFiles({ name: 'copy.json', mimeType: 'application/json', buffer: Buffer.from(COPY) });
+        await expect(you(page).getByRole('button', { name: 'Bring it in' })).toBeVisible();
+      } else {
+        await bringIn(page);
+        await expect(out(page)).toBeVisible();
+      }
+      const other = await context.newPage();
+      await other.clock.install({ time: NOW });
+      await other.route('**/api/**', r => r.fulfill({ status: 204 }));
+      const take = async (active: Page) => {
+        await active.bringToFront();
+        const cover = active.getByRole('button', { name: 'Play here' });
+        if (await cover.isVisible()) await cover.click();
+        await expect(cover).toHaveCount(0);
+      };
+      await other.goto('/');
+      await take(other);
+      await gameOnBoard(other);
+      await openYou(other);
+      const contents = preview ? COPY : JSON.stringify({
+        ...JSON.parse(COPY), counts: [], finished: [],
+        helped: change === 'help alone' ? ['003050709050100206009020040070800000004090807001070504006040901002060050010700402 0 0 0 0 1 0 0'] : [],
+        helpedDaily: change === 'daily help alone' ? [80] : []
+      });
+      await row(other, 'copy').click();
+      await you(other).locator('input[type=file]').setInputFiles({ name: 'extra.json', mimeType: 'application/json', buffer: Buffer.from(contents) });
+      await you(other).getByRole('button', { name: 'Bring it in' }).click();
+      await expect(out(other)).toBeVisible();
+      await take(page);
+      if (preview) {
+        await expect(you(page)).toContainText('Everything in this copy is already here.');
+        await expect(you(page).getByRole('button', { name: 'Bring it in' })).toHaveCount(0);
+      } else {
+        await expect(out(page)).toHaveCount(0);
+        await expect(you(page).getByRole('status')).toContainText('It is in');
+      }
+    });
+  }
+});

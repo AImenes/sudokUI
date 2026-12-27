@@ -1181,3 +1181,15 @@ test('the dial turns once about its hub and stays still with reduced motion', as
   await expect(figure(page)).toHaveText('Easy · HoDoKu 196');
   await expect(rotor).toHaveCSS('animation-name', 'none');
 });
+
+test('the reason for an invalid grid stays visible on a short screen', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/de/sudoku-difficulty-rating/');
+  for (const text of ['17.2.39..1..2.9...7..145..2.7....14.53.1......67....53.2..467..8....4.9...32.85', '11' + '.'.repeat(79)]) {
+    await page.locator('#puzzle').fill(text);
+    await page.locator('#rate .cta').click();
+    const error = page.locator('#rate-error');
+    await expect(error).not.toBeEmpty();
+    await expect(error).toBeInViewport({ ratio: 0.99 });
+  }
+});

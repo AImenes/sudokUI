@@ -4,7 +4,7 @@
 // what came in with a copy from another device, which stands here, beside it
 // and never mixed into it. What the app shows of the past is the two together
 // (useProgress). Nothing of it is ever sent.
-import { useMemo } from 'react';
+import { useLayoutEffect, useMemo, useState } from 'react';
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { ADVENT_BASE, adventOfNo } from '../content/advent';
@@ -312,13 +312,13 @@ export const useStopped = (no: number | undefined): boolean => useHistory((h) =>
 /** all that a copy is made of and is put to, but for the record of this device, which none touches */
 interface Whole {
   history: History;
-  rating: Pick<RatingHistory, 'lines' | 'notes' | 'title'>;
+  rating: Pick<RatingHistory, 'lines' | 'notes' | 'title' | 'fresh'>;
   helped: Record<string, Helped>;
 }
 
 function whole(): Whole {
-  const { lines, notes, title } = useRatingHistory.getState();
-  return { history: useHistory.getState(), rating: { lines, notes, title }, helped: helpHere() };
+  const { lines, notes, title, fresh } = useRatingHistory.getState();
+  return { history: useHistory.getState(), rating: { lines, notes, title, fresh }, helped: helpHere() };
 }
 
 /** the same, under a name that is right for today */
@@ -438,7 +438,9 @@ function joined({ history, rating, helped }: Whole, copy: Copy): Whole {
       doors: joinDays(h.doors, copy.doors),
       stops: [...new Set([...h.stops, ...stops])]
     },
-    rating: joinRating(rating, copy),
+    // A copy can cross the tenth solve or earn a title. Neither happened
+    // on the win screen still open behind You. Undo restores the original.
+    rating: { ...joinRating(rating, copy), fresh: rating.fresh && { ...rating.fresh, imported: true } },
     helped: newest({ ...Object.fromEntries(help.map((no) => [no, 'used'])), ...helped })
   };
 }
@@ -474,7 +476,10 @@ export interface FoundCopy {
 /** what a file would bring in here, or why it is not taken */
 export function openCopy(text: string): FoundCopy | CopyFault {
   const copy = readCopy(text, localDateKey());
-  if (typeof copy === 'string') return copy;
+  return typeof copy === 'string' ? copy : previewOf(copy);
+}
+
+function previewOf(copy: Copy): FoundCopy {
   const own = useStats.getState();
   const { played } = useDailyStats.getState();
   const here = asOfToday(whole());
@@ -505,10 +510,32 @@ export function openCopy(text: string): FoundCopy | CopyFault {
   };
 }
 
+/** While a file waits for confirmation, returning from another tab can
+ * bring in new saves. Refresh the preview after rehydration, reusing the
+ * already validated file. A routine clock save leaves this alone. */
+export function useCopyPreview(original: FoundCopy, asking: boolean): FoundCopy {
+  const [revision, refresh] = useState(0);
+  useLayoutEffect(() => {
+    if (!asking) return;
+    // Zustand omits the persistence API when the browser blocks site
+    // storage. Leave the copy readable and let Found explain the refusal.
+    const stops = [useHistory, useRatingHistory, useStats, useDailyStats, useSettings].map(store =>
+      store.persist?.onFinishHydration(() => refresh(n => n + 1)));
+    return () => stops.forEach(stop => stop?.());
+  }, [asking]);
+  return useMemo(() => asking && revision ? previewOf(original.copy) : original, [original, asking, revision]);
+}
+
 /** what stood here before the last copy came in, and what there was once it was in: it can be taken out again until You closes */
 const useLastIn = create<{ last: { before: Whole; after: unknown[] } | null }>(() => ({ last: null }));
 /** changed by a solve, by Start over, and by another page of the app: after any of them a copy taken out would take that with it */
-const marks = () => [useStats.getState().bands, useHistory.getState().others, useRatingHistory.getState().lines.map(({ id }) => id).join()];
+const marks = () => {
+  // A second tab can import just help on an unfinished puzzle. An
+  // engine answer can fill in a line and a daily summary can refresh
+  // in the meantime, so compare IDs and the small daily help map.
+  const { lines, notes } = useRatingHistory.getState();
+  return [useStats.getState().bands, useHistory.getState().others, lines.map(({ id }) => id).join(), notes, JSON.stringify(useDailyStats.getState().helped)];
+};
 const stillOut = (): Whole | null => {
   const { last } = useLastIn.getState();
   const now = marks();
@@ -519,6 +546,8 @@ export function useCanTakeOut(): boolean {
   useStats((s) => s.bands);
   useHistory((s) => s.others);
   useRatingHistory((s) => s.lines);
+  useRatingHistory((s) => s.notes);
+  useDailyStats((s) => s.helped);
   useLastIn();
   return stillOut() !== null;
 }

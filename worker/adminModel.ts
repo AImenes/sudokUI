@@ -54,6 +54,8 @@ export interface DayRow {
   landingsFromCalendar: Record<string, number>;
   /** every start and every solve, practice included, by kind of game (telemetry.ts, PLAY_KINDS) and by the app's language (PLAY_LANGS); '' for an older app's lines, which say neither */
   startsBy: Record<string, number>;
+  /** First moves outside practice by reported launch context. No installs or unique players. */
+  startsByPlatform: Record<string, number>;
   completedBy: Record<string, number>;
   startsByLang: Record<string, number>;
   completedByLang: Record<string, number>;

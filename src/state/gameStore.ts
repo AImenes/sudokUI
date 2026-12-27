@@ -46,6 +46,7 @@ import { adventNo } from '../content/advent';
 import { doorDate, doorCounts, doorState } from '../content/season';
 import { justifyMove } from './pools';
 import { play } from './play';
+import { useAppStatus } from './appStatus';
 import { translator, msg } from '../content/i18n';
 import type { Translator } from '../content/i18n';
 import type { TextPosition } from '../content/textGrid';
@@ -81,7 +82,7 @@ export interface CellState {
   colors: number[]; // palette indices 0..8
   /** what placing this cell's digit took away (placeDigit): given back when
    *  the digit goes (giveBack). Absent in saves from before it was kept,
-   *  and on cells whose value the player never placed */
+   *  on givens, and when a finished board has no marks to restore */
   took?: Took;
 }
 
@@ -1470,7 +1471,11 @@ function recordWin(s: GameStore) {
   const ms = s.elapsedMs();
   // (a page left open overnight counts this solve under a name of today: history.ts)
   countHere();
+  // Either a saved winning move or the solved flag is enough to keep
+  // a reload from offering the last digit for a second record.
+  const wonSaved = !useAppStatus.getState().boardSave;
   useGame.setState({ assisted, solved: true, solvedMs: ms, solvedAssisted: assisted, solvedAuto: s.autoCandidates, solvedUntimed: s.untimed });
+  if (!wonSaved && useAppStatus.getState().boardSave) play.waitForWinSave();
   const { info } = s;
   const records = [
     // timed under the puzzle's level, the one every player sees (shownRating);
@@ -3725,7 +3730,13 @@ export const useGame = create<GameStore>()(
       storage: createJSONStorage(() => play.storageInPlay()),
       partialize: (s) => ({
         info: s.info,
-        cells: s.cells,
+        // Leave room for the record and rating at the last move. Only
+        // omit undo data that giveBack would restore nothing from.
+        cells: s.won || s.solved ? s.cells.map(c => {
+          const t = c.took;
+          return t && !t.corner && !t.center && !t.peerCorner.length && !t.peerCenter.length
+            ? { ...c, took: undefined } : c;
+        }) : s.cells,
         // an in-progress custom entry survives a reload, and so does the
         // game it was opened over, which Cancel brings back
         custom: s.custom,

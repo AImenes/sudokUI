@@ -34,7 +34,7 @@ const games = (field: 'startsBy' | 'completedBy'): Measure['parts'] => [
 const measures: Measure[] = [
   {
     id: 'starts', name: 'Starts', count: d => d.starts, parts: games('startsBy'),
-    note: 'Games count from the first move. Practice drills have their own totals below.'
+    note: 'Games count from the first move or when a position opens with entries. Practice drills have their own totals below.'
   },
   {
     id: 'finishes', name: 'Finishes', count: d => d.completed, parts: games('completedBy'),
@@ -220,7 +220,7 @@ function meter(value: number, total: number) {
 
 /** The level query includes practice, which starts part-way through a puzzle.
  * Subtract only counts from this same query, including the help denominator. */
-export function levelFocus({ levels, practice, times }: Pick<MoreMetrics, 'levels' | 'practice' | 'times'>) {
+export function levelFocus({ levels, newLevels, practice, times }: Pick<MoreMetrics, 'levels' | 'newLevels' | 'practice' | 'times'>) {
   if (!levels || !practice) return ''; // The failed query is reported with its table.
   const regular = levels.map(l => {
     const drill = practice.find(p => p.level === l.level)!;
@@ -229,19 +229,31 @@ export function levelFocus({ levels, practice, times }: Pick<MoreMetrics, 'level
       helped: l.helped - drill.helped, known: l.said - drill.said
     };
   });
-  const starts = sum(regular.map(l => l.starts));
-  const rows = regular.map(l => `<tr>
-    <td>${esc(l.level)}</td><td>${num(l.starts)}${meter(l.starts, starts)}</td>
-    <td>${num(l.finishes)}</td><td>${l.known ? `${num(l.helped)} / ${num(l.known)}` : '—'}</td>
-  </tr>`).join('');
+  const table = (rows: typeof regular, label: string) => {
+    const starts = sum(rows.map(l => l.starts));
+    return `<div class="wide focus-table levels-table"><table aria-label="${esc(label)}">
+      <thead><tr><th>Level</th><th>Starts</th><th>Finishes</th><th>No help</th></tr></thead>
+      <tbody>${rows.map(l => {
+        const alone = l.known - l.helped;
+        const share = l.known >= 10 ? `<small> ${percent(alone / l.known)}</small>` : '';
+        return `<tr><td>${esc(l.level)}</td><td>${num(l.starts)}${meter(l.starts, starts)}</td>
+          <td>${num(l.finishes)}</td><td>${l.known ? `${num(alone)} / ${num(l.known)}${share}` : '—'}</td></tr>`;
+      }).join('')}</tbody></table></div>`;
+  };
+  const open = newLevels?.map(l => ({
+    level: l.level, starts: l.begun, finishes: l.solved, known: l.said, helped: l.helped
+  }));
   const waiting = times?.filter(t => t.n < MEDIAN_FROM);
   const coverage = waiting?.length
     ? `<p class="coverage">${waiting.map(t => `${esc(t.level)} (${num(t.n)})`).join(', ')} · Below the ${MEDIAN_FROM} results needed for a time estimate.</p>` : '';
   return `<h3>Games outside practice · ${MORE_DAYS} days</h3>
-    <p class="meta">Bars show the share of starts. Help counts only finishes that reported whether the player used assistance.</p>
-    <div class="wide focus-table"><table>
-      <thead><tr><th>Level</th><th>Starts</th><th>Finishes</th><th>Help / known</th></tr></thead>
-      <tbody>${rows}</tbody></table></div>${coverage}`;
+    <p class="meta">Bars show the share of starts by HoDoKu level. No help shows unassisted finishes out of those reporting help status. Percentages start at ten reports.</p>
+    ${table(regular, 'Games outside practice')}${coverage}
+    <p class="meta">These are games. A player can solve across several levels. Personal ratings and titles stay on the device.</p>
+    ${open ? `<details class="rest"><summary>New and imported puzzles only</summary>
+      <p class="meta">The same ${MORE_DAYS} full UTC days, without the fixed schedule of Daily and Advent. Includes typed grids, scans, S puzzles and Learn examples. Excludes shared links, practice and games of unknown origin.</p>
+      ${table(open, 'New and imported puzzles only')}
+    </details>` : ''}`;
 }
 
 /** Unlike the daily counts, versionsQuery covers a rolling seven days.
@@ -262,4 +274,59 @@ export function releaseActivity(versions: MoreMetrics['versions'], version: stri
     <div class="wide focus-table"><table>
       <thead><tr><th>Platform</th><th>v${esc(version)}</th><th>All versions</th><th>Share</th></tr></thead>
       <tbody>${rows}</tbody></table></div>`;
+}
+
+const PLATFORMS = [
+  ['pwa', 'Installed web app'],
+  ['play', 'Google Play'],
+  ['tab', 'Browser tab'],
+  ['unknown', 'Unreported']
+] as const;
+
+/** Launch context is known only for an event. A start on a later day
+ * could be from the same player, and a completion can be in a different
+ * context from the start. Count only starts here, including late reports. */
+export function platformWeeks(days: DayRow[]) {
+  const closed = days.slice(-29, -1);
+  if (closed.length < 28) return [];
+  return [0, 7, 14, 21].map(i => {
+    const week = closed.slice(i, i + 7);
+    const total = sum(week.map(d => d.starts));
+    const platforms = PLATFORMS.map(([key, name]) => {
+      const starts = week.map(d => d.startsByPlatform[key] ?? 0);
+      const n = sum(starts);
+      return { key, name, n, active: starts.filter(x => x > 0).length, share: total ? n / total : null };
+    });
+    return { period: period(week), total, platforms };
+  });
+}
+const percent = (share: number | null) => share === null ? '—' : (100 * share).toFixed(1) + '%';
+
+export function platformActivity(days: DayRow[]) {
+  const weeks = platformWeeks(days);
+  if (!weeks.length) return '';
+  const current = weeks[3];
+  const prior = weeks[2];
+  const rows = current.platforms.map((row, i) => {
+    const before = prior.platforms[i];
+    if (row.key === 'unknown' && !row.n && !before.n) return '';
+    return `<tr><td>${row.name}</td><td>${num(row.n)}${meter(row.n, current.total)}</td><td>${num(before.n)}</td><td>${percent(row.share)}</td><td>${row.active}/7</td></tr>`;
+  }).join('');
+  const trend = weeks.map(w => {
+    const web = w.platforms[0];
+    return `<tr><td>${w.period}</td><td>${num(web.n)}</td><td>${num(w.total)}</td><td>${percent(web.share)}${meter(web.n, w.total)}</td><td>${web.active}/7</td></tr>`;
+  }).join('');
+  return `<h3>Where games start</h3>
+    <p class="meta">${current.period} vs ${prior.period} · Full UTC days · ${num(current.total)} starts in the latest seven days, excluding practice.</p>
+    <div class="wide focus-table platform-table"><table aria-label="Starts by platform">
+      <thead><tr><th>Platform</th><th>Recent</th><th>Prior</th><th>Share</th><th>Days</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>
+    <p class="meta">Share of recent starts and days with a start. One person can start many games. We don’t count installations or unique players.</p>
+    <details class="rest"><summary>Installed web app over four weeks</summary>
+      <div class="wide focus-table platform-table"><table aria-label="Weekly installed web app starts">
+        <thead><tr><th>UTC week</th><th>Web app</th><th>All</th><th>Share</th><th>Days</th></tr></thead>
+        <tbody>${trend}</tbody></table></div>
+      <p class="meta">The installed web app runs in its own window from a home screen or desktop. Google Play is separate. All includes every platform. Each row covers seven days, oldest first.</p>
+      <p class="meta">A game counts at the first move or when a position opens with entries. Offline starts count only when enabled and received later. Days reflect when reports arrived. Installing without playing sends no start.</p>
+    </details>`;
 }

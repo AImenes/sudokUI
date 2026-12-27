@@ -1711,7 +1711,7 @@ describe('the dashboard', () => {
     expect([head.status, await head.text(), calls.length]).toEqual([200, '', before]);
   });
 
-  it("checks the database's two reads too, when one is bound", async () => {
+  it("checks the database's reads too, when one is bound", async () => {
     const db = {
       prepare: (sql: string) => {
         const st = {
@@ -1729,6 +1729,7 @@ describe('the dashboard', () => {
     const html = await (await handleAdmin(new Request(`${SITE}${ADMIN_PATH}/?check`, { headers: access }), { ...secrets, DB: db as never }, { fetch, now: NOW, accessKeys }))!.text();
     expect(html).toContain('<tr><td>Daily times sent, the last 30 days</td><td>Read</td><td>1</td><td></td></tr>');
     expect(html).toContain("<tr><td>The doors' times, 2026</td><td>Failed</td><td>—</td><td>The read failed.</td></tr>");
+    expect(html).toContain('<tr><td>Rating comparison, closed Daily and Advent puzzles</td><td>Failed</td><td>—</td><td>The read failed.</td></tr>');
   });
 
   it('ends with the Christmas section: in October, the calendar to come, at zero, with no query of its own', async () => {

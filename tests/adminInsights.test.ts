@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { metricsOf, renderAdmin, type Row } from '../worker/admin';
-import { compareWeeks, levelFocus, practiceActivity, releaseActivity, sourceComparison, weekOverview } from '../worker/adminInsights';
+import { compareWeeks, platformWeeks, platformActivity, levelFocus, practiceActivity, releaseActivity, sourceComparison, weekOverview } from '../worker/adminInsights';
 import { soFarOf } from '../worker/adminToday';
 import { moreOf, moreBlocks, TOP_VERSIONS, type MoreRow } from '../worker/adminMore';
 import { ALONE, HELPED } from '../worker/telemetry';
@@ -122,7 +122,10 @@ describe('comparisons on the private dashboard', () => {
     ], null,null,null);
     const html = levelFocus(stats);
     const hard = html.match(/<td>Hard<\/td>[\s\S]*?<\/tr>/)![0];
-    expect(textOf(hard)).toBe('Hard 12 10 3 / 7');
+    // 10 finishes, 7 with known help status, 3 of those with help.
+    expect(textOf(hard)).toBe('Hard 12 10 4 / 7');
+    expect(stats.levels!.find(r => r.level === 'Hard')!.helped - stats.practice!.find(r => r.level === 'Hard')!.helped).toBe(3);
+    expect(hard).not.toContain('<small>');
     expect(html).toContain('Hard (9)');
     expect(html).not.toContain('Easy (10)');
     expect(levelFocus({ ...stats, times: null })).not.toContain('class="coverage"');
@@ -154,4 +157,59 @@ describe('comparisons on the private dashboard', () => {
     expect(html).not.toContain('Games outside practice');
     expect(html).toContain('panel-starts');
   });
+});
+
+describe('starts by platform', () => {
+  it('counts starts, never installations, repeated devices, completions or drills as people', () => {
+    const m = metricsOf([
+      row('2027-01-03', 9, { source: 'pwa', kind: 'daily', offline: 3, optin: 4, optin_returning: 4 }),
+      row('2027-01-03', 5, { source: 'pwa' }),
+      row('2026-12-28', 2, { source: 'pwa' }),
+      row('2026-12-28', 3, { source: 'play' }),
+      row('2026-12-29', 12, { source: 'tab' }),
+      row('2026-12-30', 1, { source: '<fake>' }),
+      row('2026-12-27', 7, { source: 'pwa' }),
+      row('2027-01-04', 15, { source: 'pwa' }),
+      row('2027-01-02', 41, { source: 'pwa', kind: 'practice' }),
+      row('2027-01-02', 20, { event: 'completed', source: 'pwa', standalone: 20 }),
+      row('2027-01-01', 100, { event: 'rated', source: 'pwa' })
+    ], now);
+    const weeks = platformWeeks(m.days);
+    expect(weeks[3].total).toBe(m.week.starts);
+    expect(weeks[3].total).toBe(32);
+    expect(weeks[3].platforms.map(p => [p.key, p.n, p.active])).toEqual([['pwa',16,2],['play',3,1],['tab',12,1],['unknown',1,1]]);
+    expect(weeks[2].platforms[0].n).toBe(7);
+    expect(weeks[3].platforms[0].share).toBe(0.5);
+    expect(weeks[0].platforms[0].share).toBeNull();
+    const seen = platformActivity(m.days);
+    expect(seen).toContain('50.0%');
+    expect(seen).toContain('2/7');
+    expect(seen).not.toMatch(/<fake>|NaN|Infinity/);
+    const text = decode(renderAdmin(m).match(/<textarea id="page-text"[^>]*>([\s\S]*?)<\/textarea>/)![1]);
+    expect(text).toContain('Where games start');
+    expect(text).toContain('|Installed web app|16|7|50.0%|2/7|');
+    expect(text).toContain('unique players');
+    expect(text).toContain('Installed web app over four weeks');
+    expect(text).toContain('|28 Dec–3 Jan|16|32|50.0%|2/7|');
+  });
+  it('reports no share when a week has no starts, and keeps missing history distinct', () => {
+    expect(platformActivity([])).toBe('');
+    const html = platformActivity(metricsOf([], now).days);
+    expect(html).toContain('<td>—</td>');
+    expect(html).not.toMatch(/Unreported|NaN|Infinity|<td>0\.0%/);
+  });
+});
+
+it('separates New and imports from the scheduled levels and omits unknown help status from the denominator', () => {
+  const event = (kind: string, help: string, n: number, action = 'completed') =>
+    more({ day:'2027-01-02', band:'Extreme', event:action, kind, help }, n);
+  const stats = moreOf(now, [
+    event('new','',24,'started'), event('new', ALONE, 8), event('new', HELPED, 2), event('new','',5),
+    event('daily','',12,'started'), event('daily', ALONE, 7), event('advent', ALONE, 1),
+    event('shared', ALONE, 3), event('practice', HELPED, 99), event('',ALONE, 4)
+  ], null,null,null,null);
+  expect(stats.newLevels?.find(l => l.level === 'Extreme')).toEqual({ level: 'Extreme', begun:24, solved:15, said:10, helped:2 });
+  const block = levelFocus(stats);
+  const detail = block.split('New and imported puzzles only</summary>')[1];
+  expect(textOf(detail.match(/<td>Extreme<\/td>[\s\S]*?<\/tr>/)![0])).toBe('Extreme 24 15 8 / 10 80.0%');
 });

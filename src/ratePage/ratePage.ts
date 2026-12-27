@@ -304,14 +304,14 @@ function atMovedSpot(spot: MovedSpot | null, e: MouseEvent) {
 
 /** Show the answer on a short screen. Leave focus on Rate and never
  * pull someone back from the article after a slow calculation. */
-function showAnswer(p: Places) {
+function showAnswer(p: Places, target = p.result) {
   const button = p.box.form?.querySelector('button[type=submit]');
   if (!button) return;
   const was = button.getBoundingClientRect();
   const bottom = window.visualViewport?.height ?? innerHeight;
-  if (was.bottom <= 0 || was.top >= bottom || p.result.getBoundingClientRect().bottom <= bottom) return;
+  if (was.bottom <= 0 || was.top >= bottom || target.getBoundingClientRect().bottom <= bottom) return;
   const y = scrollY;
-  p.result.scrollIntoView({ block: 'nearest' });
+  target.scrollIntoView({ block: 'nearest' });
   if (scrollY !== y) {
     rateSpot = { left: was.left, top: was.top, right: was.right, bottom: was.bottom, x: scrollX, y: scrollY };
   }
@@ -456,6 +456,7 @@ export function rate(form: HTMLFormElement, words: PageWords, submittedAt: numbe
   if (read.kind === 'refused') {
     // its long words may break at a syllable on a narrow phone, as the page's other reasons do (softHyphens.ts)
     p.error.textContent = softHyphens(refusedWords(read.why, t));
+    showAnswer(p, p.error);
     return;
   }
   if (read.kind === 'day') return showDay(p, t, words, submitted);
@@ -481,6 +482,7 @@ export function rate(form: HTMLFormElement, words: PageWords, submittedAt: numbe
       clear(p);
       if (!answer) {
         p.error.textContent = softHyphens(t('The rating could not be worked out here. Check your connection and try again.'));
+        showAnswer(p, p.error);
         shown = '';
         return;
       }
@@ -492,6 +494,7 @@ export function rate(form: HTMLFormElement, words: PageWords, submittedAt: numbe
       shown = '';
       if (read.day) return showDay(p, t, words, submitted);
       p.error.textContent = softHyphens(read.position ? positionRefusalText('unreadable', t) : 'fault' in answer ? faultReason(t, answer.fault) : unratedText(t));
+      showAnswer(p, p.error);
     });
   };
   settle(read.target);
