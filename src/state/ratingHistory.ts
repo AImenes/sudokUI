@@ -27,8 +27,8 @@ import { play } from './play';
 import { decodePosition } from './positionCode';
 import { showsYourRating, useSettings } from './settings';
 
-/** a puzzle finished faster than this for each open cell was copied, not solved */
-const FASTEST_MS = 400;
+/** A lower bound against copying. Elapsed time never changes the credit of a qualifying solve. */
+export const FASTEST_MS = 400;
 /** help is remembered for this many puzzles left unfinished: about 350,000 characters of the browser's room at the most, */
 export const NOTES_KEPT = 2000;
 /** and what exactly was shown, so that it is free to see again, for this many */
@@ -190,6 +190,12 @@ export type HelpedGame = { info: GameInfo; assisted: boolean; solved?: boolean; 
 /** the games the player can go on with at once: on the board, set aside, and what either brings back (gameStore.ts tells) */
 let inHand: () => HelpedGame[] = () => [];
 export const asksForGames = (games: typeof inHand): void => void (inHand = games);
+
+/** A new challenge must be new in every orientation, including games in hand that have no account of help. */
+export function metForms(): Set<string> {
+  const { lines, notes } = useRatingHistory.getState();
+  return new Set([...lines.map((line) => line.puzzle), ...Object.keys(notes), ...inHand().map(({ info }) => formOf(info))]);
+}
 
 /** the accounts in the order they are forgotten in, the first first: those of the games in hand last of all */
 function toKeep(notes: [string, Account][]): [string, Account][] {

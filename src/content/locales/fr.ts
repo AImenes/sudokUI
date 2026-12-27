@@ -742,7 +742,7 @@ const fr: LearnLocale = {
       },
       {
         "title": "La difficulté propre à sudokUI, en version préliminaire",
-        "text": "La difficulté sudokUI estime l’effort nécessaire pour résoudre une grille. Elle tient compte de la recherche des chiffres et de l’élimination des candidats. Au premier blocage qui exige une étape plus difficile, le modèle ajoute l’effort nécessaire pour trouver comment avancer. Votre temps et vos indices ne changent jamais le score. Le modèle a été réglé sur des temps de résolution de deux autres sites et reste une version préliminaire tant qu’il n’a pas été testé auprès de nouveaux joueurs. Choisissez la version préliminaire sous « Difficulté de la grille » dans les paramètres. HoDoKu reste le choix par défaut et détermine le niveau."
+        "text": "La difficulté sudokUI estime l’effort nécessaire pour résoudre une grille. Elle tient compte de la recherche des chiffres et de l’élimination des candidats. Au premier blocage qui exige une étape plus difficile, le modèle ajoute l’effort nécessaire pour trouver comment avancer. Votre temps et vos indices ne changent jamais le score. Le modèle a été réglé sur des temps de résolution de deux autres sites et reste une version préliminaire tant qu’il n’a pas été testé auprès de nouveaux joueurs. Touchez le nombre au-dessus de la grille pour comparer les trois évaluations et choisir HoDoKu ou sudokUI. Vous pouvez aussi changer d’échelle sous « Difficulté de la grille » dans les paramètres. HoDoKu reste le choix par défaut et détermine le niveau."
       },
       {
         "title": "Les cinq niveaux de HoDoKu",
@@ -955,7 +955,7 @@ const fr: LearnLocale = {
           "paragraphs": [
             "HoDoKu additionne le coût des étapes de sa solution. SE évalue l’étape la plus difficile de la sienne. Vous pouvez trouver un autre chemin pour la même grille.",
             "La difficulté HoDoKu le voit-elle vraiment ? Nous l’avons mise à l’épreuve de temps de résolution réels, relevés sur un site britannique de sudoku. Prenez deux grilles de dates proches, que ce site plaçait au même niveau et dont l’étape la plus difficile a la même difficulté SE. Pour 62 % de ces paires, la difficulté HoDoKu dit quand même laquelle des deux demande le plus de temps. À pile ou face, on aurait 50 %. Elle additionne toutes les étapes, y compris celles qu’une mesure de la seule étape la plus difficile ne peut pas voir.",
-            "Ni l’une ni l’autre n’a jamais été réglée sur des temps de résolution. Beaucoup de joueurs les connaissent bien : nous les affichons donc toutes les deux à côté de notre propre nombre."
+            "Ni l’une ni l’autre n’a jamais été réglée sur des temps de résolution. Touchez le nombre au-dessus de la grille pour comparer les trois évaluations. Sous « Afficher sur la grille », choisissez HoDoKu ou sudokUI. SE sert uniquement de référence. Dans « Nouveau », réglez le cadran pour chercher une grille sur l’échelle choisie."
           ]
         },
         {
@@ -1013,8 +1013,9 @@ const fr: LearnLocale = {
         {
           "heading": "Votre propre cote",
           "paragraphs": [
-            "Choisissez la difficulté sudokUI dans l’application, sous Paramètres › Évaluations, et vous aurez aussi un nombre à vous. L’idée vient des échecs et de l’escalade : un nombre qui suit ce que vous faites, et des listes de vos meilleurs résultats.",
+            "Comme aux échecs et en escalade, vous pouvez suivre vos progrès grâce à une cote. Activez « Cote personnelle » dans Paramètres › Évaluations. Votre cote est toujours calculée sur l’échelle de sudokUI, même si la grille affiche la valeur de HoDoKu.",
             "Votre cote reflète vos réussites. Elle apparaît après dix résolutions admissibles. Jusqu’à la vingtième, votre cinquième meilleur résultat compte. Sans aide, vous marquez la valeur de la grille sur l’échelle sudokUI, dans la limite de 3000 points. Une aide peut coûter des points. Après la vingtième, un résultat supérieur ajoute un dixième de l’écart, au maximum 50 points. Une grille plus facile ne change la cote que si elle est juste sous votre niveau et que vous y consultez une étape. Elle peut alors baisser de 20 points au maximum.",
+            "Une fois votre cote établie, choisissez Nouveau › Lancez-moi un défi pour chercher une grille juste au-dessus de votre cote. Le bouton est disponible tant que votre cote est visible et inférieure à 3000.",
             "Résoudre une seule grille à 2200 ne fait pas de vous un joueur à 2200. Résoudre plus vite ne rapporte aucun point supplémentaire. Abandonner une grille ne vous coûte rien. Il existe neuf titres, de Novice à Grand maître. Le premier arrive avec votre cote. Les seuils des autres titres vont de 1000 à 2500. Vous gardez chaque titre obtenu.",
             "Pour chaque titre, on retient vos 20 dernières grilles comptabilisées en écartant celles qui sont à plus de 400 points sous le seuil. Pour le titre Expert, les grilles à partir de 1600 comptent. Cinq doivent rapporter au moins 2000 points chacune après déduction des aides. Une nouvelle grille peut en remplacer une ancienne parmi les 20. Votre progression peut donc varier avant l’obtention du titre.",
             "Votre historique reste sur cet appareil. Vous pouvez masquer votre cote et continuer à enregistrer vos résultats ou effacer séparément votre historique. Il n’y a ni compte ni classement. Nous n’avons encore testé la règle qu’avec des joueurs simulés."

@@ -310,6 +310,7 @@ describe('a number to look at, and nothing else', () => {
       'src/ui/RatingChoice.tsx',
       // You offers the direct path to the rating choices when HoDoKu is selected.
       'src/ui/You.tsx',
+      'src/ui/YourRating.tsx',
       'src/ui/buttonHelp.tsx'
     ]);
   });
@@ -337,34 +338,40 @@ describe('a number to look at, and nothing else', () => {
     expect(html).toContain('<span class="sr-only" role="status"></span>');
   });
 
-  it('an aim names the HoDoKu scale with either puzzle rating selected', () => {
+  it('New aims on the chosen scale, with level restrictions only on HoDoKu’s scale', () => {
     const aim = () => createElement(AimSection, { onPlay: () => {} });
     const standard = drawn(aim, WORKED);
     expect(wordsOf(standard)).toContain('HoDoKu rating');
     expect(standard).toMatch(/aria-describedby="[^"]*aim-scale"/);
     const html = drawn(aim, WORKED, { ratingShown: 'sudokui' });
-    expect(wordsOf(html)).toContain('Aim for a HoDoKu rating');
-    expect(html).toContain('aria-label="HoDoKu rating"');
+    expect(wordsOf(html)).toContain('sudokUI rating');
+    expect(html).toContain('aria-label="sudokUI rating"');
+    expect(html).toContain('min="500" max="3000" step="10"');
+    expect(html).not.toMatch(/HoDoKu|4000|aim-info|radiogroup/);
   });
 
-  it('the number reaches the app through one module, and never the game, its counts or a link', () => {
+  it('the dial and search share only constants and types with the engine, and the game, its counts and links stay independent', () => {
     // (the player's own rating is made of the numbers of the puzzles they have finished: src/personalRating, src/state/ratingHistory.ts)
     expect(having(/from '[^']*sudokuiRating/)).toEqual([
       'src/personalRating/credit.ts',
       'src/personalRating/history.ts',
       'src/progress/copy.ts',
       'src/ratePage/ratePage.ts',
+      'src/state/effortSearch.ts',
       'src/state/history.ts',
       'src/state/ownRating.ts',
       'src/state/ownRatingWorker.ts',
       'src/state/ratingHistory.ts',
       'src/ui/OwnRating.tsx',
       'src/ui/YourRating.tsx',
+      'src/ui/aim.ts',
       'src/ui/ownRatingText.ts',
       'src/ui/scaleImage.ts'
     ]);
     // (the public checker has its engine in a worker too: it and its drawing take the version, where 3000+ begins, and types)
     const taken = (f: string) => readFileSync(f, 'utf8').match(/^.*from '[^']*sudokuiRating.*$/gm);
+    expect(taken('src/ui/aim.ts')).toEqual(["import { SHOWN_UP_TO, STEP } from '../sudokuiRating/parameters';"]);
+    expect(taken('src/state/effortSearch.ts')).toEqual(["import type { Report } from '../sudokuiRating';", "import { SHOWN_UP_TO } from '../sudokuiRating/parameters';"]);
     expect(taken('src/ratePage/ratePage.ts')).toEqual(["import { VERSION } from '../sudokuiRating/parameters';", "import type { Report } from '../sudokuiRating';"]);
     expect(taken('src/ui/scaleImage.ts')).toEqual(["import { SHOWN_UP_TO, VERSION } from '../sudokuiRating/parameters';"]);
     expect(having(/from '[^']*\/scaleImage'/)).toEqual(['src/ratePage/ratePage.ts']);

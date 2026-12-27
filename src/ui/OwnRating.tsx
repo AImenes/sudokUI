@@ -1,10 +1,9 @@
-// sudokUI's own rating in the rating card at the top of Learn's last tab
-// (CurrentRating, Dialogs.tsx), for a player who has chosen it: the number,
-// what the work is made of, and what the number means and does not mean.
-// Under it, small, stand the same puzzle's numbers in two other systems, the
-// SE rating and HoDoKu's, for those who know them. None of the three is
-// worked out from another.
+// The live board comparison and Learn share the same puzzle, scores and
+// spoiler-safe breakdown. Each system is worked out independently.
 import React, { useLayoutEffect, useRef, useState } from 'react';
+import { choosePuzzleRating } from '../state/settings';
+import { SplitS } from './SplitS';
+import { HodokuMark } from './HodokuMark';
 import { langRoot, useT } from '../content/i18n';
 import { points } from '../content/points';
 import { RATING_URL } from '../content/staticRoutes';
@@ -12,7 +11,7 @@ import { VERSION } from '../sudokuiRating/parameters';
 import { retryOwnRating, useOwnRating } from '../state/ownRating';
 import { retrySeRating, useSeRating } from '../state/seRating';
 import { ESTIMATE_FROM, SHOWN_UP_TO, ownRatingText, workShares } from './ownRatingText';
-import { softHyphens, nameIfBroken } from '../content/softHyphens';
+import { nameIfBroken, softHyphens } from '../content/softHyphens';
 
 /**
  * A button that goes once it has done its work, pressed or not (a rating
@@ -45,8 +44,72 @@ const Said = ({ dash, line, words }: { dash: boolean; line: string; words: strin
     <>{line}</>
   );
 
+interface Comparison {
+  own: boolean;
+  score: number;
+}
+
+/** A tiny map of the original givens makes it clear which puzzle is being
+ * rated. Never show the player's entries, pencil marks or a solution. */
+export function Givens({ puzzle }: { puzzle: string }) {
+  const dots: string[] = [];
+  for (let i = 0; i < 81; i++) {
+    if (!/[1-9]/.test(puzzle[i])) continue;
+    const x = i % 9, y = Math.floor(i / 9);
+    dots.push(`M${x * 4 + Math.floor(x / 3) * 2 + 1} ${y * 4 + Math.floor(y / 3) * 2 + 1}h3v3h-3Z`);
+  }
+  return (
+    <svg className="rating-givens" viewBox="0 0 41 41" aria-hidden="true">
+      <path d="M13 0V41M27 0V41M0 13H41M0 27H41" stroke="currentColor" opacity=".3" />
+      <path d={dots.join('')} fill="currentColor" />
+    </svg>
+  );
+}
+
+const explainer = 'Sudoku Explainer';
+
+/** A compact, single-stroke SE monogram in the same ink as the other marks. */
+const ExplainerMark = () => (
+  <svg viewBox="0 0 32 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M13 5H6a3.5 3.5 0 0 0 0 7h4a3.5 3.5 0 0 1 0 7H2M29 5H19v14h10M19 12h8"/>
+  </svg>
+);
+
+function PuzzleScores({ puzzle, compare, value, spoken }: {
+  puzzle: string; compare: Comparison; value: string; spoken: string;
+}) {
+  const t = useT();
+  // The current choice leads on opening. Keep both buttons in place
+  // while the card is open, even if the player changes their mind.
+  const [first] = useState(compare.own);
+  const label = t('Show on board');
+  return (
+    <>
+      <div className="rating-picker" role="group" aria-label={label}>
+        <div className="rating-pick-label">{softHyphens(label)}</div>
+        {[first, !first].map(isOwn => (
+          <button type="button" key={String(isOwn)} aria-pressed={isOwn === compare.own}
+            className="rating-option" data-system={isOwn ? 'sudokui' : 'hodoku'}
+            onClick={() => choosePuzzleRating(isOwn ? 'sudokui' : 'hodoku')}>
+            <span className="system-mark">{isOwn ? <SplitS /> : <HodokuMark />}</span>
+            <span className="rating-meaning">
+              <strong>{isOwn ? t('sudokUI (preview)') : 'HoDoKu'}</strong>
+              <small>{softHyphens(isOwn ? t('Estimated effort') : t('Total step cost'))}</small>
+            </span>
+            <span className={isOwn ? 'own-rating-value' : 'hodoku-value'} aria-live="polite" aria-atomic="true">
+              {isOwn ? <Said dash={value !== spoken} line={value} words={spoken} /> : compare.score}
+            </span>
+            <span className="rating-check" aria-hidden="true" />
+          </button>
+        ))}
+      </div>
+      <SeRatingLine puzzle={puzzle} compact />
+    </>
+  );
+}
+
 /** key it by the puzzle: a figure asked for on one puzzle is not told of the next */
-export function OwnRatingCard({ puzzle, won }: { puzzle: string; won: boolean }) {
+export function OwnRatingCard({ puzzle, won, compare }: { puzzle: string; won: boolean; compare?: Comparison }) {
   const t = useT();
   const rating = useOwnRating(puzzle);
   const [asked, setAsked] = useState(false);
@@ -63,7 +126,7 @@ export function OwnRatingCard({ puzzle, won }: { puzzle: string; won: boolean })
       : text.number && !over
       ? text.words
       : text.short;
-  const line = useRef<HTMLParagraphElement>(null);
+  const line = useRef<HTMLDivElement>(null);
   const shares = report?.parts && (!over || asked) ? workShares(report.parts) : null;
   // Keep the puzzle's methods out of the document (including Find and
   // assistive technology) until requested. The parent keys this by puzzle.
@@ -91,7 +154,14 @@ export function OwnRatingCard({ puzzle, won }: { puzzle: string; won: boolean })
   );
   return (
     <div className="own-rating">
-      <p className="own-rating-line" ref={line} tabIndex={-1}>
+      {compare ? (
+        <div className="compare-ratings" ref={line} tabIndex={-1}>
+          <PuzzleScores puzzle={puzzle} compare={compare}
+            value={over && asked ? value : text.short}
+            spoken={over && asked ? value : text.words} />
+        </div>
+      ) : (
+      <div className="own-rating-line" ref={line} tabIndex={-1}>
         <span aria-live="polite" aria-atomic="true">
           <span className="own-rating-value" aria-hidden={capped || undefined}>
             <Said dash={value === '—'} line={t('sudokUI {score}', { score: value })} words={t('sudokUI {score}', { score: text.words })} />
@@ -99,7 +169,8 @@ export function OwnRatingCard({ puzzle, won }: { puzzle: string; won: boolean })
           {capped && <span className="sr-only">{t('sudokUI {score}', { score: text.words })}</span>}
         </span>
         <span className="own-rating-preview">{softHyphens(t('Preview||the rating is still being tested'))}</span>
-      </p>
+      </div>
+      )}
       {rating?.state === 'failed' && (
         <p className="own-rating-note">
           {t('Not worked out this time.')}{' '}
@@ -121,11 +192,16 @@ export function OwnRatingCard({ puzzle, won }: { puzzle: string; won: boolean })
           )}
         </p>
       )}
-      {shares && (won ? breakdown : (
+      {shares && (won ? (
+        <>
+          {compare && <strong className="work-heading">sudokUI · {t('Estimated effort')}</strong>}
+          {breakdown}
+        </>
+      ) : (
         <details className="own-rating-about work-disclosure" onToggle={(e) => setExpanded(e.currentTarget.open)}>
           <summary>
             <span>
-              {softHyphens(t('Puzzle breakdown'))}
+              {compare && 'sudokUI · '}{softHyphens(t('Puzzle breakdown'))}
               <small>{softHyphens(t('May reveal how to solve it.'))}</small>
             </span>
           </summary>
@@ -133,8 +209,14 @@ export function OwnRatingCard({ puzzle, won }: { puzzle: string; won: boolean })
         </details>
       ))}
       <details className="own-rating-about">
-        <summary aria-label={nameIfBroken(t('About the sudokUI rating'))}>{softHyphens(t('About the sudokUI rating'))}</summary>
-        <p>{t('It estimates how much work a puzzle is for a person. The bars show each part’s share. A single hard step can take more effort than placing many digits.')}</p>
+        <summary aria-label={nameIfBroken(compare ? t('Why the ratings differ') : t('About the sudokUI rating'))}>{softHyphens(compare ? t('Why the ratings differ') : t('About the sudokUI rating'))}</summary>
+        {compare && (
+          <>
+            <p><strong>HoDoKu</strong> · {t('Adds up the points for each step. The total and the hardest technique determine the level.')}</p>
+            <p><strong>{explainer}</strong> · {t('Rates the hardest step on its path. A single tough step can give a high score even in a short solve.')}</p>
+          </>
+        )}
+        <p>{compare && <strong>sudokUI · </strong>}{t('It estimates how much work a puzzle is for a person. The bars show each part’s share. A single hard step can take more effort than placing many digits.')}</p>
         <p>
           {t(
             'It was tuned on solving times from two other sites, and stays a preview until it has been tested on new players. From about {n} there are few times to go by.',
@@ -174,7 +256,7 @@ export function OtherRatings({ puzzle, hodoku }: { puzzle: string; hodoku: strin
 }
 
 /** the SE rating, one line: the figure alone, never the step behind it */
-function SeRatingLine({ puzzle }: { puzzle: string }) {
+function SeRatingLine({ puzzle, compact = false }: { puzzle: string; compact?: boolean }) {
   const t = useT();
   const rating = useSeRating(puzzle);
   const line = useRef<HTMLParagraphElement>(null);
@@ -191,12 +273,23 @@ function SeRatingLine({ puzzle }: { puzzle: string }) {
       : t('Working it out…');
   return (
     <div className="se-rating">
-      <p className="other-rating" ref={line} tabIndex={-1}>
+      {compact && (
+        <>
+          <span className="system-mark"><ExplainerMark /></span>
+          <span className="rating-meaning">
+            <strong>{explainer}</strong>
+            <small>{softHyphens(t('Hardest step'))}</small>
+          </span>
+        </>
+      )}
+      <p className={value.length > 5 ? 'other-rating long-value' : 'other-rating'} ref={line} tabIndex={-1}>
         <span aria-live="polite">
-          <Said dash={value === '—'} line={t('SE {score}', { score: value })} words={t('SE {score}', { score: t('no number') })} />
+          {compact
+            ? <Said dash={value === '—'} line={value} words={t('no number')} />
+            : <Said dash={value === '—'} line={t('SE {score}', { score: value })} words={t('SE {score}', { score: t('no number') })} />}
         </span>
       </p>
-      <p className="own-rating-note">
+      {(!compact || rating?.state === 'failed') && <p className="own-rating-note">
         {rating?.state === 'failed' ? (
           <>
             {t('Not worked out this time.')}{' '}
@@ -205,7 +298,7 @@ function SeRatingLine({ puzzle }: { puzzle: string }) {
         ) : (
           t('Rates the hardest step alone, from {low} to about {high}.', { low: t.num1(1), high: t.num(12) })
         )}
-      </p>
+      </p>}
     </div>
   );
 }

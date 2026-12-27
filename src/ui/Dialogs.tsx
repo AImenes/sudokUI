@@ -6,6 +6,7 @@ import { controlArt } from './controlArt';
 import React, { useState, useEffect, useLayoutEffect, useRef, useMemo } from 'react';
 import {
   useGame,
+  ratingHiddenNow,
   whichToKeep,
   whereLeft,
   nameAmong,
@@ -36,14 +37,14 @@ import { Step } from '../engine/steps';
 import { Level, LevelPick, LEVELS, PICKS, pickLevel, BEGINNER_MAX_SCORE, NIGHTMARE_MIN_SCORE, Tech, TECHS, ALL_TECHS, hintOrder } from '../engine/ratings';
 import { stepsOrder } from '../engine/hintOrders';
 import { hodokuTechs } from '../engine/published';
-import { requestPuzzle, takePoolEntry, levelKey, techKey, poolSize, filePoolEntries, practisable, GenerationHandle } from '../state/pools';
+import { requestPuzzle, takePoolEntry, levelKey, techKey, poolSize, filePoolEntries, dropPooled, practisable, GenerationHandle } from '../state/pools';
 import type { PoolEntry } from '../engine/worker';
 import { useStats, gameSummary, dailyStreak, timedOf } from '../state/stats';
 import { untimedWhy } from '../state/timing';
 import { practiceSeeds } from '../content/practicePuzzles';
 import { seedPuzzles, SEEDED_LEVELS } from '../content/seeds';
 import { cruxIndex } from '../engine/generator';
-import { useT, translator, msg, rich, Translator } from '../content/i18n';
+import { useT, translator, msg, rich, Translator, langRoot } from '../content/i18n';
 import { points } from '../content/points';
 import { shareUrl, techsWorthNaming, clockOf } from '../content/share';
 import { SOURCE_NAMES, refusalText, unreadText, readRefusalText } from '../content/importWords';
@@ -67,7 +68,7 @@ import { walkFrames } from '../engine/hintFrames';
 import type { Sent, Press } from './send';
 import { useTelemetry } from '../state/telemetry';
 import type { ShareKind } from '../state/telemetry';
-import { PRIVACY_URL } from '../content/staticRoutes';
+import { OUR_RATING_URL, PRIVACY_URL } from '../content/staticRoutes';
 import { WHY } from '../content/why';
 import { useLearnLocale } from './useLearnLocale';
 import type { LearnLocale } from '../content/learnLocale';
@@ -79,6 +80,8 @@ import { LogoPuzzles } from './LogoPuzzles';
 import { numberedLogoPuzzle } from '../content/logoPuzzles';
 import { takeLogoPuzzle } from '../state/logoPuzzles';
 import { AimSection } from './AimForRating';
+import { StretchRating } from './AimEffort';
+import { useNewSearch, type BeginSearch } from './AimFind';
 import { useSettings } from '../state/settings';
 import { useShownRating, useShowsOwnRating } from '../state/playerRating';
 import { useOwnRating } from '../state/ownRating';
@@ -86,7 +89,8 @@ import { useProgress, useStopped } from '../state/history';
 import { freshCredit, unmetLast, useRatingHistory, useShowsYourRating } from '../state/ratingHistory';
 import { ownRatingText } from './ownRatingText';
 import { TitleIcon, titleNames } from './titles';
-import { OwnRatingCard, OtherRatings } from './OwnRating';
+import { YourRatingHere } from './YourRating';
+import { Givens, OwnRatingCard, OtherRatings } from './OwnRating';
 import { headingHyphens, softHyphens } from '../content/softHyphens';
 import { headingWords } from './headingWords';
 import { Fireworks } from './Fireworks';
@@ -435,8 +439,8 @@ const CameraIcon = () =>
  *   row tagged with whose it is; Surprise me in the heading's row, whose
  *   game keeps its level secret (gameStore.ts, GameInfo.secret); and under
  *   the list two quiet lines, on the nested rows and on that button.
- * - Aim for a rating: a level and a rating, two controls, and a search
- *   for a puzzle of both (AimForRating.tsx).
+ * - Aim for a rating: the chosen puzzle rating, with a level filter on
+ *   HoDoKu's scale. A personal challenge near the top uses sudokUI.
  * - Your own puzzle: typed in, pasted (the Import dialog, whose box takes
  *   the clipboard's text on that press), or read from a photo, a file or
  *   the camera where the tile stands (OwnDoors, the doors the Import
@@ -482,6 +486,20 @@ export function NewGameDialog({
   const loc = useLearnLocale();
   const offer = calendarOffer(today);
   const id = React.useId();
+  const beginSearch = useNewSearch();
+  // HoDoKu removes a hit from the pool when it is found. The sudokUI
+  // search leaves it there until the player has agreed to start it.
+  const playHoDoKu = (entry: PoolEntry) => void onFound(entry).then((opened) => opened || filePoolEntries([entry]));
+  const playEffort = (entry: PoolEntry, challenge?: string) => void onFound(entry).then((opened) => {
+    if (!opened) return;
+    dropPooled(entry.puzzle);
+    // A low HoDoKu total can still mean a demanding sudokUI challenge.
+    // Confirm the matching score without changing the board preference.
+    const g = useGame.getState();
+    if (challenge && !ownNumber && !ratingHiddenNow() && !g.notice && g.info?.puzzle === entry.puzzle) {
+      useGame.setState({ notice: t('Challenge · sudokUI {rating}', { rating: challenge }) });
+    }
+  });
 
   const adventTitle = t('Advent calendar');
   // Prefer the compound boundary over a final two-letter fragment.
@@ -568,6 +586,7 @@ export function NewGameDialog({
             </button>
           ) : logos}
         </div>
+        <StretchRating begin={beginSearch} onPlay={playEffort} />
       </section>
 
       <section className="new-section" aria-labelledby={`${id}level`}>
@@ -585,7 +604,9 @@ export function NewGameDialog({
             </span>
           </button>
         </div>
-        {ownNumber && <p className="new-note level-scale">{softHyphens(t('HoDoKu sets the level. The sudokUI score varies by puzzle.'))}</p>}
+        <p className="new-note level-scale">
+          {softHyphens(ownNumber ? t('HoDoKu sets the level. The sudokUI score varies by puzzle.') : t('All ranges use HoDoKu points.'))}
+        </p>
         <ul className="level-rows">
           {LEVELS.map((level) => {
             const own = TABLE_ORDER.filter((p) => p !== level && pickLevel(p) === level);
@@ -623,14 +644,13 @@ export function NewGameDialog({
 
       {offer && logos}
 
-      {/* (a puzzle found left the pools: one that did not open goes back, and the same search finds it at once) */}
-      <AimSection onPlay={(entry) => void onFound(entry).then((opened) => opened || filePoolEntries([entry]))} />
+      <AimSection begin={beginSearch} onPlay={ownNumber ? playEffort : playHoDoKu} />
 
       <section className="new-section" aria-labelledby={`${id}own`}>
         <h4 className="new-heading" id={`${id}own`}>
           {t('Your own puzzle')}
         </h4>
-        <OwnDoors onType={onCustom} onPaste={() => onImport('paste')} onDone={onClose} />
+        <OwnDoors onType={onCustom} onPaste={() => onImport('paste')} onDone={onClose} begin={beginSearch} />
         <p className="new-note">
           {t('sudokUI checks that your puzzle has exactly one solution and rates it before you play. A photo must show a printed puzzle')}
         </p>
@@ -1069,7 +1089,7 @@ const SCAN_NOTE = msg(
  * two tiles of "Your own puzzle", in New game and in the Import dialog
  * (OwnDoors).
  */
-function useScan(onDone: () => void) {
+function useScan(onDone: () => void, begin?: BeginSearch) {
   const loadScan = useGame((s) => s.loadScan);
   const [busy, setBusy] = useState(false);
   const [scanError, setScanError] = useState('');
@@ -1077,30 +1097,38 @@ function useScan(onDone: () => void) {
   const video = useRef<HTMLVideoElement>(null);
   const t = useT();
   const canCamera = typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
-  const closeCamera = () => {
-    camera?.getTracks().forEach((track) => track.stop());
+  // A camera and its snapshots share one lifetime. Permission and a
+  // photo read may both finish after the dialog or the choice is gone.
+  const session = useRef<AbortController>();
+  useLayoutEffect(() => () => session.current?.abort(), []);
+  const cancel = () => {
+    session.current?.abort();
+    setBusy(false);
     setCamera(null);
   };
-  useEffect(() => () => camera?.getTracks().forEach((track) => track.stop()), [camera]);
+  const start = () => {
+    begin?.(cancel);
+    session.current?.abort();
+    setCamera(null);
+    session.current = new AbortController();
+    return session.current.signal;
+  };
   useEffect(() => {
     if (camera && video.current) video.current.srcObject = camera;
   }, [camera]);
-  // the photo reader is a file of its own, fetched when first used: one a
-  // deploy has taken, or a first visit gone offline, cannot be had (the
-  // import then resolves to nothing, src/main.tsx), and the update bar
-  // offers the reload. Null then, and the dialog says so in words
-  const reader = async () => {
-    const mod = await import('../scan/scanner').catch(() => undefined);
-    if (!mod) setScanError(t('The photo reader could not be loaded. Reload to continue; your game is saved.'));
-    return mod ?? null;
-  };
-  const scan = async (blob: Blob) => {
+  const scan = async (source: Blob | HTMLVideoElement, signal: AbortSignal) => {
+    const latest = takeLoadTurn();
+    const wanted = () => !signal.aborted && latest() && play.acts();
     setBusy(true);
     setScanError('');
     try {
-      const mod = await reader();
-      if (!mod) return;
+      const mod = await import('../scan/scanner').catch(() => undefined);
+      if (!wanted()) return;
+      if (!mod) return setScanError(t('The photo reader could not be loaded. Reload to continue; your game is saved.'));
+      const blob = source instanceof Blob ? source : await mod.captureFrame(source);
+      if (!wanted()) return;
       const r = await mod.scanImage(blob);
+      if (!wanted()) return;
       const found = r.digits.filter(Boolean).length;
       if (found < 17) {
         const read = r.foundGrid
@@ -1114,45 +1142,39 @@ function useScan(onDone: () => void) {
         setScanError(`${read} ${t('Printed puzzles only; fill the frame with the grid, in good light, and try again.')}`);
         return;
       }
-      // (a photo read once the play went to another page opens nothing: a
-      // view writes nothing, src/state/play.ts)
-      if (!play.acts()) return;
-      closeCamera();
+      cancel();
       loadScan(r.digits, r.doubts, r.preview);
       onDone();
     } catch (e) {
-      setScanError(e instanceof Error ? e.message : t('The photo could not be read.'));
+      if (wanted()) setScanError(e instanceof Error ? e.message : t('The photo could not be read.'));
     } finally {
-      setBusy(false);
+      if (!signal.aborted) setBusy(false);
     }
   };
   const openCamera = async () => {
+    const signal = start();
+    const latest = takeLoadTurn();
     setScanError('');
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: { ideal: 'environment' }, width: { ideal: 1600 }, height: { ideal: 1200 } }
       });
+      const stop = () => stream.getTracks().forEach((track) => track.stop());
+      if (signal.aborted || !latest() || !play.acts()) return stop();
+      signal.addEventListener('abort', stop, { once: true });
       setCamera(stream);
     } catch {
-      setScanError(t('The camera could not be opened. Take a photo with the camera app and choose the file instead.'));
+      if (!signal.aborted && latest()) setScanError(t('The camera could not be opened. Take a photo with the camera app and choose the file instead.'));
     }
   };
-  const snap = async () => {
-    if (!video.current) return;
-    setScanError('');
-    try {
-      const mod = await reader();
-      if (!mod) return;
-      await scan(await mod.captureFrame(video.current));
-    } catch {
-      setScanError(t('The photo could not be read.'));
-    }
+  const snap = () => {
+    if (video.current && session.current) void scan(video.current, session.current.signal);
   };
   /** a file chosen: read it; the box is emptied, so the same file chosen again is read again */
   const onFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     e.target.value = '';
-    if (f) void scan(f);
+    if (f) void scan(f, start());
   };
   /**
    * The camera's picture with Snap and Cancel under it, while the camera
@@ -1167,7 +1189,7 @@ function useScan(onDone: () => void) {
         <button type="button" className="aim-find" onClick={snap} disabled={busy}>
           {busy ? t('Reading…') : t('Snap')}
         </button>
-        <button type="button" className="aim-find quiet" onClick={closeCamera}>
+        <button type="button" className="aim-find quiet" onClick={cancel}>
           {t('Cancel')}
         </button>
       </div>
@@ -1192,7 +1214,8 @@ function OwnDoors({
   typeLast = false,
   onType,
   onPaste,
-  onDone
+  onDone,
+  begin
 }: {
   /** Type it in stands last, not first: in the Import dialog, whose own way is Paste */
   typeLast?: boolean;
@@ -1200,9 +1223,10 @@ function OwnDoors({
   onPaste: () => void;
   /** a photo was read and its digits are on the board to check: the dialog closes */
   onDone: () => void;
+  begin?: BeginSearch;
 }) {
   const t = useT();
-  const scan = useScan(onDone);
+  const scan = useScan(onDone, begin);
   const file = useRef<HTMLInputElement>(null);
   const answer = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -1229,7 +1253,7 @@ function OwnDoors({
           <PasteIcon />
           <strong>{t('Paste')}</strong>
         </button>
-        <button className="own-tile" onClick={() => file.current?.click()} disabled={scan.busy} aria-busy={scan.busy || undefined}>
+        <button className="own-tile" onClick={() => { begin?.(); file.current?.click(); }} disabled={scan.busy} aria-busy={scan.busy || undefined}>
           <PhotoIcon />
           <strong>{scan.busy ? t('Reading…') : t('Photo or file')}</strong>
         </button>
@@ -1289,9 +1313,11 @@ const FORMATS = [msg('81 characters'), msg('Pencil-mark grid'), msg('sudokUI lin
 export function ImportDialog({
   onClose,
   onCustom,
-  pasted
+  pasted,
+  backLabel
 }: {
   onClose: () => void;
+  backLabel?: string;
   /** Type it in: the empty board to type a puzzle on, as the New game menu's tile opens it */
   onCustom?: () => void;
   /** the clipboard's text, being read by the press that opened the dialog (ImportWay `paste`, New game's Paste tile); none for the menu row's Import */
@@ -1632,7 +1658,7 @@ export function ImportDialog({
           </span>
         )}
         {checker ? (
-          <button type="button" className="aim-find import-load" onClick={onClose}>{t('Back to Learn')}</button>
+          <button type="button" className="aim-find import-load" onClick={onClose}>{backLabel ?? t('Back to Learn')}</button>
         ) : (
           <button
             ref={loadButton}
@@ -1664,9 +1690,36 @@ function useRatingFooter(): FooterChoice {
   }];
 }
 
-/** Learn uses the visible board's stored figure, without re-rating a
- * puzzle, reading the clipboard or recording another rating check. */
-export function CurrentRating() {
+/** A tap on the playing bar asks about this grid. Keep the comparison
+ * separate from the long reference in Learn. Reuse its checker, with
+ * the same return focus, footer preference and privacy safeguards. */
+export function PuzzleRatingsDialog({ onClose, onGuide }: { onClose: () => void; onGuide: () => void }) {
+  const t = useT();
+  const puzzle = useGame((s) => s.info?.puzzle);
+  const shown = useShownRating();
+  const title = t('This puzzle');
+  if (!puzzle || !shown) return null;
+  const header = (
+    <>
+      <Givens puzzle={puzzle} />
+      <div className="puzzle-source">
+        <h3>{headingWords(title)}</h3>
+        <span>{t.level(shown.level)} · {t('{n} givens', { n: puzzle.replace(/[^1-9]/g, '').length })}</span>
+      </div>
+      <button className="close-btn" onClick={onClose} aria-label={t('Close dialog')}>✕</button>
+    </>
+  );
+  return (
+    <LearnModal title={title} header={header} onClose={onClose} backLabel={t('Back to this puzzle')} className="puzzle-ratings" keepTop>
+      <CurrentRating onGuide={onGuide} />
+      <YourRatingHere />
+    </LearnModal>
+  );
+}
+
+/** No clipboard access or recorded rating check for the current grid. */
+export function CurrentRating({ onGuide }: { onGuide?: () => void } = {}) {
+  const compare = !!onGuide;
   const shown = useShownRating();
   const own = useShowsOwnRating();
   const puzzle = useGame((s) => s.info?.puzzle);
@@ -1684,17 +1737,24 @@ export function CurrentRating() {
   const line = t('{level} · HoDoKu {score}', { level: t.level(level), score });
   return (
     <section className="current-rating" aria-label={t('Current puzzle')}>
-      <span className="learn-label">{t('Current puzzle')}</span>
-      {/* HoDoKu's alone, with its gauge; or sudokUI's own, with the other
-          systems' numbers small under it (the owner, 24 December 2026) */}
-      {own && puzzle ? (
+      {!compare && <span className="learn-label">{t('Current puzzle')}</span>}
+      {puzzle && (own || compare) && (
         <React.Fragment key={puzzle}>
-          <OwnRatingCard puzzle={puzzle} won={won} />
-          <OtherRatings puzzle={puzzle} hodoku={line} />
+          <OwnRatingCard puzzle={puzzle} won={won} compare={compare ? { own, score } : undefined} />
+          {!compare && <OtherRatings puzzle={puzzle} hodoku={line} />}
         </React.Fragment>
-      ) : (
+      )}
+      {onGuide && (
+        <div className="learn-acts learn-between rating-reading">
+          <button type="button" className="learn-act" onClick={onGuide}>{softHyphens(t('Rating guide'))}</button>
+          <a className="learn-act" href={`${langRoot(t.lang)}${OUR_RATING_URL.slice(1)}`} target="_blank" rel="noopener">
+            {softHyphens(t('How the sudokUI rating works'))}
+          </a>
+        </div>
+      )}
+      {!own && (
         <>
-          <span className="sr-only">{line}</span>
+          {!compare && <span className="sr-only">{line}</span>}
           <RatingStack busy={false} figure={{ level, score, line }}
             focusWish={focusWish} byKey={byKey} revealPress={revealPress} />
         </>
@@ -2872,7 +2932,7 @@ export function VictoryDialog({
         </p>
         {boardSave && <p className="solve-assisted" role="status">{t('Could not save this game. Closing or reloading may lose your moves.')}</p>}
         {progressUnsaved && <p className="solve-assisted" role="status">{t('Some progress could not be saved. Save a copy in You before closing this page.')}</p>}
-        {cameLine && <p className="solve-record" id={`${summaryId}you`}>{cameLine}</p>}
+        {cameLine && <p className="solve-record" id={`${summaryId}you`}>{!own && <strong>{t('Your sudokUI rating')} · </strong>}{cameLine}</p>}
         {titleLine && reached !== null && (
           <p className={celebrate ? 'new-title party' : 'new-title'}>
             <TitleIcon title={reached} />
@@ -3117,7 +3177,7 @@ function useDialog(onClose: () => void, onEscape?: () => boolean) {
 
 /** Keep the rating explanation mounted behind the checker so scrolling
  * and keyboard focus survive the round trip. */
-export function LearnModal(props: React.ComponentProps<typeof Modal>) {
+export function LearnModal({ backLabel, ...props }: React.ComponentProps<typeof Modal> & { backLabel?: string }) {
   const footer = useRatingFooter();
   const hidden = useRatingHidden();
   const [checking, setChecking] = useState(false);
@@ -3125,7 +3185,7 @@ export function LearnModal(props: React.ComponentProps<typeof Modal>) {
   return (
     <LearnChecker.Provider value={{ footer, check: () => setChecking(true) }}>
       <Modal {...props} suspended={open} />
-      {open && <ImportDialog onClose={() => setChecking(false)} />}
+      {open && <ImportDialog backLabel={backLabel} onClose={() => setChecking(false)} />}
     </LearnChecker.Provider>
   );
 }

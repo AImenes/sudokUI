@@ -74,10 +74,13 @@ describe('the switches', () => {
     expect(useSettings.getState()).toMatchObject({ showProgress: false, titleInBar: false });
   });
 
-  it('the player’s own rating is shown with all three on, and with none of them off', () => {
+  it('existing preferences stay unchanged and HoDoKu can opt into a sudokUI personal rating', () => {
     const shown = [true, false].flatMap((showProgress) =>
       [true, false].flatMap((personalRating) => (['sudokui', 'hodoku'] as const).map((ratingShown) => ({ showProgress, personalRating, ratingShown }))));
     expect(shown.filter(showsYourRating)).toEqual([{ showProgress: true, personalRating: true, ratingShown: 'sudokui' }]);
+    for (const s of shown) {
+      expect(showsYourRating({ ...s, personalAlongside: true })).toBe(s.showProgress && s.personalRating);
+    }
   });
 
   it('hiding the progress leaves the other two as they were, for when it is shown again', () => {
@@ -170,7 +173,7 @@ describe('You', () => {
     expect(you().text).toContain('No finished games yet. Your solves by level, best times and the daily streak will show here.');
   });
 
-  it('with HoDoKu’s rating chosen there is no title, no number and no best five, and all else is there', () => {
+  it('with the original HoDoKu defaults there is no title, no number and no best five, and all else is there', () => {
     useRatingHistory.setState({ lines: finished(10), title: 4 });
     useStats.setState({ bands: { Easy: { solves: 3, unassisted: 2, bestMs: 0, totalMs: 0 } }, techs: { X_WING: { unaided: 1, hinted: 0, lastUsed: '' } }, logoRecords: { 's1-Easy-1': 1000 }, dailyDays: ['2026-12-01'] });
     openYou();

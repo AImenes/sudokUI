@@ -654,7 +654,7 @@ button {
 
 .score-btn {
   white-space: nowrap;
-  background: none;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
   border: none;
   color: var(--muted);
   font-size: 14px;
@@ -677,7 +677,17 @@ button {
 }
 
 .mini-i {
-  font-size: 12px;
+  width: 7px;
+  height: 7px;
+  margin: -3px 3px 0;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+.topbar .score-btn strong {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--muted);
 }
 
 .practice-badge {
@@ -3949,6 +3959,7 @@ textarea {
 .modal.import-dialog,
 .modal.share-dialog,
 .modal.learn-dialog,
+.modal.puzzle-ratings,
 .modal.you-dialog {
   --gap-1: 4px;
   --gap-2: 8px;

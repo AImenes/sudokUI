@@ -87,22 +87,21 @@ is space and disappears along with a hidden rating.
 the sudokUI rating, a preview (`ratingShown`). The example header uses the same S puzzle on both scales (Easy #9). The two marks are the choice,
 sudokUI’s to the left, and the question mark beside the name says what the
 choice changes and what stays (`RatingChoice.tsx`). Under the choice a link
-opens the article on how the sudokUI rating works. It changes the number in the
-header, the tab’s title, the win screen and Import, and the words in New game
-and Aim for a rating. Levels, records, links,
-pictures, the S puzzles and dailies stay HoDoKu’s. With HoDoKu
-chosen, no rating of ours is shown or worked out, but the finished puzzles
-are kept for the player's own rating. With sudokUI chosen, a tap on the
-number shows the SE rating and HoDoKu’s too, small under ours. The gauge belongs to
-HoDoKu’s score, so its switch rests meanwhile. The
+opens the article on how the sudokUI rating works. Tap the number above the board to
+compare all three ratings. Under **Show on board** you can make the same
+choice as here. SE is for reference only. The choice sets the number in
+the header, the browser tab and the win screen, and the scale of the dial
+in New. Import always shows HoDoKu and adds sudokUI when selected.
+Levels, records, links, pictures, S puzzles and dailies stay HoDoKu’s.
+The gauge switch is available only with HoDoKu. The
 whole design is in [sudokui-rating-app.md](sudokui-rating-app.md).
 
 **Ratings → Personal rating** shows a rating of the player's own, with its
-titles (`personalRating`). It is on by default, and it needs the sudokUI
-rating: with HoDoKu's chosen it is greyed out. So it is while all progress
-is hidden, and then it says to turn on *Show my progress*, the switch above
-it. It only hides. The finished puzzles are kept all the same, whichever
-rating is chosen, so the number is there the day the player wants it.
+titles. It always uses sudokUI’s scale and works with either puzzle score.
+It starts hidden with HoDoKu and visible with sudokUI. Once enabled, it
+stays on when you change scales. Turning it off hides it on both scales.
+When *Show my progress* is off, the switch is disabled. Eligible solves
+still count while the rating is hidden.
 *Start over* on the rating's page in You deletes it, and so does Erase play
 history.
 

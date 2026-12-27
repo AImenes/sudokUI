@@ -100,7 +100,7 @@ for (const [name, size, touch] of [
           }
         ],
         ['records', learn, learn.locator('.practice-jump button'), () => page.locator('.menu-row button').nth(1).click()],
-        ['rating', learn, learn.locator('.your-rating-open'), () => page.locator('.topbar .score-btn').click()],
+        ['rating', page.locator('.puzzle-ratings'), page.locator('.puzzle-ratings .your-rating-open'), () => page.locator('.topbar .score-btn').click()],
         ...(touch ? [] : [['home', null, page.locator('.you-chip'), async () => {}] as [string, null, Locator, () => Promise<void>]])
       ];
       for (const [to, behind, press, arrive] of ways) {
@@ -389,7 +389,7 @@ test('a first visit to You explains calibration and opens the personal page dire
   await open(page, { settings: {} });
   const dialog = await openYou(page);
   const discover = dialog.locator('.you-discover');
-  await expect(discover).toContainText(`rating and titles after ${TOLD_FROM} qualifying solves`);
+  await expect(discover).toContainText(`sudokUI rating after ${TOLD_FROM} qualifying solves`);
   await discover.click();
   await expect(dialog.locator('.you-rating-link')).toHaveCount(0);
   await dialog.getByRole('button', { name: 'sudokUI (preview)' }).click();
@@ -425,7 +425,7 @@ test('Ratings in You uses the same choices as Settings without losing the game o
   const personal = dashboard.getByRole('switch', { name: /^Personal rating/ });
   await expect(choice.last()).toHaveAttribute('aria-pressed', 'true');
   await expect(gauge).toBeChecked();
-  await expect(personal).toBeDisabled();
+  await expect(personal).toBeEnabled();
   await expect(personal).not.toBeChecked();
   await dashboard.getByRole('button', { name: 'About the two ratings' }).click();
   await expect(dashboard.locator('#you-rating-choice-note')).toBeVisible();
@@ -451,8 +451,9 @@ test('Ratings in You uses the same choices as Settings without losing the game o
   await showTitle.click();
   await expect(badge).toBeVisible();
   await choice.last().click();
-  await expect(badge).toHaveCount(0);
-  await expect(view).toHaveCount(0);
+  await expect(badge).toBeVisible();
+  await expect(personal).toBeChecked();
+  await expect(view).toBeVisible();
   await expect(gauge).toBeChecked();
   await choice.first().click();
   await page.keyboard.press('Escape');
@@ -497,7 +498,7 @@ test('a player can hide all progress or only the personal rating without repeate
   await expect(dashboard.getByRole('switch', { name: /^Personal rating/ })).not.toBeChecked();
 });
 
-test('with HoDoKu’s rating chosen there is no number and no title, the rest works, and what is solved meanwhile counts later', async ({ page }) => {
+test('with the original HoDoKu defaults there is no number and no title, the rest works, and what is solved meanwhile counts later', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await open(page, { ...PAST, settings: {} });
   await expect(page.locator('.you-chip')).toHaveCount(0);
@@ -506,7 +507,7 @@ test('with HoDoKu’s rating chosen there is no number and no title, the rest wo
   await expect(dialog.locator('.you-figures')).toHaveText('Solved36Unassisted29Daily streak2 days');
   await expect.poll(() => rows(page)).toEqual(['Records by level', 'Daily puzzles3 solved', 'S collection3 of 250', 'Your techniques2']);
   await expect(dialog).not.toContainText(/Knight|about 1550/);
-  await expect(row(page, 'ratings')).toContainText('HoDoKu games count too.');
+  await expect(row(page, 'ratings')).toContainText('Keep HoDoKu on the board.');
   await row(page, 'options').click();
   const title = dialog.getByRole('switch', { name: 'Show my title in the top bar' });
   await expect(title).toBeDisabled();

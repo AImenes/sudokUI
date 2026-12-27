@@ -16,12 +16,43 @@ import { Aim, aimWithin, judged } from '../engine/aim';
 import type { PoolEntry } from '../engine/worker';
 import { useT } from '../content/i18n';
 import { searchAim, AimSearch, AimSearchState } from '../state/aimSearch';
+import { useGame } from '../state/gameStore';
 import { dropPooled } from '../state/pools';
 import { figure } from './aim';
 import { secondHalf, Press } from './send';
 
+export type BeginSearch = (cancel?: () => void) => void;
+
+/** Only the latest press in New may play a result. Choosing another game
+ * usually closes New. A question about which to keep leaves it open. */
+export function useNewSearch(): BeginSearch {
+  const active = useRef<() => void>();
+  useEffect(() => useGame.subscribe((now, before) => {
+    if ((now.keepAsk && !before.keepAsk) || now.info !== before.info || now.setAside !== before.setAside || now.customBackup !== before.customBackup) active.current?.();
+  }), []);
+  return (cancel) => {
+    active.current?.();
+    active.current = cancel;
+  };
+}
+
+/** Stop replaces Find in place. The second half of a double tap still
+ * belongs to Find, even if the search has already started. */
+export function useFindButton(searching: boolean, find: () => void, stop: () => void) {
+  const found = useRef<Press>({ at: -Infinity, count: 0 });
+  return (e: React.MouseEvent) => {
+    const click = { timeStamp: e.nativeEvent.timeStamp, detail: e.detail };
+    if (searching) {
+      if (!secondHalf(found.current, click, e.detail === 0)) stop();
+      return;
+    }
+    found.current = { at: click.timeStamp, count: click.detail };
+    find();
+  };
+}
+
 /** the search, tied to the aim and to the part's life */
-function useAimSearch(aim: Aim, onPlay: (entry: PoolEntry) => void) {
+function useAimSearch(aim: Aim, onPlay: (entry: PoolEntry) => void, begin?: BeginSearch) {
   const [state, setState] = useState<AimSearchState | null>(null);
   const run = useRef<AimSearch | null>(null);
   const reset = () => {
@@ -34,12 +65,18 @@ function useAimSearch(aim: Aim, onPlay: (entry: PoolEntry) => void) {
   return {
     state,
     find: () => {
+      let pending = true;
+      begin?.(() => { if (pending) reset(); });
       reset();
       run.current = searchAim(aim, {
-        state: setState,
+        state: (next) => {
+          pending = next.phase === 'searching';
+          setState(next);
+        },
         // the search is over, and the part back at its start: the menu
         // stays when the player keeps the games they have (startFound)
         hit: (entry) => {
+          pending = false;
           setState(null);
           onPlay(entry);
         }
@@ -52,6 +89,7 @@ function useAimSearch(aim: Aim, onPlay: (entry: PoolEntry) => void) {
       if (!closest) return;
       // (stopped, not forgotten: it stays on offer when the player is asked which game to keep, and keeps things as they are)
       run.current?.stop();
+      begin?.();
       dropPooled(closest.puzzle);
       onPlay(closest);
     }
@@ -62,13 +100,12 @@ function useAimSearch(aim: Aim, onPlay: (entry: PoolEntry) => void) {
 const bound = (line: string) => line.replace(/ · /g, '\u00a0·\u00a0');
 
 /** the button that starts and stops the search, and what the search has to say */
-export function AimFind({ aim, onPlay }: { aim: Aim; onPlay: (entry: PoolEntry) => void }) {
+export function AimFind({ aim, onPlay, begin }: { aim: Aim; onPlay: (entry: PoolEntry) => void; begin?: BeginSearch }) {
   const t = useT();
-  const search = useAimSearch(aim, onPlay);
-  // the press on Find a puzzle, as the browser took it: a click on Stop, which stands in its place, is judged against it
-  const found = useRef<Press>({ at: -Infinity, count: 0 });
+  const search = useAimSearch(aim, onPlay, begin);
   const s = search.state;
   const searching = s?.phase === 'searching';
+  const click = useFindButton(searching, search.find, search.stop);
   const near = s?.closest ? judged(s.closest) : null;
   const closest = near ? { level: t.level(near.level), rating: near.score } : null;
   const status = !s
@@ -87,18 +124,7 @@ export function AimFind({ aim, onPlay }: { aim: Aim; onPlay: (entry: PoolEntry) 
 
   return (
     <div className="aim-go">
-      <button
-        className={`aim-find${searching ? ' stop' : ''}`}
-        onClick={(e) => {
-          const click = { timeStamp: e.nativeEvent.timeStamp, detail: e.detail };
-          if (searching) {
-            if (!secondHalf(found.current, click, e.detail === 0)) search.stop();
-            return;
-          }
-          found.current = { at: click.timeStamp, count: click.detail };
-          search.find();
-        }}
-      >
+      <button className={`aim-find${searching ? ' stop' : ''}`} onClick={click}>
         {searching ? t('Stop||a search') : t('Find a puzzle')}
       </button>
       {s && (

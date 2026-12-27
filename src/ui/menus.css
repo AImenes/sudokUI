@@ -1,7 +1,7 @@
 /* Give the common game dialogs the same heading and exit as Settings.
    The button's extra hit area fits in the padding around the title. */
 .modal { overscroll-behavior: contain; }
-.modal:is(.new-dialog,.import-dialog,.share-dialog,.learn-dialog,.info-dialog,.restart-dialog,.steps-warning,.keep-dialog,.advent-dialog) {
+.modal:is(.new-dialog,.puzzle-ratings,.import-dialog,.share-dialog,.learn-dialog,.info-dialog,.restart-dialog,.steps-warning,.keep-dialog,.advent-dialog) {
   --menu-rule: var(--edge, #88899e59);
   box-shadow: inset 0 0 0 1px var(--menu-rule), 0 14px 48px #0004;
 }
@@ -940,4 +940,102 @@
 .new-dialog :is(.own-tile strong, .level-name strong, .level-line, .new-note, .today-text span, .surprise-face) { overflow-wrap: anywhere; }
 @media (min-width: 280px) and (max-width: 599.98px) {
   .new-dialog .own-tiles { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(7em, 50% - var(--gap-2))), 1fr)); }
+}
+
+/* A specific grid and three independent scales. Only the two board choices
+   are buttons. Keep scores aligned without suggesting a common scale. */
+.puzzle-ratings .current-rating {
+  background: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.puzzle-ratings .own-rating { margin: 0; padding: 0; border: 0; }
+.puzzle-source { margin: 0 auto 0 12px; overflow-wrap: anywhere; }
+.puzzle-source h3 { margin: 0 0 3px; font-size: 19px; line-height: 1.2; }
+.puzzle-ratings .modal-head { align-items: center; margin-block-end: 18px; }
+.puzzle-source span { display: block; color: var(--muted); font-size: 13px; }
+.rating-givens { width: 40px; height: 40px; flex: none; color: var(--title-ink, var(--accent-text)); }
+.rating-picker { display: grid; gap: 7px; }
+.rating-pick-label { color: var(--muted); font-weight: 600; font-size: 13px; }
+.compare-ratings { --score-ink: var(--title-ink, var(--accent-text)); }
+.rating-option, .compare-ratings .se-rating {
+  display: grid;
+  grid-template-columns: 23px minmax(0, 1fr) fit-content(36%) 15px;
+  align-items: center;
+  text-align: start;
+  padding: 10px 13px;
+  gap: 10px;
+  font: inherit;
+  border: 1px solid transparent;
+  color: var(--text);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rating-option {
+  border-color: var(--menu-rule);
+  border-radius: 12px;
+  background: var(--bg-soft);
+  cursor: pointer;
+}
+.rating-option[aria-pressed='true'] {
+  border-color: var(--score-ink);
+  background: color-mix(in srgb, var(--score-ink) 7%, var(--bg-soft));
+}
+.rating-option[aria-pressed='true'] :is(.rating-check, .system-mark) { color: var(--score-ink); }
+.rating-check { width: 15px; height: 15px; border-radius: 50%; border: 1px solid var(--muted); }
+.rating-option[aria-pressed='true'] .rating-check { border: 4px solid; }
+.rating-meaning { display: block; line-height: 1.3; }
+.rating-meaning strong { font-size: 15px; }
+.rating-meaning small { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+.compare-ratings .system-mark svg { width: 23px; height: 23px; display: block; }
+.compare-ratings .split-s { fill: currentColor; }
+.compare-ratings .hodoku-mark { stroke: currentColor; }
+.compare-ratings :is(.hodoku-value, .own-rating-value, .other-rating) {
+  font-size: 19px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  line-height: 1.2;
+}
+.compare-ratings .se-rating { margin-top: 5px; }
+.compare-ratings .se-rating .own-rating-note { grid-column: 1 / -1; }
+.compare-ratings .other-rating.long-value { font-size: 13px; }
+.puzzle-ratings .own-rating-about summary { min-height: 44px; }
+.puzzle-ratings .work-disclosure { margin-top: 5px; }
+.puzzle-ratings .work-heading { display: block; margin-top: 8px; }
+.puzzle-ratings .own-rating-work { margin-block: 12px; }
+.puzzle-ratings .learn-label { line-height: 1.4; }
+.puzzle-ratings .your-rating { margin: 8px 0; padding-block: 12px 5px; }
+.puzzle-ratings .rating-reading { display: grid; grid-template-columns: 2fr 3fr; margin: 8px 0 12px; }
+.puzzle-ratings .learn-act { padding: 6px; overflow-wrap: anywhere; }
+.puzzle-ratings .rating-reading a { text-decoration: underline; color: var(--accent-text); }
+.puzzle-ratings .import-stack { padding: 8px 0 0; border-top: 1px solid var(--menu-rule); }
+.puzzle-ratings .import-save-row { font-size: 13px; }
+.puzzle-ratings .import-figure { font-size: 13px; }
+.puzzle-ratings .rating-reading a { text-align: center; text-underline-offset: 3px; }
+
+@media (hover: hover) {
+  .rating-option:hover { border-color: var(--text); }
+}
+@media (max-width: 380px) {
+  .puzzle-ratings .rating-reading { grid-template-columns: 1fr; }
+  .rating-option, .compare-ratings .se-rating { padding: 9px 8px; gap: 7px; grid-template-columns: 20px minmax(0, 1fr) fit-content(34%) 15px; }
+  .compare-ratings .system-mark svg { width: 20px; height: 20px; }
+  .rating-meaning strong { font-size: 14px; }
+  .rating-meaning small { font-size: 12px; }
+  .compare-ratings :is(.hodoku-value, .own-rating-value, .other-rating) { font-size: 17px; }
+}
+@media (max-width: 279.98px) {
+  .modal.puzzle-ratings { width: calc(100vw - 16px); padding: 16px 12px; }
+  .puzzle-ratings .modal-head { flex-wrap: wrap; row-gap: 8px; }
+  .puzzle-source { order: 1; flex-basis: 100%; margin: 0; }
+  .rating-option, .compare-ratings .se-rating { grid-template-columns: minmax(0, 1fr) 15px; }
+  .compare-ratings .system-mark { display: none; }
+  .compare-ratings :is(.hodoku-value, .own-rating-value, .other-rating) { grid-area: 2 / 1; text-align: start; }
+}
+@media (forced-colors: active) {
+  .rating-option[aria-pressed='true'] { outline: 2px solid Highlight; outline-offset: -3px; }
+  .rating-option .split-s { fill: ButtonText; }
+  .rating-option .hodoku-mark { stroke: ButtonText; }
 }

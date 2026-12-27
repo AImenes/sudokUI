@@ -780,7 +780,7 @@ const es: LearnLocale = {
       },
       {
         "title": "La dificultad propia de sudokUI, en versión preliminar",
-        "text": "La dificultad sudokUI estima el esfuerzo que requiere un sudoku. Cuenta tanto encontrar cifras como descartar candidatos. La primera vez que los pasos sencillos no bastan, el modelo añade el esfuerzo de encontrar cómo seguir. Ni el tiempo que tardes ni las pistas que pidas cambian el número. El modelo se ajustó con tiempos de resolución de otros dos sitios y seguirá siendo una versión preliminar hasta que se pruebe con jugadores nuevos. Elige la versión preliminar en «Dificultad del sudoku», dentro de Ajustes. HoDoKu sigue siendo la opción predeterminada y establece el nivel."
+        "text": "La dificultad sudokUI estima el esfuerzo que requiere un sudoku. Cuenta tanto encontrar cifras como descartar candidatos. La primera vez que los pasos sencillos no bastan, el modelo añade el esfuerzo de encontrar cómo seguir. Ni el tiempo que tardes ni las pistas que pidas cambian el número. El modelo se ajustó con tiempos de resolución de otros dos sitios y seguirá siendo una versión preliminar hasta que se pruebe con jugadores nuevos. Toca la cifra sobre el tablero para comparar las tres puntuaciones y elegir HoDoKu o sudokUI. También puedes cambiar de escala en «Dificultad del sudoku», dentro de Ajustes. HoDoKu sigue siendo la opción predeterminada y establece el nivel."
       },
       {
         "title": "Los cinco niveles de HoDoKu",
@@ -993,7 +993,7 @@ const es: LearnLocale = {
           "paragraphs": [
             "HoDoKu suma el coste de los pasos de su solución. SE puntúa el paso más difícil de la suya. Puede que encuentres otra forma de resolver el mismo sudoku.",
             "¿De verdad lo refleja la dificultad HoDoKu? La pusimos a prueba con los tiempos de resolución de la gente en un sitio británico de sudokus. Toma dos sudokus de fechas cercanas a los que ese sitio dio el mismo nivel y cuyo paso más difícil tenga la misma dificultad SE. Aun así, la dificultad HoDoKu señala cuál de los dos lleva más tiempo en el 62 % de los pares. Una moneda al aire acertaría en el 50 %. HoDoKu suma todos los pasos, también los que no se ven cuando solo se valora el más difícil.",
-            "Ninguna de las dos se ajustó nunca a los tiempos de resolución de la gente. Muchos jugadores las conocen bien, así que mostramos ambas junto a nuestro número."
+            "Ninguna de las dos se ajustó nunca a los tiempos de resolución de la gente. Toca la cifra sobre el tablero para comparar las tres puntuaciones. En «Mostrar en el tablero», elige HoDoKu o sudokUI. SE solo sirve de referencia. En «Nuevo», ajusta el dial para buscar un sudoku en la escala elegida."
           ]
         },
         {
@@ -1051,8 +1051,9 @@ const es: LearnLocale = {
         {
           "heading": "Una puntuación para ti",
           "paragraphs": [
-            "Elige la dificultad sudokUI en la app, en Ajustes › Puntuaciones, y tendrás también un número tuyo. La idea viene del ajedrez y de la escalada: un número que sigue lo que haces y listas de lo mejor que has conseguido.",
+            "Como en el ajedrez y la escalada, puedes seguir tu progreso con una puntuación propia. Activa «Puntuación personal» en Ajustes › Puntuaciones. Siempre se calcula en la escala de sudokUI, incluso si el tablero muestra la de HoDoKu.",
             "Tu puntuación refleja tus logros. Aparece tras diez resoluciones válidas. Hasta la vigésima cuenta tu quinto mejor resultado. Sin ayuda, recibes el valor del sudoku en la escala de sudokUI, hasta 3000 puntos. La ayuda puede restar puntos. Después de la vigésima, un resultado superior suma una décima parte de la diferencia, hasta 50 puntos. Un sudoku más fácil solo influye si ves un paso en uno justo por debajo de tu nivel. En ese caso puedes bajar hasta 20 puntos.",
+            "Cuando tengas una puntuación, elige Nuevo › Ponme a prueba para buscar un sudoku un poco por encima de ella. El botón está disponible mientras tu puntuación sea visible e inferior a 3000.",
             "Resolver un sudoku de 2200 no te convierte en jugador de 2200. Terminar antes no suma puntos y dejar un sudoku no resta. Hay nueve títulos, de Principiante a Gran maestro. Recibes el primero junto con tu puntuación. Los demás tienen objetivos entre 1000 y 2500. Conservas para siempre los títulos que consigues.",
             "Para cada título miramos tus últimas 20 partidas válidas. Omitimos los sudokus que estén más de 400 puntos por debajo del objetivo. Para Experto cuentan los sudokus desde 1600. En cinco de ellos debes conseguir al menos 2000 puntos tras descontar la ayuda. Una nueva partida válida puede desplazar a la más antigua de las 20, así que tu progreso puede variar hasta que consigas el título.",
             "El historial se queda en este dispositivo. Puedes ocultar la puntuación y seguir guardando resultados, o borrar el historial por separado. No hay cuentas ni clasificación. De momento solo hemos probado la regla con jugadores simulados."

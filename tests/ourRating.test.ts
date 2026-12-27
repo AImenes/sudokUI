@@ -188,6 +188,16 @@ describe('the figures of the article', () => {
 describe('the article in every language', () => {
   const count = (text: string, tag: string) => elementsOf(text, named(tag)).length;
 
+  it.each(LANGS)('%s: names the two rating choices and the personal challenge as the app does', (lang) => {
+    const table = { en: undefined, nb: uiNb, es: uiEs, de: uiDe, fr: uiFr }[lang];
+    const word = (key: string) => table?.[key] ?? key;
+    const text = withoutTags(body(lang)).replace(/\u00AD/g, '');
+    expect(text).toContain(word('Show on board'));
+    expect(text).toContain([word('Settings'), word('Ratings')].join(' › '));
+    expect(text).toContain(word('Personal rating'));
+    expect(text).toContain([word('New'), word('Challenge me')].join(' › '));
+  });
+
   it.each(LANGS)('%s: is all there: its parts, its points, its table and its links', (lang) => {
     const page = body(lang);
     const heads = article.sections.length;

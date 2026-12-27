@@ -76,10 +76,10 @@ test.describe('without a service worker', () => {
     )).toEqual([2, 9]);
   });
 
-  test('it comes with sudokUI’s rating, on, and goes with its switch or with HoDoKu’s; what is kept stays', async ({ page }) => {
+  test('personal rating is optional with HoDoKu and appears with sudokUI unless switched off', async ({ page }) => {
     await open(page);
     const toggle = await settings(page);
-    await expect(toggle).toBeDisabled();
+    await expect(toggle).toBeEnabled();
     await expect(toggle).toHaveAttribute('aria-checked', 'false');
     await done(page);
     await guide(page);
@@ -92,7 +92,7 @@ test.describe('without a service worker', () => {
     await expect(toggle).toBeEnabled();
     await done(page);
     await guide(page);
-    await expect(mine(page).locator('.your-rating-open')).toHaveText('0 of 10');
+    await expect(mine(page).locator('.your-rating-open')).toHaveText('0 of 10 puzzles');
     await page.keyboard.press('Escape');
     // nowhere in the bar while there is no title
     await expect(page.locator('.you-chip')).toHaveCount(0);
@@ -110,7 +110,7 @@ test.describe('without a service worker', () => {
     await page.clock.install({ time: new Date('2026-12-25T10:00:00') });
     await open(page, { ratingShown: 'sudokui' }, finished([1500, 1600, 1550, 1500, 1200, 1100, 1000, 1150, 1250]));
     await guide(page);
-    await expect(mine(page).locator('.your-rating-open')).toHaveText('9 of 10');
+    await expect(mine(page).locator('.your-rating-open')).toHaveText('9 of 10 puzzles');
     await page.keyboard.press('Escape');
     const won = await solveIt(page);
     await expect(won).toContainText('It counts as 1730 for your rating. Your rating is here: about 1500.');
@@ -428,6 +428,11 @@ test.describe('without a service worker', () => {
     ]) {
       await page.goto('about:blank');
       await page.goto(`/${hash}`);
+      // The previous game can already be visible while Loki is still
+      // being rated. Wait for its givens, even on a busy CI worker.
+      if (puzzle === beyond) {
+        await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('sudokui-game-v1')!).state.info?.puzzle), { timeout: 20_000 }).toBe(beyond);
+      }
       await gameOnBoard(page, puzzle);
       await page.clock.fastForward('10:00');
       await enterFresh(page, board, 81);
@@ -436,7 +441,7 @@ test.describe('without a service worker', () => {
       await expect(won).not.toContainText('counts as');
       await page.keyboard.press('Escape');
       await guide(page);
-      await expect(mine(page).locator('.your-rating-open')).toHaveText('9 of 10');
+      await expect(mine(page).locator('.your-rating-open')).toHaveText('9 of 10 puzzles');
       await page.keyboard.press('Escape');
     }
   });
@@ -559,7 +564,7 @@ test.describe('on a phone', () => {
         await expect(mine(page).locator('.help-prices')).toBeVisible();
         await page.setViewportSize({ width, height: 640 });
         const over = (selector: string) => page.locator(selector).first().evaluate((e) => e.scrollWidth - e.clientWidth);
-        for (const selector of ['.learn-dialog', '.your-rating', '.your-rating-open', '.help-prices']) expect(await over(selector), selector).toBeLessThanOrEqual(1);
+        for (const selector of ['.puzzle-ratings', '.your-rating', '.your-rating-open', '.help-prices']) expect(await over(selector), selector).toBeLessThanOrEqual(1);
         expect(await cut(page, '.your-rating-open, .your-rating summary, .help-prices')).toEqual([]);
       });
 });
@@ -598,4 +603,33 @@ test('a saved board with no room for its rating warns before the page closes', a
   await expect(won).toContainText('Some progress could not be saved.');
   await expect(won).not.toContainText('Could not save this game.');
   expect(await kept(page)).toBe(0);
+});
+
+test('personal progress alongside HoDoKu uses sudokUI and a two-day solve earns full credit', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-25T10:00:00') });
+  await open(page, { ratingShown: 'hodoku' }, finished([1500, 1600, 1550, 1500, 1200, 1100, 1000, 1150, 1250]));
+  const toggle = await settings(page);
+  await expect(toggle).not.toBeChecked();
+  await toggle.click();
+  await done(page);
+  await expect(page.locator('.topbar .score-btn strong')).toHaveText('862');
+  await guide(page);
+  await expect(mine(page)).toContainText('Your sudokUI rating');
+  await expect(mine(page).locator('.your-rating-open')).toHaveText('9 of 10 puzzles');
+  await page.keyboard.press('Escape');
+  await page.clock.fastForward(48 * 60 * 60 * 1000);
+  await solveBoard(page);
+  const won = page.locator('.victory[role=dialog]');
+  await expect(won).toContainText('Your sudokUI rating · It counts as 1730 for your rating. Your rating is here: about 1500.');
+  await expect(won).toContainText('Your first title: Knight');
+  expect(await kept(page)).toBe(10);
+  await won.getByRole('button', { name: 'Close' }).first().click();
+  await settings(page);
+  await toggle.click();
+  await done(page);
+  await guide(page);
+  await page.locator('.rating-option[data-system=sudokui]').click();
+  await expect(page.locator('.topbar .score-btn strong')).toHaveText('1730');
+  await expect(mine(page)).toHaveCount(0);
+  expect(await kept(page)).toBe(10);
 });

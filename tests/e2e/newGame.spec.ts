@@ -1000,8 +1000,9 @@ test.describe('the level in the top bar', () => {
     await page.keyboard.press('Enter');
     await expect(dialog).toBeVisible();
     await page.keyboard.press('Escape');
-    // the number is the rating's explanation, as it was
+    // the number opens this grid and its link to the rating guide
     await page.locator('.topbar .score-btn').tap();
+    await page.getByRole('dialog', { name: 'This puzzle' }).getByRole('button', { name: 'Rating guide' }).tap();
     await expect(page.getByRole('dialog', { name: 'Learn' }).getByRole('tab', { name: /rating/i })).toHaveAttribute('aria-selected', 'true');
   });
 

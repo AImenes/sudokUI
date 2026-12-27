@@ -5,18 +5,16 @@ a program by Nicolas Juillerat. We have ported its rating to TypeScript, in
 [src/explainer/](../src/explainer/README.md). That page has every detail. This
 one is the short account.
 
-The owner asked for it on 24 December 2026: a player who has chosen the
-[sudokUI rating](sudokui-rating.md) sees SE and HoDoKu's small under it, in the
-card that a tap on the number opens. A player who has chosen HoDoKu sees
-HoDoKu's only. HoDoKu stays the default.
+Tap the number above the board to compare SE with HoDoKu and the
+[sudokUI rating](sudokui-rating.md). The board and the dial in New can
+use HoDoKu (the default) or sudokUI. SE is for reference only.
 
 The public checker (`/sudoku-difficulty-rating/`) shows it to everyone since 25
 December 2026, between our own rating and HoDoKu's: the number and its place on
 the scale, never the step behind it, which would be a hint.
 
-The app says just "SE". It names no other puzzle program than HoDoKu (the
-owner's rule of 9 December 2026, held by `tests/ratePage.test.ts`). The full
-name is for the code, the docs and the thanks in the main README.
+The board comparison spells out “Sudoku Explainer”. The public checker
+and the card in Learn use the abbreviation “SE”.
 
 ## What it is
 

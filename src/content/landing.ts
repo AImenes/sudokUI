@@ -219,7 +219,7 @@ export const LANDING_PAGES: LandingPage[] = [
         paragraphs: [
           'HoDoKu adds up the cost of the steps along its solution path. SE rates the hardest step on its own path. You might find a different way through the same puzzle.',
           'Does HoDoKu’s score really see that? We tested it against people’s solving times on a British sudoku site. Take two puzzles that the site gave the same grade, close in time, and whose hardest step has the same SE rating. HoDoKu’s score still says which one takes people longer in 62% of the pairs, where a coin would get 50%. It adds up every step, also those that a rating of the hardest step cannot see.',
-          'Neither was ever adjusted to match people’s solving times. Many players know them well, so we show both beside our own number.'
+          'Neither was ever adjusted to match people’s solving times. Tap the number above the board to compare all three ratings. Under “Show on board”, choose HoDoKu or sudokUI. SE is for reference. In New, set the dial to find a puzzle on your chosen scale.'
         ]
       },
       {
@@ -272,8 +272,9 @@ export const LANDING_PAGES: LandingPage[] = [
       {
         heading: 'A rating of your own',
         paragraphs: [
-          'Choose the sudokUI rating in the app, under Settings › Ratings, and you get a number of your own too. The idea comes from chess and climbing: a number that follows what you do, and lists of your best.',
+          'Like chess and climbing, sudokUI lets you track your progress with a number of your own. Turn on Personal rating under Settings › Ratings. It always uses the sudokUI scale, even when the board shows HoDoKu.',
           'Your rating reflects what you have achieved. It appears after ten qualifying solves. Until the twentieth it is your fifth highest credit. Without help, the credit for a puzzle is its sudokUI rating, up to 3000 points. Help can reduce it. After twenty, a higher credit pulls your rating up by a tenth of the gap, 50 points at most. An easier solve leaves it alone unless you were shown a step on a puzzle just below your level. Then it can fall by up to 20.',
+          'Once your rating appears, New › Challenge me looks for a puzzle just above it. The button is available while your rating is visible and below 3000.',
           'Solving one 2200 does not make you a 2200 player. Speed earns no extra points, and leaving a puzzle costs nothing. Nine titles mark the way, from Novice to Grandmaster. The first comes with your rating. The other targets range from 1000 to 2500. You keep every title you earn.',
           'We look at your last 20 qualifying solves for each title, skipping puzzles rated more than 400 points below its target. For Expert, puzzles rated 1600 or higher take a spot. Five must earn at least 2000 points each after help. A new puzzle can push an old one out of the 20, so your progress can change before you earn the title.',
           'Your history stays on this device. You can hide your rating and keep recording solves, or erase your history separately. There is no account or leaderboard. We tested the rule on simulated players. It still needs testing with real people.'

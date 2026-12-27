@@ -43,11 +43,11 @@ that somebody opened it or saved a copy is not counted either.
 | The title badge in the top bar | the first page |
 | Learn, Practice: "Your record", at the top of the list, with the daily streak from two days | Records by level |
 | The win screen: "Your record" | Records by level |
-| Learn, Theory, the rating's page: the line with the title and the number, under the puzzle's card | Your rating |
+| The line under *Your sudokUI rating* in the board comparison or in Learn → Theory → HoDoKu rating | Your rating |
 
 The two rows in Settings are always there. The others go while progress is
-hidden. The title and the line in Theory come with sudokUI's rating, and
-the title waits for a number. The line in the Practice list waits for a
+hidden. The title and the links to Your rating need Personal rating.
+The title waits for a number. The line in the Practice list waits for a
 first solve. The win screen stays behind You, and closing You comes back
 to it.
 
@@ -59,7 +59,7 @@ line.
 
 | Page | What it says |
 | --- | --- |
-| You | The title and the number, named "Highest title" and "Rating now", and the way to the next title. Solved, Unassisted, and the daily streak (or how many dailies, below two days). Then a row for each page below that has something in it |
+| You | The title and the number, named "Highest title" and "Rating now" ("Your sudokUI rating" when the board shows HoDoKu), and the way to the next title. Solved, Unassisted, and the daily streak (or how many dailies, below two days). Then a row for each page below that has something in it |
 | Your rating | The same block, which way the last puzzle that counted moved the number, what the number is or what it waits for (with *Try again* where a puzzle could not be worked out; opening You is a try too), the nine titles, How your rating works, Start over |
 | Your best five | The five puzzles that counted most, without help and with help |
 | Records by level | Solves, unassisted, best and average by level (`Records.tsx`) |
@@ -74,16 +74,12 @@ line.
 Back up and restore stands at the foot of the first page. What is shown is
 the button with two sliders in its header.
 
-A new player can restore a copy straight away. With sudokUI's preview
-selected, the first page shows the calibration count. With HoDoKu selected,
-**Discover your rating** opens the same Ratings controls as Settings, inside
-You. The invitation gives the calibration target and explains that HoDoKu
-games also count. Choosing sudokUI reveals a link to the personal rating
-right below the choice, so the player can open it without leaving You.
-Back returns to the previous page. The rating card replaces the invitation
-on the first page. Turning off Personal rating or Show my progress hides both.
-
-**With HoDoKu's rating chosen** the personal number and title stay hidden.
+A new player can restore a copy straight away. With the default HoDoKu
+display, **Discover your rating** opens Ratings inside You. Turn on
+**Personal rating** there to keep HoDoKu on the board and see your own
+rating on sudokUI's scale. A link to Your rating appears under the puzzle
+rating choice, and the rating card replaces the invitation on the first
+page. Turning off Personal rating or Show my progress hides both.
 Eligible puzzles still count. A backup preview still describes all the
 records the file would bring in, even with progress hidden.
 
@@ -100,7 +96,8 @@ starts with the puzzles finished from now on.
 - in You: every page but What is shown and Back up and restore. (Ratings
   stays open when it is turned off there, so it can be turned on again.
   After that the way to it is Settings)
-- the title in the top bar
+- the title in the top bar, the personal rating in the board comparison
+  and *Challenge me* in New
 - on the win screen: the line about the personal rating, a new title, the
   line about the level's record, the streak, and Your record
 - in Learn: the tags, the ticks and the way to the record in the Practice
@@ -134,13 +131,13 @@ reached meanwhile.
 while progress is hidden or the personal rating is not shown, and keeps
 its value.
 
-*Personal rating*, in Settings under Ratings, is a third switch and a
-smaller one: it hides the number and the titles alone. While progress is
-hidden it is greyed out too, and says why.
+Turning off **Personal rating** in Settings → Ratings hides the number,
+titles, best five and *Challenge me*. Hiding progress disables this switch.
 
-The rule for "is the number shown" is one function, `showsYourRating` in
-`src/state/settings.ts`: progress is shown, the personal rating is on, and
-sudokUI's rating is the one chosen.
+`showsYourRating` in `src/state/settings.ts` requires both `showProgress`
+and `personalRating`. The initial HoDoKu view also needs `personalAlongside`.
+Turning on Personal rating or switching back from sudokUI with it enabled
+sets that flag. This preserves each player's initial view on upgrade.
 
 ## The shortcut in the top bar
 
@@ -244,7 +241,8 @@ player meets:
   it went down. When it did not move, nothing is said. The first page, the top bar
   and the win screen have no arrow.
 - **The title and the number have a name each**, there and on the first
-  page: "Highest title" and "Rating now". This was Astra's advice too.
+  page. This was Astra's advice too. With HoDoKu on the board,
+  "Your sudokUI rating" replaces "Rating now".
   Since the day after, a title is earned by the puzzles themselves and not
   by the number, so the two may say different things. In the simulation they do
   for three players in ten after a hundred puzzles
@@ -295,7 +293,7 @@ player meets:
 | `src/state/ratingHistory.ts` | the finished puzzles and the help on them, for the rating |
 | `src/progress/counts.ts` | the counts and their names, and how two are joined |
 | `src/progress/copy.ts` | the file: written, read and checked |
-| `src/state/settings.ts` | `showProgress`, `titleInBar`, `personalRating`, `showsYourRating` |
+| `src/state/settings.ts` | `showProgress`, `titleInBar`, `personalRating`, `personalAlongside`, `showsYourRating` |
 
 Everything on the pages comes from `useProgress`, which joins what this
 device has done with what came in. Anything new that tells the player

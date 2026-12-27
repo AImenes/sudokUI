@@ -43,8 +43,8 @@ into the final score and difficulty band (brute-force placements as last
 resort mark the puzzle "not human-solvable").
 
 **The published rating** ([published.ts](../src/engine/published.ts), from
-19 December 2026). The level and the score the app shows, and serves
-puzzles by, are HoDoKu's, from the HoDoKu-compatible rater
+19 December 2026). The level and default score are HoDoKu's, from the
+HoDoKu-compatible rater
 ([src/rater/](../src/rater/), [hodoku-rater.md](hodoku-rater.md)), which is
 frozen: a better engine does not move them. `publishedRating` puts them on
 sudokUI's own path (`ratePuzzle`), which still gives the techniques, the
@@ -93,10 +93,12 @@ messages get through). Every rated puzzle but the answer is reported back
 and pooled — a background search for an X-Wing puzzle, rated in full, also
 stocks the Easy pool it stumbled over. An urgent request, from a waiting
 player, has a worker of its own, rates only as far as its target and
-serves seeds first. A search for a rating (New game's "Aim for a
-rating", docs/new-game.md) runs there too, its candidates rated in full.
+serves seeds first. The HoDoKu dial in New uses this worker to rate
+candidates in full. The sudokUI dial and *Challenge me* use a separate
+search ([effortSearch.ts](../src/state/effortSearch.ts)) with its own
+rating and generation workers.
 A puzzle to be rated (Import's preview and every load that needs a fresh
-rating: docs/import.md, Load and the worker) has a third worker, which
+rating: docs/import.md, Load and the worker) has a separate worker, which
 does nothing else, so New game never waits behind a rating.
 
 **The sudokUI rating** ([src/sudokuiRating/](../src/sudokuiRating/README.md)).
@@ -104,7 +106,7 @@ Our own rating of a puzzle, for how much work it is for a person: a folder
 that imports nothing from the rest of the app, defined in
 [sudokui-rating-definition.md](sudokui-rating-definition.md) and checked
 against tests/fixtures/sudokui-rating-1.0.json. It never decides a level.
-The app asks for it through one file, [ownRating.ts](../src/state/ownRating.ts),
+The board asks for it through [ownRating.ts](../src/state/ownRating.ts),
 and the SE rating beside it in the card ([se-rating.md](se-rating.md))
 through [seRating.ts](../src/state/seRating.ts). Both ask in the same way
 ([ratingRequests.ts](../src/state/ratingRequests.ts)): one short-lived worker
@@ -112,12 +114,12 @@ for each puzzle something on screen wants rated, stopped when nothing wants
 it any more, or after 20 seconds. Answers are kept for the visit under the
 formula's version and the givens, so a late one can never be shown for
 another puzzle. An attempt that failed is not an answer and is not kept.
-The setting that chooses it, `ratingShown`, changes the number in the
-header, the tab's title, the win line and Import, what the rating card
-shows, whether the player's own rating below is shown, the ranges and the
-note in New game, the heading of Aim for a rating, and what the help says
-of the two. Levels, records, links and pictures stay:
-tests/ownRatingShown.test.ts lists the files that may know of it.
+The board comparison, Settings and You share `ratingShown`. It sets the
+score on the board, in the browser tab and on the win screen, and the
+scale of the dial in New. The comparison includes SE for reference.
+Players can enable personal ratings with either score. Levels, records,
+links and pictures stay on HoDoKu's scale.
+`tests/ownRatingShown.test.ts` lists the files that may read the choice.
 
 **The player's own rating** ([src/personalRating/](../src/personalRating/)).
 The rule is in [sudokui-rating-app.md](sudokui-rating-app.md), section 3,
@@ -649,14 +651,15 @@ worked out without them instead (the Washington Post puzzle of November
 background worker, faded until it came and marked with a note; all of
 that is gone.
 
-- **The figure shown.** `shownRating` (src/state/gameStore.ts) is what
-  the top bar's gauge, level and score and the win screen show: the
-  puzzle's (`info.score`, `info.level`). The record times a solve under
+- **The figure shown.** `shownRating` (src/state/gameStore.ts) gives the
+  puzzle's HoDoKu score and level (`info.score`, `info.level`). Selecting
+  sudokUI replaces the score in the header and on the win screen and
+  hides the gauge. The record times a solve under
   that level (`recordWin`), and the notices that name a game (`gameName`,
   `nameAmong`) name it by that level and score.
 - **Before a puzzle is loaded.** The Import dialog works out, as soon as
-  a puzzle is pasted, the level and the score the top bar would show once
-  the puzzle in the box is loaded (src/ui/importRating.ts; suggested by a
+  a puzzle is pasted, the level and HoDoKu's score
+  (src/ui/importRating.ts; suggested by a
   player's video, who pasted
   puzzles only to read their rating): a game the page holds, which Load
   brings back, by its own figure (`keptGame`); any other puzzle by the
@@ -668,7 +671,7 @@ that is gone.
   shows until the player asks: once the box holds a puzzle Load would
   take, a quiet "Reveal rating" (a ghost button) stands at the far end of
   Load's row, and pressing it puts in its place a small right-aligned
-  stack (Dialogs.tsx, `RatingStack`): the figure as the top bar says it,
+  stack (Dialogs.tsx, `RatingStack`): the HoDoKu figure, plus sudokUI if selected,
   under it a link that hands on the rating gauge as a PNG for a video's
   thumbnail, and beside the link, or under it where it does not fit, a
   tick for the picture's sudokui.app line, the board picture's footer
@@ -761,12 +764,12 @@ that is gone.
   even on a network the device takes for online, always says to check
   the connection and try again.
 - **The daily and the doors stay as published.** They are the same
-  puzzle for everyone, with the same rating everywhere: dailies.json and
-  advent.json, the public pages, the share lines and the top bar.
-- **New by level and by a rating: the same puzzles for everyone** (the
-  owner's decision of 19 December 2026). A puzzle has one rating, and a
-  player who does not use uniqueness is given puzzles by it, from the same
-  pools (`level:<pick>`), as everyone is: their hints find another way
+  puzzle for everyone. The files and shared results use HoDoKu. The board
+  shows the chosen score.
+- **New by level and by rating.** The uniqueness setting leaves the level
+  and both scores unchanged. Under the owner's decision of 19 December
+  2026, players who turn off uniqueness use the same level pools
+  (`level:<pick>`) as everyone else. Their hints find another way
   where a uniqueness technique would have served. From 18 to 19 December
   such a player was given only puzzles whose level held without the
   uniqueness techniques too, from pools of their own (`plain:<pick>`),

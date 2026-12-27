@@ -1,11 +1,12 @@
 // The dial of New game's "Aim for a rating" as numbers alone
-// (docs/new-game.md): one rating scale from where the lowest level's
+// (docs/new-game.md): two rating scales. One for sudokUI, from 500
+// to 3000 and above. One for HoDoKu, from where the lowest level's
 // stretch opens to 4000 and above, where a rating stands on it, which
 // ratings a level allows, and the curves of the chart behind the ⓘ. Kept
 // apart from React, as dial.ts is, so the scale, the stretches and the
 // clamp are tested without a browser.
 //
-// The scale is logarithmic. The ratings crowd at the low end: of 100,000
+// HoDoKu's scale is logarithmic. The ratings crowd at the low end: of 100,000
 // generated puzzles half are rated 382 or less and three quarters 668 or
 // less (scripts/measure-ratings.ts, src/content/ratingSpread.json). On a
 // linear scale from 200 to 4000 those are the first 5% and 12% of the
@@ -20,6 +21,7 @@
 // search takes a wider window: src/engine/aim.ts, aimWithin).
 import { Level, LEVELS } from '../engine/ratings';
 import { AIM_STEP, AIM_TOP } from '../engine/aim';
+import { SHOWN_UP_TO, STEP } from '../sudokuiRating/parameters';
 import { SPREAD, RatingSpread, stretchOf, scaleStart } from '../content/ratingSpread';
 import type { Translator } from '../content/i18n';
 
@@ -93,6 +95,46 @@ export function clampAim(rating: number, level: Level | null): number {
 /** the rating the dial's pointer names at an angle, held inside what the level allows */
 export const aimAtAngle = (deg: number, level: Level | null): number => clampAim(ratingAtPlace(deg / 180), level);
 
+// The sudokUI number is already logarithmic in estimated work.
+// Five equal 500-point intervals, independent of the level.
+const EFFORT_LOW = 500;
+const EFFORT_SPAN = SHOWN_UP_TO - EFFORT_LOW;
+const effortTicks = Array.from({ length: 1 + EFFORT_SPAN / 100 }, (_, i) => ({ rating: EFFORT_LOW + i * 100, label: i % 5 === 0 }));
+const roundEffort = (n: number) => Number.isFinite(n) ? clamp(Math.round(n / STEP) * STEP, EFFORT_LOW, SHOWN_UP_TO) : EFFORT_LOW;
+
+export const effortScale = {
+  lo: EFFORT_LOW,
+  hi: SHOWN_UP_TO,
+  top: SHOWN_UP_TO,
+  step: STEP,
+  ticks: effortTicks,
+  angle: (n: number) => (180 * (clamp(n, EFFORT_LOW, SHOWN_UP_TO) - EFFORT_LOW)) / EFFORT_SPAN,
+  at: (deg: number) => roundEffort(EFFORT_LOW + (deg * EFFORT_SPAN) / 180),
+  clamp: roundEffort,
+  figure: (n: number) => n >= SHOWN_UP_TO ? `${SHOWN_UP_TO}+` : String(n)
+};
+
+/** The range printed beneath the number is exactly what starts at once.
+ * The last tick asks for the whole open-ended band, and only that band. */
+export function effortWindow(target: number) {
+  if (target === SHOWN_UP_TO) return { from: SHOWN_UP_TO, to: Infinity };
+  return { from: Math.max(target - 20, EFFORT_LOW), to: Math.min(target + 20, SHOWN_UP_TO - STEP) };
+}
+
+/** There is no higher challenge once the player has reached the ceiling. */
+export function stretchTarget(number: number | null, waiting: number): number | null {
+  return number === null || waiting || number >= SHOWN_UP_TO ? null : roundEffort(number + 150);
+}
+
+export function hodokuScale(level: Level | null) {
+  const [lo, hi] = aimRange(level);
+  return {
+    lo, hi, top: AIM_TOP, step: AIM_STEP, ticks: AIM_TICKS,
+    angle: aimAngle, at: (deg: number) => aimAtAngle(deg, level),
+    clamp: (n: number) => clampAim(n, level), figure
+  };
+}
+
 /**
  * The dial's geometry, in the SVG's own units (its viewBox is 300 by
  * 180): the centre, the track's radius and its band, the needle's reach,
@@ -128,11 +170,11 @@ export const AIM_DIAL = {
  * at the top of the dial), and the figures of the scale's two ends hang
  * under the ends of the track, the same way both, as mirror images.
  */
-export function figurePlace(rating: number): { x: number; y: number; anchor: 'start' | 'middle' | 'end'; hang: boolean } {
+export function figurePlace(rating: number, angle = aimAngle): { x: number; y: number; anchor: 'start' | 'middle' | 'end'; hang: boolean } {
   const { cx, cy, r, band, figures } = AIM_DIAL;
-  const end = rating <= AIM_LOW || rating >= AIM_TOP;
-  if (end) return { x: rating >= AIM_TOP ? cx + r : cx - r, y: cy + figures, anchor: 'middle', hang: true };
-  const [x, y] = aimPoint(aimAngle(rating), r + band / 2 + figures);
+  const deg = angle(rating);
+  if (deg <= 0 || deg >= 180) return { x: deg >= 180 ? cx + r : cx - r, y: cy + figures, anchor: 'middle', hang: true };
+  const [x, y] = aimPoint(deg, r + band / 2 + figures);
   const side = (x - cx) / (r + band / 2 + figures);
   return { x, y, anchor: side < -0.3 ? 'end' : side > 0.3 ? 'start' : 'middle', hang: false };
 }
