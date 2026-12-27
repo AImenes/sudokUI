@@ -206,9 +206,17 @@ test('a newer link wins even when it names the very same board and leaves New op
   expect((await save(page, GAME)).info.puzzle).toBe(EASY);
 });
 
+// Send the fixture through Playwright's data channel. The intercepted
+// module stays the same regardless of the puzzle or its rating.
+async function provideMatch(page: Page) {
+  const result = { entry: toEntry({ puzzle: WORKED, rating: publishedRating(WORKED)! }), rating: points(WORKED), estimate: false };
+  await page.addInitScript((match) => { Object.assign(window, { mockEffort: match }); }, result);
+}
+
 // Make the request last long enough for Stop, a change of aim, a new
 // search and Escape. A late answer from the previous request must lose.
 test('Stop, changing the dial, starting the other search and closing all cancel the outstanding request', async ({ page }) => {
+  await provideMatch(page);
   await page.route('**/effortSearch-*.js', (route) => route.fulfill({
     contentType: 'text/javascript',
     body: `window.searches = [];
@@ -217,7 +225,7 @@ test('Stop, changing the dial, starting the other search and closing all cancel 
         window.searches.push(query);
         return new Promise(resolve => signal.addEventListener('abort', () => {
           query.aborted = true;
-          resolve({entry: ${JSON.stringify(toEntry({ puzzle: WORKED, rating: publishedRating(WORKED)! }))}, rating: target});
+          resolve({ entry: window.mockEffort.entry, rating: target });
         }));
       }`
   }));
@@ -247,10 +255,10 @@ test('Stop, changing the dial, starting the other search and closing all cancel 
 });
 
 for (const hideRating of [true, false]) test(`a miss offers a choice on the right scale (difficulty hidden: ${hideRating})`, async ({ page }) => {
-  const result = { entry: toEntry({ puzzle: WORKED, rating: publishedRating(WORKED)! }), rating: points(WORKED), estimate: false };
+  await provideMatch(page);
   await page.route('**/effortSearch-*.js', (route) => route.fulfill({
     contentType: 'text/javascript',
-    body: `export async function findEffort() { return ${JSON.stringify(result)}; }`
+    body: 'export async function findEffort() { return window.mockEffort; }'
   }));
   await open(page, { hideRating }, []);
   const { aim } = await openAim(page);
