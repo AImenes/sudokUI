@@ -54,6 +54,21 @@ it('a failed check, another scan and Clear preserve the original running game un
   expect(game().cells[0].value).toBe(0);
 });
 
+it('a previous game’s warning cannot cover manual entry or the scanner’s review', () => {
+  useGame.setState({ notice: 'Old notice', letGo: 'Game dropped' });
+  game().startCustomEntry();
+  expect(game()).toMatchObject({ notice: null, letGo: null });
+  game().cancelCustomEntry();
+  expect(game()).toMatchObject({ notice: null, letGo: null });
+
+  useGame.setState({ letGo: 'Game dropped' });
+  game().loadScan([9, 8], [1], 'data:,');
+  expect(game().letGo).toBeNull();
+  expect(game().notice).toBeTruthy();
+  game().cancelCustomEntry();
+  expect(game()).toMatchObject({ notice: null, letGo: null });
+});
+
 it('Cancel restores a hint to the original board only', () => {
   game().requestHint();
   game().revealHint();

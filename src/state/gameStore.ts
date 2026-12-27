@@ -335,6 +335,7 @@ const freshSession = (): Partial<GameStore> => ({
   errors: [],
   proofs: [],
   notice: null,
+  letGo: null,
   revertIndex: null,
   chain: null,
   chainNote: '',
