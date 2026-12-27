@@ -1,4 +1,6 @@
-// "Aim for a rating", the third part of the New game menu
+// "Aim for a rating" in New game. The dial, number and search all use
+// the selected puzzle rating. On sudokUI's scale the rating stands alone.
+// On HoDoKu's scale it may be paired with a level
 // (docs/new-game.md; the owner, December 2026: "a desired rating function
 // that lets you set a difficulty wish and rating", "an interactive way on
 // the speedometer ... a drag and drop function", "make sure impossible
@@ -20,18 +22,20 @@
 //   aim, or within 2% of it above 500 (src/state/aimSearch.ts).
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Level, LEVELS } from '../engine/ratings';
-import { Aim, AIM_STEP, AIM_TOP } from '../engine/aim';
+import type { Aim } from '../engine/aim';
 import type { PoolEntry } from '../engine/worker';
 import { useT, Translator } from '../content/i18n';
 import { softHyphens } from '../content/softHyphens';
 import { headingWords, nameIfHeadingBroken } from './headingWords';
-import { AIM_DIAL, AIM_LOW, AIM_TICKS, aimAngle, aimAtAngle, aimPoint, aimRange, angleOfPoint, clampAim, figurePlace, gripPath, figure, spoken } from './aim';
+import { AIM_DIAL, aimPoint, angleOfPoint, clampAim, effortScale, effortWindow, figurePlace, gripPath, hodokuScale, spoken } from './aim';
 import { AimChart } from './AimChart';
-import { AimFind } from './AimFind';
+import { AimFind, type BeginSearch } from './AimFind';
+import { EffortFind } from './AimEffort';
 import { useShowsOwnRating } from '../state/playerRating';
 
 /** the aim as the menu was last left, for as long as the page lives: the menu opens on it again */
 let lastAim: Aim = { level: null, rating: 500 };
+let lastEffort = 1500;
 
 /** an aim read out: "Hard, 700", "Any level, 700" */
 const aimWords = (t: Translator, level: Level | null, rating: number) =>
@@ -48,9 +52,8 @@ const arcPath = (from: number, to: number) => {
 const GRIP = gripPath();
 
 /**
- * The dial. The track is the whole scale; the stretch the level allows is
- * lit over it, in the level's colour (the whole scale, in a neutral ink,
- * with no level chosen); the needle and its knob stand at the aim.
+ * The track is the whole scale. On sudokUI the lit arc runs up to the
+ * needle. On HoDoKu it shows the whole range allowed by the chosen level.
  *
  * A pointer takes hold on the ring around the track (`.aim-grip`, cut to
  * the ring by a clip path): it alone has touch-action none, so a drag
@@ -60,26 +63,34 @@ const GRIP = gripPath();
  * over the dial, unseen and out of the pointer's way: the keyboard's and
  * a screen reader's, which also moves a native range by its own gestures.
  */
-function AimDial({ level, rating, onChange, label, valueText }: { level: Level | null; rating: number; onChange: (rating: number) => void; label: string; valueText: string }) {
+function AimDial({ scale, level, rating, onChange, label, valueText }: {
+  scale: typeof effortScale;
+  level: Level | null;
+  rating: number;
+  onChange: (rating: number) => void;
+  label: string;
+  valueText: string;
+}) {
   const svg = useRef<SVGSVGElement>(null);
   const range = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
-  const [lo, hi] = aimRange(level);
+  const { lo, hi, angle, clamp, ticks, figure } = scale;
+  const own = scale === effortScale;
   const { cx, cy, r, band, needle, knob, hub, tick } = AIM_DIAL;
 
   const point = (e: React.PointerEvent) => {
     const box = svg.current?.getBoundingClientRect();
-    if (box) onChange(aimAtAngle(angleOfPoint(e.clientX, e.clientY, box), level));
+    if (box) onChange(scale.at(angleOfPoint(e.clientX, e.clientY, box)));
   };
-  const step = (by: number) => onChange(clampAim(rating + by, level));
+  const step = (by: number) => onChange(clamp(rating + by));
   const onKey = (e: React.KeyboardEvent) => {
     const to: Record<string, () => void> = {
-      ArrowRight: () => step(AIM_STEP),
-      ArrowUp: () => step(AIM_STEP),
-      ArrowLeft: () => step(-AIM_STEP),
-      ArrowDown: () => step(-AIM_STEP),
-      PageUp: () => step(10 * AIM_STEP),
-      PageDown: () => step(-10 * AIM_STEP),
+      ArrowRight: () => step(scale.step),
+      ArrowUp: () => step(scale.step),
+      ArrowLeft: () => step(-scale.step),
+      ArrowDown: () => step(-scale.step),
+      PageUp: () => step(10 * scale.step),
+      PageDown: () => step(-10 * scale.step),
       Home: () => onChange(lo),
       End: () => onChange(hi)
     };
@@ -97,35 +108,36 @@ function AimDial({ level, rating, onChange, label, valueText }: { level: Level |
         type="range"
         min={lo}
         max={hi}
-        step={AIM_STEP}
+        step={scale.step}
         value={rating}
         aria-label={label}
         aria-valuetext={valueText}
-        onChange={(e) => onChange(clampAim(Number(e.target.value), level))}
+        onChange={(e) => onChange(clamp(Number(e.target.value)))}
         onKeyDown={onKey}
       />
       <svg ref={svg} className="aim-svg" viewBox={`0 0 ${AIM_DIAL.width} ${AIM_DIAL.height}`} aria-hidden="true" focusable="false">
         <path className="aim-track" d={arcPath(0, 180)} strokeWidth={band} />
-        <path className="aim-lit" d={arcPath(aimAngle(lo), aimAngle(hi))} strokeWidth={band} />
-        {AIM_TICKS.map(({ rating: at, label: named }) => {
-          const deg = aimAngle(at);
+        <path className="aim-lit" d={arcPath(angle(lo), angle(own ? rating : hi))} strokeWidth={band} />
+        {ticks.map(({ rating: at, label: named }) => {
+          const deg = angle(at);
           // the track's two ends are their own marks
-          const end = at <= AIM_LOW || at >= AIM_TOP;
+          const end = deg <= 0 || deg >= 180;
+          const central = own ? at === 1500 || at === 2000 : at === 1000;
           const [x1, y1] = aimPoint(deg, r + band / 2 + tick.gap);
           const [x2, y2] = aimPoint(deg, r + band / 2 + tick.gap + (named ? tick.long : tick.short));
-          const at0 = named ? figurePlace(at) : null;
+          const at0 = named ? figurePlace(at, angle) : null;
           return (
             <g key={at}>
               {!end && <line className="aim-tick" x1={x1} y1={y1} x2={x2} y2={y2} />}
               {at0 && (
-                <text className={`aim-figure${at0.hang ? ' end' : at === 1000 ? '' : ' minor'}`} x={at0.x.toFixed(2)} y={at0.y.toFixed(2)} textAnchor={at0.anchor}>
+                <text className={`aim-figure${at0.hang ? ' end' : central ? '' : ' minor'}`} x={at0.x.toFixed(2)} y={at0.y.toFixed(2)} textAnchor={at0.anchor}>
                   {figure(at)}
                 </text>
               )}
             </g>
           );
         })}
-        <g className="aim-hand" style={{ transform: `rotate(${aimAngle(rating)}deg)` }}>
+        <g className="aim-hand" style={{ transform: `rotate(${angle(rating)}deg)` }}>
           <line className="aim-needle" x1={cx} y1={cy} x2={cx - needle} y2={cy} />
           <circle className="aim-knob" cx={cx - r} cy={cy} r={knob} />
         </g>
@@ -198,17 +210,25 @@ function useChipColumns(box: React.RefObject<HTMLDivElement>, locale: string): 1
 /** at once where the player asked for reduced motion */
 const glide = (): ScrollBehavior => (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
 
-export function AimSection({ onPlay }: { onPlay: (entry: PoolEntry) => void }) {
+type AimProps = { onPlay: (entry: PoolEntry) => void; begin?: BeginSearch };
+
+export function AimSection(props: AimProps) {
+  const own = useShowsOwnRating();
+  return <AimControls key={own ? 'sudokui' : 'hodoku'} own={own} {...props} />;
+}
+
+function AimControls({ own, onPlay, begin }: AimProps & { own: boolean }) {
   const t = useT();
   const id = React.useId();
-  const [aim, setAimState] = useState<Aim>(() => ({ level: lastAim.level, rating: clampAim(lastAim.rating, lastAim.level) }));
+  const [aim, setAimState] = useState<Aim>(() => own ? { level: null, rating: lastEffort } : lastAim);
   /** the number field's text while it is being typed in */
   const [draft, setDraft] = useState<string | null>(null);
   /** a typed number that was brought to the nearest end of what the level allows */
   const [brought, setBrought] = useState<number | null>(null);
   const [chart, setChart] = useState(false);
   const { level, rating } = aim;
-  const [lo, hi] = aimRange(level);
+  const scale = own ? effortScale : hodokuScale(level);
+  const { lo, hi, top } = scale;
   const chips = useRef<HTMLDivElement>(null);
   const columns = useChipColumns(chips, t.locale);
   // the chart opens under the controls, where it may be out of sight: it is
@@ -231,12 +251,14 @@ export function AimSection({ onPlay }: { onPlay: (entry: PoolEntry) => void }) {
   };
 
   const setAim = (next: Aim, typed: number | null = null) => {
-    lastAim = next;
+    if (next.rating !== rating || next.level !== level) begin?.();
+    if (own) lastEffort = next.rating;
+    else lastAim = next;
     setAimState(next);
     setDraft(null);
     setBrought(typed);
   };
-  const setRating = (to: number) => setAim({ level, rating: clampAim(to, level) });
+  const setRating = (to: number) => setAim({ level, rating: scale.clamp(to) });
   /** the level changes: the rating stays where the new level allows it, and goes to the nearest allowed rating where it does not */
   const setLevel = (to: Level | null) => setAim({ level: to, rating: clampAim(rating, to) });
   /** what was typed, taken: brought inside what the level allows, and the line says so */
@@ -245,25 +267,29 @@ export function AimSection({ onPlay }: { onPlay: (entry: PoolEntry) => void }) {
     const typed = parseInt(draft, 10);
     // nothing typed, or the rating as it stood: nothing changes, and a search under way goes on
     if (Number.isNaN(typed) || typed === rating) return setDraft(null);
-    const to = clampAim(typed, level);
-    setAim({ level, rating: to }, typed < lo || (typed > hi && hi < AIM_TOP) ? typed : null);
+    const to = scale.clamp(typed);
+    setAim({ level, rating: to }, typed < lo || (typed > hi && hi < top) ? typed : null);
   };
 
-  // the aim is on HoDoKu's scale; with sudokUI's own number in the top bar the part says so
-  const named = useShowsOwnRating();
-  const title = named ? t('Aim for a HoDoKu rating') : t('Aim for a rating');
+  const title = t('Aim for a rating');
+  const scaleName = own ? t('sudokUI rating') : t('HoDoKu rating');
+  const valueText = own
+    ? `sudokUI ${rating >= top ? t('{n} or more', { n: top }) : rating}`
+    : aimWords(t, level, rating);
   const plain = nameIfHeadingBroken(title);
   const chartTitle = t('Where each level’s ratings lie');
   const from = lo;
-  const to = figure(hi);
+  const to = scale.figure(hi);
   const line =
     brought !== null
       ? level
         ? t('{typed} is outside {level}: an aim there runs from {from} to {to}', { typed: brought, level: t.level(level), from, to })
         : t('{typed} is off the scale: it runs from {from} to {to}', { typed: brought, from, to })
-      : level
-        ? t('{level}: an aim from {from} to {to}', { level: t.level(level), from, to })
-        : t('Any level: an aim from {from} to {to}', { from, to });
+      : own
+        ? rating >= top ? t('{n} or more', { n: top }) : t('{from} to {to}||a stretch of ratings', effortWindow(rating))
+        : level
+          ? t('{level}: an aim from {from} to {to}', { level: t.level(level), from, to })
+          : t('Any level: an aim from {from} to {to}', { from, to });
 
   return (
     // the part is named by its heading, as the others are; where the heading's long word carries soft hyphens for a narrow screen ("vanskelighetsgrad", "dificultad"), by its plain words
@@ -272,28 +298,32 @@ export function AimSection({ onPlay }: { onPlay: (entry: PoolEntry) => void }) {
         <h4 className="new-heading" id={`${id}aim`}>
           {headingWords(title)}
         </h4>
-        <button ref={info} className="aim-info" aria-label={chartTitle} aria-expanded={chart} aria-controls={`${id}chart`} onClick={() => setChart(!chart)}>
-          <span aria-hidden="true">ⓘ</span>
-        </button>
+        {!own && (
+          <button ref={info} className="aim-info" aria-label={chartTitle} aria-expanded={chart} aria-controls={`${id}chart`} onClick={() => setChart(!chart)}>
+            <span aria-hidden="true">ⓘ</span>
+          </button>
+        )}
       </div>
-      <div ref={chips} className="aim-levels" data-columns={columns} role="radiogroup" aria-label={t('Level')}>
-        {([null, ...LEVELS] as (Level | null)[]).map((l) => (
-          <label key={l ?? 'any'} className="aim-chip" data-level={l ?? undefined}>
-            <input type="radio" name={`${id}level`} checked={level === l} onChange={() => setLevel(l)} />
-            {/* a dot and a name, standing alike in every chip: the dot in the ink the dial lights the chip's stretch with, Any's the neutral one of the whole scale */}
-            <span className="aim-chip-face">
-              <i className="level-dot" aria-hidden="true" />
-              <span className="aim-chip-name">{l ? t.level(l) : t('Any||any level: the first of the chips to choose a level by')}</span>
-            </span>
-          </label>
-        ))}
-      </div>
-      <div className="aim-set">
-        <AimDial level={level} rating={rating} onChange={setRating} label={t('Rating to aim for')} valueText={aimWords(t, level, rating)} />
+      {!own && (
+        <div ref={chips} className="aim-levels" data-columns={columns} role="radiogroup" aria-label={t('Level')}>
+          {([null, ...LEVELS] as (Level | null)[]).map((l) => (
+            <label key={l ?? 'any'} className="aim-chip" data-level={l ?? undefined}>
+              <input type="radio" name={`${id}level`} checked={level === l} onChange={() => setLevel(l)} />
+              {/* a dot and a name, standing alike in every chip: the dot in the ink the dial lights the chip's stretch with, Any's the neutral one of the whole scale */}
+              <span className="aim-chip-face">
+                <i className="level-dot" aria-hidden="true" />
+                <span className="aim-chip-name">{l ? t.level(l) : t('Any||any level: the first of the chips to choose a level by')}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+      )}
+      <div className="aim-set" data-scale={own ? 'sudokui' : undefined}>
+        <AimDial scale={scale} level={level} rating={rating} onChange={setRating} label={t('Rating to aim for')} valueText={valueText} />
         <div className="aim-side">
-          <span id={`${id}aim-scale`} className="new-note aim-scale">{softHyphens(t('HoDoKu rating'))}</span>
+          <span id={`${id}aim-scale`} className="new-note aim-scale">{softHyphens(scaleName)}</span>
           <div className="aim-stepper">
-            <button className="aim-step" aria-label={t('{n} lower', { n: AIM_STEP })} aria-disabled={rating <= lo || undefined} onClick={() => rating > lo && setRating(rating - AIM_STEP)}>
+            <button className="aim-step" aria-label={t('{n} lower', { n: scale.step })} aria-disabled={rating <= lo || undefined} onClick={() => rating > lo && setRating(rating - scale.step)}>
               <span aria-hidden="true">−</span>
             </button>
             {/* the number is the field's own text, always: the scale's end wears its + beside it, so focusing the field changes nothing in it and what is typed replaces what was selected */}
@@ -305,11 +335,15 @@ export function AimSection({ onPlay }: { onPlay: (entry: PoolEntry) => void }) {
                 autoComplete="off"
                 enterKeyHint="done"
                 maxLength={5}
-                aria-label={named ? t('HoDoKu rating') : t('Rating||the number field of an aim')}
-                aria-describedby={named ? undefined : `${id}aim-scale`}
+                aria-label={own ? scaleName : t('Rating||the number field of an aim')}
+                aria-describedby={own ? undefined : `${id}aim-scale`}
                 value={draft ?? String(rating)}
                 onFocus={(e) => e.currentTarget.select()}
-                onChange={(e) => setDraft(e.target.value.replace(/\D/g, ''))}
+                onChange={(e) => {
+                  // Typing a new target must retire a pending result before blur.
+                  begin?.();
+                  setDraft(e.target.value.replace(/\D/g, ''));
+                }}
                 onBlur={commit}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
@@ -317,24 +351,26 @@ export function AimSection({ onPlay }: { onPlay: (entry: PoolEntry) => void }) {
                     commit();
                   } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
                     e.preventDefault();
-                    setRating(rating + (e.key === 'ArrowUp' ? AIM_STEP : -AIM_STEP));
+                    setRating(rating + (e.key === 'ArrowUp' ? scale.step : -scale.step));
                   }
                 }}
               />
-              {draft === null && rating >= AIM_TOP && (
+              {draft === null && rating >= top && (
                 <span className="aim-plus" aria-hidden="true">
                   +
                 </span>
               )}
             </span>
-            <button className="aim-step" aria-label={t('{n} higher', { n: AIM_STEP })} aria-disabled={rating >= hi || undefined} onClick={() => rating < hi && setRating(rating + AIM_STEP)}>
+            <button className="aim-step" aria-label={t('{n} higher', { n: scale.step })} aria-disabled={rating >= hi || undefined} onClick={() => rating < hi && setRating(rating + scale.step)}>
               <span aria-hidden="true">+</span>
             </button>
           </div>
           <p className={`new-note aim-line${brought !== null ? ' brought' : ''}`} role="status">
             {softHyphens(line)}
           </p>
-          <AimFind aim={aim} onPlay={onPlay} />
+          {own
+            ? <EffortFind target={rating} begin={begin} onPlay={onPlay} />
+            : <AimFind aim={aim} begin={begin} onPlay={onPlay} />}
         </div>
       </div>
       {chart && <AimChart ref={figureBox} id={`${id}chart`} title={chartTitle} level={level} rating={rating} onClose={closeChart} />}

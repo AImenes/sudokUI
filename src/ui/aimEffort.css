@@ -1,0 +1,62 @@
+/* This arc follows the needle. The remaining track and the ticks show
+   where the rest of the scale lies. */
+.aim-set[data-scale='sudokui'] .aim-lit {
+  stroke: var(--accent);
+}
+
+.new-stretch {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: var(--gap-3);
+  margin-top: var(--gap-2);
+  padding: 10px var(--gap-3);
+  border: 1px solid var(--box-edge);
+  border-radius: var(--box-radius);
+  color: var(--text);
+  background: var(--bg-soft);
+  font-size: var(--size-name);
+  line-height: max(20px, 1.3em);
+  cursor: pointer;
+  text-align: left;
+}
+
+.stretch-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  flex: 1;
+}
+
+.stretch-text > span {
+  display: block;
+  color: var(--muted);
+  font-size: var(--size-line);
+  line-height: max(18px, 1.28em);
+  text-wrap: pretty;
+}
+
+.stretch-mark {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  color: var(--accent);
+}
+
+.stretch-arrow {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--muted);
+}
+
+@media (hover: hover) {
+  .new-stretch:hover {
+    border-color: var(--accent);
+  }
+}
+
+@media (max-width: 279.98px) {
+  .stretch-mark, .stretch-arrow {
+    display: none;
+  }
+}

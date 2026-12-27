@@ -171,7 +171,7 @@ stumbles over, and the pools fill with fresh puzzles rather than seeds.
 Candidates travel to the main thread once per slice and are filed in one
 write.
 
-Every request goes by one rating, the same for every player whatever
+A puzzle's HoDoKu score is the same for every player whatever
 their uniqueness setting (the owner's decision of 19 December 2026;
 docs/architecture.md, "The rating is the puzzle's; the uniqueness setting
 changes the hints"), so a candidate is rated once and the pools serve
@@ -179,7 +179,7 @@ everyone from the same generation. From 18 to 19 December a player who
 did not use uniqueness asked for levels that held without it too
 (`noUniqueness`), from pools of their own; that is gone.
 
-A third kind of request aims for a rating (New game's "Aim for a rating",
+A third kind of request aims for a HoDoKu rating (New game's "Aim for a rating",
 docs/new-game.md): `serveAim` rates every candidate in full, as a top-up
 does, pools them, reports each puzzle nearer the aim than any before it,
 and answers with the first of the level asked for (or of any) that is
@@ -191,13 +191,18 @@ what an aim may ask for is what a minute's search can be expected to
 find of that (`stretchOf`, `reachOf`, `src/content/ratingSpread.ts`);
 `scripts/bench-aim.ts` measures how long such a search takes.
 
+The sudokUI dial and *Challenge me* use
+[`effortSearch.ts`](../src/state/effortSearch.ts). They search a reserve
+of puzzles rated on that scale, check pooled puzzles and can request
+fresh ones. A pooled match stays in the pools until accepted.
+
 ## Nothing repeats
 
 Pools hold eight puzzles per band and per technique in localStorage, and
 a puzzle leaves every pool it sits in when it is played, so a puzzle
 solved as a Hard game does not come back as X-Wing practice. The answer
-to a request is never pooled, only the puzzles found on the way. Seeds
-and saved practice puzzles are served through a random isomorphism each
+to a generation request is never pooled, only the puzzles found on the way.
+Level seeds and saved practice puzzles are served through a random isomorphism each
 time, and the pools fill behind them with generated puzzles. Generated
 puzzles repeat with the probability of two random digs agreeing, which is
 none.

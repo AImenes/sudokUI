@@ -44,7 +44,7 @@ test("a player without uniqueness sees the puzzle's rating, and switching the se
   const same = async () => {
     await expect(badge(page)).toHaveText('Extreme');
     await expect(score(page)).toHaveText('3376');
-    await expect(page.locator('.game-meta .score-btn')).toHaveAttribute('title', 'How this rating is calculated');
+    await expect(page.locator('.game-meta .score-btn')).toHaveAttribute('title', 'Compare and switch puzzle ratings');
   };
   await same();
   await setUniqueness(page, true);
@@ -61,7 +61,7 @@ test('a daily shows its published rating to a player without uniqueness, with no
   await expect(page.locator('svg.board')).toBeVisible();
   await expect(badge(page)).toHaveText('Hard');
   await expect(score(page)).toHaveText('1138');
-  await expect(page.locator('.game-meta .score-btn')).toHaveAttribute('title', 'How this rating is calculated');
+  await expect(page.locator('.game-meta .score-btn')).toHaveAttribute('title', 'Compare and switch puzzle ratings');
 });
 
 const empties = (puzzle: string) => [...puzzle].map((ch, i) => (ch === '.' ? i : -1)).filter((i) => i >= 0);

@@ -181,7 +181,7 @@ describe('the help opens on the controls', () => {
     const said = Object.fromEntries(entries.map((e) => [e.name, [e.line, ...e.more]]));
     expect(said).toEqual({
       // the level's badge opens New game (App.tsx, .level-chip), and the help says so at both ends
-      'Level and rating': ['The puzzle’s level and its HoDoKu rating.', 'Tap the level to open New game.', 'Tap the number to see how the rating is calculated.'],
+      'Level and rating': ['The puzzle’s level and its HoDoKu rating.', 'Tap the level to open New game.', 'Tap the number to compare sudokUI, HoDoKu and SE for this puzzle. Choose which score to show on the board.'],
       'Timer and pause': ['Pause stops the clock and covers the board.', 'Press it again, or P, to go on.'],
       Presets: ['Cycle through appearance presets, including your saved custom settings.'],
       'How to play': ['Opens this page.'],
@@ -251,7 +251,7 @@ describe('the help opens on the controls', () => {
     // the top bar: the level's own badge and the rating, the clock and pause, the theme's button, ⓘ and the gear
     // (HoDoKu's number with its H, as on a phone)
     expect(copy['Level and rating'].replace(/<svg class="hodoku-mark"[^>]*aria-hidden="true"[^>]*><path [^>]*><\/path><\/svg>/, '[H]')).toBe(
-      '<span class="copy-meta"><span class="level-badge level-hard">Hard</span><span class="score-btn">[H]<strong>1348</strong> <span class="mini-i">ⓘ</span></span></span>'
+      '<span class="copy-meta"><span class="level-badge level-hard">Hard</span><span class="score-btn">[H]<strong>1348</strong> <span class="mini-i" aria-hidden="true"></span></span></span>'
     );
     expect(copy['Timer and pause']).toBe('<span class="timer">0:00</span><span class="icon-btn">⏸</span>');
     expect(copy.Presets).toBe('<span class="icon-btn">🎨</span>');

@@ -106,6 +106,13 @@ beforeEach(async () => {
 });
 
 describe('what counts', () => {
+  for (const seconds of [10 * 60, 2 * 24 * 60 * 60]) {
+    it(`the same puzzle earns the same credit after ${seconds} seconds`, async () => {
+      await finish({ seconds });
+      expect(freshCredit(kept(), WORKED)).toEqual({ credit: 1730, alone: true, first: null, title: null });
+    });
+  }
+
   it('a puzzle finished alone counts as its rating, once', async () => {
     await finish();
     expect(kept().lines).toHaveLength(1);

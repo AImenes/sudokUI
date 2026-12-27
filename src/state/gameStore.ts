@@ -335,6 +335,7 @@ const freshSession = (): Partial<GameStore> => ({
   errors: [],
   proofs: [],
   notice: null,
+  letGo: null,
   revertIndex: null,
   chain: null,
   chainNote: '',
@@ -1073,6 +1074,49 @@ interface GameBackup {
   practiceFound?: boolean;
   /** each find of a practice (absent in older saves: findsOf) */
   practiceFinds?: Find[];
+}
+
+// Keep the original view and undo stacks only for the lifetime of this
+// backup. A reload reads a new object and starts with an empty history.
+// An armed digit or held modifier must never act on the other board.
+const entryView = (s: GameStore) => ({
+  history: s.history,
+  future: s.future,
+  paused: s.paused,
+  mode: s.mode,
+  activeColor: s.activeColor,
+  multiSelect: s.multiSelect,
+  selection: s.selection,
+  hint: s.hint,
+  hintWith: s.hintWith,
+  hintAlso: s.hintAlso,
+  hintStage: s.hintStage,
+  walkIndex: s.walkIndex,
+  errors: s.errors,
+  proofs: s.proofs,
+  revertIndex: s.revertIndex
+});
+const entryViews = new WeakMap<GameBackup, ReturnType<typeof entryView>>();
+
+function backupForEntry(s: GameStore): GameBackup | null {
+  // A second scan or Type it in keeps the game behind the first one.
+  if (s.custom) return s.customBackup;
+  const backup: GameBackup = {
+    info: s.info,
+    cells: cloneCells(s.cells),
+    autoCandidates: s.autoCandidates,
+    elapsedBefore: s.elapsedMs(),
+    won: s.won,
+    assisted: s.assisted,
+    untimed: s.untimed,
+    markContract: s.markContract,
+    ...(s.solved ? { solved: true, solvedMs: s.solvedMs, solvedAssisted: s.solvedAssisted, solvedAuto: s.solvedAuto, solvedUntimed: s.solvedUntimed, dailyKept: s.dailyKept } : {}),
+    practiceTarget: s.practiceTarget,
+    practiceFound: s.practiceFound,
+    practiceFinds: s.practiceFinds
+  };
+  entryViews.set(backup, entryView(s));
+  return backup;
 }
 
 /**
@@ -1983,47 +2027,20 @@ export const useGame = create<GameStore>()(
         if (get().chain) get().endChain();
         const s = get();
         set({
-          // opened again over a puzzle being typed in (New, then Custom
-          // again, or a scan), the backup is still the game the first
-          // entry was opened over: Cancel brings that one back
-          customBackup: s.custom
-            ? s.customBackup
-            : {
-                info: s.info,
-                cells: cloneCells(s.cells),
-                autoCandidates: s.autoCandidates,
-                elapsedBefore: s.elapsedMs(),
-                won: s.won,
-                assisted: s.assisted,
-                untimed: s.untimed,
-                markContract: s.markContract,
-                ...(s.solved ? { solved: true, solvedMs: s.solvedMs, solvedAssisted: s.solvedAssisted, solvedAuto: s.solvedAuto, solvedUntimed: s.solvedUntimed, dailyKept: s.dailyKept } : {}),
-                practiceTarget: s.practiceTarget,
-                practiceFound: s.practiceFound,
-                practiceFinds: s.practiceFinds
-              },
+          ...freshSession(),
+          customBackup: backupForEntry(s),
           custom: true,
           info: null,
           cells: Array.from({ length: 81 }, emptyCell),
-          selection: [],
           // a photo read over digits already typed takes their place, and Undo brings them back
           history: s.custom && s.cells.some((c) => c.value) ? [...s.history, snap(s)] : [],
-          future: [],
           startedAt: Date.now(),
           elapsedBefore: 0,
           paused: false,
           won: false,
-          hint: null,
-          hintStage: 'hidden',
-          errors: [],
           autoCandidates: false,
-          contractPrompt: false,
           mode: 'digit',
-          // the toast standing over the game before (a link's, the one
-          // slot's told drop) goes, as when a game opens: the entry board's
-          // own words stand alone (a scan says its own after)
-          notice: null,
-          letGo: null
+          tempMode: null
         });
       },
 
@@ -2061,12 +2078,12 @@ export const useGame = create<GameStore>()(
       },
 
       cancelCustomEntry: () => {
+        if (!get().custom) return;
         const b = get().customBackup;
         set({
+          ...freshSession(),
           custom: false,
           customBackup: null,
-          scanPreview: null,
-          scanDoubts: [],
           info: b?.info ?? null,
           cells: b?.cells ?? Array.from({ length: 81 }, emptyCell),
           autoCandidates: b?.autoCandidates ?? false,
@@ -2091,15 +2108,9 @@ export const useGame = create<GameStore>()(
               }
             : {}),
           ...(b && 'practiceTarget' in b ? { practiceTarget: b.practiceTarget ?? null, practiceFound: !!b.practiceFound, practiceFinds: findsOf(b) } : {}),
-          contractPrompt: false,
-          notice: null,
-          letGo: null,
-          selection: [],
-          history: [],
-          future: [],
-          hint: null,
-          hintStage: 'hidden',
-          errors: []
+          mode: 'digit',
+          tempMode: null,
+          ...(b && entryViews.get(b))
         });
         // the game back on the board may have been played on while the
         // device was left out, and the switch gone off since: it is begun
@@ -2107,8 +2118,12 @@ export const useGame = create<GameStore>()(
       },
 
       finishCustomEntry: async (still = () => true) => {
-        const typed = (s: GameStore) => s.cells.map((c) => (c.value ? String(c.value) : '.')).join('');
-        const puzzle = typed(get());
+        if (!get().custom) return undefined;
+        const { cells } = get();
+        const puzzle = cells.map((c) => (c.value ? String(c.value) : '.')).join('');
+        // An edit replaces the cells. So do Clear and a second scan,
+        // even when they lead back to exactly the same givens.
+        const sameEntry = () => get().custom && get().cells === cells;
         // the game the puzzle was typed over, if under way, is never lost
         // silently: it goes into the slot as a link would put it there
         // (openOver), its tally with it; typed in again, its own puzzle
@@ -2142,7 +2157,7 @@ export const useGame = create<GameStore>()(
         if (resumed()) return null;
         const v = await validatePuzzleOff(puzzle);
         // the givens typed on since, the entry left, or another game on
-        if (!asked() || !get().custom || typed(get()) !== puzzle) return undefined;
+        if (!asked() || !sameEntry()) return undefined;
         if (!v.ok) return v.reason;
         if (resumed()) return null;
         const t = translator();
@@ -2153,7 +2168,7 @@ export const useGame = create<GameStore>()(
         // as it is
         const question = askWhich(kept, get().setAside);
         const keep = question && (await question);
-        if (keep === null || (question && (!play.acts() || !get().custom || typed(get()) !== puzzle))) return undefined;
+        if (keep === null || (question && (!play.acts() || !sameEntry()))) return undefined;
         set({ custom: false, customBackup: null, scanPreview: null, scanDoubts: [] });
         get().startGame(puzzle, v.score, v.level);
         set({

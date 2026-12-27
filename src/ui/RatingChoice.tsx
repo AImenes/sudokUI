@@ -7,7 +7,7 @@ import React, { useState } from 'react';
 import { langRoot, useT } from '../content/i18n';
 import { nameIfBroken, softHyphens } from '../content/softHyphens';
 import { OUR_RATING_URL } from '../content/staticRoutes';
-import { useSettings } from '../state/settings';
+import { useSettings, showsYourRating, choosePuzzleRating } from '../state/settings';
 import { useShowsOwnRating } from '../state/playerRating';
 import { useGame } from '../state/gameStore';
 import { HeaderSample } from './Appearance';
@@ -20,7 +20,6 @@ import { SplitS } from './SplitS';
 // so the two help disclosures need independent IDs.
 function RatingChoice({ note }: { note: string }) {
   const t = useT();
-  const set = useSettings((s) => s.set);
   const own = useShowsOwnRating();
   const [explained, setExplained] = useState(false);
   const name = t('Puzzle rating||the setting: whose number is shown');
@@ -37,11 +36,11 @@ function RatingChoice({ note }: { note: string }) {
             aria-label={choice === 'sudokui' ? t('sudokUI (preview)') : 'HoDoKu'}
             aria-describedby={`${note}-${choice}`}
             aria-pressed={own === (choice === 'sudokui')}
-            onClick={() => set({ ratingShown: choice })}
+            onClick={() => choosePuzzleRating(choice)}
           >
             {choice === 'sudokui' ? <SplitS /> : <HodokuMark />}
             <span>{choice === 'sudokui' ? t('sudokUI (preview)') : 'HoDoKu'}</span>
-            <small id={`${note}-${choice}`}>{softHyphens(choice === 'sudokui' ? t('Estimated effort') : t('Points per step'))}</small>
+            <small id={`${note}-${choice}`}>{softHyphens(choice === 'sudokui' ? t('Estimated effort') : t('Total step cost'))}</small>
           </button>
         ))}
       </div>
@@ -64,16 +63,16 @@ function RatingChoice({ note }: { note: string }) {
           <dt>{t('What the choice changes')}</dt>
           <dd>
             {t(
-              'The number beside the level, in the browser tab and when you win. On a small screen H means HoDoKu, and sudokUI’s number has no H. The gauge at the top belongs to HoDoKu, so it shows only beside HoDoKu’s number. In Import, sudokUI’s number is added and HoDoKu’s stays.'
+              'Your choice sets the number on the board, in the browser tab, at the finish and on the dial in New. On a small screen H marks HoDoKu. Only HoDoKu has a gauge in the top bar. Import always shows HoDoKu and adds sudokUI when selected.'
             )}{' '}
-            {t('Your personal rating and its titles show with sudokUI’s number. Puzzles you finish with HoDoKu chosen count too.')}
+            {t('Your personal rating always uses sudokUI. You can turn it on with either puzzle score.')}
           </dd>
           <dt>{t('What stays the same')}</dt>
           <dd>{t('Levels, records, links and pictures follow HoDoKu whatever you choose, and a hidden difficulty stays hidden while you play. You can switch back at any time, and nothing is lost.')}</dd>
         </dl>
         <p>
           {t('Each number is on a scale of its own, so do not compare one with another.')}{' '}
-          {t('With sudokUI chosen, a tap on the number shows the SE rating and HoDoKu’s too.')}
+          {t('Tap the number on the board to compare all three ratings or switch the one you see.')}
         </p>
       </div>
     </div>
@@ -97,7 +96,7 @@ export function ProgressToggle() {
 export function TitleToggle() {
   const t = useT();
   const s = useSettings();
-  const enabled = useShowsOwnRating() && s.personalRating && s.showProgress;
+  const enabled = showsYourRating(s);
   return (
     <Toggle
       label={t('Show my title in the top bar')}
@@ -120,11 +119,30 @@ export function RatingPreferences({ inYou = false, children }: { inYou?: boolean
   const secret = useGame((g) => !!g.info?.secret);
   const reveal = useGame((g) => g.revealRating);
   const t = useT();
-  const personal = own && s.showProgress;
+  const personal = showsYourRating(s);
+  const progress = (
+    <>
+      <ProgressToggle />
+      <Toggle
+        label={t('Personal rating')}
+        hint={
+          !s.showProgress
+            ? t('Turn on Show my progress to see your rating.')
+            : t('Uses sudokUI with either puzzle score. Your rating and titles stay on this device.')
+        }
+        disabled={!s.showProgress}
+        sub
+        value={personal}
+        onChange={(v) => s.set({ personalRating: v, personalAlongside: v })}
+      />
+      {children}
+      {personal && <TitleToggle />}
+    </>
+  );
   return (
     <div className="rating-preferences">
+      {inYou && progress}
       <RatingChoice note={inYou ? 'you-rating-choice-note' : 'rating-choice-note'} />
-      {children}
       <HeaderSample hidden={s.hideRating || secret} />
       <Toggle
         label={t('Show rating gauge')}
@@ -145,22 +163,7 @@ export function RatingPreferences({ inYou = false, children }: { inYou?: boolean
           if (!v) reveal();
         }}
       />
-      <ProgressToggle />
-      <Toggle
-        label={t('Personal rating')}
-        hint={
-          !s.showProgress
-            ? t('Turn on Show my progress to see your rating.')
-            : own
-            ? t('Your rating and titles stay on this device, even when hidden.')
-            : t('Choose sudokUI above to see your rating and titles. Eligible solves count with either choice.')
-        }
-        disabled={!personal}
-        sub
-        value={personal && s.personalRating}
-        onChange={(v) => s.set({ personalRating: v })}
-      />
-      {personal && s.personalRating && <TitleToggle />}
+      {!inYou && progress}
     </div>
   );
 }

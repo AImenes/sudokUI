@@ -34,6 +34,9 @@ async function open(page: Page, puzzle: string, settings: Record<string, unknown
     if (!localStorage.getItem('sudokui-settings-v1')) localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state, version: 3 }));
   }, settings);
   await page.goto(`/#p=${puzzle}`);
+  // Give a deliberately expensive imported grid the same worker budget
+  // as its five-digit score. An empty SVG does not mean the grid is ready.
+  if (!settings.hideRating) await expect(number(page)).toBeVisible({ timeout: 20_000 });
   await gameOnBoard(page, puzzle);
 }
 
@@ -65,17 +68,14 @@ test.describe('without a service worker', () => {
     await open(page, WORKED);
     await expect(number(page)).toHaveText('862');
     await expect(page).toHaveTitle('sudokUI | 862');
-    // the card holds HoDoKu's alone, as it always has
-    await button(page).click();
-    await expect(page.locator('.current-rating')).toContainText('Hard · HoDoKu 862');
-    await expect(page.locator('.own-rating')).toHaveCount(0);
-    await page.keyboard.press('Escape');
+    // No comparison worker until a player actually opens the comparison.
     expect(started).toEqual([]);
+    await expect(page.locator('.own-rating')).toHaveCount(0);
     const before = await saved(page);
 
     await choose(page, 'sudokUI (preview)');
     await expect(number(page)).toHaveText('1730');
-    await expect(button(page)).toHaveAccessibleName('sudokUI rating: 1730. How the rating works');
+    await expect(button(page)).toHaveAccessibleName('sudokUI rating: 1730. Compare and switch puzzle ratings');
     await expect(page).toHaveTitle('sudokUI | 1730');
     await expect(page.locator('.topbar .level-badge')).toHaveText('Hard');
     expect(started).toHaveLength(1);
@@ -87,7 +87,7 @@ test.describe('without a service worker', () => {
 
     await choose(page, 'HoDoKu');
     await expect(number(page)).toHaveText('862');
-    await expect(button(page)).toHaveAccessibleName('HoDoKu rating 862. How the rating is calculated');
+    await expect(button(page)).toHaveAccessibleName('HoDoKu rating 862. Compare and switch puzzle ratings');
     await expect(page).toHaveTitle('sudokUI | 862');
   });
 
@@ -107,7 +107,7 @@ test.describe('without a service worker', () => {
     });
     await page.evaluate((p) => { location.hash = `p=${p}`; }, SECOND);
     await expect(number(page)).toHaveText('~2710');
-    await expect(button(page)).toHaveAccessibleName('sudokUI rating: about 2710. How the rating works');
+    await expect(button(page)).toHaveAccessibleName('sudokUI rating: about 2710. Compare and switch puzzle ratings');
     const told = await page.evaluate(() => (window as unknown as { told: string[] }).told);
     expect(told.filter((line) => line.includes('Extreme') && line.includes('1730'))).toEqual([]);
     expect(told.join()).not.toContain('1922');
@@ -120,14 +120,16 @@ test.describe('without a service worker', () => {
     expect(started.filter((url) => /seRating/.test(url))).toEqual([]);
     await button(page).click();
     const card = page.locator('.current-rating');
-    await expect(card.locator('.own-rating-value')).toHaveText('sudokUI 1730');
-    await expect(card.locator('.se-rating .other-rating')).toHaveText(/^SE \d\.\d$/);
-    await expect(card).toContainText('Hard · HoDoKu 862');
+    await expect(card.locator('.own-rating-value')).toHaveText('1730');
+    await expect(card.locator('.rating-option').first()).toHaveAttribute('data-system', 'sudokui');
+    await expect(card.locator('.se-rating .other-rating')).toHaveText(/^\d\.\d$/);
+    await expect(page.locator('.puzzle-source span')).toHaveText('Hard · 28 givens');
+    await expect(card.locator('[data-system=hodoku] .hodoku-value')).toHaveText('862');
     expect(started.filter((url) => /seRating/.test(url))).toHaveLength(1);
     // known by now: it is not worked out again
     await page.keyboard.press('Escape');
     await button(page).click();
-    await expect(card.locator('.se-rating .other-rating')).toHaveText(/^SE \d\.\d$/);
+    await expect(card.locator('.se-rating .other-rating')).toHaveText(/^\d\.\d$/);
     expect(started.filter((url) => /seRating/.test(url))).toHaveLength(1);
   });
 
@@ -136,15 +138,16 @@ test.describe('without a service worker', () => {
     await page.route(/ownRating.*\.js/, (r) => (broken ? r.abort() : r.continue()));
     await open(page, WORKED, { ratingShown: 'sudokui' });
     await expect(number(page)).toHaveText('—');
-    await expect(button(page)).toHaveAccessibleName('sudokUI rating: no number. How the rating works');
+    await expect(button(page)).toHaveAccessibleName('sudokUI rating: no number. Compare and switch puzzle ratings');
     await expect(page).toHaveTitle('sudokUI');
     await button(page).click();
     const card = page.locator('.own-rating');
     await expect(card).toContainText('Not worked out this time.');
-    await expect(page.locator('.current-rating')).toContainText('Hard · HoDoKu 862');
+    await expect(page.locator('.puzzle-source span')).toHaveText('Hard · 28 givens');
+    await expect(card.locator('[data-system=hodoku] .hodoku-value')).toHaveText('862');
     broken = false;
     await card.getByRole('button', { name: 'Try again' }).click();
-    await expect(card).toContainText('sudokUI 1730');
+    await expect(card.locator('.own-rating-value')).toHaveText('1730');
     // the button that went has not taken the keyboard's place with it
     expect(await page.evaluate(() => !!document.activeElement?.closest('.own-rating'))).toBe(true);
     await expect(number(page)).toHaveText('1730');
@@ -215,10 +218,10 @@ test('from 3000 up the figure waits in the card until it is asked for, and is no
   await button(page).click();
   const card = page.locator('.own-rating');
   await expect(card).toContainText('Experimental score. Few puzzles this hard have human timing data.');
-  expect(await card.ariaSnapshot()).toContain('sudokUI 3000 or more');
+  await expect(card.locator('[data-system=sudokui]')).toHaveAccessibleName(/sudokUI.*3000 or more/);
   await expect(card.locator('.own-rating-work')).toHaveCount(0);
   await card.getByRole('button', { name: 'Show the experimental score' }).click();
-  await expect(card.locator('.own-rating-value')).toHaveText(/^sudokUI about [34]\d{3}$/);
+  await expect(card.locator('.own-rating-value')).toHaveText(/^about [34]\d{3}$/);
   await expect(card.locator('.own-rating-work')).toHaveCount(0);
   await card.locator('.work-disclosure summary').click();
   await expect(card.locator('.own-rating-work div')).toHaveCount(3);
@@ -226,7 +229,7 @@ test('from 3000 up the figure waits in the card until it is asked for, and is no
   await expect(number(page)).toHaveText('3000+');
   await page.keyboard.press('Escape');
   await button(page).click();
-  await expect(card.locator('.own-rating-value')).toHaveText('sudokUI 3000+');
+  await expect(card.locator('.own-rating-value [aria-hidden]')).toHaveText('3000+');
   // nor of another puzzle that comes on the board with its card open
   await card.getByRole('button', { name: 'Show the experimental score' }).click();
   await expect(card.locator('.own-rating-work')).toHaveCount(0);
@@ -238,7 +241,7 @@ test('from 3000 up the figure waits in the card until it is asked for, and is no
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('sudokui-game-v1')!).state.info?.puzzle), { timeout: 20_000 }).toBe(OTHER);
   await gameOnBoard(page, OTHER);
   await button(page).click();
-  await expect(card.locator('.own-rating-value')).toHaveText('sudokUI 3000+');
+  await expect(card.locator('.own-rating-value [aria-hidden]')).toHaveText('3000+');
   await expect(card.locator('.own-rating-work')).toHaveCount(0);
 });
 
@@ -307,7 +310,7 @@ for (const lang of ['en', 'nb', 'es', 'de', 'fr'])
     await button(page).click();
     await page.locator('.own-rating .own-rating-about:not(.work-disclosure) summary').click();
     await expect(page.locator('.own-rating-source a')).toHaveAttribute('href', (lang === 'en' ? '/' : `/${lang}/`) + 'sudoku-difficulty-rating/#sudokui');
-    expect(await over('.learn-dialog')).toBeLessThanOrEqual(1);
+    expect(await over('.puzzle-ratings')).toBeLessThanOrEqual(1);
     expect(await over('.current-rating')).toBeLessThanOrEqual(1);
     await page.keyboard.press('Escape');
     await page.locator('.topbar .gear').click();
@@ -375,11 +378,11 @@ for (const lang of ['en', 'nb', 'es', 'de', 'fr'])
     expect(await dialog.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(1);
   });
 
-test('and with HoDoKu’s number New game is as it was', async ({ page }) => {
+test('New game names the scale of all seven ranges with HoDoKu selected', async ({ page }) => {
   await open(page, WORKED);
   await page.locator('.menu-row button').first().click();
   await expect(page.locator('.new-dialog [data-level="Nightmare"] .level-range')).toHaveText('above 3000');
-  await expect(page.locator('.new-dialog .level-scale')).toHaveCount(0);
+  await expect(page.locator('.new-dialog .level-scale')).toHaveText('All ranges use HoDoKu points.');
 });
 
 test('a dialog hears Escape from the moment it is drawn, also the first time, when its code comes late', async ({ page }) => {
@@ -426,6 +429,9 @@ test('New and the rating guide reflow when text doubles without a wider viewport
   await page.locator('.work-disclosure summary').click();
   await expect(page.locator('.own-rating-work div')).toHaveCount(3);
   await double();
+  await page.locator('.rating-reading button').click();
+  await page.locator('.work-disclosure summary').click();
+  await double();
   await expect.poll(() => page.locator('.learn-tabs [aria-selected="true"]').evaluate(tab => {
     const row = tab.parentElement!.getBoundingClientRect();
     const box = tab.getBoundingClientRect();
@@ -437,6 +443,7 @@ test('Norwegian rating tab and preview badge fit their own boxes at doubled text
   await page.setViewportSize({ width: 320, height: 640 });
   await open(page, WORKED, { ratingShown: 'sudokui', lang: 'nb', langNewsSeen: true });
   await button(page).click();
+  await page.locator('.rating-reading button').click();
   const dialog = page.locator('.learn-dialog');
   await expect(dialog.locator('.own-rating-preview')).toBeVisible();
   await dialog.evaluate(async root => {
@@ -456,4 +463,54 @@ test('Norwegian rating tab and preview badge fit their own boxes at doubled text
     const line = e.parentElement!;
     return Math.max(line.scrollWidth - line.clientWidth, e.scrollWidth - e.clientWidth);
   })).toBeLessThanOrEqual(1);
+});
+
+test('tap the HoDoKu score to compare, switch and switch back on the same unsolved board', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  const workers = own(page);
+  await open(page, WORKED);
+  await page.keyboard.press('Digit2');
+  const state = () => page.evaluate(() => {
+    const { cells, info, assisted, setAside, autoCandidates } = JSON.parse(localStorage.getItem('sudokui-game-v1')!).state;
+    return { cells, info, assisted, setAside, autoCandidates, address: location.href };
+  });
+  const before = await state();
+  expect(workers).toEqual([]);
+  await expect(button(page)).toHaveAttribute('aria-haspopup', 'dialog');
+  await button(page).click();
+  const card = page.getByRole('dialog', { name: 'This puzzle' });
+  const systems = card.getByRole('group', { name: 'Show on board' });
+  const h = systems.locator('[data-system=hodoku]');
+  const s = systems.locator('[data-system=sudokui]');
+  await expect(card.locator('.rating-givens')).toBeVisible();
+  await expect(card.locator('.puzzle-source span')).toHaveText('Hard · 28 givens');
+  await expect(h).toHaveAttribute('aria-pressed', 'true');
+  await expect(h.locator('.hodoku-value')).toHaveText('862');
+  await expect(s.locator('.own-rating-value')).toHaveText('1730');
+  await expect(card.locator('.se-rating')).toContainText('Sudoku Explainer');
+  await expect(card.locator('.se-rating .other-rating')).toHaveText('4.2');
+  await expect(card.locator('.se-rating button, .own-rating-work, .learn-tabs, .you-rating')).toHaveCount(0);
+  expect(workers.filter((url) => /seRating/.test(url))).toHaveLength(1);
+  await s.press('Enter');
+  await expect(s).toBeFocused();
+  await expect(s).toHaveAttribute('aria-pressed', 'true');
+  await expect(systems.locator('button').first()).toHaveAttribute('data-system', 'hodoku');
+  await expect(number(page)).toHaveText('1730');
+  await expect(page).toHaveTitle('sudokUI | 1730');
+  await expect(card.locator('.own-rating-work')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(button(page)).toBeFocused();
+  expect(await state()).toEqual(before);
+  await page.reload();
+  await expect(number(page)).toHaveText('1730');
+  await button(page).click();
+  await expect(systems.locator('button').first()).toHaveAttribute('data-system', 'sudokui');
+  await h.click();
+  await expect(page).toHaveTitle('sudokUI | 862');
+  await expect(number(page)).toHaveText('862');
+  await page.keyboard.press('Escape');
+  await page.locator('.topbar .gear').click();
+  await page.locator('[data-section="ratings"]').click();
+  await expect(page.locator('.rating-choice [aria-pressed=true]')).toHaveAccessibleName('HoDoKu');
+  expect(await state()).toEqual(before);
 });

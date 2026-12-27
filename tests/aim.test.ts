@@ -17,6 +17,9 @@ import {
   aimPlace,
   ratingAtPlace,
   aimAngle,
+  effortScale,
+  effortWindow,
+  stretchTarget,
   aimRange,
   clampAim,
   aimAtAngle,
@@ -30,6 +33,33 @@ import {
 import { AIM_STEP, AIM_TOP } from '../src/engine/aim';
 import { SPREAD, stretchOf, scaleStart } from '../src/content/ratingSpread';
 import { LEVELS, Level } from '../src/engine/ratings';
+
+describe('the sudokUI scale', () => {
+  it('every ten has a place, evenly spaced, with one tick for 3000 or more', () => {
+    const { ticks, angle, at, figure, clamp } = effortScale;
+    expect(ticks.filter((t) => t.label).map((t) => figure(t.rating))).toEqual(['500', '1000', '1500', '2000', '2500', '3000+']);
+    expect([angle(500), angle(1750), angle(3000)]).toEqual([0, 90, 180]);
+    for (let r = 500; r <= 3000; r += 10) expect(at(angle(r))).toBe(r);
+    expect([100, 1344, 1345, 2349, 3100, NaN].map(clamp)).toEqual([500, 1340, 1350, 2350, 3000, 500]);
+    expect(figure(4500)).toBe('3000+');
+  });
+
+  it('the open end stands alone, even one step from it', () => {
+    expect(effortWindow(500)).toEqual({ from: 500, to: 520 });
+    expect(effortWindow(1500)).toEqual({ from: 1480, to: 1520 });
+    expect(effortWindow(2990)).toEqual({ from: 2970, to: 2990 });
+    expect(effortWindow(3000)).toEqual({ from: 3000, to: Infinity });
+  });
+
+  it('a challenge starts from the settled personal number, only while there is room above it', () => {
+    expect(stretchTarget(null, 0)).toBeNull();
+    expect(stretchTarget(1400, 1)).toBeNull();
+    expect(stretchTarget(3000, 0)).toBeNull();
+    expect(stretchTarget(300, 0)).toBe(500);
+    expect(stretchTarget(1400, 0)).toBe(1550);
+    expect(stretchTarget(2950, 0)).toBe(3000);
+  });
+});
 
 describe('the scale', () => {
   it('runs from where the lowest level’s stretch opens to 4000, which stands for all above it', () => {

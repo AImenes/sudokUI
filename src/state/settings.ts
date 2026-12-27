@@ -213,18 +213,16 @@ interface Settings extends ThemeState, Appearance {
    * whose number stands beside the level, in the tab and on the win screen
    * (the owner, 24 December 2026): HoDoKu's, the default, or sudokUI's own,
    * a preview (src/state/ownRating.ts, docs/sudokui-rating-app.md).
-   * It changes that number, and whether the player's own rating is shown
-   * (showsYourRating), and nothing else. Read it with showsOwnRating:
-   * anything but sudokUI's name is HoDoKu's
+   * New also uses this scale to find a puzzle. Levels, hints, records
+   * and the calculation of personal progress are independent of it.
    */
   ratingShown: 'hodoku' | 'sudokui';
   /**
-   * The player's own rating (docs/sudokui-rating-app.md, section 3): on
-   * until switched off, and only beside sudokUI's rating of the puzzles
-   * (showsYourRating, below). Off, it is not shown, and neither are the
-   * titles; the puzzles are noted on the device all the same
+   * A player can track progress on sudokUI's scale while displaying
+   * either number. The original HoDoKu view stays quiet until requested.
    */
   personalRating: boolean;
+  personalAlongside?: boolean;
   /**
    * You, Show my progress (docs/you.md): titles, records, streaks and
    * everything else that compares with earlier play. Off, it is hidden
@@ -498,11 +496,19 @@ export const useSettings = create<Settings>()(
 );
 
 /**
- * The player's own rating is shown, and the engine works it out: it builds on
- * sudokUI's rating of the puzzles, so it rests while HoDoKu's is chosen, and
- * it is hidden with the rest of their progress
+ * Preserve 2.2.1 visibility on first load. Once a player chooses to show
+ * their progress with either score, changing the puzzle scale keeps it.
+ * An explicit opt-out always wins, including when returning to sudokUI.
  */
-export const showsYourRating = (s: Pick<Settings, 'ratingShown' | 'personalRating' | 'showProgress'>): boolean => s.showProgress && s.personalRating && s.ratingShown === 'sudokui';
+export const showsYourRating = (s: Pick<Settings, 'ratingShown' | 'personalRating' | 'showProgress' | 'personalAlongside'>): boolean =>
+  s.showProgress && s.personalRating && (s.ratingShown === 'sudokui' || s.personalAlongside === true);
+
+/** The board, Settings and You share this exact preference. */
+export function choosePuzzleRating(choice: Settings['ratingShown']) {
+  const s = useSettings.getState();
+  if (s.ratingShown === choice) return;
+  s.set({ ratingShown: choice, personalAlongside: !!s.personalAlongside || (s.ratingShown === 'sudokui' && s.personalRating) });
+}
 
 /**
  * The season's rules applied to the stored theme on the player's local

@@ -149,6 +149,7 @@ test.describe('a daily keeps its help', () => {
       await page.keyboard.press(`Digit${await firstOpen(page)}`);
       await page.getByRole('button', { name: 'Pause game' }).click();
       await page.locator('.topbar .score-btn').click();
+      await page.locator('.rating-reading button').click();
       await page.getByRole('tab', { name: 'Techniques' }).click();
       const technique = page.locator('#learn-NAKED_SINGLE');
       await technique.locator('summary').press('Enter');
@@ -222,6 +223,7 @@ test.describe('a daily keeps its help', () => {
     const find = technique.getByRole('button', { name: 'Is it on my board?' });
     const openTechnique = async () => {
       await page.locator('.topbar .score-btn').click();
+      await page.locator('.rating-reading button').click();
       await page.getByRole('tab', { name: 'Techniques' }).click();
       await technique.locator('summary').press('Enter');
       await expect(technique).toHaveAttribute('open', '');

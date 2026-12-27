@@ -159,5 +159,7 @@ test('the link to the article has the player’s language also before Learn’s 
   await gameOnBoard(page, grid);
   await page.locator('.topbar .score-btn').click();
   await expect(page.locator('.learn-between a')).toHaveAttribute('href', '/fr/sudokui-rating/');
+  await page.locator('.rating-reading button').click();
+  await expect(page.locator('.learn-between a')).toHaveAttribute('href', '/fr/sudokui-rating/');
   await expect.poll(() => held).toBeGreaterThan(0);
 });
