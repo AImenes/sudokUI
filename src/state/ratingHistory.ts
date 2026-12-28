@@ -104,6 +104,16 @@ export const useRatingHistory = create<RatingHistory>()(
 /** the player's own rating is shown (Settings, Ratings, Personal rating; and You, Show my progress) */
 export const useShowsYourRating = (): boolean => useSettings(showsYourRating);
 
+/**
+ * The win screen may offer it, once: HoDoKu's score is shown, enough puzzles
+ * are kept for a number, and the player has turned neither Personal rating
+ * nor Show my progress off
+ */
+export const useOffersRating = (): boolean => {
+  const open = useSettings((s) => s.showProgress && s.personalRating && !s.personalOffered && !showsYourRating(s));
+  return useRatingHistory((s) => open && s.lines.length >= TOLD_FROM);
+};
+
 /** another version of the engine may split the work another way: the parts are then worked out afresh */
 function ofThisEngine(engine: string | undefined, lines: Line[]): Line[] {
   return engine === VERSION ? lines : lines.map(({ parts: _, ...line }) => line);
@@ -118,6 +128,10 @@ function keep(change: (s: RatingHistory) => Partial<RatingHistory>): boolean {
     return false;
   }
 }
+
+// a solve the browser had no room for is written when it has room again
+// (zustand's persist writes on every set, even one that changes nothing)
+play.ratingAgain = () => void keep((s) => s);
 
 /**
  * A change nobody here asked for: the engine's answers, or the title kept as
@@ -285,6 +299,9 @@ export function noteSolved({ info, assisted, autoCandidates, ms }: { info: GameI
   // (a fault that stopped the engine's work may be over, whatever this puzzle comes to; its own line goes first)
   newRound();
   queueMicrotask(workOut);
+  // (played with it, it stays when the player goes back to HoDoKu's score)
+  const look = useSettings.getState();
+  if (!info.practiceTech && showsYourRating(look) && !look.personalAlongside) look.set({ personalAlongside: true });
   if (!countsForRating(info)) {
     if (!info.practiceTech) keep(() => ({ fresh: { puzzle: info.puzzle, begun: true } }));
     return;

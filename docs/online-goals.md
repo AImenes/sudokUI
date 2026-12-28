@@ -276,7 +276,11 @@ every page view would burn the whole daily read budget and, since
   (`null` below ten). Edge-cached 60 s through the Cache API.
 - `POST /api/daily/:n/send`: validated, two D1 writes; answers
   `{ok, accepted, stats}` with the same summary, a repeat as much as a
-  first send.
+  first send. A post another site's page made a browser send
+  (Sec-Fetch-Site not same-origin) is answered as taken and counted
+  nowhere, as `/api/t` does (from 2.2.3). The app waits ten seconds for
+  either answer; a time not answered by then waits to be sent later, with
+  the same token.
 - `GET /api/daily/:n/stats` and `POST /api/daily/:n/result`, the routes of
   builds before December 2026: the first answers 410; the second checks
   and counts the time but answers `{ok, accepted}` without statistics
@@ -651,8 +655,9 @@ can be trusted:
   (vite.config.ts, from Workers Builds' `WORKERS_CI_COMMIT_SHA`), in the
   Info dialog and on every line the app sends, so a change in the
   numbers or a bug report can be tied to a deploy. (A landing is written
-  by the Worker and carries package.json's plain version.) The Info dialog's "what's new" links to
-  the commit history instead of a releases page that stopped at v1.0.0.
+  by the Worker and carries package.json's plain version.) Since 2.2.3 the Info dialog's "what's new" links to
+  the releases page, where each version is told in words; before that, to
+  the commit history.
 - **The dashboard says what it counts.** "Installed" is "Solved in
   installed app": games played from a home-screen or desktop icon added
   through the browser, not a count of installs. Every percentage shows
@@ -720,7 +725,9 @@ before the launch:
   (`landingFrom` in worker/telemetry.ts): none, search, ai, reddit,
   enjoysudoku, hackernews, facebook, discord, social, chat, mail, github,
   sudoku, other; since November 2026 directory, fediverse and press;
-  and poster, which only a tag gives (below). The referrer is read for
+  poster, which only a tag gives (below); and since version 2.2.3, at the
+  end of December 2026, youtube, which was in social before ("Visits from
+  YouTube" at the end). The referrer is read for
   that word and never written. Browsers usually send only another site's origin, though a site can
   choose to send its full address, query and all; only the host (or an
   Android app's package) is used, and nothing of it is written. Most apps
@@ -761,11 +768,14 @@ before the launch:
   November 2026). A site's address as the referrer still decides, and so
   does a referrer the server cannot read (`none`); any other value, a
   different case or spaces around it aside, is ignored; nothing of the
-  address is written. Why
+  address is written but the word (and, since version 2.2.3, the short name
+  of one of our own videos). Why
   `utm_source` and not a short `?via=`: the Worker already reads that one
   parameter, so it still reads one and nothing else, and the privacy page
   names one; it is also the name every link tool and newsletter tool
-  knows. A tag names a channel, never a person or a group; the launch
+  knows. That holds for our own videos on YouTube too, whose tags are
+  more values of the same parameter. A tag names a channel or a video,
+  never a person or a group; the launch
   posts ([launch-posts-2026-12.md](launch-posts-2026-12.md)) say which
   link each post uses. It counts on
   every page that counts a landing: the share addresses, the daily's, a
@@ -1164,7 +1174,8 @@ home page, a share page, the advent calendar's page or a door's
 address), with the last 7 days and the 28 summed. The landings on the
 calendar's page are in it, as they are not in the 7-day table, which
 leaves only that page to the Christmas section; a door's address counts
-in the 7-day table with the share pages.
+in the 7-day table with the share pages. The visits from YouTube have a
+block of their own as well, by video ("Visits from YouTube" at the end).
 
 ### The query check: /admin?check
 
@@ -1174,7 +1185,9 @@ uses against the real Analytics Engine SQL API, one after the other: the
 main query; the Christmas section's (over the calendar's window from 1
 November, and before that over the last 30 days, so it meets the
 calendar page's landings and the doors' shares counted since 25
-November); the five further tables'; and the landings by word. For
+November); the five further tables'; the landings by word; and, since
+version 2.2.3, the visits from YouTube and the ratings shown and puzzles
+chosen. For
 each it shows whether the API accepted it, its HTTP status, how many
 rows came back, how many of them the page's own reader keeps (fewer
 means a column it reads is missing or of another type, and that table
@@ -1435,17 +1448,16 @@ TWA launch count as its own landing kind?"), package `app.sudokui`.
   leaving the column out while it is 0 on every day.
 - **The call for testers** (8 December 2026, until 1 March 2027). With
   the testers' Google Group made ([play-store-plan.md](play-store-plan.md),
-  Status), the site asks too: one line at the top of the footer, "Have an
-  Android phone? Help test sudokUI's app on Google Play.", a link to the
-  group's page, "Join the testers' group", and in brackets that it is on
-  Google Groups, with a Google account (`TestersNote`,
-  src/ui/testersNote.tsx). Shown only in a browser tab on an Android phone
-  or tablet: the user agent says Android (or Chromium's
-  `userAgentData.platform` does), `playedFrom` is `tab`, and the local
-  date is before `TESTERS_END`. So not in the app from Google Play (its
-  marker), not in the app installed from the browser (which the Play app
-  plays as after a reload the browser makes itself, so leaving it out
-  keeps the line out of the Play app every time; still not
+  Status), the site asks too (`TestersNote`, src/ui/testersNote.tsx):
+  "Help bring sudokUI to Google Play", one sentence, a link to the group,
+  "Join the testing group", and that it takes the Google Play account and
+  that a separate invitation to the test follows. Shown only in a browser
+  tab on an Android phone or tablet: the user agent says Android (or
+  Chromium's `userAgentData.platform` does), `playedFrom` is `tab`, and
+  the local date is before `TESTERS_END`. So not in the app from Google
+  Play (its marker), not in the app installed from the browser (which the
+  Play app plays as after a reload the browser makes itself, so leaving it
+  out keeps the invitation out of the Play app every time; still not
   `document.referrer`, as above), and not on an iPhone, an iPad or a
   computer. Nor on an Android tablet whose browser asks for the desktop
   site, as Chrome does by default from about 10 inches: its user agent
@@ -1454,13 +1466,25 @@ TWA launch count as its own landing kind?"), package `app.sudokui`.
   gap is accepted. All of it is read on the device and none of it is
   sent or kept (principle 3); the link is a plain `<a target="_blank"
   rel="noopener noreferrer">`, so Google Groups is not told which page
-  sent the visitor and sudokui.app gets no line. It sits in the footer's
-  small print, below the board and the keys, never over them, so it has
-  no button to put it away and nothing is stored for one. From 1 March
-  2027 it never shows; the file says what to remove once the app is in
-  production. The privacy page says so in a paragraph of its own under
-  "The app from Google Play", and the marker's sentence there now says
-  it keeps the app from suggesting this as well as installing.
+  sent the visitor and sudokui.app gets no line.
+  - **Where** (since 2.2.3, 28 December 2026; the footer first, then the
+    end of Settings before that). In Settings right under Install app, the
+    other thing about having sudokUI on the phone. And last on the win
+    screen, under its buttons, after the fifth finished puzzle and every
+    25th (`asksAfter`). The fifth, because somebody who has come that far
+    has begun to like it; every 25th, because the players who already had
+    more than five know the app best, and the fifth alone would never ask
+    them. The number of finished puzzles is the one the device keeps
+    anyway, so nothing is stored for the invitation, not even that it was
+    seen, and there is no button to put it away. It gives way to a new
+    title, to the first win's line about counting plays, and to practice.
+  - **No number tells how many it brings**, since nothing is counted. The
+    group's Members page does, seen before and after a release.
+  From 1 March 2027 it never shows; the file says what to remove once the
+  app is in production. The privacy page says all this in the last two
+  paragraphs of "The app from Google Play", and that sudokUI's developer
+  can see who joined the group; the marker's sentence there says it keeps
+  the app from suggesting this as well as installing.
 - **The privacy page**, in its three languages, in the same commit: the
   play line and the share line say "whether the app runs installed, as
   the app from Google Play, or in a browser tab"; no landing is counted
@@ -1544,3 +1568,104 @@ feedback@sudokui.app with their channel. Kept on a branch until the creator said
   there. A smaller heading for the narrowest screens is one rule in the
   pages' shared style (which the sitemap's dates do not count), for its
   own change on main, not one held back with this branch.
+
+## Visits from YouTube (version 2.2.3, December 2026)
+
+sudokUI has films of its own on YouTube, and the dashboard should show
+which of them bring people. Until version 2.2.3 a visit from YouTube was `social`,
+with X, Instagram and the rest. Two things changed, and no more of an
+address is read than before.
+
+- **A word of its own.** `youtube` is a landing word like the others:
+  youtube.com and youtu.be with their subdomains, the YouTube app on
+  Android (`com.google.android.youtube`), and `utm_source=youtube` by the
+  rules of every other tag.
+- **Which of our own videos.** `utm_campaign` would be the usual place,
+  but the privacy page promises that the server reads one tag in a link
+  and nothing else for the word. So the videos are more values of
+  `utm_source`, a closed list (`VIDEOS` in `worker/telemetry.ts`):
+  `youtube-app`, `youtube-rating`, `youtube-short` and `youtube-lesson`.
+  Each gives the word `youtube`, and the short name (`app`, `rating`,
+  `short`, `lesson`) goes in the landing's sixth blob, which was empty on
+  every landing; a door's landing keeps its door in the seventh. The name
+  is kept only when the word is `youtube` (`landingVideo`). With
+  YouTube's address as the referrer the address decides the word, and the
+  tag may still say which video. Opened from Reddit, the same link is
+  `reddit` and no video. The links are in [link-tags.md](link-tags.md).
+- **The block on `/admin`**, "Visits from YouTube", under "Where people
+  come from" (`worker/adminYoutube.ts`): a row a video, one for the
+  visits that named none, and all of them, with the last whole day, the
+  last 7 whole days against the 7 before and the last 28 against the 28
+  before. Numbers and the change in numbers, no percentages, as the
+  counts are small. It has a small query of its own over 56 whole days
+  (`youtubeQuery`), is in `/admin?check`, and says so when the query
+  fails. Under it, closed until opened, are the links for each video in
+  the five languages; a click or a tap on one selects it (on an iPhone or
+  iPad, press and hold), with no script.
+- **The day the word came.** Before it, YouTube is in `social` and cannot
+  be taken out, so a comparison that reaches back to that day or past it
+  would show a rise that is only the new word. The block shows a dash
+  there and says from which day each comparison is fair: 15 days after
+  for the week, 57 for the four weeks. "Changes in traffic" says the same
+  in a line for its own two weeks. The day is `YOUTUBE_FROM` in
+  `worker/telemetry.ts`: **set it to the UTC day the version goes live on
+  sudokui.app**. A visit already counted as `youtube` on an earlier day
+  moves it back by itself; a day set too early does not correct itself.
+- **What it does not say.** It counts visits the server saw arriving. A
+  browser that already holds sudokUI answers the link itself and is not
+  seen, many apps report nothing, and one person can count more than
+  once. Links in a Short's description or comments cannot be tapped on
+  YouTube, so a Short's viewers are counted only through the link on the
+  channel or a related film. Nothing ties a visit to a game.
+
+## Two more words on a game's line (28 December 2026)
+
+The owner, on 28 December 2026: each game's own line may say two more
+things, from closed lists, and nothing more: which rating the player has
+chosen to see, and how the puzzle was chosen. No number, no title, no
+puzzle and no identifier. From version 2.2.3.
+
+- **The rating shown.** A start says `shown`: `hodoku`, `sudokui` or
+  `hidden` ("Hide difficulty while playing"), and `personal`: whether the
+  personal rating is on (`showsYourRating` in src/state/settings.ts), both
+  as Settings stands at the first move, on a game of any kind. A game that
+  Surprise me hid still says what Settings says. A solve says neither: its
+  line has a time, and gets no more to be told apart by.
+- **How it was chosen.** A start and a solve of the kind `new` say
+  `chosen`: `level` (one of the five, not which: the band says that),
+  `beginner`, `nightmare`, `logo` (an S puzzle), `aim` (a rating aimed for,
+  on either scale, never the number), `challenge` (Challenge me),
+  `surprise` (Surprise me), `own` (typed, pasted or scanned) or `other`
+  (the first game the app opens by itself, a puzzle from a Learn page or
+  the rating page). The daily, a door, practice and a shared link are told
+  by their kind.
+- **Where it lives.** In the open page's memory only (`chosen` on
+  `GameInfo`; `untold` in src/state/gameStore.ts takes it out of every
+  save). Nothing is stored on a device for the live counts (see "Norwegian
+  law, in brief"), and that stays so: the privacy page's sentence is the
+  one it was. Restart keeps the word. It goes into no link, no report, no
+  copy of the progress and no list of finished puzzles.
+- **A line that does not say.** A game that came back after the page was
+  closed or reloaded, one begun in an older version, and every line from
+  one. It is taken as before and never guessed at. So more solves than
+  starts are "Not said", and a way's solves are a floor, not a rate.
+- **The points.** `shown`, `personal` and `chosen` are blobs 9, 10 and 11,
+  after every older place, empty where a line does not say
+  (worker/telemetry.ts).
+- **Never roll the Worker back alone.** `checkEvent` refuses a line with a
+  field it does not know, and with it the whole request. A Worker from
+  before 2.2.3 therefore answers 400 to every start from an app of 2.2.3,
+  and to every solve of a new puzzle, and those games are lost to the
+  counts. App and Worker go out together and go back together. An app that
+  is still open, or cached, from 2.2.3 after a rollback goes uncounted
+  until it has updated.
+- **The dashboard** (`worker/adminChosen.ts`): "Ratings shown and puzzles
+  chosen" under "What they play", from one small query of its own, in the
+  page as text and in `/admin?check`. Games begun by rating shown, with
+  personal rating on within each, and new puzzles by how they were chosen:
+  begun, solved, and solved without help. The last 7 whole days, the 7
+  before and the last 28. A share only of 50 games or more. Games that do
+  not say have a row of their own and are never spread over the others.
+  Nothing is set against a country or a language.
+- **The privacy page** has the two lists in five languages, and says that
+  of the personal rating only whether it is on is counted.

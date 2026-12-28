@@ -27,7 +27,7 @@ import { share, worth } from '../content/frequency';
 import { useProgress } from '../state/history';
 import { learnNextScore } from '../state/stats';
 import { LearnText, langPrefix, exampleStep, creditLine, exampleSource } from '../content/learnLocale';
-import { softHyphens, nameIfBroken } from '../content/softHyphens';
+import { heldDots, softHyphens, nameIfBroken } from '../content/softHyphens';
 import { useShowsOwnRating } from '../state/playerRating';
 import { nameTopic } from './tabTitle';
 import { useT, msg } from '../content/i18n';
@@ -396,7 +396,6 @@ export function RatingExplainer() {
   const lt = useLearnText();
   const { rating } = lt.loc;
   const t = useT();
-  const own = useShowsOwnRating();
   return (
     <>
       <CurrentRating />
@@ -408,8 +407,8 @@ export function RatingExplainer() {
         </a>
       </p>
       <YourRatingHere />
-      {/* under a tab named for sudokUI's own rating, what follows needs its name */}
-      {own && <h4>{softHyphens(t('HoDoKu rating'))}</h4>}
+      {/* what follows stands under a button about sudokUI's own rating, so it needs its name whichever of the two the tab is named for */}
+      <h4 className="learn-heading">{headingWords(t('HoDoKu rating'))}</h4>
       <p className="learn-lead">{softHyphens(rating.summary)}</p>
       <dl className="learn-points">
         {rating.points.map((p) => (
@@ -653,7 +652,7 @@ function TechniqueList({
                   <span className="learn-what">
                     <Linked text={doc.what} exclude={techniqueExclusion(tech)} onTerm={onTerm} lt={lt} />
                   </span>
-                  {lt.kinLine(tech) && <span className="learn-kin">{lt.kinLine(tech)}</span>}
+                  {lt.kinLine(tech) && <span className="learn-kin">{heldDots(lt.kinLine(tech))}</span>}
                   {sort !== 'family' && (
                     <span className="learn-freq">{lt.frequency(tech)}</span>
                   )}

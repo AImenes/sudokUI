@@ -53,6 +53,7 @@ import { readImportText, useImportRating, countRatingCheck } from './importRatin
 import { PreviewBoard } from './ImportPreview';
 import { openAppLink, lockedLine, linkLock } from './links';
 import { useToday } from './useToday';
+import { asksAfter, showTestersNote, testerSigns, TestersNote } from './testersNote';
 import { dailyNumber, localDateKey, dailyClosed, PUBLIC_FROM } from '../content/dailies';
 import { dailyLine, doorLine, fieldLine } from '../content/dailyLine';
 import { resultShare } from '../content/resultShare';
@@ -67,7 +68,7 @@ import type { PictureCell } from '../content/boardImage';
 import { walkFrames } from '../engine/hintFrames';
 import type { Sent, Press } from './send';
 import { useTelemetry } from '../state/telemetry';
-import type { ShareKind } from '../state/telemetry';
+import type { ChosenHow, ShareKind } from '../state/telemetry';
 import { OUR_RATING_URL, PRIVACY_URL } from '../content/staticRoutes';
 import { WHY } from '../content/why';
 import { useLearnLocale } from './useLearnLocale';
@@ -85,13 +86,15 @@ import { useNewSearch, type BeginSearch } from './AimFind';
 import { useSettings } from '../state/settings';
 import { useShownRating, useShowsOwnRating } from '../state/playerRating';
 import { useOwnRating } from '../state/ownRating';
-import { useProgress, useStopped } from '../state/history';
-import { freshCredit, unmetLast, useRatingHistory, useShowsYourRating } from '../state/ratingHistory';
+import { solvesOf, useProgress, useStopped } from '../state/history';
+import { freshCredit, unmetLast, useOffersRating, useRatingHistory, useShowsYourRating, useYourRating } from '../state/ratingHistory';
+import { TOLD_FROM } from '../personalRating/number';
+import { openYou } from '../state/you';
 import { ownRatingText } from './ownRatingText';
 import { TitleIcon, titleNames } from './titles';
-import { YourRatingHere } from './YourRating';
+import { RatingOffer, YourRatingHere } from './YourRating';
 import { Givens, OwnRatingCard, OtherRatings } from './OwnRating';
-import { headingHyphens, softHyphens } from '../content/softHyphens';
+import { headingHyphens, heldDots, nameIfBroken, softHyphens } from '../content/softHyphens';
 import { headingWords } from './headingWords';
 import { Fireworks } from './Fireworks';
 import { useMedia } from './useMedia';
@@ -151,9 +154,11 @@ const practising = () => {
  * before starts again in its place, as Restart starts it. `found` may be a
  * draw still to be made (Random S), so an answer of Cancel deals none.
  * `chosen` runs once it is settled that a game opens (the menu closes).
+ * `how` is how its puzzle was chosen, for the counts (gameStore.ts,
+ * GameInfo.chosen); a game that goes on where it was left keeps its own.
  * False when none did.
  */
-export async function startFound(found: FoundPuzzle | (() => FoundPuzzle), chosen?: () => void): Promise<boolean> {
+export async function startFound(found: FoundPuzzle | (() => FoundPuzzle), chosen?: () => void, how: ChosenHow = 'other'): Promise<boolean> {
   // (a search's hit that comes while the player is asked about another game: that one is the newer wish)
   if (!play.acts() || useGame.getState().keepAsk) return false;
   takeLoadTurn();
@@ -171,7 +176,7 @@ export async function startFound(found: FoundPuzzle | (() => FoundPuzzle), chose
   chosen?.();
   const entry = typeof found === 'function' ? found() : found;
   const g = useGame.getState();
-  const go = () => g.startGame(entry.puzzle, entry.score, entry.level, null, undefined, entry.generation);
+  const go = () => g.startGame(entry.puzzle, entry.score, entry.level, null, undefined, entry.generation, how);
   if (onBoard(entry)) {
     if (g.solved) go();
   } else if (g.resumeSetAside(kept(entry), keep)) useGame.setState({ notice: whereLeft() });
@@ -202,7 +207,17 @@ interface StartHow {
   link?: boolean;
   secret?: boolean;
   auto?: boolean;
+  /** the player chose no level: the app did (an entry given up with no game behind it) */
+  unasked?: boolean;
   chosen?: () => void;
+}
+
+/** how the puzzle of a game of New's was chosen, for the counts (gameStore.ts, GameInfo.chosen); practice has no word, as its kind says it */
+function chosenHow(req: GenRequest, { secret, auto, unasked }: StartHow): ChosenHow | undefined {
+  if (req.kind === 'tech') return undefined;
+  if (auto || unasked) return 'other';
+  if (secret) return 'surprise';
+  return req.level === 'Beginner' ? 'beginner' : req.level === 'Nightmare' ? 'nightmare' : 'level';
 }
 
 export function useNewGame() {
@@ -230,7 +245,8 @@ export function useNewGame() {
    */
   const start = (req: GenRequest, how: StartHow = {}): Promise<boolean> => (how.auto ? begin(req, how) : whileChosen(begin(req, how)));
 
-  const begin = async (req: GenRequest, { link = false, secret = false, auto = false, chosen }: StartHow): Promise<boolean> => {
+  const begin = async (req: GenRequest, how: StartHow): Promise<boolean> => {
+    const { link = false, secret = false, auto = false, chosen } = how;
     if (!play.acts()) return false;
     const key = poolKeyOf(req);
     // named in the player's language where it is shown (GeneratingDialog)
@@ -245,7 +261,7 @@ export function useNewGame() {
     if (!auto) takeLoadTurn();
     const open = ({ puzzle, score, level, generation }: PoolEntry, keep: Keep | undefined) => {
       const go = () => {
-        startGame(puzzle, score, level, req.kind === 'tech' ? req.tech : null, undefined, generation);
+        startGame(puzzle, score, level, req.kind === 'tech' ? req.tech : null, undefined, generation, chosenHow(req, how));
         if (secret) useGame.getState().keepSecret();
       };
       if (swap) go();
@@ -353,7 +369,7 @@ const levelDescription = (loc: LearnLocale | undefined, level: LevelPick, t: Tra
   const note = (loc?.bandNotes ?? BAND_NOTES)[level];
   const parent = pickLevel(level);
   if (parent !== level) return t('Shown as {level} · {note}', { level: t.level(parent), note });
-  return `${(loc?.bandLeads ?? BAND_LEADS)[level]}: ${note}`;
+  return t('{lead}: {note}', { lead: (loc?.bandLeads ?? BAND_LEADS)[level], note });
 };
 
 /** the scores a row of the menu covers; a pick's row is drawn under its level, so it says its own range alone: "up to 400" */
@@ -477,8 +493,8 @@ export function NewGameDialog({
   onKept?: () => void;
   /** the Import dialog, by a way in */
   onImport: (via: ImportWay) => void;
-  /** an S puzzle, or the draw of one, or a rating search's result (startFound): whether a game opened */
-  onFound: (found: FoundPuzzle | (() => FoundPuzzle)) => Promise<boolean>;
+  /** an S puzzle, or the draw of one, or a rating search's result (startFound), and which of them it is, for the counts: whether a game opened */
+  onFound: (found: FoundPuzzle | (() => FoundPuzzle), how: ChosenHow) => Promise<boolean>;
   /** the game on the board keeps its level secret by Surprise me's mark, and the player's own setting does not hide it: the menu says how to see it */
   secret?: boolean;
 }) {
@@ -489,22 +505,37 @@ export function NewGameDialog({
   const beginSearch = useNewSearch();
   // HoDoKu removes a hit from the pool when it is found. The sudokUI
   // search leaves it there until the player has agreed to start it.
-  const playHoDoKu = (entry: PoolEntry) => void onFound(entry).then((opened) => opened || filePoolEntries([entry]));
-  const playEffort = (entry: PoolEntry, challenge?: string) => void onFound(entry).then((opened) => {
+  const playHoDoKu = (entry: PoolEntry) => void onFound(entry, 'aim').then((opened) => opened || filePoolEntries([entry]));
+  const playEffort = (entry: PoolEntry, challenge?: string) => void onFound(entry, challenge ? 'challenge' : 'aim').then((opened) => {
     if (!opened) return;
     dropPooled(entry.puzzle);
     // A low HoDoKu total can still mean a demanding sudokUI challenge.
-    // Confirm the matching score without changing the board preference.
+    // Confirm the matching score without changing the board preference,
+    // and where HoDoKu's level looks too easy for one, say why.
     const g = useGame.getState();
     if (challenge && !ownNumber && !ratingHiddenNow() && !g.notice && g.info?.puzzle === entry.puzzle) {
-      useGame.setState({ notice: t('Challenge · sudokUI {rating}', { rating: challenge }) });
+      const looksEasy = entry.level === 'Easy' || entry.level === 'Medium';
+      useGame.setState({
+        notice: heldDots(
+          t(
+            looksEasy
+              ? 'Challenge · sudokUI {rating}. HoDoKu counts differently, so its level can look easy.'
+              : 'Challenge · sudokUI {rating}',
+            { rating: challenge }
+          )
+        )
+      });
     }
   });
 
   const adventTitle = t('Advent calendar');
   // Prefer the compound boundary over a final two-letter fragment.
   const adventHeading = adventTitle === 'Adventskalender' ? 'Advents\u00adkalender' : headingHyphens(adventTitle);
-  const adventLine = offer === 'open' ? t('A door a day until Christmas Eve') : t('Its doors open on 1 December');
+  const adventLine = offer !== 'open'
+    ? t('Its doors open on 1 December')
+    : today.slice(5) > '12-24'
+      ? t('All 24 doors are open until 31 December')
+      : t('A door a day until Christmas Eve');
   const logos = (
     <LogoPuzzles
       card={!offer}
@@ -514,7 +545,7 @@ export function NewGameDialog({
         // board, kept aside, or behind a puzzle being typed in
         const { info, customBackup, setAside } = useGame.getState();
         const held = [info, customBackup?.info, setAside?.info, setAside?.customBackup?.info].map((i) => i?.puzzle);
-        void onFound(number ? numberedLogoPuzzle(level, number) : () => takeLogoPuzzle(level, ...held));
+        void onFound(number ? numberedLogoPuzzle(level, number) : () => takeLogoPuzzle(level, ...held), 'logo');
       }}
     />
   );
@@ -536,7 +567,7 @@ export function NewGameDialog({
         </span>
       </span>
       {!ownNumber && <span className="level-range">{rowRange(level, t)}</span>}
-      <span className="level-line">{ownNumber && level === 'Extreme' ? t('Forcing chains, forcing nets or a long solution') : levelDescription(loc, level, t)}</span>
+      <span className="level-line">{ownNumber && level === 'Extreme' ? t('Forcing chains, forcing nets or a long solution') : heldDots(levelDescription(loc, level, t))}</span>
     </button>
   );
   // what Surprise me does, in one short line; how to see the level after
@@ -989,7 +1020,7 @@ export function ScanDialog({ onClose, lookFor, typed }: { onClose: () => void; l
               : t('One example per technique found with your current candidates. Choose one to see it on the board. Counts as assistance.')}
           </p>
           <input
-            className="learn-search"
+            className="learn-search scan-search"
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -1124,7 +1155,15 @@ function useScan(onDone: () => void, begin?: BeginSearch) {
     try {
       const mod = await import('../scan/scanner').catch(() => undefined);
       if (!wanted()) return;
-      if (!mod) return setScanError(t('The photo reader could not be loaded. Reload to continue; your game is saved.'));
+      if (!mod) {
+        return setScanError(
+          t(
+            useAppStatus.getState().boardSave
+              ? 'A part of sudokUI could not load, and this game could not be saved. Reloading may lose your moves.'
+              : 'The photo reader could not be loaded. Reload to continue; your game is saved.'
+          )
+        );
+      }
       const blob = source instanceof Blob ? source : await mod.captureFrame(source);
       if (!wanted()) return;
       const r = await mod.scanImage(blob);
@@ -2627,6 +2666,7 @@ export function VictoryDialog({
   // what this solve came to for the player's own rating, where they keep one
   const history = useRatingHistory();
   const keeps = useShowsYourRating();
+  const you = useYourRating();
   const came = keeps && info ? freshCredit(history, info.puzzle) : null;
   const cameLine =
     came === 'none'
@@ -2648,7 +2688,13 @@ export function VictoryDialog({
             : // the help was another time: the line above says this solve had none
               'You had help with this puzzle earlier, so it counts as {n} for your rating.',
           { n: points(came.credit) }
-        ) + (came.first === null ? '' : ` ${t('Your rating is here: about {n}.', { n: points(came.first) })}`);
+        ) +
+        (came.first !== null
+          ? ` ${t('Your rating is here: about {n}.', { n: points(came.first) })}`
+          : // until the first number: how far there is to it
+          you?.number === null && !you.waiting
+          ? ` ${t('So far: {n} of {total}.', { n: you.finished, total: TOLD_FROM })}`
+          : '');
   // the title this puzzle reached, if it did: one line, for the highest of them
   const reached = came && typeof came === 'object' ? came.title : null;
   const titleLine =
@@ -2712,6 +2758,14 @@ export function VictoryDialog({
   useEffect(() => {
     if (askCount) useSettings.getState().set({ countPlaysAsked: true });
   }, [askCount]);
+  // Android's call for testers: after the fifth finished puzzle, and now and then
+  const asksTesters = !askCount && !info?.practiceTech && asksAfter(solvesOf(bands).solved) && showTestersNote(testerSigns());
+  // the title and the rating, offered once to a player with HoDoKu's score on the board. It
+  // waits for a win with nothing else to ask and everything saved (it says that they are kept on
+  // this device), and once there it stays until this screen closes
+  const offers = useOffersRating();
+  const offered = useRef(false);
+  if (offers && !askCount && !asksTesters && !info?.practiceTech && !boardSave && !progressUnsaved) offered.current = true;
   // a dialog as every other: focus in, Tab kept inside, Escape as Admire
   // the grid (the backdrop takes no tap, so a stray one cannot close it)
   const { ref, onTab } = useDialog(onClose);
@@ -2843,7 +2897,7 @@ export function VictoryDialog({
     void sendText(text).then((outcome) => {
       // a door's line is a door's share, with its door
       if (door && counted) countShare(outcome, 'door', info.level, door.door);
-      else countShare(outcome, info.dailyNo ? 'daily' : 'challenge', info.level);
+      else countShare(outcome, info.dailyNo ? 'daily' : share.puzzleOnly ? 'puzzle' : 'challenge', info.level);
       if (outcome !== 'copied') return;
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
@@ -2880,7 +2934,7 @@ export function VictoryDialog({
         )}
         <h3>{t('Solved!')}{celebrate && !smooth && ' 🎉'}</h3>
         <p className="solve-result" data-untimed={why || undefined}>
-          {rich(softHyphens(resultLine()), {
+          {rich(softHyphens(heldDots(resultLine())), {
             time: <strong>{mm}:{ss}</strong>
           })}
         </p>
@@ -2898,7 +2952,7 @@ export function VictoryDialog({
         {keeps && (
           <>
             <span className="sr-only" role="status">
-              {!cameFirst.current && cameLine}
+              {!cameFirst.current && cameLine && (own ? cameLine : `${t('Your sudokUI rating')} · ${cameLine}`)}
             </span>
             <span className="sr-only" role="status">
               {!titleFirst.current && titleLine}
@@ -2934,12 +2988,13 @@ export function VictoryDialog({
         {progressUnsaved && <p className="solve-assisted" role="status">{t('Some progress could not be saved. Save a copy in You before closing this page.')}</p>}
         {cameLine && <p className="solve-record" id={`${summaryId}you`}>{!own && <strong>{t('Your sudokUI rating')} · </strong>}{cameLine}</p>}
         {titleLine && reached !== null && (
-          <p className={celebrate ? 'new-title party' : 'new-title'}>
+          <button type="button" className={celebrate ? 'new-title party' : 'new-title'} aria-label={nameIfBroken(titleLine)} onClick={() => openYou('rating')}>
             <TitleIcon title={reached} />
             <span>{softHyphens(titleLine)}</span>
-          </p>
+          </button>
         )}
         {titleLine && <span id={`${summaryId}title`} hidden>{titleLine}</span>}
+        {offered.current && <RatingOffer told={!!titleLine} />}
         {practiceLine && <p className={practiceFound ? 'solve-clean' : 'solve-assisted'}>{practiceLine}</p>}
         {challengeLine && <p className={challengeBeaten ? 'solve-clean' : 'solve-assisted'}>{challengeLine}</p>}
         {(summary || creditsDue) && (
@@ -3103,6 +3158,8 @@ export function VictoryDialog({
             </a>
           </p>
         )}
+        {/* last, under everything the win has to say (testersNote.tsx) */}
+        {asksTesters && !titleLine && <TestersNote win />}
       </div>
     </div>
   );

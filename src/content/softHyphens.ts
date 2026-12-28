@@ -78,7 +78,7 @@ const LONG_WORDS: [RegExp, string][] = [
     .map(brokenWord)
 ];
 /** everyday words that are wider than a switch's text on the narrowest screens: broken there alone, not in the pages' running text */
-const SWITCH_WORDS = 'Inn·stil·lin·ger inn·stil·lin·ge·ne Bild·schir·men Per·son·lig Pun·tua·ción pun·tua·ción Pun·tua·cio·nes Be·wer·tun·gen Éva·lua·tions per·sön·li·che Ein·stel·lun·gen per·son·nelle pa·ra·mètres frem·gangen Fort·schritt Fort·schritts Ab·zeichen pro·gres·sion'.split(' ').map(brokenWord);
+const SWITCH_WORDS = 'Inn·stil·lin·ger inn·stil·lin·ge·ne Bild·schir·men Per·son·lig Pun·tua·ción pun·tua·ción Pun·tua·cio·nes Be·wer·tun·gen Be·wer·tungs·an·zeige Éva·lua·tions per·sön·li·che Ein·stel·lun·gen per·son·nelle pa·ra·mètres frem·gangen Fort·schritt Fort·schritts Ab·zeichen pro·gres·sion'.split(' ').map(brokenWord);
 // (a function, as the list above is made with it)
 function brokenWord(word: string): [RegExp, string] {
   return [new RegExp(`${word.replace(/·/g, '')}(?![a-zà-ÿ])`, 'g'), word.replace(/·/g, SHY)];
@@ -88,6 +88,9 @@ function brokenWord(word: string): [RegExp, string] {
 export const softHyphens = (text: string): string => LONG_WORDS.reduce((t, [word, broken]) => t.replace(word, broken), text);
 /** the same for the line under a switch (src/ui/Toggle.tsx) */
 export const switchHyphens = (text: string): string => SWITCH_WORDS.reduce((t, [word, broken]) => t.replace(word, broken), softHyphens(text));
+
+/** a dot between two parts of a line stays with the part before it, so where the line breaks there, the next one never begins with a dot */
+export const heldDots = (text: string): string => text.replace(/ · /g, '\u00a0· ');
 
 /*
  * A heading on a zoomed phone.

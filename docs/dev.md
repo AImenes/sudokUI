@@ -23,6 +23,6 @@ For a local check, run `npm run build`, then `npx wrangler deploy --dry-run --en
 
 ## Release
 
-After review and testing, open a separate release PR from `dev` into `main`. Every push to `main` can deploy before its post-push checks finish. Wait for release approval. Keep the long-lived `dev` branch. Merge `main` back into `dev` after a squash, signed release or production hotfix so they share history again.
+After review and testing, open a separate release PR from `dev` into `main`. Every push to `main` can deploy before its post-push checks finish. Wait for release approval. 2.2.3 counts YouTube by itself from `YOUTUBE_FROM` in `worker/telemetry.ts`, set to 28 December 2026: if the version goes live on a later UTC day, set that day first ([why](online-goals.md#visits-from-youtube-version-223-december-2026)). Keep the long-lived `dev` branch. Merge `main` back into `dev` after a squash, signed release or production hotfix so they share history again.
 
 [Cloudflare guide to Wrangler environments](https://developers.cloudflare.com/workers/ci-cd/builds/advanced-setups/#wrangler-environments) · [Branch control](https://developers.cloudflare.com/workers/ci-cd/builds/build-branches/)

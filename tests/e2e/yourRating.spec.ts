@@ -135,7 +135,7 @@ test.describe('without a service worker', () => {
     await open(page, { ratingShown: 'sudokui' }, finished([1300, 1640, 1650, 1610, 1400, 1500, 1520, 1100, 1450, 1620]));
     await rating(page);
     await expect(you(page).locator('.own-rating-line')).toHaveText('Highest title KnightRating now about 1500');
-    await expect(you(page)).toContainText('4 of 5 puzzles on the way to Tactician');
+    await expect(you(page)).toContainText('4 of 5 puzzles worth 1600 or more. Next title: Tactician');
     const nine = you(page).locator('.titles').getByRole('listitem');
     await expect(nine).toHaveCount(9);
     await expect(you(page).locator('.titles [aria-current]')).toHaveText('4 Knightfrom 1400');
@@ -152,6 +152,11 @@ test.describe('without a service worker', () => {
     await expect(page.getByRole('dialog')).toHaveCount(0);
     const won = await solveIt(page);
     await expect(won.locator('.new-title')).toHaveText('New title: Tactician');
+    // which opens the nine, over the win screen
+    await won.getByRole('button', { name: 'New title: Tactician' }).click();
+    await expect(you(page).locator('.titles [aria-current]')).toContainText('Tactician');
+    await page.keyboard.press('Escape');
+    await expect(you(page)).toHaveCount(0);
     await expect(won).toHaveAccessibleDescription(/It counts as 1730 for your rating\. New title: Tactician$/);
     await page.reload();
     await expect(won).toBeVisible();
@@ -168,7 +173,7 @@ test.describe('without a service worker', () => {
     await open(page, { ratingShown: 'sudokui' }, finished(scores));
     await rating(page);
     await expect(you(page).locator('.titles [aria-current]')).toContainText('Tactician');
-    await expect(you(page)).toContainText('4 of 5 puzzles on the way to Master');
+    await expect(you(page)).toContainText('4 of 5 puzzles worth 2250 or more. Next title: Master');
     await expect(you(page)).toContainText('For Master, only your last 20 qualifying puzzles rated 1850 or higher count.');
     await expect(you(page)).toContainText('Earn at least 2250 points on 5 of them after help is deducted.');
   });
@@ -224,12 +229,108 @@ test.describe('without a service worker', () => {
     await dialog.getByRole('button', { name: 'Cancel' }).click();
     await page.getByRole('button', { name: 'Hint', exact: true }).first().click();
     await expect(page.getByRole('dialog')).toContainText('Naming a technique can cost credit for this puzzle. Seeing the step can cost more.');
+    // and how much at most: the dearest of the prices on the rating's card, which does not say what comes next
+    await expect(page.getByRole('dialog')).toContainText(/One step takes at most \d+ points here\./);
+    const most = Number(/at most (\d+) points/.exec(await page.getByRole('dialog').innerText())![1]);
+    await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
+    await guide(page);
+    await mine(page).locator('summary').click();
+    const prices = (await mine(page).locator('.help-prices dd').allInnerTexts()).map(Number);
+    expect(most).toBe(Math.max(...prices.slice(0, -2)));
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Hint', exact: true }).first().click();
     await page.getByRole('button', { name: 'Use Hint', exact: true }).click();
     await page.locator('.hint-panel').getByRole('button', { name: 'Show me', exact: true }).click();
     const body = page.locator('.hint-panel .hint-body');
     const cell = /r([1-9])c([1-9])/.exec(await body.locator(':scope > p').first().innerText());
     expect(cell).not.toBeNull();
     await expect(body.locator('.hint-key')).toHaveText(`${cell![0]} means row ${cell![1]}, column ${cell![2]}, counted from the top left.`);
+  });
+
+  const NINE = [1500, 1600, 1550, 1500, 1200, 1100, 1000, 1150, 1250];
+  test('with HoDoKu’s score the win screen offers the title once, from the tenth puzzle; a yes shows it there and then', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.clock.install({ time: new Date('2026-12-25T10:00:00') });
+    await open(page, { ratingShown: 'hodoku', countPlaysAsked: true }, finished(NINE));
+    const won = await solveIt(page);
+    const offer = won.locator('.rating-offer');
+    await expect(offer).toContainText('See your own title?');
+    await expect(offer).toContainText('HoDoKu stays on the board.');
+    await expect(won).not.toContainText('Your first title');
+    for (const name of ['Show my title', 'No thanks']) expect(await offer.getByRole('button', { name }).evaluate((el) => (el as HTMLElement).offsetHeight)).toBeGreaterThanOrEqual(44);
+    expect(await won.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+    await offer.getByRole('button', { name: 'Show my title' }).click();
+    await expect(won).toContainText('Your sudokUI rating · It counts as 1730 for your rating. Your rating is here: about 1500.');
+    // the title stands in one place, and the focus does not fall out of the screen
+    await expect(won.getByText('Your first title: Knight', { exact: true }).first()).toBeVisible();
+    await expect(offer).toHaveText('See the nine titles');
+    await expect(offer).toBeFocused();
+    await offer.getByRole('button').click();
+    await expect(you(page).locator('[data-page=rating]')).toBeVisible();
+    // the board keeps HoDoKu's score, and Settings says what is on
+    await page.keyboard.press('Escape');
+    await expect(you(page)).toHaveCount(0);
+    await won.getByRole('button', { name: 'Close' }).first().click();
+    await expect(page.locator('.topbar .score-btn strong')).toHaveText('862');
+    await expect(await settings(page)).toBeChecked();
+  });
+
+  test('turned off again while the win screen is open, the offer says where to turn it on, and is not left working', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-25T10:00:00') });
+    await open(page, { ratingShown: 'hodoku', countPlaysAsked: true }, finished(NINE));
+    const won = await solveIt(page);
+    const offer = won.locator('.rating-offer');
+    await offer.getByRole('button', { name: 'Show my title' }).click();
+    await offer.getByRole('button', { name: 'See the nine titles' }).click();
+    await you(page).locator('.pref-back').first().click();
+    await you(page).getByRole('button', { name: 'What is shown' }).click();
+    await you(page).getByRole('switch', { name: /^Show my progress/ }).click();
+    await page.keyboard.press('Escape');
+    if (await you(page).count()) await page.keyboard.press('Escape');
+    await expect(you(page)).toHaveCount(0);
+    await expect(offer).toHaveText('You can turn it on later in Settings, under Ratings.');
+  });
+
+  test('No thanks is the end of it: nothing is turned on, and it is not offered again', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-25T10:00:00') });
+    await open(page, { ratingShown: 'hodoku', countPlaysAsked: true }, finished([...NINE, 1300]));
+    const won = await solveIt(page);
+    await won.getByRole('button', { name: 'No thanks' }).click();
+    await expect(won.locator('.rating-offer')).toHaveText('You can turn it on later in Settings, under Ratings.');
+    await expect(won).not.toContainText(/Your sudokUI rating|Knight/);
+    await page.reload();
+    await expect(won).toBeVisible();
+    await expect(won.locator('.rating-offer')).toHaveCount(0);
+    await won.getByRole('button', { name: 'Close' }).first().click();
+    await expect(await settings(page)).not.toBeChecked();
+  });
+
+  for (const [why, more, lines] of [
+    ['with nine puzzles', {}, NINE.slice(1)],
+    ['with sudokUI’s score', { ratingShown: 'sudokui' }, NINE],
+    ['with the personal rating switched off', { personalRating: false }, NINE],
+    ['with the progress hidden', { showProgress: false }, NINE],
+    ['while the line on counting plays is there', { countPlaysAsked: false }, NINE]
+  ] as const) {
+    test(`no offer ${why}`, async ({ page }) => {
+      await page.clock.install({ time: new Date('2026-12-25T10:00:00') });
+      await open(page, { ratingShown: 'hodoku', countPlaysAsked: true, ...more }, finished([...lines]));
+      const won = await solveIt(page);
+      await expect(won).toBeVisible();
+      await expect(won.locator('.rating-offer')).toHaveCount(0);
+    });
+  }
+
+  test('until there is a number, the win screen says how far there is to it; a hidden difficulty tells no price', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-25T10:00:00') });
+    await open(page, { ratingShown: 'sudokui', confirmAssist: true, hideRating: true }, finished([1500, 1600, 1550]));
+    await page.getByRole('button', { name: 'Hint', exact: true }).first().click();
+    await expect(page.getByRole('dialog')).toContainText('Seeing the step can cost more.');
+    await page.waitForTimeout(500);
+    await expect(page.getByRole('dialog')).not.toContainText('at most');
+    await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
+    const won = await solveIt(page);
+    await expect(won).toContainText('It counts as 1730 for your rating. So far: 4 of 10.');
   });
 
   test('help lowers what the puzzle counts as, and the win screen says so', async ({ page }) => {
@@ -605,6 +706,32 @@ test('a saved board with no room for its rating warns before the page closes', a
   expect(await kept(page)).toBe(0);
 });
 
+test('a solve the browser had no room for is in the history once the board can be saved again, after a reload too', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-26T11:00:00') });
+  await open(page, { ratingShown: 'sudokui' }, finished([1500, 1600, 1550, 1500, 1200, 1100, 1000, 1150, 1250]));
+  await page.evaluate(() => {
+    const set = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (name, text) {
+      if ((window as any).full && name.startsWith('sudokui-')) throw new DOMException('Full', 'QuotaExceededError');
+      set.call(this, name, text);
+    };
+    (window as any).full = true;
+  });
+  await page.clock.fastForward('10:00');
+  await enterFresh(page, WORKED, 81);
+  const won = page.locator('.victory[role=dialog]');
+  await expect(won).toContainText('It counts as 1730 for your rating.');
+  await expect(won).toContainText('Some progress could not be saved.');
+  expect(await kept(page)).toBe(9);
+  await page.evaluate(() => ((window as any).full = false));
+  await won.getByRole('button', { name: 'Close' }).first().click();
+  await page.locator('svg.board').click();
+  await expect.poll(() => kept(page)).toBe(10);
+  await page.reload();
+  await gameOnBoard(page);
+  expect(await kept(page)).toBe(10);
+});
+
 test('personal progress alongside HoDoKu uses sudokUI and a two-day solve earns full credit', async ({ page }) => {
   await page.clock.install({ time: new Date('2026-12-25T10:00:00') });
   await open(page, { ratingShown: 'hodoku' }, finished([1500, 1600, 1550, 1500, 1200, 1100, 1000, 1150, 1250]));
@@ -624,6 +751,15 @@ test('personal progress alongside HoDoKu uses sudokUI and a two-day solve earns 
   await expect(won).toContainText('Your first title: Knight');
   expect(await kept(page)).toBe(10);
   await won.getByRole('button', { name: 'Close' }).first().click();
+  // the title in the bar, and no number of another scale beside HoDoKu's
+  await expect(page.locator('.you-chip')).toHaveText('Knight');
+  await expect(page.locator('.you-chip')).toHaveAccessibleName('You: Knight');
+  await rating(page);
+  await expect(you(page)).toContainText('Every number here is on sudokUI’s scale.');
+  await page.keyboard.press('Escape');
+  await expect(you(page)).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await settings(page);
   await toggle.click();
   await done(page);

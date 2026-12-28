@@ -104,7 +104,9 @@ alone (`.icon-btn`, `.mode-btn`, `.num-btn` with its dot, `.level-badge`,
 `.timer`, the Multi switch's track and knob), so a theme's changes to it
 come with it; the rows' buttons, which the stylesheet knows as buttons,
 are drawn by `.copy-btn` from the same variables (`--panel`, `--edge`,
-`--text`). The top bar's copies are marked as the bar's (`.bar-copy`): the
+`--text`). A copy's words are never cut in the middle: Auto candidates'
+sign stands over its words, not before them, so that "candidates" has the
+copy's whole width. The top bar's copies are marked as the bar's (`.bar-copy`): the
 Christmas look gives the bar inks of its own, on its deep pine (snow for
 its words, a lighter ink for three of the levels' badges), and the
 stylesheet gives those inks to `.topbar` and `.bar-copy` in one rule. Icons are the buttons' own (`SwapIcon`, `EyeIcon`, the
@@ -147,7 +149,9 @@ The heading stays a level-4 heading and holds the button
 target is the whole row. A tap, Enter or Space opens a part, and several
 may be open at once. Inside, the text is a point to a sentence (`<ul
 class="help-points">`), the keys are the table they were, the rating has
-its summary, its link and the levels' table, and the links and buttons go
+its summary, its link and the levels' table, with a point over the table
+that says its ranges are HoDoKu's (the number on the board may be
+sudokUI's own, on another scale), and the links and buttons go
 where they went: Learn's techniques, glossary and rating, the repository,
 the report dialog. The version and "what's new" stay in sight at the foot.
 

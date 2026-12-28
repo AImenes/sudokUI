@@ -202,6 +202,13 @@ const sentences = (text: string) => text.split(/(?<=[.!?;:])\s+(?=[A-Z"(/])/).fi
 const PLAY_COLUMNS = ['In Play app', 'Play app', 'German', 'French'];
 const asNow = (text: string) =>
   text
+    // YouTube's own word and its videos' tags, and the word gone from the social sites' row (version 2.2.3)
+    .replace('discord, social, chat, mail,', 'discord, youtube, social, chat, mail,')
+    .replace(
+      "where the place's own address would put it; any other value is ignored.",
+      "where the place's own address would put it; a tag that names one of sudokUI's own videos (youtube-rating and the like) counts as YouTube; any other value is ignored."
+    )
+    .replace('counted before the word was kept.', 'counted before the word was kept. Before YouTube had a word of its own its landings were in social; Visits from YouTube, above, says from which day.')
     // the home pages and the calendar's page in German and French too (version 1.1.0)
     .replace('a visit to /, /nb/ or /es/ from outside', 'a visit to /, /nb/, /es/, /de/ or /fr/ from outside')
     .replace('(or under /nb/, /es/)', '(or under /nb/, /es/, /de/, /fr/)')

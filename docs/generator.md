@@ -194,7 +194,8 @@ find of that (`stretchOf`, `reachOf`, `src/content/ratingSpread.ts`);
 The sudokUI dial and *Challenge me* use
 [`effortSearch.ts`](../src/state/effortSearch.ts). They search a reserve
 of puzzles rated on that scale, check pooled puzzles and can request
-fresh ones. A pooled match stays in the pools until accepted.
+fresh ones, for up to 1.5 seconds for *Challenge me*, 20 for the dial and
+60 at its last tick. A pooled match stays in the pools until accepted.
 
 ## Nothing repeats
 

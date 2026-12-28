@@ -13,6 +13,11 @@ The public checker (`/sudoku-difficulty-rating/`) shows it to everyone since 25
 December 2026, between our own rating and HoDoKu's: the number and its place on
 the scale, never the step behind it, which would be a hint.
 
+The owner's private page compares SE with the other two on the median times
+of the closed dailies and doors ([how to read
+it](connect-the-analytics.md#reading-the-rating-comparison)). Those SE ratings
+are worked out ahead by `scripts/rating-insights.ts`, never on the server.
+
 The board comparison spells out “Sudoku Explainer”. The public checker
 and the card in Learn use the abbreviation “SE”.
 

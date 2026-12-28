@@ -470,7 +470,7 @@ test.describe('a solved game', () => {
     await expect(row).toBeVisible();
     if (await row.evaluate((el) => el.classList.contains('path-group'))) await row.locator('.path-jump').click();
     else await row.click();
-    await expect(page.getByText(/Jumped to step \d+ of \d+ \(Ctrl\+Z goes back\)/)).toBeVisible();
+    await expect(page.getByText(/Jumped to step \d+ of \d+ \(Undo goes back\)/)).toBeVisible();
     await expect(page.getByRole('button', { name: 'Pause game' })).toBeEnabled();
     await page.locator('svg.board').focus();
     await page.keyboard.press('Control+KeyZ');

@@ -39,7 +39,7 @@ const { useSettings } = await import('../src/state/settings');
 const { useStats, timedOf } = await import('../src/state/stats');
 const { useTelemetry } = await import('../src/state/telemetry');
 const { play: page } = await import('../src/state/play');
-const { dailyNumber, dailyDate, findDaily, loadDailies } = await import('../src/content/dailies');
+const { dailyNumber, dailyDate, dayName, findDaily, loadDailies } = await import('../src/content/dailies');
 const { adventNo } = await import('../src/content/advent');
 const { readAppLink } = await import('../src/content/share');
 const { startDaily, startDoor, openAppLink, backToKept, backTo } = await import('../src/ui/links');
@@ -217,14 +217,14 @@ describe('a daily helped before it is solved', () => {
     expect(await startDaily()).toBe('started');
     expect(g()).toMatchObject({ assisted: true, won: false });
     expect(entries()).toBe(0);
-    expect(g().notice).toBe(`Daily puzzle for ${DAY}. Everyone gets this same board today. ${TOLD}`);
+    expect(g().notice).toBe(`Daily puzzle for ${dayName(DAY, 'en-GB', DAY)}. Everyone gets this same board today. ${TOLD}`);
     // once is enough: opened again, and anew again, it says what it always says
     expect(await startDaily()).toBe('resumed');
     expect(g().notice).toBe('Today’s daily, where you left it');
     newGame();
     expect(await startDaily()).toBe('started');
     expect(g().assisted).toBe(true);
-    expect(g().notice).toBe(`Daily puzzle for ${DAY}. Everyone gets this same board today`);
+    expect(g().notice).toBe(`Daily puzzle for ${dayName(DAY, 'en-GB', DAY)}. Everyone gets this same board today`);
     // and the win screen says why, whenever it comes
     solveAll();
     expect(winScreen()).toContain('A daily keeps the help used on it');
@@ -365,7 +365,7 @@ describe('a daily helped before it is solved', () => {
     expect(d().helped[NO]).toBe('told');
     newGame();
     expect(await startDaily()).toBe('started');
-    expect(g().notice).toBe(`Daily puzzle for ${DAY}. Everyone gets this same board today`);
+    expect(g().notice).toBe(`Daily puzzle for ${dayName(DAY, 'en-GB', DAY)}. Everyone gets this same board today`);
     expect(g().assisted).toBe(true);
     vi.advanceTimersByTime(30_000);
     useSettings.setState({ autoSendDaily: true });

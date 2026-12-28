@@ -1,13 +1,18 @@
 // The two ways to ask for a sudokUI puzzle in New. A manual aim can
-// offer the closest match. A personal challenge must clear the player's
-// rating and never shows a candidate, its level or how to solve it.
+// search for up to a minute, and offers the closest match when that ends
+// or the player stops it. Its rating is told, also where the difficulty is
+// hidden while playing, as HoDoKu's dial does (AimFind.tsx): the player has
+// asked for a number, and Play this one cannot be judged without it. A
+// personal challenge must clear the player's rating and never shows a
+// candidate, its level or how to solve it.
 import React, { useEffect, useRef, useState } from 'react';
 import type { PoolEntry } from '../engine/worker';
 import type { EffortMatch } from '../state/effortSearch';
-import { stillAsked, useGame, useRatingHidden, whileChosen } from '../state/gameStore';
+import { stillAsked, useGame, whileChosen } from '../state/gameStore';
+import { play, usePlay } from '../state/play';
 import { useYourRating } from '../state/ratingHistory';
 import { useT } from '../content/i18n';
-import { softHyphens } from '../content/softHyphens';
+import { heldDots, softHyphens } from '../content/softHyphens';
 import { effortScale, effortWindow, stretchTarget } from './aim';
 import { useFindButton, type BeginSearch } from './AimFind';
 import './aimEffort.css';
@@ -17,10 +22,10 @@ type Search = Props & { target: number; above?: number };
 
 function useEffort({ target, above, onPlay, begin }: Search) {
   const t = useT();
-  const run = useRef<AbortController>();
+  const run = useRef<{ end: AbortController; stopped: boolean }>();
   const [status, setStatus] = useState<'searching' | 'failed' | 'stopped' | EffortMatch | null>(null);
   const cancel = () => {
-    run.current?.abort();
+    run.current?.end.abort();
     run.current = undefined;
     setStatus(null);
   };
@@ -28,21 +33,23 @@ function useEffort({ target, above, onPlay, begin }: Search) {
 
   const find = async () => {
     begin?.(() => { if (run.current) cancel(); });
-    const controller = new AbortController();
-    const { signal } = controller;
+    const one = { end: new AbortController(), stopped: false };
+    const { signal } = one.end;
+    const stopped = () => one.stopped;
     // A link or another load can arrive even while the menu is open.
     // Reserve a turn before the lazy import, just as for an import by URL.
-    const wanted = stillAsked(useGame.getState, () => !signal.aborted);
-    run.current = controller;
+    const wanted = stillAsked(useGame.getState, () => run.current === one);
+    run.current = one;
     setStatus('searching');
-    const search = import('../state/effortSearch').then(({ findEffort }) => wanted() ? findEffort({ target, above, signal }) : null);
-    const match = await whileChosen(search.catch(() => null), wanted);
-    if (signal.aborted) return;
+    const search = import('../state/effortSearch').then(({ findEffort }) => wanted() ? findEffort({ target, above, signal, stopped }) : null);
+    const match = await whileChosen(search.catch(() => null), () => wanted() && !one.stopped);
+    if (run.current !== one) return;
     if (!wanted()) return cancel();
     run.current = undefined;
-    if (!match) return setStatus('failed');
+    if (!match) return setStatus(one.stopped ? 'stopped' : 'failed');
     const { from, to } = effortWindow(target);
-    if (above === undefined && (match.rating < from || match.rating > to)) return setStatus(match);
+    // After Stop no game starts by itself, however good the match.
+    if (above === undefined && (one.stopped || match.rating < from || match.rating > to)) return setStatus(match);
     setStatus(null);
     const challenge = above === undefined ? undefined : match.rating >= effortScale.top
       ? `${effortScale.top}+`
@@ -50,10 +57,22 @@ function useEffort({ target, above, onPlay, begin }: Search) {
     onPlay(match.entry, challenge);
   };
   const stop = () => {
-    cancel();
+    const one = run.current;
+    if (above !== undefined || !one) cancel();
+    else {
+      one.stopped = true;
+      one.end.abort();
+    }
     setStatus('stopped');
   };
   const searching = status === 'searching';
+  // The dial's search is long, so it does not go on where nobody sees it.
+  // The closest so far waits for the player to come back. Nor does it behind
+  // the cover, once another window has taken the play: it could start nothing.
+  useEffect(() => {
+    if (!searching || above !== undefined) return;
+    return usePlay.subscribe(({ hidden }) => { if (run.current && (hidden || !play.acts())) stop(); });
+  }, [searching, above]);
   const closest = typeof status === 'object' ? status : null;
   const line = searching
     ? t('Searching for a matching puzzle')
@@ -65,14 +84,13 @@ function useEffort({ target, above, onPlay, begin }: Search) {
 
 export function EffortFind(props: Props & { target: number }) {
   const t = useT();
-  const hidden = useRatingHidden();
   const { searching, closest, line, click } = useEffort(props);
-  const match = closest && !hidden
-    ? t('Closest match · sudokUI {rating}', {
-        rating: closest.rating >= effortScale.top ? t('{n} or more', { n: effortScale.top })
-          : closest.estimate ? t('about {n}', { n: closest.rating }) : closest.rating
-      })
-    : t('Closest match');
+  const match = closest && heldDots(
+    t('Closest match · sudokUI {rating}', {
+      rating: closest.rating >= effortScale.top ? t('{n} or more', { n: effortScale.top })
+        : closest.estimate ? t('about {n}', { n: closest.rating }) : closest.rating
+    })
+  );
   return (
     <div className="aim-go">
       <button className={`aim-find${searching ? ' stop' : ''}`} onClick={click}>
@@ -80,7 +98,7 @@ export function EffortFind(props: Props & { target: number }) {
       </button>
       {(line || closest) && (
         <div className="aim-found">
-          <p className="aim-status" role="status">{softHyphens(closest ? match : line)}</p>
+          <p className="aim-status" role="status">{softHyphens(match ?? line)}</p>
           {closest && (
             <button className="aim-play" onClick={() => {
               props.begin?.();

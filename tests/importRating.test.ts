@@ -314,6 +314,8 @@ describe('what Load refuses', () => {
     ['two givens that clash', EASY.slice(0, firstGiven + 1) + EASY[firstGiven] + EASY.slice(firstGiven + 2)],
     ['no solution', wrong],
     ['several solutions', several],
+    ['a grid already solved', solution],
+    ['a grid already solved, by a link', `https://sudokui.app/#p=${solution}`],
     ['a grid that is not 9×9', `https://www.f-puzzles.com/?load=${compressToBase64(JSON.stringify({ size: 6, grid: Array.from({ length: 6 }, () => Array.from({ length: 6 }, () => ({}))) }))}`],
     ['a variant', `https://www.f-puzzles.com/?load=${compressToBase64(fpuzzles(EASY, { 'diagonal+': true }))}`],
     ['an unreadable link', 'https://www.f-puzzles.com/?load=garbage'],
@@ -328,6 +330,39 @@ describe('what Load refuses', () => {
       expect(g().info).toBeNull();
     });
   }
+
+  /** HoDoKu's library string of EASY with every other cell placed (+), as `digits` has them */
+  const placed = (digits: string) => `:0000:x:${[...digits].map((d, i) => (EASY[i] === '.' ? `+${d}` : d)).join('')}:::`;
+
+  it('says that a library string whose placed digits solve the puzzle is solved, and leaves the game on the board', async () => {
+    g().startGame(WAPO, 3376, 'Extreme');
+    expect(await load(placed(solution))).toBe('This grid is already solved.');
+    expect(await load(solution)).toBe('This grid is already solved.');
+    expect(g().info!.puzzle).toBe(WAPO);
+    // the rating is its givens', which Reveal still tells
+    expect(preview(placed(solution))).toEqual(preview(EASY));
+  });
+
+  it('opens one with a cell left, or with a digit placed wrong: there is something to play', async () => {
+    const empty = EASY.indexOf('.');
+    const other = solution[empty] === '1' ? '2' : '1';
+    expect(await load(placed(solution.slice(0, empty) + other + solution.slice(empty + 1)))).toBeNull();
+    expect(g().info!.puzzle).toBe(EASY);
+    expect(g().won).toBe(false);
+    const nearly = placed(solution).replace(`+${solution[empty]}`, '.');
+    expect(await load(nearly)).toBeNull();
+    expect(g().cells[empty].value).toBe(0);
+    g().select([empty], false);
+    g().input(Number(solution[empty]));
+    expect(g().won).toBe(true);
+  });
+
+  it('opens a link to a finished game as it was shared', async () => {
+    const done = cellsOf(EASY).map((c, i) => (c.given ? c : { ...c, value: Number(solution[i]), center: 0 }));
+    expect(await load(`https://sudokui.app/p/${EASY}/#s=${encodePosition(done, false)}`)).toBeNull();
+    expect(g().cells.every((c, i) => c.value === Number(solution[i]))).toBe(true);
+    expect(g().info!.puzzle).toBe(EASY);
+  });
 
   it("shows nothing for a daily's or a door's address, which names a day, not a puzzle", () => {
     for (const text of ['https://sudokui.app/daily/2026-11-01', 'https://sudokui.app/#daily', 'https://sudokui.app/advent/2026/3']) {

@@ -6,7 +6,8 @@ Appearance. On narrower screens the index opens first. Opening a section
 focuses it, and Back returns focus to the section's name in the index.
 Done closes Settings from either place. Each choice takes effect immediately.
 
-Above the sections stand two other ways on: **Install app**, and **You**,
+Above the sections stand two other ways on: **Install app** (on Android with
+the call for testers under it, until March 2027), and **You**,
 with the player's own progress and the copies of it. You is a page of its
 own ([you.md](you.md)). It opens over Settings, and closing it comes back
 here.
@@ -97,7 +98,7 @@ The gauge switch is available only with HoDoKu. The
 whole design is in [sudokui-rating-app.md](sudokui-rating-app.md).
 
 **Ratings → Personal rating** shows a rating of the player's own, with its
-titles. It always uses sudokUI’s scale and works with either puzzle score.
+titles. It always uses sudokUI’s scale and works with either puzzle rating.
 It starts hidden with HoDoKu and visible with sudokUI. Once enabled, it
 stays on when you change scales. Turning it off hides it on both scales.
 When *Show my progress* is off, the switch is disabled. Eligible solves
@@ -174,6 +175,10 @@ It starts closed. Open it for both the iPhone and iPad instructions in Safari
 and the Android instructions in Chrome. Android devices see Chrome first.
 On a computer it also explains installation from Chrome or Edge.
 Installed apps hide this guide.
+
+Until 1 March 2027, a browser tab on Android shows an invitation to test the
+app from Google Play right under it, with a link to the testers' group
+(`src/ui/testersNote.tsx`). Nothing is stored for it.
 
 **Guides and tools** opens the public technique index in the current
 language. The sun or moon in the page header changes the reading theme.

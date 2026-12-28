@@ -17,7 +17,7 @@ import { keepHelp } from '../state/gameStore';
 import { bringIn, historyCopy, keepCopy, openCopy, solvesOf, takeOut, useCanTakeOut, useCopyPreview, useProgress, type FoundCopy, type Gain, type Progress } from '../state/history';
 import { LOGO_COUNT, logoKey } from '../content/logoPuzzles';
 import { useShowsOwnRating } from '../state/playerRating';
-import { tryAgain, useYourRating, type YourRating } from '../state/ratingHistory';
+import { tryAgain, useRatingHistory, useYourRating, type YourRating } from '../state/ratingHistory';
 import type { Written } from '../state/savesTogether';
 import { useSettings } from '../state/settings';
 import { dailyStreak } from '../state/stats';
@@ -212,6 +212,8 @@ function Home({ progress, you, go }: { progress: Progress; you: YourRating | nul
   const own = useShowsOwnRating();
   const enabled = useSettings((s) => s.personalRating && s.showProgress);
   const discover = enabled && !own && !you;
+  // (puzzles are kept while it is off, so it may have something to show at once)
+  const kept = useRatingHistory((s) => s.lines.length);
   // (a new day while it is open)
   useToday();
   const streak = dailyStreak(progress.dailyDays);
@@ -244,7 +246,12 @@ function Home({ progress, you, go }: { progress: Progress; you: YourRating | nul
           <SplitS />
           <span>
             <strong>{t('Discover your rating')}</strong>
-            <small>{softHyphens(t('Keep HoDoKu on the board. Turn on Personal rating to see your sudokUI rating after {n} qualifying solves.', { n: TOLD_FROM }))}</small>
+            <small>
+              {softHyphens(kept < TOLD_FROM
+                ? t('Turn on Personal rating for a rating of your own and one of nine titles, after {n} different puzzles. HoDoKu stays on the board.', { n: TOLD_FROM })
+                : t('Turn on Personal rating for a rating and a title from the puzzles you have finished. HoDoKu stays on the board.'))}
+              {kept > 0 && kept < TOLD_FROM && ` ${t('So far: {n} of {total}.', { n: kept, total: TOLD_FROM })}`}
+            </small>
           </span>
           <Next />
         </button>
@@ -283,12 +290,14 @@ const Figure = ({ name, value }: { name: string; value: string }) => (
 function Rating({ you, progress }: { you: YourRating; progress: Progress }) {
   const t = useT();
   const parts = React.useId();
+  const own = useShowsOwnRating();
   return (
     <>
       <div className="you-rating">
         <RatingHead you={you} />
         <RatingMoved you={you} />
       </div>
+      {!own && <p>{t('Every number here is on sudokUI’s scale. HoDoKu’s score on the board is on another.')}</p>}
       <RatingNote you={you} before={!you.finished && !you.waiting && solvesOf(progress.bands).solved > 0} />
       <h4 id={`${parts}t`}>{t('The nine titles')}</h4>
       <Titles reached={you.title} next={you.nextTitle?.title ?? null} />

@@ -389,7 +389,7 @@ test('a first visit to You explains calibration and opens the personal page dire
   await open(page, { settings: {} });
   const dialog = await openYou(page);
   const discover = dialog.locator('.you-discover');
-  await expect(discover).toContainText(`sudokUI rating after ${TOLD_FROM} qualifying solves`);
+  await expect(discover).toContainText(`after ${TOLD_FROM} different puzzles`);
   await discover.click();
   await expect(dialog.locator('.you-rating-link')).toHaveCount(0);
   await dialog.getByRole('button', { name: 'sudokUI (preview)' }).click();
@@ -450,9 +450,14 @@ test('Ratings in You uses the same choices as Settings without losing the game o
   await expect(page.locator('.topbar .you-chip')).toHaveCount(0);
   await showTitle.click();
   await expect(badge).toBeVisible();
+  // back to HoDoKu's score: to have looked at the other turned nothing on
   await choice.last().click();
+  await expect(personal).not.toBeChecked();
+  await expect(badge).toHaveCount(0);
+  await expect(view).toHaveCount(0);
+  // turned on by the player, it stays with either
+  await personal.click();
   await expect(badge).toBeVisible();
-  await expect(personal).toBeChecked();
   await expect(view).toBeVisible();
   await expect(gauge).toBeChecked();
   await choice.first().click();
@@ -507,7 +512,7 @@ test('with the original HoDoKu defaults there is no number and no title, the res
   await expect(dialog.locator('.you-figures')).toHaveText('Solved36Unassisted29Daily streak2 days');
   await expect.poll(() => rows(page)).toEqual(['Records by level', 'Daily puzzles3 solved', 'S collection3 of 250', 'Your techniques2']);
   await expect(dialog).not.toContainText(/Knight|about 1550/);
-  await expect(row(page, 'ratings')).toContainText('Keep HoDoKu on the board.');
+  await expect(row(page, 'ratings')).toContainText('Turn on Personal rating for a rating and a title from the puzzles you have finished. HoDoKu stays on the board.');
   await row(page, 'options').click();
   const title = dialog.getByRole('switch', { name: 'Show my title in the top bar' });
   await expect(title).toBeDisabled();

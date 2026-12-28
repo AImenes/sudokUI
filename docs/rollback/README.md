@@ -53,3 +53,15 @@ It goes to `main` as a commit on top of the release, as any rollback does
 
 A tab that is still open on the newer release goes on with it until it is
 loaded again.
+
+## The counts, from 2.2.3 on
+
+Since 2.2.3 a game's line says two things more
+([online-goals.md](../online-goals.md), "Two more words on a game's line").
+The Worker refuses a line with a field it does not know, and the whole
+request with it. So don't roll the Worker back alone: one from before 2.2.3
+refuses every start from a 2.2.3 app, and every solve of a new puzzle.
+App and Worker go back together. An app still open or cached from 2.2.3 is
+not counted until it has updated, and what it kept to send while offline
+(only where the player turned that on) is lost if it is sent before then.
+The games themselves go on as before: neither word is in a saved game.

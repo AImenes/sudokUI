@@ -45,7 +45,7 @@ export const RATING_GUIDE: Record<Lang, Guide> = {
     ],
     limits: 'Den øverste søylen sammenligner det samlede arbeidet i de to oppgavene. De tre andre viser hvordan arbeidet fordeler seg i oppgaven du har valgt. Fra 2700 har vi få løsetider. Derfor vises tall fra 3000 som 3000+ under spillet.',
     tryIt: 'Prøv din egen oppgave',
-    action: 'Velg sudokUI for å se både sudokUIs og HoDoKus tall under «Importer». Lim inn en oppgave og velg «Vis vanskelighetsgrad». Når du har lastet inn oppgaven, kan du trykke på tallet over brettet for å sammenligne alle tre ratingene og se hvordan arbeidet fordeler seg.'
+    action: 'Velg sudokUI for å se både sudokUIs og HoDoKus tall under «Importer». Lim inn en oppgave og velg «Vis vanskelighetsgrad». Når du har lastet inn oppgaven, kan du trykke på tallet over brettet for å sammenligne alle tre vanskelighetsgradene og se hvordan arbeidet fordeler seg.'
   },
   es: {
     idea: '¿Qué cambia con un número dado más?',
@@ -57,7 +57,7 @@ export const RATING_GUIDE: Record<Lang, Guide> = {
     ],
     limits: 'La primera barra compara el esfuerzo total de los dos sudokus. Las otras tres muestran cómo se reparte el esfuerzo en el sudoku elegido. A partir de 2700 hay pocos tiempos registrados. Por eso, durante la partida, los valores de 3000 en adelante aparecen como 3000+.',
     tryIt: 'Prueba tu propio sudoku',
-    action: 'Elige sudokUI para ver su puntuación junto a la de HoDoKu en «Importar». Pega un sudoku y pulsa «Ver dificultad». Una vez cargado, toca la cifra sobre el tablero para comparar las tres puntuaciones y ver el desglose.'
+    action: 'Elige sudokUI para ver su dificultad junto a la de HoDoKu en «Importar». Pega un sudoku y pulsa «Ver dificultad». Una vez cargado, toca la cifra sobre el tablero para comparar las tres dificultades y ver el desglose.'
   },
   de: {
     idea: 'Was ändert eine zusätzliche Vorgabe?',
@@ -81,6 +81,6 @@ export const RATING_GUIDE: Record<Lang, Guide> = {
     ],
     limits: 'La première barre compare l’effort total des deux grilles. Les trois autres montrent comment il se répartit dans la grille choisie. À partir de 2700, les temps mesurés sont rares. Pendant la partie, les scores de 3000 et plus s’affichent donc 3000+.',
     tryIt: 'Essayez votre grille',
-    action: 'Choisissez sudokUI pour voir son évaluation en plus de celle de HoDoKu dans « Importer ». Collez une grille et touchez « Voir la difficulté ». Chargez-la, puis touchez le nombre au-dessus de la grille pour comparer les trois évaluations et voir la répartition de l’effort.'
+    action: 'Choisissez sudokUI pour voir sa difficulté en plus de celle de HoDoKu dans « Importer ». Collez une grille et touchez « Voir la difficulté ». Chargez-la, puis touchez le nombre au-dessus de la grille pour comparer les trois difficultés et voir la répartition de l’effort.'
   }
 };

@@ -133,7 +133,7 @@ Neither thing on the right is needed for the preview.
 
 ## 6. Your rating
 
-**In the app** since 25 December 2026. **Settings → Ratings → Personal rating** shows or hides your rating with either puzzle score. It always uses the sudokUI scale. The puzzles you finish are kept whichever rating is chosen, so the number is there the day you want to see it. It is inspired by chess and climbing, and has three parts:
+**In the app** since 25 December 2026. **Settings → Ratings → Personal rating** shows or hides your rating with either puzzle rating. It always uses the sudokUI scale. The puzzles you finish are kept whichever rating is chosen, so the number is there the day you want to see it. It is inspired by chess and climbing, and has three parts:
 
 - **A number,** such as "about 1850". It works like a moving average. Your first twenty puzzles set it: it is what you have managed five times, and you see it from the tenth on. After that, a puzzle worth more pulls it up by a tenth of the gap, 50 points at most. One solved 2200 doesn't make you a 2200 player. It hardly ever falls, and a puzzle you leave costs nothing.
 - **Nine titles,** from Novice to Grandmaster. Each takes five puzzles that counted for that much, among the last twenty that came close to it. The first one comes with the number, at the tenth puzzle. A title is yours to keep, whatever the number does.

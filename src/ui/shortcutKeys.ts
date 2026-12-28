@@ -33,6 +33,20 @@ export function shortcutKey(
   return code;
 }
 
+/** what the number pad's digit keys are without NumLock: End on 1, the arrows, Clear on 5 and so on (KeyboardEvent.key) */
+const PAD_KEYS = new Set(['End', 'ArrowDown', 'PageDown', 'ArrowLeft', 'Clear', 'ArrowRight', 'Home', 'ArrowUp', 'PageUp']);
+
+/**
+ * Whether Shift is held for a key press. On Windows, Shift with a number
+ * pad key while NumLock is on makes that key what it is without NumLock,
+ * and Windows says that Shift was let go just before it: the press comes
+ * as End, not 1, with no Shift. With NumLock on nothing but Shift does
+ * that, so such a press has it held.
+ */
+export function shiftHeld(e: Pick<KeyboardEvent, 'key' | 'code' | 'shiftKey' | 'getModifierState'>): boolean {
+  return e.shiftKey || (/^Numpad[1-9]$/.test(e.code) && PAD_KEYS.has(e.key) && e.getModifierState('NumLock'));
+}
+
 /** what Space presses when it has focus: the browser's own controls and the app's roles for them */
 const PRESSABLE =
   'button, a[href], summary, select, [role=button], [role=switch], [role=tab], [role=checkbox], [role=radio], [role=menuitem], [role=option]';

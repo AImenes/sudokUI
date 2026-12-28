@@ -54,11 +54,11 @@ describe('New by sudokUI rating', () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it('never substitutes a 3000+ board just below the top, or vice versa', async () => {
+  it('never puts a 3000+ board just below the top, and offers the highest one left where no 3000+ is', async () => {
     useRatingHistory.setState({ notes: Object.fromEntries(seeds.filter((s) => s.rating < 3000).map((s) => [s.form, newAccount()])) });
     expect(await search(2990)).toBeNull();
     useRatingHistory.setState({ notes: Object.fromEntries(seeds.filter((s) => s.rating >= 3000).map((s) => [s.form, newAccount()])) });
-    expect(await search(3000)).toBeNull();
+    expect((await search(3000))!.rating).toBe(2980);
     expect((await search(2990))!.rating).toBe(2980);
   });
 
@@ -224,6 +224,63 @@ describe('live supplements', () => {
     expect(store).toEqual(before);
     expect((await search(1600, 1450))!.rating).toBe(1600);
     expect(asked).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    ['the dial', 1510, undefined, 20_000],
+    ['the dial at its last tick', 3000, undefined, 60_000],
+    ['Challenge me', 1510, 1400, 1500]
+  ] as const)('%s searches for %i (above %s) until %i ms have gone, then has the closest there is', async (_, target, above, limit) => {
+    vi.useFakeTimers();
+    let begun!: () => void;
+    const running = new Promise<void>((resolve) => { begun = resolve; });
+    const { stopped } = workers(() => begun());
+    // (nothing within reach is left)
+    const near = seeds.filter(({ rating }) => target === 3000 ? rating >= 3000 : Math.abs(rating - target) <= 20);
+    useRatingHistory.setState({ notes: Object.fromEntries(near.map(({ form }) => [form, newAccount()])) });
+    let found: Awaited<ReturnType<typeof search>> | undefined;
+    const pending = search(target, above).then((match) => { found = match; });
+    await running;
+    await vi.advanceTimersByTimeAsync(limit - 1);
+    expect(found).toBeUndefined();
+    await vi.advanceTimersByTimeAsync(1);
+    await pending;
+    expect(found!.rating).toBe(target === 3000 ? 2980 : 1480);
+    expect(stopped).toHaveBeenCalledTimes(1);
+  });
+
+  it('a hit drawn late in the dial’s search ends it at once', async () => {
+    vi.useFakeTimers();
+    useRatingHistory.setState({ notes: { [seed(1500).form]: newAccount(), [seed(1520).form]: newAccount() } });
+    const { stopped } = workers((request, reply) => {
+      if (typeof request === 'string') return reply(report(request));
+      setTimeout(() => reply({ type: 'done', id: request.id, entry }), 15_000);
+    });
+    const pending = search(1510);
+    await vi.waitFor(() => expect(vi.getTimerCount()).toBe(2));
+    await vi.advanceTimersByTimeAsync(15_000);
+    expect(await pending).toEqual({ entry, rating: 1510, estimate: false });
+    expect(stopped).toHaveBeenCalledTimes(2);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('Stop ends the workers and has the closest so far, a board drawn meanwhile too; stopped before it began, it has the reserve’s', async () => {
+    const far = Object.fromEntries(seeds.filter(({ rating }) => Math.abs(rating - 1560) <= 60).map(({ form }) => [form, newAccount()]));
+    useRatingHistory.setState({ notes: far });
+    const controller = new AbortController();
+    let draws = 0;
+    const { stopped } = workers((request, reply) => {
+      if (typeof request === 'string') return reply(report(request));
+      // the second draw is the one the player does not wait for
+      if (draws++) return controller.abort();
+      reply({ type: 'done', id: request.id, entry });
+    });
+    const ask = { target: 1560, signal: controller.signal, stopped: () => true };
+    expect(await findEffort(ask)).toEqual({ entry, rating: 1510, estimate: false });
+    expect(stopped).toHaveBeenCalledTimes(2);
+    expect(Math.abs((await findEffort(ask))!.rating - 1560)).toBe(80);
+    expect(draws).toBe(2);
+    expect(await findEffort({ ...ask, stopped: () => false })).toBeNull();
   });
 
   it('uses the best eligible reserve board if the live worker is silent and rechecks accounts after the wait', async () => {

@@ -28,7 +28,9 @@ import { rateHodoku } from '../src/rater/rate';
 import { SOLVE_ORDER, TECHS } from '../src/engine/ratings';
 import type { Tech } from '../src/engine/ratings';
 import { encodePosition } from '../src/state/positionCode';
-import { parseGrid } from '../src/engine/board';
+import { parseGrid, gridToString } from '../src/engine/board';
+import { solve } from '../src/engine/bruteForce';
+import { puzzleFault } from '../src/engine/validity';
 import { formatPencilGrid } from '../src/content/textGrid';
 import { compressToBase64 } from '../src/content/lzString';
 import { buildLearnPages, DEV_RATE_SCRIPT } from '../src/content/learnPages';
@@ -235,6 +237,12 @@ describe('the engine’s answer for the page', () => {
     let several = EASY;
     for (let i = 0; i < 81 && !('fault' in explainRating(several)); i++) if (several[i] !== '.') several = several.slice(0, i) + '.' + several.slice(i + 1);
     expect(explainRating(several)).toEqual({ fault: { fault: 'several' } });
+  });
+
+  it('rates a grid already solved, HoDoKu’s Easy 0, though Load refuses it: nothing is played on the page', () => {
+    const full = gridToString(solve(parseGrid(EASY)!)!);
+    expect(puzzleFault(full)).toEqual({ fault: 'solved' });
+    expect(explainRating(full)).toEqual({ score: 0, level: 'Easy', crux: null });
   });
 });
 

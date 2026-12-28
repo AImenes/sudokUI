@@ -200,7 +200,12 @@ export function dayName(date: string, locale: string, today = localDateKey()): s
   const withYear = date.slice(0, 4) !== today.slice(0, 4);
   // the key is the day itself, held as its UTC midnight: written in UTC,
   // it is that day wherever the player is
-  return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', ...(withYear ? { year: 'numeric' } : {}), timeZone: 'UTC' }).format(d);
+  const format = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', ...(withYear ? { year: 'numeric' } : {}), timeZone: 'UTC' });
+  // French uses an ordinal on the first of each month (as doorDay, advent.ts)
+  if (d.getUTCDate() === 1 && /^fr(?:-|$)/i.test(locale)) {
+    return format.formatToParts(d).map((part) => (part.type === 'day' ? '1er' : part.value)).join('');
+  }
+  return format.format(d);
 }
 
 // ---- the statistics ---------------------------------------------------------

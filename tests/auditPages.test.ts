@@ -41,7 +41,7 @@ describe.each(LEARN_LANGS)('public guide and in-app Learn (%s)', (lang) => {
 
   it('keeps translated headwords separate from real aliases', () => {
     const glossary = pages.get(root + '/learn/glossary/')!;
-    expect(GLOSSARY).toHaveLength(116);
+    expect(GLOSSARY).toHaveLength(119);
     for (const { id, term } of GLOSSARY) {
       const labels = lt.glossaryLabels(id);
       const local = lt.glossary(id);

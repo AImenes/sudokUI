@@ -712,7 +712,7 @@ const nb: LearnLocale = {
     "Nightmare": "ingen bestemt teknikk kreves"
   },
   "rating": {
-    "summary": "sudokUI legger sammen poengene for hvert steg i løsningen til HoDoKu. Poengsummen og den vanskeligste teknikken avgjør nivået. Hintene dine kan følge en annen vei.",
+    "summary": "HoDoKu-vanskelighetsgraden legger sammen poengene for hvert steg i løsningen til HoDoKu. Poengsummen og den vanskeligste teknikken avgjør nivået. Hintene dine kan følge en annen vei.",
     "points": [
       {
         "title": "Søkerekkefølgen i HoDoKu",
@@ -728,7 +728,7 @@ const nb: LearnLocale = {
       },
       {
         "title": "sudokUIs egen vanskelighetsgrad, en forhåndsversjon",
-        "text": "sudokUI anslår hvor mye arbeid en oppgave krever. Både det å finne sifre og det å utelukke kandidater teller. Første gang de enkle stegene ikke er nok, legger modellen til ekstra arbeid for å finne veien videre. Tiden din og hintene du bruker, endrer aldri tallet. Modellen er stilt inn etter løsetider fra to andre nettsteder, og er en forhåndsversjon til den er prøvd på nye spillere. Trykk på tallet over brettet for å sammenligne alle tre ratingene og velge HoDoKu eller sudokUI. Du kan også bytte under «Vanskelighetsgrad» i Innstillinger. HoDoKu er fortsatt standard og avgjør nivået."
+        "text": "sudokUI anslår hvor mye arbeid en oppgave krever. Både det å finne sifre og det å utelukke kandidater teller. Første gang de enkle stegene ikke er nok, legger modellen til ekstra arbeid for å finne veien videre. Tiden din og hintene du bruker, endrer aldri tallet. Modellen er stilt inn etter løsetider fra to andre nettsteder, og er en forhåndsversjon til den er prøvd på nye spillere. Trykk på tallet over brettet for å sammenligne alle tre vanskelighetsgradene og velge HoDoKu eller sudokUI. Du kan også bytte under «Vanskelighetsgrad» i Innstillinger. HoDoKu er fortsatt standard og avgjør nivået."
       },
       {
         "title": "HoDoKus fem nivåer",
@@ -941,7 +941,7 @@ const nb: LearnLocale = {
           "paragraphs": [
             "HoDoKu legger sammen prisen for stegene i sin løsning. SE vurderer det vanskeligste steget i sin løsning. Du kan finne en annen vei gjennom samme oppgave.",
             "Får HoDoKu virkelig med seg hvor lang en oppgave er? Vi testet HoDoKu-vanskelighetsgraden mot folks løsetider på et britisk nettsted for sudoku. Ta to oppgaver fra omtrent samme tid som nettstedet ga samme nivå, og der det vanskeligste steget har samme SE-vanskelighetsgrad. I 62 % av slike par peker HoDoKu-vanskelighetsgraden likevel ut den folk bruker lengst tid på. Et myntkast ville truffet i 50 %. HoDoKu legger sammen alle stegene, også dem som ikke synes når bare det vanskeligste blir vurdert.",
-            "Ingen av de to er noen gang justert etter folks løsetider. Trykk på tallet over brettet for å sammenligne alle tre ratingene. Under «Vis på brettet» velger du HoDoKu eller sudokUI. SE er bare til sammenligning. Still inn måleren under «Ny» for å finne en oppgave på skalaen du har valgt."
+            "Ingen av de to er noen gang justert etter folks løsetider. Trykk på tallet over brettet for å sammenligne alle tre vanskelighetsgradene. Under «Vis på brettet» velger du HoDoKu eller sudokUI. SE er bare til sammenligning. Still inn skiven under «Ny» for å finne en oppgave på skalaen du har valgt."
           ]
         },
         {
@@ -1000,7 +1000,7 @@ const nb: LearnLocale = {
           "heading": "En rating for deg selv",
           "paragraphs": [
             "Som i sjakk og klatring kan du følge fremgangen din med et eget tall. Slå på «Personlig rating» under Innstillinger › Ratinger. Ratingen din bruker alltid sudokUI-skalaen, også når brettet viser HoDoKu.",
-            "Ratingen viser hva du har fått til. Den vises etter ti tellende løsninger. Til og med den tjuende er det den femte høyeste poengsummen som teller. Uten hjelp får du oppgavens sudokUI-vanskelighetsgrad i poeng, opptil 3000. Hjelp kan gi færre. Etter tjue øker ratingen med en tidel av forskjellen til en høyere poengsum, høyst 50 poeng. En lettere oppgave påvirker den bare hvis den ligger like under nivået ditt og du fikk se et steg. Da kan den synke med opptil 20.",
+            "Ratingen viser hva du har fått til. Den vises etter ti tellende løsninger. Til og med den tjuende er det den femte høyeste poengsummen som teller. Uten hjelp får du oppgavens sudokUI-vanskelighetsgrad i poeng, opptil 3000. Hjelp kan gi færre. Etter tjue øker ratingen med en tidel av forskjellen til en høyere poengsum, høyst 50 poeng. En lettere oppgave påvirker den bare hvis den ligger like under ratingen din og du fikk se et steg. Da kan den synke med opptil 20.",
             "Når du har fått en rating, kan du velge Ny › Utfordre meg for å finne en oppgave litt over ratingen din. Knappen er tilgjengelig når ratingen er synlig og under 3000.",
             "Du blir ikke en 2200-spiller av å løse én oppgave på 2200. Du får ingen ekstra poeng for å løse raskt, og du taper ingenting på å legge bort en oppgave. Det er ni titler fra Novise til Stormester. Du får den første sammen med ratingen din. Grensene for de andre går fra 1000 til 2500. Du beholder alle titler du har oppnådd.",
             "For hver tittel ser vi på de siste 20 tellende løsningene. Vi hopper over oppgaver med vanskelighetsgrad mer enn 400 poeng under grensen. For Ekspert teller oppgaver fra 1600. Fem av dem må gi minst 2000 poeng hver etter fratrekk for hjelp. En ny oppgave kan skyve en eldre ut av de 20, så fremgangen kan variere før du får tittelen.",
@@ -1795,6 +1795,27 @@ const nb: LearnLocale = {
         "vurdering"
       ],
       "definition": "En oppgaves vanskelighet som et tall, kalt HoDoKu-vanskelighetsgraden: summen av teknikkpoengene for hvert steg i HoDoKus egen løsningssti, regnet ut av en tro kopi av HoDoKus løser, så den er det samme tallet HoDoKu selv gir. Steg i sudokUI følger sudokUIs egen løser, som kan gå en annen vei, så poengene der summerer seg ikke alltid til vanskelighetsgraden. sudokUIs egen vanskelighetsgrad finnes som forhåndsversjon i Innstillinger."
+    },
+    "sudokui-rating": {
+      "term": "sudokUI-vanskelighetsgrad",
+      "aka": [
+        "sudokUIs egen vanskelighetsgrad"
+      ],
+      "definition": "sudokUIs eget anslag på hvor mye arbeid en oppgave krever, både for å fylle inn ruter og for å utelukke kandidater. Et høyere tall betyr mer arbeid, og verken tiden din eller hintene du bruker, endrer det. Vanskelighetsgraden er en forhåndsversjon du kan velge i Innstillinger, og nivået er fortsatt HoDoKus."
+    },
+    "se-rating": {
+      "term": "SE-vanskelighetsgrad",
+      "aka": [
+        "SE"
+      ],
+      "definition": "Hvor vanskelig en oppgave er på SE-skalaen, fra 1,0 til omtrent 12. Det vanskeligste steget i løsningen til SE bestemmer tallet, så ett krevende steg kan gi et høyt tall selv om resten er lett. sudokUI viser det ved siden av de to andre til sammenligning."
+    },
+    "personal-rating": {
+      "term": "personlig rating",
+      "aka": [
+        "din rating"
+      ],
+      "definition": "Et tall for deg, ikke for oppgaven. Ratingen viser hva du har fått til på sudokUI-skalaen, ut fra oppgavene du har løst og hjelpen du har brukt. Du får den etter ti tellende løsninger, sammen med din første tittel, én av ni fra Novise til Stormester, og du beholder alle titlene selv om ratingen synker."
     },
     "difficulty-band": {
       "term": "vanskelighetsnivå",

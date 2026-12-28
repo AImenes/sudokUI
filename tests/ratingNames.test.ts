@@ -16,6 +16,9 @@ import { SHARE, shareCopy, renderSharePage, levelName, sharePath } from '../src/
 import { BOARD_SIZE } from '../src/content/boardSvg';
 import { positionSvg } from '../src/content/boardImage';
 import { RATING_POINTS } from '../src/content/rating';
+import { RATING_GUIDE } from '../src/content/ratingGuide';
+import { GLOSSARY } from '../src/content/glossary';
+import { linkGlossary } from '../src/content/glossaryLinks';
 import { readFileSync } from 'node:fs';
 import nb from '../src/content/locales/app.nb';
 import es from '../src/content/locales/app.es';
@@ -71,6 +74,102 @@ describe('a rating says whose it is', () => {
       expect(sharePath(p)).toBe(`${lang === 'en' ? '' : `/${lang}`}/advent/2026/24`);
       // a door still locked shows neither its level nor its number
       expect(shareCopy({ lang, puzzle: '', advent: { ...p.advent, open: false } }).title).not.toMatch(/HoDoKu|\{/);
+    }
+  });
+});
+
+// docs/translations.md: a puzzle's number and the player's own have a word each, so that neither is taken for the other.
+// English has one word for both, and says whose it is where it matters
+describe('a puzzle’s number and the player’s own are two words', () => {
+  const PLAYERS = { nb: /rating/i, es: /puntuaci[oó]n/i, de: /\bWertung/, fr: /\bcotes?\b/i };
+  const PUZZLES = { nb: /vanskelighetsgrad/i, es: /dificultad/i, de: /Bewertung/, fr: /difficulté/i };
+  // (a level is HoDoKu's, and a player has none)
+  const LEVELS_WORD = { nb: /nivået ditt/i, es: /tu nivel/i, de: /deine[rm]? (?:Stufe|Niveau)/i, fr: /votre niveau/i };
+  /** whether the English is about the player's rating ("your sudokUI rating"), and whether it is about both */
+  const ofPlayer = /\b(?:your|my|personal)(?: sudokUI)? rating|rating of your own|a rating and a title|^Rating now$|^Puzzles in rating history$/i;
+  // the section of Settings holds both, and so do the sentences that name it
+  const ofBoth = /^Ratings$|\bin Ratings\b|\{ratings\}/;
+  /** what is about a puzzle's rating once the player's is taken out of the sentence; "Rating…" and its like are the act */
+  const ofPuzzle = (key: string) => /\bratings?\b/i.test(key.split('||')[0].replace(/\{\w+\}/g, ''));
+
+  it('in every sentence of the app, in every language but English', () => {
+    let held = 0;
+    for (const [lang, table] of Object.entries(TABLES) as [keyof typeof PLAYERS, Record<string, string>][])
+      for (const [key, text] of Object.entries(table)) {
+        const words = text.replace(/\{\w+\}/g, '');
+        if (ofPlayer.test(key)) expect(words, `${lang}: ${key}`).toMatch(PLAYERS[lang]);
+        else if (ofPuzzle(key) && !ofBoth.test(key)) {
+          held++;
+          expect(words, `${lang}: ${key}`).not.toMatch(PLAYERS[lang]);
+        }
+        expect(words, `${lang}: ${key}`).not.toMatch(LEVELS_WORD[lang]);
+      }
+    expect(held).toBeGreaterThan(200);
+  });
+
+  it('in the comparison: its heading, its guide, its spoken name and the dial', () => {
+    for (const lang of ['nb', 'es', 'de', 'fr'] as const) {
+      const t = T[lang];
+      for (const text of [t('Rating guide'), t('Compare and switch puzzle ratings'), t('Tap the number on the board to compare all three ratings or switch the one you see.'), t('In New, the dial finds a puzzle near the sudokUI rating you choose.'), RATING_GUIDE[lang].action]) {
+        expect(text, lang).toMatch(PUZZLES[lang]);
+        expect(text, lang).not.toMatch(PLAYERS[lang]);
+      }
+      expect(t('Why the ratings differ'), lang).not.toMatch(PLAYERS[lang]);
+    }
+  });
+
+  it('the glossary explains each number under its own name, and no name is said to be HoDoKu’s alone when it is not', () => {
+    const LEARN = { nb: learnNb, es: learnEs, de: learnDe, fr: learnFr };
+    const entry = (id: string) => GLOSSARY.find((e) => e.id === id)!;
+    expect(entry('rating').aka).not.toContain('puzzle score');
+    for (const id of ['sudokui-rating', 'se-rating']) expect(entry('rating').see).toContain(id);
+    for (const [lang, learn] of Object.entries(LEARN) as [keyof typeof LEARN, (typeof LEARN)['nb']][]) {
+      for (const id of ['rating', 'sudokui-rating', 'se-rating']) {
+        const { term, definition } = learn.glossary[id];
+        expect(term, `${lang} ${id}`).toMatch(PUZZLES[lang]);
+        // (HoDoKu's own entry speaks of its techniques' scores too, which are puntuaciones in Spanish)
+        expect(id === 'rating' ? term : `${term} ${definition}`, `${lang} ${id}`).not.toMatch(PLAYERS[lang]);
+      }
+      expect(learn.glossary['personal-rating'].term, lang).toMatch(PLAYERS[lang]);
+    }
+  });
+
+  it('and none of the three new entries sends the word rating to HoDoKu’s', () => {
+    for (const [lang, texts] of [['en', undefined], ['nb', learnNb.glossary], ['es', learnEs.glossary], ['de', learnDe.glossary], ['fr', learnFr.glossary]] as const)
+      for (const id of ['sudokui-rating', 'se-rating', 'personal-rating']) {
+        const { definition } = texts?.[id] ?? GLOSSARY.find((e) => e.id === id)!;
+        expect(linkGlossary(definition, id, lang, texts).map((part) => part.term), `${lang} ${id}`).not.toContain('rating');
+      }
+  });
+
+  it('the rating’s button in the top bar is named for the words on it, so that a voice finds it', () => {
+    for (const lang of LANGS) {
+      const t = T[lang as keyof typeof T];
+      // (the colon is not said)
+      const said = (key: string) => t(key, { score: 862 }).replace(/\s*:/, '');
+      expect(said('HoDoKu rating {score}. Compare and switch puzzle ratings').startsWith(`${t("HoDoKu rating||the puzzle's score, before the number")} 862. `), lang).toBe(true);
+      expect(said('sudokUI rating: {score}. Compare and switch puzzle ratings').startsWith(`${t("sudokUI rating||the puzzle's number, before it")} 862. `), lang).toBe(true);
+    }
+  });
+
+  it('the dial in New and the gauge in the top bar are two things with two names', () => {
+    const names = { en: [/\bdial\b/, /\bgauge\b/i], nb: [/skiven/, /måler/i], es: [/\bdial\b/, /indicador/i], de: [/Skala/, /anzeige/i], fr: [/cadran/, /jauge/i] } as const;
+    for (const lang of LANGS) {
+      const t = T[lang as keyof typeof T];
+      const [dial, gauge] = names[lang as keyof typeof names];
+      const near = t('In New, the dial finds a puzzle near the sudokUI rating you choose.');
+      expect(near, lang).toMatch(dial);
+      expect(near, lang).not.toMatch(gauge);
+      expect(t('Show rating gauge'), lang).toMatch(gauge);
+      expect(t('Show rating gauge'), lang).not.toMatch(dial);
+      expect(t('The gauge uses the HoDoKu scale.'), lang).toMatch(gauge);
+      // the sentence that names both: the dial in New first, then the gauge that only HoDoKu has
+      const both = t('Your choice sets the number on the board, in the browser tab, at the finish and on the dial in New. On a small screen H marks HoDoKu. Only HoDoKu has a gauge in the top bar. Import always shows HoDoKu and adds sudokUI when selected.');
+      const only = both.split('. ').find((s) => gauge.test(s))!;
+      expect(only, lang).toMatch(/HoDoKu/);
+      expect(only, lang).not.toMatch(dial);
+      expect(both.split('. ')[0], lang).toMatch(dial);
+      expect(both.split('. ')[0], lang).not.toMatch(gauge);
     }
   });
 });

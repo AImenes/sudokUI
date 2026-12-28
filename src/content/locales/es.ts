@@ -764,7 +764,7 @@ const es: LearnLocale = {
     "Nightmare": "no se exige ninguna técnica concreta"
   },
   "rating": {
-    "summary": "sudokUI suma los puntos de cada paso de la solución de HoDoKu. La puntuación y la técnica más difícil determinan el nivel. Las pistas pueden seguir otro camino.",
+    "summary": "La dificultad HoDoKu suma los puntos de cada paso de la solución de HoDoKu. Ese total y la técnica más difícil determinan el nivel. Las pistas pueden seguir otro camino.",
     "points": [
       {
         "title": "El orden de búsqueda de HoDoKu",
@@ -780,7 +780,7 @@ const es: LearnLocale = {
       },
       {
         "title": "La dificultad propia de sudokUI, en versión preliminar",
-        "text": "La dificultad sudokUI estima el esfuerzo que requiere un sudoku. Cuenta tanto encontrar cifras como descartar candidatos. La primera vez que los pasos sencillos no bastan, el modelo añade el esfuerzo de encontrar cómo seguir. Ni el tiempo que tardes ni las pistas que pidas cambian el número. El modelo se ajustó con tiempos de resolución de otros dos sitios y seguirá siendo una versión preliminar hasta que se pruebe con jugadores nuevos. Toca la cifra sobre el tablero para comparar las tres puntuaciones y elegir HoDoKu o sudokUI. También puedes cambiar de escala en «Dificultad del sudoku», dentro de Ajustes. HoDoKu sigue siendo la opción predeterminada y establece el nivel."
+        "text": "La dificultad sudokUI estima el esfuerzo que requiere un sudoku. Cuenta tanto encontrar cifras como descartar candidatos. La primera vez que los pasos sencillos no bastan, el modelo añade el esfuerzo de encontrar cómo seguir. Ni el tiempo que tardes ni las pistas que pidas cambian el número. El modelo se ajustó con tiempos de resolución de otros dos sitios y seguirá siendo una versión preliminar hasta que se pruebe con jugadores nuevos. Toca la cifra sobre el tablero para comparar las tres dificultades y elegir HoDoKu o sudokUI. También puedes cambiar de escala en «Dificultad del sudoku», dentro de Ajustes. HoDoKu sigue siendo la opción predeterminada y establece el nivel."
       },
       {
         "title": "Los cinco niveles de HoDoKu",
@@ -993,7 +993,7 @@ const es: LearnLocale = {
           "paragraphs": [
             "HoDoKu suma el coste de los pasos de su solución. SE puntúa el paso más difícil de la suya. Puede que encuentres otra forma de resolver el mismo sudoku.",
             "¿De verdad lo refleja la dificultad HoDoKu? La pusimos a prueba con los tiempos de resolución de la gente en un sitio británico de sudokus. Toma dos sudokus de fechas cercanas a los que ese sitio dio el mismo nivel y cuyo paso más difícil tenga la misma dificultad SE. Aun así, la dificultad HoDoKu señala cuál de los dos lleva más tiempo en el 62 % de los pares. Una moneda al aire acertaría en el 50 %. HoDoKu suma todos los pasos, también los que no se ven cuando solo se valora el más difícil.",
-            "Ninguna de las dos se ajustó nunca a los tiempos de resolución de la gente. Toca la cifra sobre el tablero para comparar las tres puntuaciones. En «Mostrar en el tablero», elige HoDoKu o sudokUI. SE solo sirve de referencia. En «Nuevo», ajusta el dial para buscar un sudoku en la escala elegida."
+            "Ninguna de las dos se ajustó nunca a los tiempos de resolución de la gente. Toca la cifra sobre el tablero para comparar las tres dificultades. En «Mostrar en el tablero», elige HoDoKu o sudokUI. SE solo sirve de referencia. En «Nuevo», ajusta el dial para buscar un sudoku en la escala elegida."
           ]
         },
         {
@@ -1052,7 +1052,7 @@ const es: LearnLocale = {
           "heading": "Una puntuación para ti",
           "paragraphs": [
             "Como en el ajedrez y la escalada, puedes seguir tu progreso con una puntuación propia. Activa «Puntuación personal» en Ajustes › Puntuaciones. Siempre se calcula en la escala de sudokUI, incluso si el tablero muestra la de HoDoKu.",
-            "Tu puntuación refleja tus logros. Aparece tras diez resoluciones válidas. Hasta la vigésima cuenta tu quinto mejor resultado. Sin ayuda, recibes el valor del sudoku en la escala de sudokUI, hasta 3000 puntos. La ayuda puede restar puntos. Después de la vigésima, un resultado superior suma una décima parte de la diferencia, hasta 50 puntos. Un sudoku más fácil solo influye si ves un paso en uno justo por debajo de tu nivel. En ese caso puedes bajar hasta 20 puntos.",
+            "Tu puntuación refleja tus logros. Aparece tras diez resoluciones válidas. Hasta la vigésima cuenta tu quinto mejor resultado. Sin ayuda, recibes el valor del sudoku en la escala de sudokUI, hasta 3000 puntos. La ayuda puede restar puntos. Después de la vigésima, un resultado superior suma una décima parte de la diferencia, hasta 50 puntos. Un sudoku más fácil solo influye si ves un paso en uno justo por debajo de tu puntuación. En ese caso puedes bajar hasta 20 puntos.",
             "Cuando tengas una puntuación, elige Nuevo › Ponme a prueba para buscar un sudoku un poco por encima de ella. El botón está disponible mientras tu puntuación sea visible e inferior a 3000.",
             "Resolver un sudoku de 2200 no te convierte en jugador de 2200. Terminar antes no suma puntos y dejar un sudoku no resta. Hay nueve títulos, de Principiante a Gran maestro. Recibes el primero junto con tu puntuación. Los demás tienen objetivos entre 1000 y 2500. Conservas para siempre los títulos que consigues.",
             "Para cada título miramos tus últimas 20 partidas válidas. Omitimos los sudokus que estén más de 400 puntos por debajo del objetivo. Para Experto cuentan los sudokus desde 1600. En cinco de ellos debes conseguir al menos 2000 puntos tras descontar la ayuda. Una nueva partida válida puede desplazar a la más antigua de las 20, así que tu progreso puede variar hasta que consigas el título.",
@@ -1827,7 +1827,7 @@ const es: LearnLocale = {
       "aka": [
         "estrategia"
       ],
-      "definition": "Un patrón lógico con nombre propio que justifica una colocación o una eliminación, como un único oculto o un X-Wing. Solo las técnicas utilizadas en la ruta de evaluación de HoDoKu cuentan para la puntuación publicada."
+      "definition": "Un patrón lógico con nombre propio que justifica una colocación o una eliminación, como un único oculto o un X-Wing. Solo las técnicas utilizadas en la ruta de evaluación de HoDoKu cuentan para la dificultad publicada."
     },
     "technique-score": {
       "term": "puntuación de técnica",
@@ -1857,6 +1857,27 @@ const es: LearnLocale = {
         "dificultad del sudoku"
       ],
       "definition": "La dificultad de un sudoku expresada como número, llamada dificultad HoDoKu: la suma de las puntuaciones de técnica de cada paso de la ruta de resolución del propio HoDoKu, calculada con una copia fiel de su resolvedor, así que es el mismo número que da HoDoKu. Los Pasos de sudokUI siguen su propio resolvedor, que puede tomar otra ruta, así que sus puntuaciones no siempre suman la dificultad. La dificultad propia de sudokUI está en Ajustes, en versión preliminar."
+    },
+    "sudokui-rating": {
+      "term": "dificultad sudokUI",
+      "aka": [
+        "dificultad propia de sudokUI"
+      ],
+      "definition": "La estimación propia de sudokUI del esfuerzo que requiere un sudoku, tanto para colocar números como para descartar candidatos. Cuanto más alta, más esfuerzo, y ni tu tiempo ni las pistas que pidas la cambian. Es una versión preliminar que puedes elegir en Ajustes, y el nivel sigue siendo el de HoDoKu."
+    },
+    "se-rating": {
+      "term": "dificultad SE",
+      "aka": [
+        "SE"
+      ],
+      "definition": "La dificultad de un sudoku en la escala SE, de 1,0 a unos 12. La determina el paso más difícil de la solución de SE, así que un solo paso complicado puede dar una cifra alta aunque el resto sea fácil. sudokUI la muestra junto a las otras dos para comparar."
+    },
+    "personal-rating": {
+      "term": "puntuación personal",
+      "aka": [
+        "tu puntuación"
+      ],
+      "definition": "Una cifra para ti, no para el sudoku. Refleja lo que has conseguido en la escala de sudokUI, según los sudokus que has terminado y la ayuda que has usado. La recibes tras diez resoluciones válidas, junto con tu primer título, uno de nueve, de Principiante a Gran maestro, y conservas todos los títulos aunque baje tu puntuación."
     },
     "difficulty-band": {
       "term": "nivel de dificultad",
@@ -2305,7 +2326,7 @@ const es: LearnLocale = {
     "Total score": "Dificultad HoDoKu",
     "Typical techniques": "Técnicas típicas",
     "Score of every technique": "Puntuación de cada técnica",
-    "Only steps on HoDoKu’s rating path add to the published score. A dash marks a technique outside its default rating.": "Solo los pasos de la ruta de evaluación de HoDoKu suman puntos a la puntuación publicada. Una raya indica que la técnica queda fuera de la evaluación predeterminada.",
+    "Only steps on HoDoKu’s rating path add to the published score. A dash marks a technique outside its default rating.": "Solo los pasos de la ruta de evaluación de HoDoKu cuentan para la dificultad publicada. Una raya indica que la técnica queda fuera de la evaluación predeterminada.",
     "Technique": "Técnica",
     "Class": "Nivel",
     "Score": "Puntuación",

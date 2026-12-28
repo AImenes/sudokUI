@@ -256,7 +256,9 @@ is told where the secret is met:
   you solve the puzzle. Change this in Settings".
 
 A marked game is counted as any new game is: `kindOf` reads nothing of
-the mark, and nothing new is sent.
+the mark. Since 2.2.3 a new game's lines say how its puzzle was chosen,
+Surprise me among the ways ([online-goals.md](online-goals.md), "Two more
+words on a game's line").
 
 ## The game you were in
 
@@ -313,14 +315,24 @@ current visit. The puzzle's level always comes from HoDoKu.
 
 **sudokUI (preview)** offers a single target from 500 to 3000+ in steps
 of 10. *Find a puzzle* looks across levels. A puzzle in the range shown
-starts directly. If the search finds only a nearby score, *Play this one*
-lets you decide. The last tick asks for 3000 or more.
+starts directly. The last tick asks for 3000 or more. A search takes up to
+20 seconds, or a minute at the last tick, where such puzzles are rare.
+When the time is up, or you press *Stop*, the closest one so far is
+offered with its rating, and *Play this one* lets you decide. Where no
+puzzle of 3000 or more is left, that is the highest one below. The rating
+is told also while the difficulty is hidden, as on the HoDoKu dial: you
+asked for a number. The search ends when the menu closes, when another
+game starts, when the tab is hidden and when another window takes the
+play, so it uses no battery where nobody sees it. (Until 2.2.3 it gave up
+after 1.5 seconds.)
 
 **Challenge me** near the top of New uses the personal sudokUI rating,
 even when the dial uses HoDoKu. It appears when that rating is visible,
 calculated and below 3000. It aims 150 points higher, bounded to the 500–3000 dial, and
 only accepts a puzzle above the player's rating (`src/ui/AimEffort.tsx`,
-`src/state/effortSearch.ts`).
+`src/state/effortSearch.ts`). It starts a game by itself, so it searches
+for 1.5 seconds at the most. Where HoDoKu calls the puzzle Easy or Medium,
+the notice says that HoDoKu counts differently.
 
 ### HoDoKu targets and levels
 
@@ -592,7 +604,9 @@ part at a line's end ("Stopped. The closest: Unfair ·" over "1034"): the
 spaces around the dot between them do not break.
 
 The game that starts is an ordinary game with its level and rating on
-show, counted as any new game is; nothing new is sent.
+show, counted as any new game is. Since 2.2.3 its lines say that a rating
+was aimed for, never which ([online-goals.md](online-goals.md), "Two more
+words on a game's line").
 
 How long it takes (`npx vite-node scripts/bench-aim.ts`; one core each on
 a laptop-class machine, three benches side by side; a phone is slower).

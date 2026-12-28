@@ -10,7 +10,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import template from '../index.html?raw';
 import dailies from '../src/content/dailies.json';
-import { Daily, dailyNumber } from '../src/content/dailies';
+import { Daily, dailyNumber, dayName } from '../src/content/dailies';
 import {
   parseShareUrl,
   shareParamsOf,
@@ -449,8 +449,8 @@ describe('a daily’s share page', () => {
     const p = shareParamsOf(url(`/daily/${d.date}`), list)!;
     const en = shareCopy(p);
     expect(en.title).toBe(`Daily #${no}: ${d.level} sudoku, HoDoKu rating ${d.score} | sudokUI`);
-    expect(en.ogTitle).toBe(`sudokUI Daily #${no}, ${d.date}: can you solve it?`);
-    expect(en.description.startsWith(`The daily for ${d.date}: `)).toBe(true);
+    expect(en.ogTitle).toBe(`sudokUI Daily #${no}, ${dayName(d.date, 'en-GB', '')}: can you solve it?`);
+    expect(en.description.startsWith(`The daily for ${dayName(d.date, 'en-GB', '')}: `)).toBe(true);
     expect(en.description).toContain(`${d.level} sudoku with a HoDoKu rating of ${d.score}`);
     expect(en.ogImage).toBe(ogShareCard(d.level, 'en'));
     // a challenge on a daily is still that daily
@@ -466,7 +466,8 @@ describe('a daily’s share page', () => {
       const c = shareCopy({ ...p, lang });
       expect(c.title).toContain(String(no));
       expect(c.title.length, c.title).toBeLessThanOrEqual(75);
-      expect(c.ogTitle).toContain(d.date);
+      expect(c.ogTitle).toContain(dayName(d.date, { nb: 'nb-NO', es: 'es-ES', de: 'de-DE', fr: 'fr-FR' }[lang as string]!, ''));
+      expect(`${c.title} ${c.ogTitle} ${c.description}`).not.toContain(d.date);
       expect(c.description.length, c.description).toBeLessThanOrEqual(300);
       expect(c.description).not.toContain('{');
     }

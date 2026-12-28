@@ -69,7 +69,7 @@ describe('the plays counted, by default', () => {
     expect(calls[0].init?.method).toBe('POST');
     expect(calls[0].init?.keepalive).toBe(true);
     expect(sent(0)).toEqual([
-      { event: 'started', band: 'Hard', bucket: 0, standalone: false, version: expect.any(String), source: 'tab', kind: 'new', lang: 'en' },
+      { event: 'started', shown: 'hodoku', personal: false, band: 'Hard', bucket: 0, standalone: false, version: expect.any(String), source: 'tab', kind: 'new', lang: 'en' },
       { event: 'completed', band: 'Hard', bucket: 36, standalone: false, version: expect.any(String), source: 'tab', kind: 'new', lang: 'en' }
     ]);
     expect(useTelemetry.getState().pending).toEqual([]);

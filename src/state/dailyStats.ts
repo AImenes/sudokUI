@@ -21,6 +21,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { play } from './play';
+import { isNumber, isObject, isText, record } from './savedParts';
 import type { PublicStats } from '../content/dailies';
 import type { Level } from '../engine/ratings';
 import { useSettings } from './settings';
@@ -80,6 +81,8 @@ export function newest<T>(record: Record<string, T>): Record<string, T> {
 /** a daily keeps its help, and the player has been told so (`told`) or not yet (`used`) */
 export type Helped = 'used' | 'told';
 
+const isHelped = (one: unknown, no: string): boolean => /^\d+$/.test(no) && (one === 'used' || one === 'told');
+
 // An older tab rewrites the daily save without `helped`. Taking the play
 // back can reload this page, losing even its in-memory copy. Keep just
 // the same bounded notes separately, cleared with the rest of play history.
@@ -97,9 +100,7 @@ function savedHelp(): Record<string, Helped> {
       return {};
     }
     const notes = JSON.parse(raw);
-    return Object.fromEntries(Object.entries(notes).filter((entry): entry is [string, Helped] =>
-      /^\d+$/.test(entry[0]) && (entry[1] === 'used' || entry[1] === 'told')
-    ));
+    return record<Helped>(notes, isHelped);
   } catch {
     return {};
   }
@@ -180,6 +181,25 @@ function makeToken(): string {
 
 /** the routes (worker/daily.ts): the day's summary, and a time sent */
 const api = (no: number, route: 'summary' | 'send') => `/api/daily/${no}/${route}`;
+
+/**
+ * A server that never answers must not hold the win screen: after ten
+ * seconds the request is given up, as one that failed. A time that did
+ * arrive is safe to send again, by its token
+ */
+const ANSWER_MS = 10_000;
+async function fetchSoon(url: string, init: RequestInit): Promise<Response> {
+  const given = new AbortController();
+  const timer = setTimeout(() => given.abort(), ANSWER_MS);
+  try {
+    const res = await fetch(url, { ...init, signal: given.signal });
+    // the answer itself may stop halfway too: it is read whole under the same clock
+    const body = await res.text();
+    return new Response(res.status === 204 || res.status === 304 ? null : body, { status: res.status, headers: res.headers });
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 /** where a page plays: sudokUI's app from Google Play, the app installed from the browser, or a browser tab */
 export type PlayedFrom = 'play' | 'pwa' | 'tab';
@@ -291,14 +311,22 @@ export function migrateKept(persisted: unknown, version: number): Kept {
  * and a daily helped once stays helped.
  */
 export function mergeKept(persisted: unknown, current: DailyStatsState): DailyStatsState {
-  const { stats: _old, summaries, helped, ...s } = (persisted ?? {}) as Partial<Kept> & { stats?: unknown };
+  const { tokens, submitted, pending, played, summaries, helped } = (persisted ?? {}) as Partial<Kept>;
   // (noted as read, so that a change another page makes in it is seen: helpChanged)
   play.storage().getItem(DAILY_HELP_KEY);
   const note = savedHelp();
   // what stands in the browser is the help there is: another page may have taken out a copy that this one had read.
   // This page's own memory of it counts only where neither the save (an older build's) nor the note says anything
-  const own = helped || Object.keys(note).length ? {} : current.helped;
-  return { ...current, ...s, stats: summaries ?? current.stats, helped: newest({ ...own, ...helped, ...note }) };
+  const own = isObject(helped) || Object.keys(note).length ? {} : current.helped;
+  return {
+    ...current,
+    tokens: record(tokens, isText, current.tokens),
+    submitted: record(submitted, isNumber, current.submitted),
+    pending: record(pending, isObject, current.pending),
+    played: record(played, isObject, current.played),
+    stats: record(summaries, isObject, current.stats),
+    helped: newest({ ...own, ...record<Helped>(helped, isHelped), ...note })
+  };
 }
 
 /** the note of the help on dailies differs from what this page last read or wrote of it: another page has changed it */
@@ -361,7 +389,7 @@ export const useDailyStats = create<DailyStatsState>()(
 
       fetchStats: async (no) => {
         try {
-          const res = await fetch(api(no, 'summary'), { headers: { accept: 'application/json' } });
+          const res = await fetchSoon(api(no, 'summary'), { headers: { accept: 'application/json' } });
           if (!res.ok) return null;
           const stats = asPublicStats(await res.json(), no);
           if (!stats) return null;
@@ -407,7 +435,7 @@ export const useDailyStats = create<DailyStatsState>()(
         try {
           let res: Response;
           try {
-            res = await fetch(api(result.no, 'send'), {
+            res = await fetchSoon(api(result.no, 'send'), {
               method: 'POST',
               headers: { 'content-type': 'application/json', accept: 'application/json' },
               // the fields by name: a result an older build kept also carries

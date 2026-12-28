@@ -921,7 +921,9 @@ function showRated(p: Places, t: PageTranslator, words: PageWords, puzzle: strin
     field.select();
   });
   const more = el('p', 'rated-more');
-  more.append(play, ' ', copy, ' ', site);
+  // (a grid with every cell filled is no puzzle to play, and the app would refuse it)
+  if (!/^[1-9]{81}$/.test(puzzle)) more.append(play, ' ');
+  more.append(copy, ' ', site);
 
   p.result.replaceChildren(
     ownPart(t, pictures, puzzle, told(0)),

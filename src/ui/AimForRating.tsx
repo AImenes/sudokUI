@@ -265,7 +265,9 @@ function AimControls({ own, onPlay, begin }: AimProps & { own: boolean }) {
   const commit = () => {
     if (draft === null) return;
     const typed = parseInt(draft, 10);
-    // nothing typed, or the rating as it stood: nothing changes, and a search under way goes on
+    // nothing typed, or the rating as it stood: nothing changes, and a search under way goes on.
+    // (typed after a number that was off the scale, it is answered with the range again)
+    if (typed === rating) setBrought(null);
     if (Number.isNaN(typed) || typed === rating) return setDraft(null);
     const to = scale.clamp(typed);
     setAim({ level, rating: to }, typed < lo || (typed > hi && hi < top) ? typed : null);

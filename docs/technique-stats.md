@@ -114,7 +114,7 @@ reports first moves and completions by default when online. See
   cell (or, failing that, places the right digit), found by `justify`
   from the position with the wrong digits taken off. "Show me" removes
   the wrong digits, plays any easier steps on the way, and shows the
-  proving step as a hint; Ctrl+Z goes back. Easier steps played for the
+  proving step as a hint; Undo goes back. Easier steps played for the
   player leave the game untimed; a proof that plays nothing stays Check's
   help.
 - **The guide**: each technique's row carries "Your play: n unaided, h

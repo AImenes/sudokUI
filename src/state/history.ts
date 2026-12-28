@@ -20,6 +20,7 @@ import { DAILY_HELP_KEY, DAILY_KEY, helpChanged, helpHere, newest, type Helped, 
 import { drawsMarked, markDraws } from './logoPuzzles';
 import { play } from './play';
 import { eraseRating, joinCopy as joinRating, highestOf, leftOut, ratingFrom, RATING_KEY, roomToWorkOut, useRatingHistory, workOut, type RatingHistory } from './ratingHistory';
+import { list, record } from './savedParts';
 import { keepsSaves, undoHalfWritten, writeTogether, type Texts, type Written } from './savesTogether';
 import { showsYourRating, useSettings } from './settings';
 import { useStats, type LogoRecords, type Stats } from './stats';
@@ -68,10 +69,7 @@ type Kept = Omit<History, 'start' | 'own' | 'others'> & { start: string; own: Re
 
 const named = (all: Named) => Object.fromEntries(Object.entries(all).map(([name, counts]) => [name, countsText(counts)]));
 
-// (what is wrong in a save is left out, and the rest read)
-const list = <T,>(value: unknown, is: (one: unknown) => boolean): T[] => (Array.isArray(value) ? value.filter(is) : []);
-const record = <T,>(value: unknown, is: (one: unknown, key: string) => boolean): Record<string, T> =>
-  Object.fromEntries(Object.entries(value && typeof value === 'object' ? value : {}).filter(([key, one]) => is(one, key)));
+// (what is wrong in a save is left out, and the rest read: savedParts.ts)
 const readNamed = (value: unknown): Named =>
   Object.fromEntries(Object.entries(record<string>(value, (text, name) => isName(name) && !!readCounts(text))).map(([name, text]) => [name, readCounts(text)!]));
 
@@ -164,6 +162,19 @@ function erasedByOlder(h: History): boolean {
     return false;
   }
 }
+/**
+ * The site's data was cleared under the page that plays, and it plays on
+ * with what it has in its memory (play.ts, nameAgain). That is no erase of
+ * an older build's, which leaves this store's own save where it stands: the
+ * puzzles for the rating stay beside the record, which stays too.
+ */
+function cleared({ counted }: History): boolean {
+  try {
+    return counted && play.role === 'player' && localStorage.getItem(HISTORY_KEY) === null;
+  } catch {
+    return false;
+  }
+}
 /** the mark in the save of the dailies: an entry among the codes of the days sent, under a name that is no day's */
 const MARK = 'history';
 const markedTokens = () => ({ ...useDailyStats.getState().tokens, [MARK]: '1' });
@@ -235,7 +246,8 @@ export function countHere(): void {
   if (!play.mayWrite()) return;
   const total = countsOf(useStats.getState());
   let h = useHistory.getState();
-  if (erasedByOlder(h)) {
+  const again = cleared(h);
+  if (!again && erasedByOlder(h)) {
     // (written before the marks are made again: a page that died in between would leave the rest, and nothing to tell of it)
     if (!eraseTheRest() || !keep(nothing)) return;
     h = nothing;
@@ -246,7 +258,7 @@ export function countHere(): void {
   // (the daily store keeps the newest 48 doors alone)
   const doors = doorsOf(useDailyStats.getState().played);
   if (!doors.every((door) => h.doors.includes(door))) next = { ...next, doors: joinDays(h.doors, doors) };
-  if (next !== useHistory.getState()) keep(next);
+  if (again || next !== useHistory.getState()) keep(next);
 }
 
 /** all the figures by name, the larger of two versions: this device's own, what it counts now among them, and those from copies */

@@ -121,3 +121,8 @@ its source. Keep the licence with it.
 Any change that can move a rating by one point needs a new version, a new
 conformance file and a note in the definition. Speed-ups that change nothing
 don't.
+
+In sudokUI, run `npx vite-node scripts/rating-insights.ts` with the new version
+in place. It keeps the old version's score for every published puzzle, so that
+the two can be compared on the same times
+([the rule](../../docs/sudokui-rating-next.md#8-which-times-may-judge-which-version)).

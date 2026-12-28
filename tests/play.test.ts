@@ -14,6 +14,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
+import { useAppStatus } from '../src/state/appStatus';
 import { Play, HOLDER_KEY, SAVES } from '../src/state/play';
 import type { Locks, Channel, Store } from '../src/state/play';
 
@@ -819,6 +820,66 @@ describe('one page plays at a time', () => {
     expect(c.state.back).toEqual([false, false]);
   });
 
+  it('the site’s data cleared under the page that plays: it writes its name again, saves its game from memory and stays the page that plays', async () => {
+    const b = new Browser();
+    const { play, state, write } = b.page('player');
+    await play.boot();
+    write('thirty digits');
+    b.data.clear();
+    write('thirty-one digits');
+    expect(play.role).toBe('player');
+    expect(state.lost).toBe(0);
+    expect([...b.data]).toEqual([[HOLDER_KEY, 'player'], [GAME, 'thirty-one digits']]);
+    // cleared from another tab, and this one shown again before anything is
+    // written: no other page's save is a reason to start from the storage
+    b.data.clear();
+    state.taken.length = 0;
+    expect(play.shown()).toBeNull();
+    expect(state.taken).toEqual([]);
+    expect(play.changedSaves()).toEqual([]);
+    // the next page is given the game as this one has it
+    const other = b.page('other');
+    await other.play.boot();
+    expect(b.data.get(GAME)).toBe('player gave');
+    expect(b.data.get(HOLDER_KEY)).toBe('other');
+    expect(play.role).toBe('view');
+  });
+
+  it('the site’s data cleared: a view writes nothing back, nor does a page whose name is gone where another page has saved since', async () => {
+    const b = new Browser();
+    const one = b.page('one');
+    await one.play.boot();
+    one.write('old');
+    const two = b.page('two');
+    await two.play.boot();
+    b.data.clear();
+    one.write('old');
+    expect(b.data.size).toBe(0);
+    two.write('newer');
+    expect(b.data.get(GAME)).toBe('newer');
+    // no name in storage to tell a page that the play was taken from it as it stood frozen: the save tells
+    b.data.clear();
+    b.data.set(GAME, 'another page’s');
+    two.write('older than that');
+    expect(b.data.get(GAME)).toBe('another page’s');
+    expect(two.play.role).toBe('view');
+  });
+
+  it('a name that finds no room as it is written again: the lock alone says who plays', async () => {
+    const b = new Browser();
+    const { play, write } = b.page('player');
+    await play.boot();
+    b.data.delete(HOLDER_KEY);
+    const { setItem } = b.storage;
+    b.storage.setItem = (key, value) => {
+      if (key === HOLDER_KEY) throw new Error('quota');
+      setItem(key, value);
+    };
+    write('saved all the same');
+    expect(b.data.get(GAME)).toBe('saved all the same');
+    expect(play.role).toBe('player');
+  });
+
   it('without Web Locks every page plays as one window does: no wait, no view', async () => {
     const data = new Map<string, string>();
     const storage: Store = { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => void data.set(k, v), removeItem: (k) => void data.delete(k) };
@@ -865,5 +926,43 @@ describe('when the last move will not fit', () => {
     expect(b.data.get(records)).toBe('another save');
     expect(play.changedSaves()).toContain(records);
     save.getItem(records);
+  });
+
+  it('a rating history that was refused is written again once the board fits, as its store has it by then, and never over another tab’s', async () => {
+    const b = new Browser();
+    const { play, save } = b.page('player');
+    await play.boot();
+    const rating = SAVES[3];
+    save.setItem(rating, 'nine puzzles');
+    const { setItem } = b.storage;
+    let full = true;
+    b.storage.setItem = (key, value) => {
+      if (full && key === rating) throw new Error('quota');
+      setItem(key, value);
+    };
+    let tried = 0;
+    play.ratingAgain = () => {
+      tried++;
+      try {
+        save.setItem(rating, 'ten puzzles');
+      } catch {
+        /* the warning stays */
+      }
+    };
+    expect(() => save.setItem(rating, 'an erase that was then taken back')).toThrow();
+    save.setItem(GAME, 'saved win');
+    expect(tried).toBe(1);
+    expect(b.data.get(rating)).toBe('nine puzzles');
+    expect(useAppStatus.getState().ratingUnsaved).toBe(true);
+    full = false;
+    b.data.set(rating, 'another save');
+    save.setItem(GAME, 'a move');
+    expect(b.data.get(rating)).toBe('another save');
+    b.data.set(rating, 'nine puzzles');
+    save.setItem(GAME, 'one more');
+    expect(b.data.get(rating)).toBe('ten puzzles');
+    expect(useAppStatus.getState().ratingUnsaved).toBe(false);
+    save.setItem(GAME, 'and one more');
+    expect(tried).toBe(2);
   });
 });

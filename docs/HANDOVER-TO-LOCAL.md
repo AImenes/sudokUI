@@ -21,8 +21,8 @@ The newest work first. All of it is live on sudokui.app:
 - **The tester group and the "Help test on Android" line.** Testers now
   join the Google Group instead of sending their addresses
   (`promo/play/testers.md`, `android/README.md`). On Android,
-  sudokui.app opened in a browser tab shows one quiet line at the top of
-  the footer asking for testers (`src/ui/testersNote.tsx`). It isn't
+  sudokui.app opened in a browser tab asks for testers, since 2.2.3 in
+  Settings and on some win screens (`src/ui/testersNote.tsx`). It isn't
   shown in the Play app, in the installed web app or on other devices.
   Nothing is sent or stored for it, and the privacy page says so.
 - **sudokUI on Google Play** (merge `df0aa7b`): the Trusted Web Activity
@@ -183,7 +183,7 @@ Before deleting this note, move these into the "Standing rules" in
      - The Google Group `sudokui-testers` (https://groups.google.com/g/sudokui-testers).
        Anyone can join, and only the owner sees the members.
      - Google needs 12 testers opted in for 14 days in a row.
-     - The footer line stops by itself on 1 March 2027 (`TESTERS_END`).
+     - The invitation on the site stops by itself on 1 March 2027 (`TESTERS_END`).
        Its header comment lists what to remove once the app is in
        production.
      - Known gap: an Android tablet that asks for the desktop site

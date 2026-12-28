@@ -96,7 +96,9 @@ player, has a worker of its own, rates only as far as its target and
 serves seeds first. The HoDoKu dial in New uses this worker to rate
 candidates in full. The sudokUI dial and *Challenge me* use a separate
 search ([effortSearch.ts](../src/state/effortSearch.ts)) with its own
-rating and generation workers.
+rating and generation workers, which end with the search: at a hit, at
+its time limit, at Stop, as the menu closes, and, for the dial, as the
+tab is hidden or another window takes the play.
 A puzzle to be rated (Import's preview and every load that needs a fresh
 rating: docs/import.md, Load and the worker) has a separate worker, which
 does nothing else, so New game never waits behind a rating.
@@ -251,7 +253,12 @@ go of the lock by itself. The holder keeps a random name for itself in
 the browser's storage (`sudokui-play`; never sent, and the privacy page
 says so), and a page checks it before every write, so a page that was
 frozen and wakes up writes nothing before it hears that its lock was
-taken. Every other open page of the app is a view that writes nothing.
+taken. A holder that finds no name there had the site's data cleared
+under it: it still holds the lock, so it writes its name again, plays on
+and saves its game from its memory at the next write (`nameAgain`). Not
+where a save stands that it never wrote or read: another page has written
+since, and the page finds out as a frozen one does. Every other open
+page of the app is a view that writes nothing.
 A page acts on no key before it holds the play, and it draws its board,
 empty, a moment before it opens its game (the start waits for the play):
 a browser test whose first act is a key waits for the game, not the
@@ -264,9 +271,13 @@ move stands on the page, and the next write that finds room has it all.
 So does the settings' storage: some are written as marks are shown again
 or as the win screen is drawn. The other saves pass the refusal on
 (`play.storage()`), because Start over, Erase and a copy need to know that
-nothing was written. What a move or a win changes in the dailies' save goes
-through its own `keep` (dailyStats.ts), which catches it and says so: a
-time that could not be noted as sent is not sent.
+nothing was written. A finished puzzle the rating history had no room for
+is written again after the next save of the board that finds room
+(`ratingAgain`), from its store as it is by then: never the text that was
+refused, which could be half of a copy, or an erase, that was taken back.
+What a move or a win changes in the dailies' save goes through its own
+`keep` (dailyStats.ts), which catches it and says so: a time that could
+not be noted as sent is not sent.
 
 - **Who takes it.** A page in view when it starts takes the play (the
   player opened it: a new tab, a link from a chat app, a Learn page's
@@ -430,8 +441,11 @@ time that could not be noted as sent is not sent.
   has this version's mark any more, and the save of the dailies is gone, or
   there without its own. What was played after the erase stays. Without
   Web Locks, where such a tab can write over every mark, only the save that
-  is gone tells of an erase. A copy brought in changes four saves as one
-  ([savesTogether.ts](../src/state/savesTogether.ts)): a page that dies
+  is gone tells of an erase. Where the history's own save is gone as well,
+  the site's data was cleared under the page that plays (above): that is no
+  erase, and the next solve has the history, the rating and the record
+  saved again from its memory (`cleared`). A copy brought in changes four
+  saves as one ([savesTogether.ts](../src/state/savesTogether.ts)): a page that dies
   half-way leaves a note, `sudokui-undo-v1`, and the next page to take the
   play puts the saves as they are without the copy in place and reads them
   again (`mend`).
@@ -617,7 +631,12 @@ player reloads), a lazily loaded file that cannot be fetched (Vite's
 worker controls yet, went offline), offline readiness. The update bar in
 App shows the two that need an answer, a new build and a file that could
 not load; offline readiness, which needs none, the toast says (below).
-Its Reload (`reloadIntoLatest`) saves the game, clock
+While the browser refuses to save the game (`boardSave`) a reload would
+lose moves: the bar for a new build waits until the game is saved again
+(and the records of a win: `statsUnsaved`, `ratingUnsaved`), and the one
+for a file that could not load says so and has Later as its first choice.
+The photo reader's line and the error screen do not promise a saved game
+then either. The bar's Reload (`reloadIntoLatest`) saves the game, clock
 included (from the page that plays; a view writes nothing), then asks a
 waiting worker to take over and reloads once it has,
 or reloads at once when none is waiting. Every page that offered the
@@ -724,7 +743,8 @@ that is gone.
   scripts/build-learn.ts finds its hashed name), which starts the app's
   own worker (src/engine/worker.ts, the same file the app precaches) and
   asks it `explain`: why Load would refuse the puzzle
-  (src/engine/validity.ts), or its rating HoDoKu's way, uniqueness on,
+  (src/engine/validity.ts; a grid already solved, which Load refuses, it
+  still rates, as there is nothing to play here), or its rating HoDoKu's way, uniqueness on,
   and its crux (generator.ts, `cruxIndex`: the single most expensive
   step, the one the Steps panel marks). The text is read as Import reads it (src/content/importRead.ts,
   shared with importRating.ts) and refused in Import's words
@@ -980,7 +1000,11 @@ out of it.
   every notice and line the store sets has a number of its own
   (`noticeId`), which draws the toast's words anew and starts its fade
   again, so the same words said again (Back to it pressed twice) are
-  heard again. It is empty while the page is hidden and fades only once
+  heard again. A notice that came with a step of the undo history (Fill,
+  auto candidates off, Back to correct, a jump in Steps) goes when Undo
+  takes that step back, as it is no longer true; any other stays, a
+  practice's find too. "Paused. Press P to resume." goes as the game
+  resumes. It is empty while the page is hidden and fades only once
   it can be seen, so a notice that came while hidden is told when the
   page is shown. A first visit's "ready to play offline" (the service
   worker installed, `appStatus.offlineReady`) is said by the toast too,
@@ -1003,7 +1027,10 @@ out of it.
   either side (160 px wide) leaves it at the foot. While Multi is on, its
   switch in the mode row, which shows the count and the ✕, is kept clear
   as a key is, and Multi's own notice goes at the first cell selected
-  ([controls.md](controls.md)).
+  ([controls.md](controls.md)). With "Show conflicts" off, the digit that
+  fills the last empty cell of a grid that is not the solution is
+  answered by one: a digit repeats somewhere, and Check finds it. With it
+  on the digits stand in red already.
 - **The daily.** New, then Daily puzzle (and the past-daily note's link,
   and the daily's own address) go on with that day's daily when it is on
   the board, solved or not, in the slot, or behind a puzzle being typed
@@ -1139,7 +1166,8 @@ out of it.
   rather than a Dvorak comma wiping), and whether Space is a
   focused button's (the player reached it with Tab) or the board's mode
   cycle (a button the mouse pressed, even after Escape gives focus back
-  to it).
+  to it), and whether Shift is held on the number pad, where Windows
+  says it is not.
 - [You.tsx](../src/ui/You.tsx): the player's own progress, a dialog that
   opens over any of the others, with a first page and one for each part
   ([you.md](you.md)). [YourRating.tsx](../src/ui/YourRating.tsx) draws the

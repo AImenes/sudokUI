@@ -3,7 +3,7 @@
  * store does with every answer the server can give, with a stand-in for
  * fetch, and the result that waits for the next open.
  */
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { useDailyStats, DailyResult, migrateKept } from '../src/state/dailyStats';
 import type { PublicStats } from '../src/content/dailies';
 
@@ -126,6 +126,28 @@ describe('the daily statistics store', () => {
     expect(await useDailyStats.getState().submit({ ...result, no: 9 })).toBe('refused');
     expect(useDailyStats.getState().pending[9]).toBeUndefined();
     expect(useDailyStats.getState().submitted[9]).toBeUndefined();
+  });
+
+  it('gives up a server that never answers after ten seconds: the time waits to be sent later, and the win screen is not held', async () => {
+    vi.useFakeTimers();
+    try {
+      // a request that ends only when it is given up, as a browser's does
+      globalThis.fetch = ((url: string | URL | Request, init?: RequestInit) => {
+        calls.push({ url: String(url), init });
+        return new Promise<Response>((_, fail) => init!.signal!.addEventListener('abort', () => fail(new DOMException('given up', 'AbortError'))));
+      }) as typeof fetch;
+      const sending = useDailyStats.getState().submit(result);
+      const asking = useDailyStats.getState().fetchStats(7);
+      await vi.advanceTimersByTimeAsync(9_900);
+      expect(useDailyStats.getState().inFlight[7]).toBe(true);
+      await vi.advanceTimersByTimeAsync(200);
+      expect(await sending).toBe('unavailable');
+      expect(await asking).toBeNull();
+      expect(useDailyStats.getState().inFlight[7]).toBeUndefined();
+      expect(useDailyStats.getState().pending[7]).toEqual(result);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('keeps a result as sent later until its answer comes, so a page that cannot write what came of it leaves it for the page that plays next, which sends it once more with the same token', async () => {

@@ -26,8 +26,8 @@ The owner's wishes, and Astra's advice on how to meet them:
   the streak where a daily was won. Nobody could see it together. Now it
   is one page, and the other places point to it.
 - **A discreet shortcut.** The badge opens You with one press. The title
-  and rating appear beside it when space allows. The shortcut can be
-  turned off.
+  appears beside it when space allows, and the rating with it while
+  sudokUI's score is on the board. The shortcut can be turned off.
 - **The history can be moved.** There is no account and no sync. The
   player saves a file and brings it in on the other device.
 
@@ -43,6 +43,7 @@ that somebody opened it or saved a copy is not counted either.
 | The title badge in the top bar | the first page |
 | Learn, Practice: "Your record", at the top of the list, with the daily streak from two days | Records by level |
 | The win screen: "Your record" | Records by level |
+| The win screen: a new title, and the link after the one offer to players with HoDoKu's score | Your rating |
 | The line under *Your sudokUI rating* in the board comparison or in Learn → Theory → HoDoKu rating | Your rating |
 
 The two rows in Settings are always there. The others go while progress is
@@ -60,7 +61,7 @@ line.
 | Page | What it says |
 | --- | --- |
 | You | The title and the number, named "Highest title" and "Rating now" ("Your sudokUI rating" when the board shows HoDoKu), and the way to the next title. Solved, Unassisted, and the daily streak (or how many dailies, below two days). Then a row for each page below that has something in it |
-| Your rating | The same block, which way the last puzzle that counted moved the number, what the number is or what it waits for (with *Try again* where a puzzle could not be worked out; opening You is a try too), the nine titles, How your rating works, Start over |
+| Your rating | The same block, beside HoDoKu's score a line that every number here is on sudokUI's scale, which way the last puzzle that counted moved the number, what the number is or what it waits for (with *Try again* where a puzzle could not be worked out; opening You is a try too), the nine titles, How your rating works, Start over |
 | Your best five | The five puzzles that counted most, without help and with help |
 | Records by level | Solves, unassisted, best and average by level (`Records.tsx`) |
 | Daily puzzles | The streak, how many, the doors of each year's advent calendar, and the count month by month |
@@ -79,7 +80,9 @@ display, **Discover your rating** opens Ratings inside You. Turn on
 **Personal rating** there to keep HoDoKu on the board and see your own
 rating on sudokUI's scale. A link to Your rating appears under the puzzle
 rating choice, and the rating card replaces the invitation on the first
-page. Turning off Personal rating or Show my progress hides both.
+page. Puzzles are kept for the rating while it is off, so the invitation
+says how many there are so far, and from the tenth that a rating and a title
+are ready. Turning off Personal rating or Show my progress hides both.
 Eligible puzzles still count. A backup preview still describes all the
 records the file would bring in, even with progress hidden.
 
@@ -87,7 +90,9 @@ records the file would bring in, even with progress hidden.
 puzzles finished against the target in `TOLD_FROM`. The top bar stays clear.
 While the engine works, it says "Working it out…". Where the records hold solves
 and the rating knows of no puzzle yet, the rating's page says that it
-starts with the puzzles finished from now on.
+starts with the puzzles finished from now on. The win screen counts too:
+"It counts as 900 for your rating. So far: 4 of 10." A new title there is a
+button that opens Your rating.
 
 ## What the two switches do
 
@@ -136,8 +141,33 @@ titles, best five and *Challenge me*. Hiding progress disables this switch.
 
 `showsYourRating` in `src/state/settings.ts` requires both `showProgress`
 and `personalRating`. The initial HoDoKu view also needs `personalAlongside`.
-Turning on Personal rating or switching back from sudokUI with it enabled
-sets that flag. This preserves each player's initial view on upgrade.
+Turning on Personal rating sets that flag, and so does finishing a puzzle
+with sudokUI's score on the board, or a yes to the offer below. To look at
+sudokUI's score and go back turns nothing on. (Up to 2.2.2 it did. Settings
+of version 3 with sudokUI's score chosen get the flag as they are read,
+since those players had their rating with it.)
+
+## The one offer to HoDoKu players
+
+A player who shows HoDoKu's score has a title and a rating too, but would
+never hear of them. The win screen therefore offers them **once**: "See your
+own title?", with *Show my title* and *No thanks* (the owner's decision,
+28 December 2026; `RatingOffer` in `src/ui/YourRating.tsx`, `useOffersRating`
+in `src/state/ratingHistory.ts`). It comes when all of this holds:
+
+- HoDoKu's score is shown, and the player's own rating is not.
+- Personal rating and Show my progress have not been turned off.
+- Ten puzzles are kept, so there is a number to show at once.
+- It has not been offered before (`personalOffered`), whatever the answer was.
+- The win screen asks nothing else: not the line on counting plays, nor the
+  invitation to Android testers. The offer then waits for the next win. After
+  a practice puzzle it does not come either.
+
+*Show my title* turns the rating on there and then, and the screen's own
+lines tell what the puzzle counted as and the title. *No thanks* says where
+to find it later. Closing the screen without an answer counts as asked. The
+puzzle's own rating stays HoDoKu's. Nothing about the offer or the answer is
+sent as such.
 
 ## The shortcut in the top bar
 
@@ -165,12 +195,22 @@ used:
 | 3 | Hide the name beside the brand’s mark |
 | 4 | Hide the divider and reduce spacing |
 
+With HoDoKu's score on the board the title stands without the number
+(since 2.2.3). HoDoKu's number and the player's are on different scales, and
+side by side they read as one: "HoDoKu rating 784" next to "Tactician 1600"
+looks like an easy puzzle and may be a hard one.
+
 A small screen starts at the badge. It steps aside before the level or
 puzzle rating is shortened. Without the shortcut the steps begin at 0.
+When a later step has made room for it again, the badge comes back (since
+2.2.3): on a phone held sideways the rating's label often goes, and takes
+more than twice the badge's width with it. Under 300 px the badge is never
+shown ([controls.md](controls.md), "The top bar and the number keys on a
+zoomed phone").
 The app measures again when the window, the words or the figures change.
 
 The badge opens You. A screen reader
-hears "You: Tactician, about 1750". The help draws it among the buttons
+hears "You: Tactician, about 1750", and beside HoDoKu's score "You: Tactician". The help draws it among the buttons
 ([help.md](help.md)) while the player has one.
 
 ## How it stands on the screen

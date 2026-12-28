@@ -82,7 +82,7 @@ const unavailable = (date: string) => {
   const t = translator();
   return date === localDateKey()
     ? t('Today’s daily could not be loaded. Check the connection and try again')
-    : t('The daily for {date} could not be loaded. Check the connection and try again', { date });
+    : t('The daily for {date} could not be loaded. Check the connection and try again', { date: dayName(date, t.locale) });
 };
 
 /**
@@ -212,7 +212,7 @@ export async function startDaily(date = localDateKey(), still: () => boolean = (
     return 'locked';
   }
   const today = date === now;
-  const leftIt = () => (today ? t('Today’s daily, where you left it') : t('The daily for {date}, where you left it', { date }));
+  const leftIt = () => (today ? t('Today’s daily, where you left it') : t('The daily for {date}, where you left it', { date: dayName(date, t.locale, now) }));
   // on the board, set aside, or behind a puzzle being typed in (on the
   // board or set aside): that daily, never a second copy of it
   if (dailyOnBoard(date) || useGame.getState().resumeSetAside((info) => info.dailyKey === date, choice?.given)) {
@@ -244,7 +244,7 @@ export async function startDaily(date = localDateKey(), still: () => boolean = (
     return true;
   }, stays);
   useGame.setState({
-    notice: withHelp(today ? t('Daily puzzle for {date}. Everyone gets this same board today', { date }) : t('The daily for {date}', { date }))
+    notice: withHelp(today ? t('Daily puzzle for {date}. Everyone gets this same board today', { date: dayName(date, t.locale, now) }) : t('The daily for {date}', { date: dayName(date, t.locale, now) }))
   });
   return 'started';
 }
@@ -576,10 +576,11 @@ async function openLink(link: AppLink, from: LinkFrom, wanted: () => boolean, dr
     if (v.ok) {
       // a share address is someone's link; a bare #p= is mostly the Learn
       // pages' own (their examples and their paste box), so its game is
-      // counted as a new one. Marked as it opens, so a game the one slot
+      // counted as a new one, chosen some other way than in the app, or, in
+      // Import, the player's own. Marked as it opens, so a game the one slot
       // lets go is named apart from it (gameStore.ts, letGoLine)
       game().openOver(() => {
-        game().startGame(cells, v.score, v.level);
+        game().startGame(cells, v.score, v.level, null, undefined, undefined, share ? undefined : from === 'import' ? 'own' : 'other');
         if (share) fromLink();
         return true;
       });

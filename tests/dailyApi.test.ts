@@ -7,7 +7,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import dailies from '../src/content/dailies.json';
-import { Daily, dailyNumber, dailyDate, minSeconds, bucketOf, dailyClosed } from '../src/content/dailies';
+import { Daily, dailyNumber, dailyDate, dayName, minSeconds, bucketOf, dailyClosed } from '../src/content/dailies';
 import { handleDailyApi, memoryStore, checkResult, sha256Hex, d1Store, RATE_LIMIT, RATE_LIMIT_KEYS, rateKeyOf, makeRateLimiter, LATE_DAYS, EARLY_DAYS, BEHIND_DAYS, BODY_MAX, D1Like, D1StatementLike } from '../worker/daily';
 import { handleRequest, Env } from '../worker/index';
 import template from '../index.html?raw';
@@ -66,6 +66,22 @@ describe('the daily API', () => {
     expect(await head.text()).toBe('');
     const wrong = (await handleDailyApi(new Request(get(NO).url, { method: 'POST' }), store, { now: NOW }))!;
     expect(wrong.status).toBe(405);
+  });
+
+  it('answers a post another site’s page made a browser send as one taken, and counts nothing', async () => {
+    const store = memoryStore();
+    for (const site of ['cross-site', 'same-site', 'none']) {
+      const res = (await handleDailyApi(post(NO, good({ token: `from-elsewhere-${site}-0000` }), { 'sec-fetch-site': site, 'content-type': 'text/plain' }), store, { now: NOW }))!;
+      expect(res.status, site).toBe(200);
+      expect(await res.json(), site).toEqual({ ok: true, accepted: false });
+    }
+    expect(store.results).toHaveLength(0);
+    // the app's own post, and one from a browser that does not send the header
+    for (const [i, headers] of [{ 'sec-fetch-site': 'same-origin' }, {}].entries()) {
+      const res = (await handleDailyApi(post(NO, good({ token: `the-apps-own-token-${i}` }), headers as Record<string, string>), store, { now: NOW }))!;
+      expect((await res.json()).accepted).toBe(true);
+    }
+    expect(store.results).toHaveLength(2);
   });
 
   it('counts a result once, however often the same token sends it', async () => {
@@ -344,7 +360,7 @@ describe('the Worker as a whole', () => {
     expect(res.status).toBe(200);
     const html = await res.text();
     expect(html).toContain('<html lang="nb">');
-    expect(html).toContain(`Dagens sudoku #${NO}, ${DAILY.date}`);
+    expect(html).toContain(`Dagens sudoku #${NO}, ${dayName(DAILY.date, 'nb-NO', '')}`);
     expect(html).toContain(`<meta property="og:url" content="${SITE}/nb/daily/${DAILY.date}?vs=552" />`);
     // a challenge on a daily keeps the daily's number in its headline
     expect(html).toContain(`<meta property="og:title" content="Dagens sudoku #${NO}: løst på 9:12. Klarer du å slå det?" />`);

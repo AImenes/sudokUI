@@ -4,7 +4,7 @@
 import { controlArt } from './controlArt';
 import React, { Suspense, useEffect, useLayoutEffect, useState, useRef } from 'react';
 import { landing, lifted, type Landing } from './emptySpace';
-import { useGame, practiceProgress, foundNotice, rateImport, stillAsked, Proof, listLayer, useResting, useRatingHidden, ratingHiddenNow, countedOf, noRoom, whileChosen, chosenSettled, openUnderNotice } from '../state/gameStore';
+import { useGame, practiceProgress, foundNotice, rateImport, stillAsked, Proof, listLayer, useResting, useRatingHidden, ratingHiddenNow, countedOf, noRoom, whileChosen, chosenSettled, openUnderNotice, PAUSED_KEYS } from '../state/gameStore';
 import { play, usePlay, markActed } from '../state/play';
 import { cellName, PEERS } from '../engine/board';
 import { useSettings, applySeason, nextPreset } from '../state/settings';
@@ -98,7 +98,7 @@ import { useYouChip } from './youChip';
 import { useDailyStats, keepsHelp } from '../state/dailyStats';
 import { useTelemetry } from '../state/telemetry';
 import { BRAND } from './brand';
-import { shortcutKey, followKeyFocus } from './shortcutKeys';
+import { shortcutKey, shiftHeld, followKeyFocus } from './shortcutKeys';
 
 /** a no-break space: the &nbsp; after the rating's word in the top bar */
 const NBSP = String.fromCharCode(160);
@@ -157,8 +157,12 @@ function proofText(p: Proof, t: Translator): string {
 
 /** a new version waiting, or a file that could not load (offline in a
  *  first visit, or a deploy took it): the player decides when to reload;
- *  the game is saved either way. Only a question that needs an answer
- *  stands here: the first visit's "ready to play offline", which needs
+ *  the game is saved either way. Where the browser refused the last save,
+ *  a reload would lose moves: a new version then waits until the game is
+ *  saved again (and what a win brought to the records, which the win
+ *  screen says a closed page would lose), and a file that could not load
+ *  is told of with that in mind, Later first. Only a question that needs
+ *  an answer stands here: the first visit's "ready to play offline", which needs
  *  none, is said by the toast (App, `offlineUp`), which lets every touch
  *  through to the keys under it. Until 1.2.1 it stood here, and a tap on
  *  a number key under it was lost */
@@ -167,6 +171,9 @@ function UpdateBar() {
   const reason = useAppStatus((s) => s.reason);
   const reload = useAppStatus((s) => s.reload);
   const dismiss = useAppStatus((s) => s.dismiss);
+  const unsaved = useAppStatus((s) => !!s.boardSave);
+  const progressUnsaved = useAppStatus((s) => s.statsUnsaved || s.ratingUnsaved);
+  const up = updateReady && (reason === 'chunk' || !(unsaved || progressUnsaved));
   const t = useT();
   // the bar and the toast share the foot of the screen: while the bar is
   // up, the toast stands above it (styles.css, --update-bar-h), so a line
@@ -175,7 +182,7 @@ function UpdateBar() {
   useLayoutEffect(() => {
     const el = bar.current;
     const root = document.documentElement.style;
-    if (!updateReady || !el) return void root.removeProperty('--update-bar-h');
+    if (!up || !el) return void root.removeProperty('--update-bar-h');
     const measure = () => root.setProperty('--update-bar-h', `${el.offsetHeight}px`);
     measure();
     const seen = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
@@ -184,19 +191,25 @@ function UpdateBar() {
       seen?.disconnect();
       root.removeProperty('--update-bar-h');
     };
-  }, [updateReady]);
-  if (!updateReady) return null;
+  }, [up]);
+  if (!up) return null;
   return (
     <div className="update-bar" role="status" ref={bar}>
       <span>
         {t(
           reason === 'chunk'
-            ? 'A part of sudokUI could not load. Reload to continue; your game is saved.'
+            ? unsaved
+              ? 'A part of sudokUI could not load, and this game could not be saved. Reloading may lose your moves.'
+              : progressUnsaved
+                ? 'Some progress could not be saved. Save a copy in You before closing this page.'
+                : 'A part of sudokUI could not load. Reload to continue; your game is saved.'
             : 'A new version of sudokUI is ready. Reload when it suits you; your game is saved.'
         )}
       </span>
-      <button onClick={reload}>{t('Reload')}</button>
-      <button className="ghost" onClick={dismiss}>
+      <button className={unsaved || progressUnsaved ? 'ghost' : undefined} onClick={reload}>
+        {t('Reload')}
+      </button>
+      <button className={unsaved || progressUnsaved ? undefined : 'ghost'} onClick={dismiss}>
         {t('Later')}
       </button>
     </div>
@@ -239,19 +252,32 @@ async function openHashLink(link: AppLink, from: 'tab' | 'history'): Promise<boo
   const { opened, elsewhere } = did;
   sayRefused(link, did);
   if (elsewhere || !play.acts()) return opened;
+  hashDone();
+  return opened;
+}
+
+/** a hash link acted on leaves the address: the game on the board has its own */
+function hashDone(): void {
   try {
     window.history.replaceState(entryState(), '', boardAddress() ?? window.location.pathname + window.location.search);
   } catch {
     /* an origin that allows no path of its own: the hash stays */
   }
-  return opened;
 }
 
-/** someone shared a puzzle the app cannot play: the toast says so, and why */
+/** a link to a puzzle the app cannot play: the toast says so, and why */
 function sayRefused(link: AppLink, { refused, dropped }: LinkOpened): void {
-  if (dropped || refused === undefined || !link.puzzle?.share) return;
+  if (dropped || refused === undefined || !link.puzzle) return;
   const t = translator();
   useGame.setState({ notice: t('The shared puzzle could not be opened. {reason}', { reason: refused }).trim() });
+}
+
+/** a #p= link that lost some of its cells on the way (a chat app leaves out a link's last dots): it names no puzzle, and the toast says so, rather than another puzzle standing there without a word */
+function sayCut(hash: string): boolean {
+  const cells = new URLSearchParams(hash.replace(/^#/, '')).get('p');
+  if (!cells) return false;
+  sayRefused({ puzzle: { cells, share: false } }, { opened: false, refused: '' });
+  return true;
 }
 
 /** a line as a sentence of its own: ended with a full stop, unless it ends with one (or a question mark, an exclamation mark, an ellipsis) already */
@@ -906,7 +932,7 @@ export default function App() {
         // Easy S28 is an outlier for a first game (1660 vs 730–1340).
         // Leave it in the deck for the next draw and in the numbered collection.
         const { puzzle, score, level } = takeLogoPuzzle('Easy', numberedLogoPuzzle('Easy', 28).puzzle);
-        openUnderNotice(() => useGame.getState().startGame(puzzle, score, level));
+        openUnderNotice(() => useGame.getState().startGame(puzzle, score, level, null, undefined, undefined, 'other'));
       } finally {
         clearTimeout(slow);
         setFirstDue(false);
@@ -971,7 +997,10 @@ export default function App() {
       if (link && holds(link)) backTo(link);
       return void firstGame();
     }
-    if (!link) return void firstGame(true, !learn && !window.location.hash);
+    if (!link) {
+      const cut = sayCut(window.location.hash);
+      return void firstGame(!cut, !learn && !window.location.hash);
+    }
     void openAppLink(link, 'boot').then((did) => {
       if (did.opened) return;
       // a share page promised a puzzle the app cannot play: say so, then
@@ -1072,7 +1101,10 @@ export default function App() {
       // takes it, which keeps the hash (src/main.tsx)
       if (!play.acts()) return void (heldLink.current = link && { link, from });
       markEntry(back);
-      if (!link) return;
+      if (!link) {
+        if (sayCut(hash)) hashDone();
+        return;
+      }
       // a dialog asked about the game the link puts aside (Restart?, Steps,
       // Share) goes with that game, as it does on Back and Forward below. A
       // link that opened nothing closes nothing: the player may be typing in
@@ -1384,8 +1416,9 @@ export default function App() {
       if (e.code === 'Space' && keyFocus.current?.spaceIsControls(e)) return;
       if (!e.metaKey) {
         const other = e.ctrlKey || e.altKey;
+        const shift = shiftHeld(e);
         setTempMode(
-          e.shiftKey && other ? 'color' : e.shiftKey ? 'corner' : other ? 'center' : null
+          shift && other ? 'color' : shift ? 'corner' : other ? 'center' : null
         );
       }
       const mod = e.metaKey || e.ctrlKey;
@@ -1417,7 +1450,7 @@ export default function App() {
           e.code === 'Space';
         if (forBoard) {
           e.preventDefault();
-          useGame.setState({ notice: translator()('Paused. Press P to resume.') });
+          useGame.setState({ notice: translator()(PAUSED_KEYS) });
         }
         return;
       }
@@ -1438,9 +1471,9 @@ export default function App() {
         return void (e.preventDefault(), redo());
       if (mod && k === 'KeyA')
         return void (e.preventDefault(), select(Array.from({ length: 81 }, (_, i) => i), false));
-      // any other letter with Ctrl or Cmd is the browser's or the system's
-      // (Ctrl+H, Ctrl+P, Cmd+W...): it never wipes, pauses or hints
-      if (mod && k.startsWith('Key')) return;
+      // any other letter with Ctrl, Cmd or Alt is the browser's or the system's
+      // (Ctrl+H, Cmd+W, Alt+D...): it never wipes, pauses or hints
+      if ((mod || e.altKey) && k.startsWith('Key')) return;
       if (e.code.startsWith('Digit') || e.code.startsWith('Numpad')) {
         const d = Number(e.code.replace('Digit', '').replace('Numpad', ''));
         if (d >= 1 && d <= 9) {
@@ -1709,7 +1742,7 @@ export default function App() {
               <button className="you-chip" onClick={() => openYou()} title={chip.label} aria-label={chip.label}>
                 <TitleIcon title={chip.title} />
                 <span>{chip.name}</span>
-                <strong>{chip.number}</strong>
+                {chip.number && <strong>{chip.number}</strong>}
               </button>
             )}
             {showTimer && <Timer />}
@@ -1963,7 +1996,7 @@ export default function App() {
                         // the game from before the entry comes back, a reload
                         // or not; with none (a save from before the backup was
                         // kept), a fresh easy one
-                        if (!useGame.getState().info) start({ kind: 'level', level: 'Easy' });
+                        if (!useGame.getState().info) start({ kind: 'level', level: 'Easy' }, { unasked: true });
                       }}
                     >
                       {t('Cancel')}
@@ -2000,7 +2033,7 @@ export default function App() {
                   {revertIndex !== null && (
                     <p>
                       {t(
-                        'Jump back to the last position where everything was correct? Your later entries are removed. Ctrl+Z brings them back.'
+                        'Jump back to the last position where everything was correct? Your later entries are removed. Undo brings them back.'
                       )}
                     </p>
                   )}
@@ -2043,7 +2076,7 @@ export default function App() {
             onAdvent={() => setDialog('advent')}
             onImport={openImport}
             // An S puzzle or a rating search result starts an ordinary game.
-            onFound={(found) => startFound(found, closeDialog)}
+            onFound={(found, how) => startFound(found, closeDialog, how)}
             onCustom={typeItIn}
             onKept={
               kept

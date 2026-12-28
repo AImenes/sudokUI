@@ -42,6 +42,25 @@ describe('settings across open windows', () => {
     expect(JSON.parse(storage.get(KEY)!).state.dontCount).toBe(true);
   });
 
+  // While an update comes out, a tab may still be open on the version before. Both take the other's writes, and each
+  // writes back what it has to migrate, so a version of the save that only one of them knows would have the two write
+  // to each other without end (found before 2.2.3 went out, which had raised it to 4)
+  it('a save by 2.2.2 in another tab is taken without a write back, so the two never answer each other', async () => {
+    expect(useSettings.persist.getOptions().version).toBe(3);
+    let writes = 0;
+    const write = localStorage.setItem;
+    localStorage.setItem = (k: string, v: string) => (writes++, write(k, v));
+    const { personalOffered: _, ...old } = JSON.parse(storage.get(KEY)!).state;
+    for (const theme of ['light', 'dark']) {
+      storage.set(KEY, JSON.stringify({ state: { ...old, ratingShown: 'sudokui', theme }, version: 3 }));
+      for (const fn of listeners) fn({ key: KEY });
+      await Promise.resolve();
+      expect(useSettings.getState().theme).toBe(theme);
+    }
+    localStorage.setItem = write;
+    expect(writes).toBe(0);
+  });
+
   it('ignores storage events for other keys', () => {
     useSettings.getState().set({ showTimer: true });
     storage.set(KEY, JSON.stringify({ state: { showTimer: false }, version: 0 }));

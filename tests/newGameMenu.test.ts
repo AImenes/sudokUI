@@ -149,6 +149,7 @@ describe('Today, through the season', () => {
   const COLLECTION = ['sudokUI puzzles', '250 puzzles 50 per level'];
   const SOON = ['Advent calendar', 'Its doors open on 1 December'];
   const OPEN = ['Advent calendar', 'A door a day until Christmas Eve'];
+  const ALL = ['Advent calendar', 'All 24 doors are open until 31 December'];
 
   it.each([
     // the last day with the S card beside the daily
@@ -160,7 +161,7 @@ describe('Today, through the season', () => {
     ['2026-12-01', 'open', { buttons: ['daily', 'advent'], month: 'DEC', day: '1', door: '1', words: [DAILY, OPEN] }],
     ['2026-12-24', 'open', { buttons: ['daily', 'advent'], month: 'DEC', day: '24', door: '24', words: [DAILY, OPEN] }],
     // after the last door every door stays open to the year's end: no door is the day's
-    ['2026-12-31', 'open', { buttons: ['daily', 'advent'], month: 'DEC', day: '31', door: 'all', words: [DAILY, OPEN] }],
+    ['2026-12-31', 'open', { buttons: ['daily', 'advent'], month: 'DEC', day: '31', door: 'all', words: [DAILY, ALL] }],
     // 1 January: the S card returns
     ['2027-01-01', null, { buttons: ['daily', 'collection'], month: 'JAN', day: '1', door: undefined, words: [DAILY, COLLECTION] }]
   ] as const)('%s', (date, offer, shown) => {

@@ -224,6 +224,12 @@ interface Settings extends ThemeState, Appearance {
   personalRating: boolean;
   personalAlongside?: boolean;
   /**
+   * the win screen has offered the title and the rating to a player with
+   * HoDoKu's score on the board (the owner, 28 December 2026: once, after
+   * ten puzzles). Whatever the answer, it never comes again
+   */
+  personalOffered: boolean;
+  /**
    * You, Show my progress (docs/you.md): titles, records, streaks and
    * everything else that compares with earlier play. Off, it is hidden
    * everywhere, and results are still kept on the device
@@ -380,6 +386,7 @@ export const useSettings = create<Settings>()(
       showGauge: false,
       ratingShown: 'hodoku',
       personalRating: true,
+      personalOffered: false,
       showProgress: true,
       titleInBar: true,
       developerMode: false,
@@ -454,7 +461,13 @@ export const useSettings = create<Settings>()(
         const prior = stored as Partial<Settings>;
         const merged: Settings = {
           ...current, theme: 'dark', font: 'classic', appFont: 'classic',
-          buttonStyle: 'regular', fitAssist: false, ...prior
+          buttonStyle: 'regular', fitAssist: false, ...prior,
+          // Since 2.2.3 (28 December 2026) to look at sudokUI's score and go back
+          // to HoDoKu's no longer turns the personal rating on (choosePuzzleRating).
+          // Who had sudokUI's score on the board before had their rating with it,
+          // and keeps it whichever they show. Told by personalOffered, which 2.2.2
+          // never wrote and every write since does, and not by a new version (below)
+          ...(prior.personalOffered === undefined && prior.ratingShown === 'sudokui' && prior.personalRating !== false ? { personalAlongside: true } : {})
         };
         // A returning player's existing mix is their first Custom slot.
         if (prior.customAppearance === undefined) {
@@ -479,7 +492,13 @@ export const useSettings = create<Settings>()(
       // (keepCorners) became the choice of three, "Corner marks"
       // (cornerStyle): on, Two rows, its own drawing now for every cell;
       // off or never stored, 3×3, the board as it was. A choice already
-      // there stays as it is
+      // there stays as it is.
+      // NO NEW VERSION without a thought for the tab still open on the old
+      // one: every open window writes this save and takes the others' writes
+      // (the listener at the end of this file), and persist writes what it
+      // has migrated back, down as well as up. Two windows of two versions
+      // would so write to each other without end. A step that can be told by
+      // a key the old version never wrote belongs in merge, above
       version: 3,
       migrate: (stored, version) => {
         let state = (stored ?? {}) as Partial<Settings>;
@@ -503,11 +522,15 @@ export const useSettings = create<Settings>()(
 export const showsYourRating = (s: Pick<Settings, 'ratingShown' | 'personalRating' | 'showProgress' | 'personalAlongside'>): boolean =>
   s.showProgress && s.personalRating && (s.ratingShown === 'sudokui' || s.personalAlongside === true);
 
-/** The board, Settings and You share this exact preference. */
+/**
+ * The board, Settings and You share this exact preference. To look at the
+ * other score and back turns nothing on: the personal rating stays beside
+ * HoDoKu's score once a puzzle has been finished with sudokUI's (ratingHistory.ts,
+ * noteSolved), once the player has turned it on, or has said yes to it on the win screen.
+ */
 export function choosePuzzleRating(choice: Settings['ratingShown']) {
   const s = useSettings.getState();
-  if (s.ratingShown === choice) return;
-  s.set({ ratingShown: choice, personalAlongside: !!s.personalAlongside || (s.ratingShown === 'sudokui' && s.personalRating) });
+  if (s.ratingShown !== choice) s.set({ ratingShown: choice });
 }
 
 /**

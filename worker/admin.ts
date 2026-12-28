@@ -68,6 +68,15 @@
  * A rating check is no game: countRow keeps it apart from every count of
  * games, landings and shares. The Import dialog's picture of the rating
  * gauge is a share of its own kind, `gauge`, in What was shared.
+ *
+ * Since version 2.2.3, at the end of December 2026, under Where people come
+ * from, the visits from YouTube (adminYoutube.ts): which of sudokUI's own
+ * videos the link stood under, week against week and four weeks against
+ * four, from one small query more, and the links to post under each video.
+ * Since 2.2.3 (the owner's decision of 28 December 2026), under What they
+ * play, closed until a click: games begun by the rating the player has
+ * chosen to see, with the personal rating on or off, and new games by how
+ * the puzzle was chosen (adminChosen.ts), from a small query of its own.
  */
 import {
   DAYS_SHOWN,
@@ -114,12 +123,14 @@ import {
   type MoreBlocks,
   type MoreMetrics
 } from './adminMore';
+import { choicesFor, chosenBlock, chosenQuery, CHOSEN_COLUMNS } from './adminChosen';
 import { STYLE, about, block, columnsOf, contents, cue, keepDates, refBlock, section, tile, tiles, type Block } from './adminHtml';
 import { readTime, soFarOf, todayOf, todaySection, type SoFar } from './adminToday';
 import { readingOf, towardOf, towardSection, verdictLine } from './adminGoal';
 import { renderCheck, runChecks, runDatabaseChecks, type DatabaseCheck, type QueryCheck } from './adminCheck';
 import { allTimeBlock, allTimeOf, daysToKeep, gameDaysQuery, loadGameDays, readGameDays, storeGameDays, writeGameDays, type AllTimeState, type GameDay } from './gameDays';
 import { pageText, pageTextBlock } from './adminText';
+import { YOUTUBE_COLUMNS, youtubeBlock, youtubeFor, youtubeQuery } from './adminYoutube';
 import { weekOverview, platformActivity, levelFocus, practiceActivity, releaseActivity, sourceComparison } from './adminInsights';
 import { version as BUILD } from '../package.json';
 
@@ -133,7 +144,9 @@ export const sqlApi = (account: string) => `https://api.cloudflare.com/client/v4
  * landing's page is 'p', 'daily' or 'home' there), kind (what a share was,
  * where a landing came from, what kind of game a start or a solve was)
  * and way (a share's sheet or copy, a start's or a solve's language;
- * empty for the rest, and for an older app's play lines). `_sample_interval` weighs each row by the sampling WAE
+ * the video a landing from YouTube named, which only the block on YouTube
+ * reads, from a query of its own; empty for the rest, and for an older
+ * app's play lines). `_sample_interval` weighs each row by the sampling WAE
  * applies at volume. The flags ride in the doubles (telemetry.ts,
  * pointOf), so a product with the count picks out the events that carry
  * them.
@@ -159,7 +172,7 @@ export interface Row {
   source: string;
   /** blob5: what a share was, where a landing came from, a play line's kind of game */
   kind: string;
-  /** blob6: a share's way, a play line's language */
+  /** blob6: a share's way, a play line's language, the video of a landing from YouTube (adminYoutube.ts) */
   via: string;
   n: number;
   standalone: number;
@@ -501,7 +514,8 @@ const FROM_LABELS: Record<LandingFrom | '', string> & Record<string, string | un
   hackernews: 'Hacker News',
   facebook: 'Facebook',
   discord: 'Discord',
-  social: 'Another social site or app (X, Instagram, Threads, LinkedIn, YouTube, Bluesky and the like)',
+  youtube: "YouTube (sudokUI's own videos included)",
+  social: 'Another social site or app (X, Instagram, Threads, LinkedIn, Bluesky and the like)',
   chat: 'A chat app or site (WhatsApp, Messenger, Slack, Teams and the like)',
   mail: 'A mail app or webmail (a newsletter or an e-mail)',
   github: 'GitHub',
@@ -557,8 +571,12 @@ export interface AdminExtras {
   more?: MoreBlocks;
   breakdowns?: Pick<MoreMetrics, 'levels' | 'newLevels' | 'practice' | 'times' | 'versions'>;
   landingDays?: Block;
+  /** the visits from YouTube, by video (adminYoutube.ts) */
+  youtube?: Block;
   dailySent?: Block | null;
   comparison?: Block;
+  /** games by the rating shown and by how the puzzle was chosen (adminChosen.ts) */
+  chosen?: Block;
   /** the all-time numbers, from the days kept in the database, under Today so far (gameDays.ts, allTimeBlock), as HTML */
   allTime?: string;
 }
@@ -580,7 +598,7 @@ const WEEK_NOTES =
   `Starts are games begun, counted at the first move. Before 21 October 2026 every game opened was counted, the app's own first game included, and builds a device has not yet updated still do so for a few days after; their lines carry the bare version 1.0.0, the newer builds' a version, a + and a commit (1.0.0+…, 1.0.1+…). In installed app is the completed games played from the app installed on a home screen or desktop, through the browser's Add to Home Screen or Install; it is not a count of installs. In Play app is the completed games played in sudokUI's app from Google Play (from December 2026), which opens the site, and any sudokui.app link tapped in another app that the phone opens in it, with a marker, from=play, that the page keeps in memory only and puts back when it reloads itself, as for an update's Reload; after a reload the browser makes itself (as when Chrome brings the page back after Android closed the app in the background) its games count as the installed app or a tab until the app is opened again. Play Console has the installs. Offline is the count opted-in devices kept and sent later; New and Returning count opted-in starts only. Devices switched to "Leave this device out of the counts" send no starts or solves; a share or daily link opened in a browser or chat app where the switch is not on, even on the same phone, can still be a landing, since the server cannot see the switch. A share is a link to a puzzle, a position, a challenge, the daily's line or an advent door's line, or a picture of the board, that the share sheet took, that was copied or, a picture, saved, sent live from a device not left out; copying the puzzle as text is not one. A picture of the rating gauge saved from the Import dialog (from December 2026) is a share of its own kind, and, like the board's picture, carries no link to land on. Landings per share is not the reach of one link: a landing may come from a link shared days before, or found somewhere other than the app. The sixth metric of the plan, search clicks, is in Search Console.`;
 const LANDING_NOTES = [
   `A home landing is a visit to /, /nb/, /es/, /de/ or /fr/ from outside the site that the browser did not answer from the app it already holds: mostly a first visit. sudokUI's app from Google Play opening the site is none, as a click inside the site is none, and so is a share or daily link tapped in another app on a phone with the Play app, which the phone opens in it: its address carries from=play, and the browser may name the app, android-app://app.sudokui, as the referrer; either is enough. Such a link's word (chat, mail) is lost; the app's browser mostly holds sudokUI already, which counts none either. Landings per share counts the share pages' landings only; a landing on a door's address counts with the share pages. The landings on the advent calendar's public page are in the Christmas section, not here.`,
-  `Where a landing came from is the one word the referrer gave; most apps send none (on Android some name themselves), so No referrer is mostly links opened from apps. With no referrer, or one that names only the Android app that opened the link (Google Lens or a phone's camera, scanning a poster), a link an AI assistant tagged (utm_source=chatgpt.com and the like) counts as An AI assistant, and a link with one of our own tags counts by it: utm_source=poster, on the QR code of a poster or a flyer, as Paper, and utm_source set to another channel's word (reddit, enjoysudoku, hackernews, facebook, discord, social, chat, mail, github, sudoku, directory, fediverse, press) on that word's row, where the place's own address would put it; any other value is ignored. docs/link-tags.md has the link to post for each. A site's address as the referrer always decides.`
+  `Where a landing came from is the one word the referrer gave; most apps send none (on Android some name themselves), so No referrer is mostly links opened from apps. With no referrer, or one that names only the Android app that opened the link (Google Lens or a phone's camera, scanning a poster), a link an AI assistant tagged (utm_source=chatgpt.com and the like) counts as An AI assistant, and a link with one of our own tags counts by it: utm_source=poster, on the QR code of a poster or a flyer, as Paper, and utm_source set to another channel's word (reddit, enjoysudoku, hackernews, facebook, discord, youtube, social, chat, mail, github, sudoku, directory, fediverse, press) on that word's row, where the place's own address would put it; a tag that names one of sudokUI's own videos (youtube-rating and the like) counts as YouTube; any other value is ignored. docs/link-tags.md has the link to post for each. A site's address as the referrer always decides.`
 ];
 const KIND_NOTES =
   `Kind and language are what a start or a solve says about itself, from the builds of November 2026 on: Daily is the daily puzzle, From a share link a puzzle or position opened from a link someone shared, Practice a practice puzzle, and New any other (a new one by band, an import, a grid typed, pasted or scanned, a Learn page's example); the language is the one the app was set to. Lines from older builds say neither and are Not recorded. Practice puzzles are counted from November 2026, at the player's own first move since they open part-way through, and are left out of Starts, Completed, Offline, In installed app, In Play app, New and Returning and the numbers above, so those read as they did before.`;
@@ -722,6 +740,7 @@ export function renderAdmin(m: Metrics, extras: AdminExtras = {}): string {
         about: LANDING_NOTES,
         aboutTitle: 'How landings are counted'
       }, 'Home and share pages by source, including the share of total landings.'),
+      extras.youtube ? block(extras.youtube) : '',
       more ? block(more.countries) : ''
     ]
       .filter(Boolean)
@@ -743,6 +762,7 @@ export function renderAdmin(m: Metrics, extras: AdminExtras = {}): string {
       }),
       block(ratingChecksBlock(m.today, w)),
       extras.comparison ? block(extras.comparison) : '',
+      extras.chosen ? refBlock(extras.chosen, 'Games begun by the rating shown and the personal rating, and new games by how the puzzle was chosen.') : '',
       ...(more ? [block(more.help), block(more.levels), block(more.times)] : [])
     ]
       .filter(Boolean)
@@ -1332,8 +1352,13 @@ export async function handleAdmin(request: Request, env: AdminEnv, options: Admi
   // help used, levels, practice, countries, versions and hours (adminMore.ts): five small queries of their own
   const moreMetrics = await moreFor(env, now, doFetch, sqlApi(env.ADMIN_ACCOUNT_ID));
   const more = moreBlocks(moreMetrics);
-  // landings per day by word, 28 days (adminMore.ts): one more
-  const landingDays = landingDaysBlock(await landingDaysFor(env, now, doFetch, sqlApi(env.ADMIN_ACCOUNT_ID)));
+  // landings per day by word, 28 days (adminMore.ts), those from YouTube by video, 56 days (adminYoutube.ts), and the ratings shown and how puzzles were chosen, 28 days (adminChosen.ts): three more
+  const [byWord, byVideo, choices] = await Promise.all([
+    landingDaysFor(env, now, doFetch, sqlApi(env.ADMIN_ACCOUNT_ID)),
+    youtubeFor(env, now, doFetch, sqlApi(env.ADMIN_ACCOUNT_ID)),
+    choicesFor(env, now, doFetch, sqlApi(env.ADMIN_ACCOUNT_ID))
+  ]);
+  const chosen = chosenBlock(choices, now);
   const [sent, comparison] = await Promise.all([dailySent(env.DB, now), ratingInsights(env.DB, now)]);
   const metrics = metricsOf(rows, now);
   // the games of every day kept in the database, the closed days still missing kept now, and all time (gameDays.ts): one query more, and the database
@@ -1351,9 +1376,11 @@ export async function handleAdmin(request: Request, env: AdminEnv, options: Admi
     christmas,
     more,
     breakdowns: moreMetrics,
-    landingDays,
+    landingDays: landingDaysBlock(byWord),
+    youtube: youtubeBlock(byVideo),
     dailySent: dailySentBlock(rows, sent),
     comparison: comparison === undefined ? undefined : ratingBlock(comparison),
+    chosen,
     allTime
   });
   return request.method === 'HEAD' ? page('', 200) : page(html);
@@ -1425,8 +1452,9 @@ export async function keepGameDays(env: AdminEnv, now: Date, doFetch: typeof fet
  * Every query the dashboard asks, in the page's order, as the check runs
  * them (adminCheck.ts): the main one, the calendar's (over its window in
  * season, and before 1 November over the last DAYS_SHOWN days, so it
- * meets data before it is needed), the five further tables' and the
- * landings by word
+ * meets data before it is needed), the five further tables', the
+ * landings by word, the visits from YouTube, and the ratings shown and
+ * puzzles chosen
  */
 export function dashboardChecks(now: Date): QueryCheck[] {
   const year = adventYearOn(now);
@@ -1448,6 +1476,8 @@ export function dashboardChecks(now: Date): QueryCheck[] {
     more('App versions', versionsQuery(), ['version', 'source']),
     more('When games begin', hoursQuery(), ['hour']),
     more('Landings per day by word', landingDaysQuery(), LANDING_DAY_COLUMNS),
+    more('Visits from YouTube', youtubeQuery(), YOUTUBE_COLUMNS),
+    more('Ratings shown and puzzles chosen', chosenQuery(), CHOSEN_COLUMNS),
     {
       name: "Every day's games, to keep in the database",
       sql: gameDaysQuery(),

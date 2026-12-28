@@ -1609,6 +1609,26 @@ describe('a storage that fails, and a page that has lost the play', () => {
     expect(everything().lines).toEqual([]);
   });
 
+  it('the site’s data cleared under the page that plays is no erase of an older build’s: the next solve has the puzzles for the rating saved again, and what a copy brought', () => {
+    const [phone, tablet] = [new Device(), new Device()];
+    tablet.solves(2, { puzzle: 1, day: '2026-12-02' });
+    page.role = 'player';
+    phone.solves(3, { puzzle: 0 });
+    phone.bring(tablet.file());
+    const names = word(useHistory.getState().others);
+    phone.disk.clear();
+    // (the page writes its name again before anything else: play.ts, nameAgain)
+    held(phone.disk);
+    phone.solve({ puzzle: 2 });
+    phone.right();
+    phone.open().right();
+    expect(word(useHistory.getState().others)).toBe(names);
+    // an older build's erase leaves this store's own save, and is seen as before
+    [STATS_KEY, DAILY_KEY, ...LEVELS.map((level) => `sudokui-logo-v1-${level}`)].forEach((key) => phone.disk.delete(key));
+    phone.open();
+    expect(everything().lines).toEqual([]);
+  });
+
   it('a device with no room even for a name gives no copy, rather than one that counts twice later', () => {
     const phone = Device.older([{ level: 'Hard', ms: 5, alone: true, timed: true }]);
     disk = phone.disk;
@@ -2338,7 +2358,8 @@ describe('hidden or not', () => {
       { ratingShown: 'hodoku', personalRating: false, showProgress: false }
     ] as const;
     const texts = ways.map((hidden) => {
-      useSettings.setState(hidden);
+      // (and not kept beside HoDoKu's score, as it is from the first puzzle finished with sudokUI's shown)
+      useSettings.setState({ ...hidden, personalAlongside: false });
       const [phone, tablet] = [new Device(), new Device()];
       phone.solves(2, { puzzle: 0, day: '2026-12-01', finds: { X_WING: 1 } });
       phone.solve({ level: 'Easy', s: 4, alone: false, puzzle: 1 });

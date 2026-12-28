@@ -15,8 +15,16 @@
 // app's language, and for a door of the calendar its number, 1 to 24.
 // A solve's line also says whether any help was used in the game: yes or
 // no, never which help or how much (gameStore.ts, assisted).
-// Nothing is stored
-// on the device for it, and offline nothing is sent and nothing is kept.
+// A start's line also says which rating the player has chosen to see,
+// HoDoKu's, sudokUI's or none ("Hide difficulty while playing"), and
+// whether the personal rating is on, as Settings stands at that moment:
+// the choice alone, never a rating, a title or a number, and never on a
+// solve's line. A new puzzle's start and solve say how it was chosen, one
+// word of a closed list (CHOSEN_HOW; gameStore.ts, GameInfo's `chosen`),
+// or nothing when the page does not know: the word is in its memory only,
+// never in the saved game, as nothing is stored on a device for these
+// counts, so a reload takes it. (Both the owner's decision of 28 December
+// 2026, from 2.2.3 on.) Offline nothing is sent and nothing is kept.
 //
 // With the Settings switch "Help count plays, including offline ones" on
 // (countPlays in settings.ts), the same lines are kept here while offline,
@@ -66,7 +74,7 @@
 // points the Worker writes in one invocation.
 import { create } from 'zustand';
 import type { Level } from '../engine/ratings';
-import { useSettings, type Lang } from './settings';
+import { showsYourRating, useSettings, type Lang } from './settings';
 import { bucketOf, localDateKey } from '../content/dailies';
 import { playedFrom, type PlayedFrom } from './dailyStats';
 import { play } from './play';
@@ -86,6 +94,18 @@ export type ShareKind = 'puzzle' | 'position' | 'challenge' | 'daily' | 'image' 
 export type ShareVia = 'sheet' | 'copy' | 'save';
 /** what kind of game a start or a solve is about (worker/telemetry.ts, PLAY_KINDS; gameStore.ts, kindOf) */
 export type PlayKind = 'daily' | 'new' | 'practice' | 'shared' | 'advent';
+
+/** the rating the player has chosen to see, on a start's line (RATINGS_SHOWN) */
+export type RatingShown = 'hodoku' | 'sudokui' | 'hidden';
+/**
+ * How a new game's puzzle was chosen (the same list as worker/telemetry.ts,
+ * CHOSEN_HOW): one of the five levels in the New puzzle dialog; Beginner;
+ * Nightmare; an S puzzle; a rating aimed at on the dial, never which;
+ * Challenge me; Surprise me; the player's own, typed, pasted or scanned; or
+ * any other way
+ */
+export const CHOSEN_HOW = ['level', 'beginner', 'nightmare', 'logo', 'aim', 'challenge', 'surprise', 'own', 'other'] as const;
+export type ChosenHow = (typeof CHOSEN_HOW)[number];
 
 /** one line, as the Worker checks it (worker/telemetry.ts, checkEvent) */
 export interface PlayEvent {
@@ -115,6 +135,11 @@ export interface PlayEvent {
   door?: number;
   /** a solve's line only: whether any help was used in the game, yes or no; a line kept by an older version does not say */
   assisted?: boolean;
+  /** a start's line only, both on every one the app makes now: the rating chosen to be seen, and whether the personal rating is on; a line kept by an older version has neither */
+  shown?: RatingShown;
+  personal?: boolean;
+  /** a new game's start or solve only: how its puzzle was chosen, when the game says */
+  chosen?: ChosenHow;
 }
 
 /** what the opt-in keeps on the device */
@@ -127,8 +152,8 @@ interface Kept {
 interface TelemetryState extends Kept {
   /** live events waiting for the next send, a second at most */
   pending: PlayEvent[];
-  /** a game of a kind began or was solved (a door of the advent calendar with its door; a solve with whether help was used): sent now while online, kept with the opt-in while offline, dropped otherwise */
-  track(event: 'started' | 'completed', band: Level, seconds: number, kind: PlayKind, door?: number, assisted?: boolean): void;
+  /** a game of a kind began or was solved (a door of the advent calendar with its door; a solve with whether help was used; a new game with how its puzzle was chosen): sent now while online, kept with the opt-in while offline, dropped otherwise */
+  track(event: 'started' | 'completed', band: Level, seconds: number, kind: PlayKind, door?: number, assisted?: boolean, chosen?: ChosenHow): void;
   /** a link or a picture went to someone, through the share sheet, a copy or a saved file (from a door game, with its door): sent now while online, else dropped; never kept on the device */
   shared(what: ShareKind, via: ShareVia, band: Level, door?: number): void;
   /** a pasted puzzle's rating was shown in the Import dialog, at this level: sent now while online, else dropped; never kept on the device. Whether it went */
@@ -197,6 +222,12 @@ const online = () => typeof navigator === 'undefined' || navigator.onLine !== fa
 let timer: ReturnType<typeof setTimeout> | null = null;
 let flushing = false;
 
+/** what a start says of the ratings: which one the player has chosen to see, and whether the personal one is on; the settings alone, no rating */
+function ratingsSeen(): Pick<PlayEvent, 'shown' | 'personal'> {
+  const s = useSettings.getState();
+  return { shown: s.hideRating ? 'hidden' : s.ratingShown, personal: showsYourRating(s) };
+}
+
 /** puts a line in the live batch, which goes within BATCH_DELAY */
 function sendLive(e: PlayEvent): void {
   useTelemetry.setState((s) => ({ pending: [...s.pending, e] }));
@@ -213,7 +244,7 @@ export const useTelemetry = create<TelemetryState>()((set, get) => ({
   ...(optedIn() ? kept() : nothing()),
   pending: [],
 
-  track: (event, band, seconds, kind, door, assisted) => {
+  track: (event, band, seconds, kind, door, assisted, chosen) => {
     // a device left out of the counts sends nothing and keeps nothing; a
     // view sends nothing of its own (the page that plays counts the game)
     if (leftOut() || !play.acts()) return;
@@ -223,6 +254,12 @@ export const useTelemetry = create<TelemetryState>()((set, get) => ({
     if (kind === 'advent' && door) e.door = door;
     // whether help was used, on a solve's line only: yes or no
     if (event === 'completed' && assisted !== undefined) e.assisted = assisted;
+    // which rating is chosen, on a start's line only: a solve's has a time
+    if (event === 'started') Object.assign(e, ratingsSeen());
+    // how the puzzle was chosen, on a new game's line only, when it is known.
+    // One the list does not have is left out, as the Worker refuses it, and
+    // the whole request with it
+    if (kind === 'new' && chosen && CHOSEN_HOW.includes(chosen)) e.chosen = chosen;
     const optin = optedIn();
     if (optin) {
       set(keptNow(get()));

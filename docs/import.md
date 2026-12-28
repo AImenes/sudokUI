@@ -138,7 +138,12 @@ size. Every mark stands at its digit's place in the cell. It is a
 picture, named for a screen reader, and nothing in it can be pressed.
 
 What it cannot foresee: a position whose givens Load then refuses opens
-the puzzle under it instead, and the preview drew the position. A
+the puzzle under it instead, and the preview drew the position. A grid
+with nothing left to fill in is drawn too, and Load then refuses it
+("This grid is already solved."), whether all its digits are givens or a
+HoDoKu library string has placed the rest: opened, it could never be won.
+Of the library string the rating shows all the same, as it is its givens'.
+A link to a finished game (`#s=`) opens as it was shared. A
 daily's or a door's address names a day, whose board comes with the day's
 list (which may have to be fetched), so none is drawn; a day still to
 come says when it opens (`linkLock`), where the board would stand.
@@ -200,7 +205,7 @@ the worker a moment before, was thrown away.
   an aim queued behind a preview nobody waited for any more (a rating once
   begun cannot be stopped: the worker rates in one call).
 - **What is checked here.** The checks before the rating (one solution,
-  no clash, enough givens: `src/engine/validity.ts`) run on the main
+  no clash, enough givens, a cell left to fill: `src/engine/validity.ts`) run on the main
   thread, under a millisecond, so a refusal is said in the player's own
   words as before; the worker's "no rating" is only ever "no rating".
 - **The game already on the board** goes on where it was left before

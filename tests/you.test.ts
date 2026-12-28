@@ -19,8 +19,8 @@ const storage = new Map<string, string>();
   removeItem: (k: string) => void storage.delete(k)
 };
 
-const { useSettings, showsYourRating } = await import('../src/state/settings');
-const { useRatingHistory, useKeptHelp, useStillCounts } = await import('../src/state/ratingHistory');
+const { useSettings, showsYourRating, choosePuzzleRating } = await import('../src/state/settings');
+const { useRatingHistory, useKeptHelp, useStillCounts, useOffersRating, noteSolved } = await import('../src/state/ratingHistory');
 const { newAccount } = await import('../src/personalRating/help');
 const { solve } = await import('../src/engine/bruteForce');
 const { gridToString, parseGrid } = await import('../src/engine/board');
@@ -83,6 +83,61 @@ describe('the switches', () => {
     }
   });
 
+  it('a look at sudokUI’s score and back turns nothing on; a puzzle finished with it does', () => {
+    useSettings.setState({ showProgress: true, personalRating: true, ratingShown: 'hodoku', personalAlongside: undefined });
+    choosePuzzleRating('sudokui');
+    expect(showsYourRating(useSettings.getState())).toBe(true);
+    choosePuzzleRating('hodoku');
+    expect(showsYourRating(useSettings.getState())).toBe(false);
+    choosePuzzleRating('sudokui');
+    const puzzle = '..6.....3.5.4...7..7.2...61.3.81.6..5.......7..8.59.4.12...4.8..4...8.3.6.....1..';
+    const solution = gridToString(solve(parseGrid(puzzle)!)!);
+    noteSolved({ info: { puzzle, solution, score: 1000, level: 'Hard', practiceTech: null }, assisted: false, autoCandidates: false, ms: 600_000 });
+    choosePuzzleRating('hodoku');
+    expect(showsYourRating(useSettings.getState())).toBe(true);
+    // switched off, it stays off whichever score is shown and whatever is finished
+    useSettings.setState({ personalRating: false, personalAlongside: false });
+    choosePuzzleRating('sudokui');
+    noteSolved({ info: { puzzle, solution, score: 1000, level: 'Hard', practiceTech: null }, assisted: false, autoCandidates: false, ms: 600_000 });
+    choosePuzzleRating('hodoku');
+    expect(showsYourRating(useSettings.getState())).toBe(false);
+  });
+
+  it('who had sudokUI’s score on the board before 2.2.3 keeps the rating beside either; nobody else gets it', async () => {
+    for (const [state, kept] of [
+      [{ ratingShown: 'sudokui', personalRating: true }, true],
+      [{ ratingShown: 'sudokui' }, true],
+      [{ ratingShown: 'sudokui', personalRating: false }, false],
+      [{ ratingShown: 'hodoku', personalRating: true }, false],
+      [{ ratingShown: 'hodoku', personalRating: true, personalAlongside: true }, true],
+      // (a save 2.2.3 has written says so with personalOffered: there, only looked at)
+      [{ ratingShown: 'sudokui', personalRating: true, personalOffered: false }, false],
+      [{ ratingShown: 'sudokui', personalRating: true, personalOffered: true, personalAlongside: false }, false]
+    ] as const) {
+      useSettings.setState({ personalAlongside: undefined });
+      storage.set(SETTINGS, JSON.stringify({ state, version: 3 }));
+      await useSettings.persist.rehydrate();
+      choosePuzzleRating('hodoku');
+      expect(showsYourRating(useSettings.getState()), JSON.stringify(state)).toBe(kept);
+    }
+  });
+
+  it('the win screen offers the title once: ten puzzles kept, HoDoKu’s score shown, nothing switched off', () => {
+    const offers = () => said(useOffersRating);
+    useSettings.setState({ showProgress: true, personalRating: true, ratingShown: 'hodoku', personalAlongside: undefined, personalOffered: false });
+    useRatingHistory.setState({ lines: finished(9) });
+    expect(offers()).toBe(false);
+    useRatingHistory.setState({ lines: finished(10) });
+    expect(offers()).toBe(true);
+    for (const off of [{ showProgress: false }, { personalRating: false }, { ratingShown: 'sudokui' as const }, { personalAlongside: true }, { personalOffered: true }]) {
+      const before = useSettings.getState();
+      useSettings.setState(off);
+      expect(offers(), JSON.stringify(off)).toBe(false);
+      useSettings.setState(before);
+    }
+    expect(offers()).toBe(true);
+  });
+
   it('hiding the progress leaves the other two as they were, for when it is shown again', () => {
     for (const other of [true, false]) {
       useSettings.getState().set({ titleInBar: other, personalRating: other });
@@ -97,6 +152,13 @@ describe('the way to You in the top bar', () => {
   it('is there with a number and its title, in words for a screen reader too', () => {
     useRatingHistory.setState({ lines: finished(10) });
     expect(said(useYouChip)).toEqual({ title: 4, name: 'Tactician', number: '1700', label: 'You: Tactician, about 1700' });
+  });
+
+  it('stands without the number beside HoDoKu’s score, which is on another scale', () => {
+    useRatingHistory.setState({ lines: finished(10) });
+    useSettings.setState({ ...SHOWN, ratingShown: 'hodoku', personalAlongside: true });
+    expect(said(useYouChip)).toEqual({ title: 4, name: 'Tactician', number: '', label: 'You: Tactician' });
+    useSettings.setState({ personalAlongside: undefined });
   });
 
   it('wears the highest title reached, not the one the number stands at', () => {
@@ -171,6 +233,19 @@ describe('You', () => {
     expect(you()).toMatchObject({ page: 'home', to: ['options', 'ratings', 'copy'] });
     expect(you().text).toContain('Discover your rating');
     expect(you().text).toContain('No finished games yet. Your solves by level, best times and the daily streak will show here.');
+  });
+
+  it('beside HoDoKu’s score the invitation says how far there is to a rating, and when there is one already', () => {
+    openYou();
+    useSettings.setState({ ratingShown: 'hodoku' });
+    expect(you().text).toContain('after 10 different puzzles');
+    expect(you().text).not.toContain('So far');
+    useRatingHistory.setState({ lines: finished(3) });
+    expect(you().text).toContain('after 10 different puzzles');
+    expect(you().text).toContain('So far: 3 of 10.');
+    useRatingHistory.setState({ lines: finished(10) });
+    expect(you().text).toContain('Turn on Personal rating for a rating and a title from the puzzles you have finished.');
+    expect(you().text).not.toContain('after 10');
   });
 
   it('with the original HoDoKu defaults there is no title, no number and no best five, and all else is there', () => {

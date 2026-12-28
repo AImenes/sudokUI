@@ -67,7 +67,9 @@ rating. Both stay on the player's device.
 ### Reading the rating comparison
 
 Under **Play**, the comparison asks which puzzle in a pair took longer
-for people who finished without help and sent their time. It uses only
+for people who finished without help and sent their time, and how often
+each of three ratings had said so: sudokUI's, SE
+([se-rating.md](se-rating.md)) and HoDoKu's. It uses only
 the existing `daily_hist` totals in D1. No configuration change, new event,
 database migration or upload is needed. A read failure is reported on
 `/admin` and `/admin?check`. The dev Worker has no production database.
@@ -75,39 +77,91 @@ database migration or upload is needed. A read failure is reported on
 - **Same** is the most useful comparison. Both puzzles are in the same
   published HoDoKu level. **All** also includes comparisons across levels.
   A level gets its own row when at least ten distinct puzzles contribute
-  and more than one level has comparable pairs.
+  and more than one level has comparable pairs. The level is HoDoKu's own,
+  so Same leaves out the pairs HoDoKu tells apart best. Read a lead over
+  HoDoKu in both rows.
 - **Coverage by puzzle level** compares eligible puzzles with all closed
   puzzles in each level. A dash means there were no closed puzzles in
   that band. Zero out of ten means there were ten, but none qualified.
   This separates a gap in the calendar from a gap in submitted times.
+- **What it cannot reach.** Nearly every daily is Medium or Hard.
+  Of the 451 to the end of 2027, 296 are Hard, 151 Medium, three
+  Unfair and one Extreme. The doors of 2026 are 18 Easy, five Medium and
+  one Hard. So this comparison is about Medium and Hard. It can never show
+  which rating is best on the hardest puzzles, however long it runs.
 - Daily uses the last 365 closed dates at most. Advent uses the most
   recent season with a closed door. Both wait for late submissions and
   the UTC grace period, including the calendar's earlier year-end cutoff.
   The pools never mix. The opening dates, number of eligible puzzles and
-  unassisted times are listed beside each pool.
-- A puzzle needs ten submitted unassisted times, a score from each
-  engine and a median below the two-hour ceiling. The private median
-  is the 15-second bucket of the upper middle observation. The SQL
-  returns no median below ten. Public summaries keep their coarser
-  snapshots. Neither report exports the time histogram.
-- Suppose A took longer than B. An engine scores one if it rated A
-  higher, half if the scores tie and zero otherwise. Identical median
-  buckets drop out for both. Every pair counts once. Rates stay blank
-  until ten different puzzles contribute. Estimated sudokUI ratings use
-  their underlying numbers and are identified in the coverage count.
-- These are descriptive results. A single puzzle occurs in many pairs,
-  players choose which days to play and which times to send, and nobody
-  knows how many abandoned the puzzle. Do not infer player skill, engine
-  adoption, a statistically significant lead or a population success rate.
-  When changing the model, choose the evaluation dates before fitting it.
-  Reserve new puzzles and new players for independent validation.
+  unassisted times are listed beside each pool. The doors are planned to
+  get harder through December, so whatever else changes along the month
+  sways the Advent table.
+- A puzzle needs ten submitted unassisted times and a score from each
+  rating. The private median is the 15-second bucket of the upper middle
+  observation. The SQL returns no median below ten. Public summaries keep
+  their coarser snapshots. Neither report exports the time histogram.
+- **The two-hour ceiling.** Times of two hours and more share the last
+  bucket. A median there is longer than every median below it, so the
+  puzzle stays in the comparison, and the page says how many there are.
+  Two at the ceiling count as equal. Up to version 2.2.2 such a puzzle
+  was left out, which dropped exactly the hardest ones.
+- Suppose A took longer than B. A rating scores one if it rated A
+  higher, half if its numbers tie and zero otherwise. Under each
+  percentage stands the number of pairs that rating could not order. SE
+  moves in few steps and ties on about a quarter of the same-level pairs
+  of dailies. Identical median buckets drop out for all three. Every
+  pair counts once. Rates stay blank until ten different puzzles
+  contribute. Estimated sudokUI ratings use their underlying numbers and
+  are identified in the coverage count.
+- **Two at a time** gives the lead of one rating over another in
+  percentage points, and the pairs the two put in opposite orders: how
+  many, in how many different puzzles, and how many each had right. Those
+  show from ten different puzzles.
+- These are descriptive results. Players choose which days to play and
+  which times to send, and nobody knows how many abandoned the puzzle. Do
+  not infer player skill, engine adoption or a population success rate.
 
-The comparison uses the score pinned to each calendar entry for HoDoKu.
-Regenerate the sudokUI lookup with
-`npx vite-node scripts/rating-insights.ts` when changing the engine or
-calendar files. Commit `worker/calendarRatings.json` with the change.
-`tests/adminRatings.test.ts` re-rates every calendar entry for parity.
-The Worker reads the lookup and never runs the solver on an admin request.
+**The range in brackets** holds the true figure about 95 times in 100. A
+single puzzle occurs in many pairs, so the pairs are not separate pieces
+of evidence, and the range counts puzzles instead. The formula, with where
+it comes from, is in the comment above `estimate` in
+`worker/adminRatings.ts`. The tests hold it to a bootstrap that redraws the
+puzzles, and to made-up puzzles where the true figure is known. Read the
+range of the *lead*: two ratings met the same pairs, so their own ranges
+can overlap while one is clearly ahead.
+
+- Where the range of a lead holds zero, the page says that the times
+  cannot tell the two apart yet. That is not the same as equally good.
+- About one range in twenty misses by chance. The page holds many and is
+  read often, so a range that only just leaves out zero is weak evidence.
+- From 30 puzzles, a line under the daily's same-level leads says how
+  narrow those ranges would be with 365 such puzzles. It takes today's
+  spread and lets it shrink with the root of the number of puzzles. A
+  true lead of just that size would show in only about half of such years,
+  so it is a rough guide and no promise.
+
+**The ratings behind it** are in `worker/calendarRatings.json`: the
+sudokUI rating of every daily and every door, for each version of the
+engine so far, and the SE rating. HoDoKu's is the score pinned to each
+calendar entry. After changing the engine or the calendar files, run
+`npx vite-node scripts/rating-insights.ts` and commit the file with the
+change. It takes a few seconds and reads published puzzles only.
+`tests/adminRatings.test.ts` rates every calendar entry again to check it.
+The Worker reads the file and never runs a solver on an admin request.
+
+**A new version of the engine** gets a list of its own there. The earlier
+versions keep theirs, since an engine that is replaced can't rate a puzzle
+again, and the page then shows the new version's lead over each of them. The
+script writes the day as the version's frozen day, and `sawTimes: true`,
+which means that players' times may have been used to tune it. Such a
+version is judged only on puzzles closed after its frozen day. The rule is
+in [sudokui-rating-next.md](sudokui-rating-next.md), section 8. The script
+stops if a published puzzle gets another score under the same version.
+If a change of engine and a change of the calendar come together, commit
+the calendar first, with its own run of the script. Otherwise an earlier
+version can keep the score of a puzzle that was replaced.
+When changing the model, choose the evaluation dates before fitting it.
+Reserve new puzzles and new players for independent validation.
 
 ## What you are connecting, in plain words
 
@@ -128,6 +182,9 @@ The Worker reads the lookup and never runs the solver on an admin request.
   puzzle or its score. Since November 2026 a
   start or a solve also says what kind of game it was (the daily, a new
   puzzle, practice, or one from a share link) and the app's language.
+  Since version 2.2.3 a start also says which rating the player has
+  chosen to see and whether the personal rating is on, and a new puzzle's
+  start and solve say how it was chosen, each from a closed list.
   The share pages and the three home pages (`/`, `/nb/`, `/es/`) count a
   landing there too when a person arrives from outside the site, with
   one word for where the link was opened from (or, with no referrer or
@@ -438,8 +495,8 @@ for the Import dialog's picture of the rating gauge), for a rating
 checked the level shown again (the slot the dashboard reads a line's
 kind from), for a landing where it came from as one word
 (`none`, `search`, `ai`, `reddit`, `enjoysudoku`, `hackernews`,
-`facebook`, `discord`, `social`, `chat`, `mail`, `github`, `sudoku`,
-`directory`, `fediverse`, `press`, `poster`,
+`facebook`, `discord`, `youtube` (from version 2.2.3; `social` before),
+`social`, `chat`, `mail`, `github`, `sudoku`, `directory`, `fediverse`, `press`, `poster`,
 `other`; empty for landings counted before the word was kept; with no
 referrer, or one that names only an Android app, every word but `none`,
 `search` and `other` can come from the link's `utm_source` tag: `ai`
@@ -448,13 +505,20 @@ docs/link-tags.md), worker/telemetry.ts `landingWord`), for a
 play line the kind of game (`daily`, `new`, `practice`, `shared`,
 `advent`; empty from builds before November 2026); `blob6` for a share
 the way it went (`sheet`, `copy`, `save`), for a play line the app's
-language (`en`, `nb`, `es`; empty from those builds), none on a rating
-checked; `blob7` the door of
+language (`en`, `nb`, `es`; empty from those builds), for a landing
+whose word is `youtube` which of our own videos its link's tag named
+(`app`, `rating`, `short`, `lesson`; from version 2.2.3), empty on every
+other landing and on a rating checked; `blob7` the door of
 the advent calendar, `1` to `24`, on a door's play line, on a share of a
 door game (always on a door's line; on a link or a picture of a door game
 from the app of 25 November 2026 on) and on a landing on a door's address
 (from 25 November 2026), empty on every other line; `blob8` for a solve
-whether help was used (`helped`, `alone`);
+whether help was used (`helped`, `alone`); `blob9` for a start the
+rating the player has chosen to see (`hodoku`, `sudokui`, `hidden`) and
+`blob10` whether the personal rating is on (`on`, `off`); `blob11` for a
+new puzzle's start and solve how it was chosen (`level`, `beginner`,
+`nightmare`, `logo`, `aim`, `challenge`, `surprise`, `own`, `other`; all
+three empty from builds before 2.2.3);
 `double1` the 15-second time bucket (0 for a start, a share and a rating
 checked);
 `double2` how many events the row stands for; `double3` installed;

@@ -9,7 +9,7 @@
 import { LEVELS, LEVEL_MAX_SCORE, Level, LevelPick, BEGINNER_MAX_SCORE, NIGHTMARE_MIN_SCORE } from '../engine/ratings';
 
 export const RATING_SUMMARY =
-  'sudokUI adds up the points for each step in HoDoKu’s solution. The score and the hardest technique determine the level. Your hints may follow a different path.';
+  'The HoDoKu rating adds up the points for each step in HoDoKu’s solution. The score and the hardest technique determine the level. Your hints may follow a different path.';
 
 export const RATING_POINTS: { title: string; text: string }[] = [
   {

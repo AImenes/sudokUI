@@ -175,6 +175,11 @@ Intuition, How to solve, Glossary and HoDoKu rating keep one rhythm:
 | Measure | Prose and definitions stay within 34 em, about 75 characters per line. |
 | Pictures | 6 px, the Import board's: the worked examples and the Intuition guide's diagrams |
 
+The last page's text is about HoDoKu's rating and stands under a button
+about sudokUI's own, so it always has its own heading, HoDoKu rating,
+whichever of the two the player shows (28 December 2026). The glossary has
+an entry for each of the three ratings and one for the player's own.
+
 ## One hand
 
 | What | Here |

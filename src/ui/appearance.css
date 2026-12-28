@@ -200,7 +200,6 @@
 .settings-dialog .pref-index .project-links > * { min-height: 36px; font-size: 13px; color: var(--muted); }
 .settings-dialog .pref-index .project-links svg { width: 16px; height: 16px; }
 .pref-index .build-links { justify-content: start; padding-left: 12px; }
-.pref-index .testers-note { margin: 4px 8px 12px; }
 .pref-panel { padding: 20px 30px 26px; }
 .pref-panel:focus { outline: none; }
 .pref-panel .setting-card { margin: 0; border: 0; padding: 0; background: transparent; }
@@ -380,7 +379,7 @@
     height: 100%;
     border-radius: 0;
     border: none;
-    padding-top: env(safe-area-inset-top);
+    padding-top: max(env(safe-area-inset-top), var(--status-cover, 0px));
     padding-bottom: env(safe-area-inset-bottom);
     padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
   }
@@ -551,6 +550,48 @@
 .home-screen-help li::marker { color: var(--accent-text); }
 [data-theme="charcoal"] .home-screen-help summary svg { color: #e9c582; }
 
+/* The invitation to test the app from Google Play (testersNote.tsx):
+   Android browser tabs only, until March 2027. In Settings its icon and
+   words line up with "Install app" above it. */
+.testers-note {
+  display: flex;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.45;
+  text-align: left;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.testers-note > svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.testers-note > div { min-width: 0; }
+.testers-note strong { display: block; font-weight: 600; text-wrap: balance; }
+.testers-note p { margin: 2px 0 0; }
+.testers-note a {
+  display: inline-block;
+  padding: 12px 0;
+  color: var(--accent-text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.testers-note small { display: block; margin-top: -4px; font-size: 13px; color: var(--muted); text-wrap: pretty; }
+.pref-index .testers-note { gap: 13px; margin: 6px 0 10px; padding: 0 12px 14px; border-bottom: 1px solid var(--rule); }
+.testers-note.on-win { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--rule, var(--edge)); }
+[data-theme="charcoal"] .testers-note > svg { color: #e9c582; }
+@media (max-width: 730px) {
+  .pref-index .testers-note { padding-inline: 0; }
+  .pref-index .testers-note strong { font-size: 16px; }
+}
+
 /* Opt-in diagnostics. Leave the timer, shortcuts, practice and normal
    rating on their own row when the two scores would crowd each other. */
 .pref-panel .dev-tools { margin-top: 20px; color: var(--text); }
@@ -633,13 +674,16 @@
 /* no figure to show: its line ends the box, whose own padding is room enough under it */
 .dev-none { margin-top: 14px; padding-bottom: 0; grid-column: 1 / -1; }
 .dev-dialog p { font-size: 13px; line-height: 1.5; color: var(--muted); margin: 10px 0 0; }
-/* a 320 px phone at 200%: the bar runs past the screen's edge there, so the
-   button keeps to the part in sight, its number with it; and in the details
-   the two figures stand one under the other, since half the box is too
-   narrow for four digits, and a little smaller, so that five fit in a wide
-   font */
+/* a zoomed phone: the level and the number have a line of their own there
+   (styles.css), and the button one under it */
+@media (max-width: 299.98px) {
+  .topbar:has(> .dev-button) { display: flex; }
+  .topbar .dev-button { order: 2; margin-inline: auto; }
+}
+/* a 320 px phone at 200%: in the details the two figures stand one under
+   the other, since half the box is too narrow for four digits, and a little
+   smaller, so that five fit in a wide font */
 @media (max-width: 279px) {
-  .topbar .dev-button { justify-self: start; max-width: calc(100vw - 20px); }
   .dev-comparison { grid-template-columns: minmax(0, 1fr); padding-inline: 6px; }
   .dev-comparison strong { font-size: 22px; }
   .dev-comparison > div:nth-child(2) { border-left: 0; border-top: 1px solid var(--edge, #80809052); margin-top: 12px; padding-top: 12px; }

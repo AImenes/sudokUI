@@ -1,5 +1,5 @@
 /**
- * The Settings prompt asking for testers of the app from Google Play
+ * The invitation to test the app from Google Play
  * (src/ui/testersNote.tsx): who sees it, worked out on the device from the
  * user agent, where the page plays and the date; its link, a plain one to
  * the testers' group on Google Groups that tells Google nothing of the page;
@@ -8,10 +8,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createElement } from 'react';
-import { TESTERS_END, TESTERS_GROUP, TestersNote, onAndroid, showTestersNote, testerSigns, type TesterSigns } from '../src/ui/testersNote';
+import { TESTERS_END, TESTERS_GROUP, TestersNote, asksAfter, onAndroid, showTestersNote, testerSigns, type TesterSigns } from '../src/ui/testersNote';
 import { PRIVACY } from '../src/content/privacy';
 import nb from '../src/content/locales/ui.nb';
 import es from '../src/content/locales/ui.es';
+import de from '../src/content/locales/ui.de';
+import fr from '../src/content/locales/ui.fr';
 
 const UA = {
   androidPhone: 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Mobile Safari/537.36',
@@ -99,42 +101,54 @@ describe('the line', () => {
     vi.useRealTimers();
   });
 
-  it('links the testers’ group on Google Groups as a plain link in a new tab, with no referrer, and says that joining is on Google Groups with a Google account', () => {
+  it('links the testers’ group on Google Groups as a plain link in a new tab, with no referrer, and says which Google account to use and that the test’s own invitation comes later', () => {
     expect(TESTERS_GROUP).toBe('https://groups.google.com/g/sudokui-testers');
     at('2026-12-08');
     vi.stubGlobal('navigator', { userAgent: UA.androidPhone });
-    const html = renderToStaticMarkup(createElement(TestersNote));
-    expect(html).toContain(`<a href="${TESTERS_GROUP}" target="_blank" rel="noopener noreferrer">Join the testers’ group</a>`);
-    expect(html).toContain('Have an Android phone? Help test sudokUI’s app on Google Play.');
-    expect(html).toContain('(on Google Groups, with a Google account)');
-    // one link, nothing else to press
-    expect(html.match(/<a /g)).toHaveLength(1);
-    expect(html).not.toContain('<button');
+    for (const win of [false, true]) {
+      const html = renderToStaticMarkup(createElement(TestersNote, { win }));
+      expect(html).toContain(`<a href="${TESTERS_GROUP}" target="_blank" rel="noopener noreferrer">Join the testing group\u00a0<span aria-hidden="true">↗</span></a>`);
+      expect(html).toContain('Help bring sudokUI to Google Play');
+      expect(html).toContain('We’re looking for Android players to test the app for at least 14 days.');
+      expect(html).toContain('Use your Google Play account. A separate invitation to the test follows.');
+      // one link, nothing else to press, and an icon a screen reader passes by
+      expect(html.match(/<a /g)).toHaveLength(1);
+      expect(html).not.toContain('<button');
+      expect(html).toContain('<svg viewBox="0 0 24 24" aria-hidden="true">');
+    }
   });
 
   it('is nothing at all on a computer', () => {
     at('2026-12-08');
     vi.stubGlobal('navigator', { userAgent: UA.windows });
-    expect(renderToStaticMarkup(createElement(TestersNote))).toBe('');
+    expect(renderToStaticMarkup(createElement(TestersNote, {}))).toBe('');
   });
 
   it('is nothing at all on an Android phone from 1 March 2027, and still there on 28 February', () => {
     vi.stubGlobal('navigator', { userAgent: UA.androidPhone });
     at('2027-02-28');
-    expect(renderToStaticMarkup(createElement(TestersNote))).toContain(TESTERS_GROUP);
+    expect(renderToStaticMarkup(createElement(TestersNote, {}))).toContain(TESTERS_GROUP);
     for (const day of ['2027-03-01', '2027-06-15']) {
       at(day);
-      expect(renderToStaticMarkup(createElement(TestersNote)), day).toBe('');
+      expect(renderToStaticMarkup(createElement(TestersNote, {})), day).toBe('');
     }
   });
 
-  it('says the same in Norwegian and Spanish, naming Google Groups as Google calls it there', () => {
-    const tables = { nb: nb as Record<string, string>, es: es as Record<string, string> };
-    expect(tables.nb['Join the testers’ group']).toBe('Bli med i testgruppen');
-    expect(tables.nb['(on Google Groups, with a Google account)']).toBe('(på Google Grupper, med en Google-konto)');
-    expect(tables.es['Join the testers’ group']).toBe('Únete al grupo de pruebas');
-    expect(tables.es['(on Google Groups, with a Google account)']).toBe('(en Grupos de Google, con una cuenta de Google)');
-    for (const table of Object.values(tables)) expect(table['Have an Android phone? Help test sudokUI’s app on Google Play.']).toContain('Android');
+  it('is said in every language: a sentence of its own for each, with Google Play, Android and the 14 days in it', () => {
+    for (const [lang, table] of Object.entries({ nb, es, de, fr } as Record<string, Record<string, string>>)) {
+      expect(table['Help bring sudokUI to Google Play'], lang).toMatch(/sudokUI.*Google Play/);
+      expect(table['We’re looking for Android players to test the app for at least 14 days.'], lang).toMatch(/Android.*14/);
+      expect(table['Use your Google Play account. A separate invitation to the test follows.'], lang).toMatch(/Google.Play.*\. /);
+    }
+    expect((nb as Record<string, string>)['Join the testing group']).toBe('Bli med i testgruppen');
+    expect((es as Record<string, string>)['Join the testing group']).toBe('Únete al grupo de pruebas');
+  });
+});
+
+describe('when the win screen asks', () => {
+  it('after the fifth finished puzzle and every 25th, by the number alone', () => {
+    const asked = Array.from({ length: 101 }, (_, n) => n).filter(asksAfter);
+    expect(asked).toEqual([5, 25, 50, 75, 100]);
   });
 });
 
@@ -145,48 +159,74 @@ describe('the privacy page', () => {
       heading: 'The app from Google Play',
       marker: 'and so that it suggests neither installing sudokUI from the browser nor testing the app (below)',
       words: [
-        'Until 1 March 2027, sudokui.app shows a line in Settings with a link to the testers’ group on Google Groups',
-        'when it is opened in a browser that says it runs on Android, but not in the app from Google Play or in sudokUI installed from the browser',
-        'Whether to show it is worked out on your device, from the browser’s user agent, whether sudokUI runs as an app and the date',
-        'nothing is sent or kept for it, the link does not tell Google which page you came from',
-        'you join on Google’s site, with a Google account and under Google’s own privacy policy'
+        'Until 1 March 2027, sudokui.app invites players to help test that app, with a link to the testers’ group on Google Groups',
+        'in Settings, and at the end of the win screen after your fifth finished puzzle and every 25th',
+        'only when sudokui.app is opened in a browser that says it runs on Android, not in the app from Google Play or in sudokUI installed from the browser',
+        'worked out on your device, from the browser’s user agent, whether sudokUI runs as an app, the date and how many puzzles you have finished',
+        'nothing is sent or kept for it, and the link does not tell Google which page you came from',
+        'You join on Google’s site, with a Google account and under Google’s own privacy policy',
+        'sudokUI’s developer runs the group and can see who has joined; the other members cannot'
       ]
     },
     nb: {
       heading: 'Appen fra Google Play',
       marker: 'og for at den verken skal foreslå å installere sudokUI fra nettleseren eller å teste appen (se under)',
       words: [
-        'Fram til 1. mars 2027 viser sudokui.app en linje i Innstillinger med en lenke til testgruppen på Google Grupper',
-        'når siden er åpnet i en nettleser som oppgir at den kjører på Android, men ikke i appen fra Google Play eller i sudokUI installert fra nettleseren',
-        'Om den skal vises, avgjøres på enheten din ut fra nettleserens brukeragent, om sudokUI kjører som app, og datoen',
-        'ingenting sendes eller lagres for den, lenken forteller ikke Google hvilken side du kom fra',
-        'du blir med på Googles nettsted, med en Google-konto og etter Googles egne personvernregler'
+        'Fram til 1. mars 2027 inviterer sudokui.app spillere til å hjelpe til med å teste appen, med en lenke til testgruppen på Google Grupper',
+        'i Innstillinger, og nederst på seiersskjermen etter den femte sudokuen du har løst og deretter hver 25',
+        'bare når sudokui.app er åpnet i en nettleser som oppgir at den kjører på Android, ikke i appen fra Google Play eller i sudokUI installert fra nettleseren',
+        'avgjøres på enheten din ut fra nettleserens brukeragent, om sudokUI kjører som app, datoen og hvor mange sudokuer du har løst',
+        'ingenting sendes eller lagres for den, og lenken forteller ikke Google hvilken side du kom fra',
+        'Du blir med på Googles nettsted, med en Google-konto og etter Googles egne personvernregler',
+        'kan se hvem som er med; det kan ikke de andre medlemmene'
       ]
     },
     es: {
       heading: 'La app de Google Play',
       marker: 'y para no sugerir que instales sudokUI desde el navegador ni que pruebes la app (más abajo)',
       words: [
-        'Hasta el 1 de marzo de 2027, sudokui.app muestra en Ajustes una línea con un enlace al grupo de pruebas en Grupos de Google',
-        'cuando se abre en un navegador que dice funcionar en Android, pero no en la app de Google Play ni en sudokUI instalado desde el navegador',
-        'Si se muestra o no se decide en tu dispositivo, a partir del agente de usuario del navegador, de si sudokUI funciona como app y de la fecha',
-        'no se envía ni se guarda nada por ella, el enlace no le dice a Google desde qué página llegaste',
-        'te unes en el sitio de Google, con una cuenta de Google y según la política de privacidad de Google'
+        'Hasta el 1 de marzo de 2027, sudokui.app invita a los jugadores a ayudar a probar esa app, con un enlace al grupo de pruebas en Grupos de Google',
+        'en Ajustes, y al final de la pantalla de victoria tras tu quinto sudoku terminado y después cada 25',
+        'Solo aparece cuando sudokui.app se abre en un navegador que dice funcionar en Android, no en la app de Google Play ni en sudokUI instalado desde el navegador',
+        'del agente de usuario del navegador, de si sudokUI funciona como app, de la fecha y de cuántos sudokus has terminado',
+        'no se envía ni se guarda nada por ella, y el enlace no le dice a Google desde qué página llegaste',
+        'Te unes en el sitio de Google, con una cuenta de Google y según su política de privacidad',
+        'puede ver quién se ha unido; los demás miembros no'
+      ]
+    },
+    de: {
+      heading: 'Die App aus Google Play',
+      marker: '',
+      words: [
+        'Bis zum 1. März 2027',
+        'nach deinem fünften gelösten Sudoku und danach nach jedem 25',
+        'aus dem Datum und aus der Zahl deiner gelösten Sudokus',
+        'dafür wird nichts gesendet oder aufbewahrt',
+        'kann sehen, wer beigetreten ist; die anderen Mitglieder können das nicht'
+      ]
+    },
+    fr: {
+      heading: 'L’application Google Play',
+      marker: '',
+      words: [
+        'mars 2027, sudokui.app invite à aider à tester cette application',
+        'après votre cinquième grille terminée, puis toutes les 25',
+        'la date et le nombre de grilles terminées',
+        'rien n’est envoyé ni conservé pour cela',
+        'peut voir qui l’a rejoint'
       ]
     }
   } as const;
 
-  it('says, in each language and in two sentences, where the line shows, what the device reads to choose, that nothing is sent or kept for it, and that joining is Google’s', () => {
-    for (const lang of ['en', 'nb', 'es'] as const) {
+  it('says, in each language and in its last two paragraphs, where the invitation shows, what the device reads to choose, that nothing is sent or kept for it, and who sees that you joined', () => {
+    for (const lang of ['en', 'nb', 'es', 'de', 'fr'] as const) {
       const said = SAYS[lang];
-      const section = PRIVACY[lang].sections.find((s) => s.heading === said.heading)!;
-      expect(section, lang).toBeDefined();
-      // The marker is covered first. The two sentences about testers now each have their own paragraph.
+      const section = PRIVACY[lang].sections.find((s) => s.paragraphs.at(-2)?.includes('2027') && s.paragraphs.some((p) => p.includes('from=play')))!;
+      expect(section?.heading, lang).toBe(said.heading);
+      // The marker is covered first; the invitation has the last two paragraphs.
       expect(section.paragraphs.slice(0, -2).join(' '), lang).toContain(said.marker);
       const note = section.paragraphs.slice(-2).join(' ');
       for (const words of said.words) expect(note, `${lang}: ${words}`).toContain(words);
-      // short: two sentences (a full stop before a capital ends one; not the one in «1. mars»)
-      expect(note.split(/\.\s+(?=\p{Lu})/u), lang).toHaveLength(2);
     }
   });
 });

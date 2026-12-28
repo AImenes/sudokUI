@@ -58,7 +58,7 @@ describe('patterns an older Safari refuses', () => {
       for (const s of sentences(text)) expect(s, lang).toMatch(/^\S.*[.!?]$/);
     }
     expect(sentences(RATING_SUMMARY)).toEqual([
-      'sudokUI adds up the points for each step in HoDoKu’s solution.',
+      'The HoDoKu rating adds up the points for each step in HoDoKu’s solution.',
       'The score and the hardest technique determine the level.',
       'Your hints may follow a different path.'
     ]);

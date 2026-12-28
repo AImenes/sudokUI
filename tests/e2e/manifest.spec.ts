@@ -53,7 +53,7 @@ test('the built manifest carries its id, scope, shortcuts and pictures, and the 
 test('the shortcuts open today’s daily and the technique guide', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-10-15T12:00:00'));
   await page.goto('/#daily');
-  await expect(page.locator('.toast')).toContainText('Daily puzzle for 2026-10-15. Everyone gets this same board today');
+  await expect(page.locator('.toast')).toContainText('Daily puzzle for 15 October. Everyone gets this same board today');
   await expect.poll(() => page.evaluate(() => location.pathname)).toBe('/daily/2026-10-15');
   await page.goto('/#learn=techniques');
   const learn = page.getByRole('dialog', { name: 'Learn' });

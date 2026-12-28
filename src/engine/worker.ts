@@ -138,7 +138,9 @@ export function previewRating(puzzle: string): Previewed | null {
  * path; null for a path of singles alone, which has no crux. Until 19
  * December 2026 the crux was taken on sudokUI's path, which can differ. The
  * page keeps the crux to itself until the visitor asks for it. Nothing
- * else of the path, and nothing of the solution.
+ * else of the path, and nothing of the solution. A grid already solved is
+ * the one that Load refuses and the page rates: HoDoKu's Easy 0, and of our
+ * own rating it says that there is nothing to rate (ratePage.ts, ownPart).
  */
 export type Explained =
   | { fault: PuzzleFault }
@@ -147,7 +149,7 @@ export type Explained =
 
 export function explainRating(puzzle: string): Explained {
   const fault = puzzleFault(puzzle);
-  if (fault) return { fault };
+  if (fault && fault.fault !== 'solved') return { fault };
   // the figure and the crux both HoDoKu's, from its one path, so the crux
   // revealed is the step the rating shown is about
   const rated = hodokuCrux(puzzle);

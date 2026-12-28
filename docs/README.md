@@ -49,10 +49,11 @@ not from a chat. Where two disagree, the newer one wins, and should be fixed.
   post, and what to read after a week. The posters and flyers are in
   [promo/print/](../promo/print/README.md).
 - [link-tags.md](link-tags.md): the link to post on each channel
-  (Facebook, the social sites, a newsletter, a chat, Discord, Mastodon,
-  Hacker News, a directory, the press and the rest), with its tag,
-  `?utm_source=<word>`, and the row it shows on /admin; for the home
-  page, the calendar's page and a door.
+  (Facebook, YouTube, the social sites, a newsletter, a chat, Discord,
+  Mastodon, Hacker News, a directory, the press and the rest), with its
+  tag, `?utm_source=<word>`, and the row it shows on /admin; for the home
+  page, the calendar's page and a door; and the links for our own videos
+  on YouTube, which say which video.
 - [play-store-plan.md](play-store-plan.md): sudokUI on Google Play as a
   Trusted Web Activity (November 2026): Google's rules, the asset links
   file, the Data safety answers, the listing in three languages, the
@@ -160,7 +161,7 @@ not from a chat. Where two disagree, the newer one wins, and should be fixed.
   Swordfish are missing here); what a true "HoDoKu mode" would take; and
   scripts/compare-hodoku.ts to run it again.
 - [se-rating.md](se-rating.md): the SE rating, Sudoku Explainer's, ported
-  in December 2026 and shown for comparison with either puzzle score.
+  in December 2026 and shown for comparison with either puzzle rating.
   What it is, what the port was checked against, how fast
   it is, how the LGPL lets us have it under the GPL, and how to run the
   comparison again. The port is in

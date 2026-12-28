@@ -389,6 +389,44 @@ test.describe('the help at a desk', () => {
     }
   });
 
+  // (regular buttons have bolder words than smooth ones; both here in the font the app brings along)
+  for (const lang of ['en', 'nb', 'es', 'de', 'fr'])
+    for (const buttonStyle of ['smooth', 'regular'])
+      test(`no drawn button leaves the last letters of a word on a line of their own (${lang}, ${buttonStyle})`, async ({ page }) => {
+        await page.addInitScript((buttonStyle) => {
+          localStorage.setItem('sudokui-welcomed', '1');
+          localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: { buttonStyle, appFont: 'dm' }, version: 3 }));
+        }, buttonStyle);
+        await page.goto(`${lang === 'en' ? '/' : `/${lang}/`}#p=${EASY}`);
+        await gameOnBoard(page);
+        await expect(page.locator('html')).toHaveAttribute('data-buttons', buttonStyle);
+        await page.locator('.topbar .icon-btn', { hasText: 'ⓘ' }).click();
+        await page.evaluate(() => document.fonts.ready);
+        for (const width of [1280, 390, 360, 320]) {
+          await page.setViewportSize({ width, height: 800 });
+          const words = page.locator('.key-copy .copy-btn > span:last-child');
+          expect(await words.count()).toBeGreaterThan(12);
+          // a word is one stretch of letters in one piece of text: a place the word may break is the edge of a piece
+          const cut = await words.evaluateAll((all) =>
+            all.flatMap((e) =>
+              [...e.childNodes]
+                .filter((n): n is Text => n.nodeType === Node.TEXT_NODE)
+                .flatMap((n) =>
+                  [...n.data.matchAll(/\p{L}+/gu)]
+                    .filter((m) => {
+                      const range = document.createRange();
+                      range.setStart(n, m.index!);
+                      range.setEnd(n, m.index! + m[0].length);
+                      return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size > 1;
+                    })
+                    .map((m) => m[0])
+                )
+            )
+          );
+          expect(cut, `${width} px`).toEqual([]);
+        }
+      });
+
   test('the shortcut to You shows the rating on desktop and just the badge on a narrow screen', async ({ page }) => {
     await page.addInitScript(([key, lines]) => {
       localStorage.setItem(key as string, JSON.stringify({ version: 1, state: { engine: '1.0', rule: 2, lines, notes: {}, title: null } }));
@@ -503,11 +541,12 @@ test.describe('the help at a desk', () => {
     const dialog = await openHelp(page);
     await partOf(dialog, 'HoDoKu rating').getByRole('button', { name: 'HoDoKu rating', exact: true }).click();
     await expect(partOf(dialog, 'HoDoKu rating').locator('.help-points li')).toHaveText([
-      'sudokUI adds up the points for each step in HoDoKu’s solution.',
+      'The HoDoKu rating adds up the points for each step in HoDoKu’s solution.',
       'The score and the hardest technique determine the level.',
       'Your hints may follow a different path.',
       'How the HoDoKu rating works, in full',
-      'How the sudokUI rating works'
+      'How the sudokUI rating works',
+      'All ranges use HoDoKu points. The level is always HoDoKu’s.'
     ]);
     await expect(page.locator('svg.board')).toBeVisible();
     expect(errors).toEqual([]);
@@ -620,18 +659,19 @@ test.describe('the help at a desk', () => {
     const rating = partOf(dialog, 'HoDoKu rating');
     await rating.getByRole('button', { name: 'HoDoKu rating', exact: true }).click();
     await expect(rating.locator('.help-points li')).toHaveText([
-      'sudokUI adds up the points for each step in HoDoKu’s solution.',
+      'The HoDoKu rating adds up the points for each step in HoDoKu’s solution.',
       'The score and the hardest technique determine the level.',
       'Your hints may follow a different path.',
       'How the HoDoKu rating works, in full',
-      'How the sudokUI rating works'
+      'How the sudokUI rating works',
+      'All ranges use HoDoKu points. The level is always HoDoKu’s.'
     ]);
     await expect(rating.locator('table.band-table tr')).toHaveCount(7);
     await expect(rating.locator('table.band-table tr').last()).toBeVisible();
     // the source and the list of changes
     await partOf(dialog, 'Offline and install').getByRole('button', { name: 'Offline and install', exact: true }).click();
     await expect(partOf(dialog, 'Offline and install').getByRole('link', { name: 'github.com/AImenes/sudokUI' })).toHaveAttribute('href', 'https://github.com/AImenes/sudokUI');
-    await expect(dialog.getByRole('link', { name: 'what\'s new' })).toHaveAttribute('href', 'https://github.com/AImenes/sudokUI/commits/main/');
+    await expect(dialog.getByRole('link', { name: 'what\'s new' })).toHaveAttribute('href', 'https://github.com/AImenes/sudokUI/releases');
     await expect(dialog.locator('.version-note')).toHaveText(/^sudokUI v\S+ · what's new$/);
   });
 

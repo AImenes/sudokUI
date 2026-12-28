@@ -1039,6 +1039,10 @@ export function InfoDialog({
                 {softHyphens(t('How the sudokUI rating works'))}
               </a>
             </li>
+            {/* the number on the board may be sudokUI's, which the ranges below say nothing of */}
+            <li>
+              {t('All ranges use HoDoKu points.')} {t('The level is always HoDoKu’s.')}
+            </li>
           </ul>
           <BandTable />
         </Part>
@@ -1179,10 +1183,9 @@ export function InfoDialog({
 
       <p className="dialog-note version-note">
         sudokUI v{__APP_VERSION__} ·{' '}
-        {/* every change, newest first: the releases page stopped at v1.0.0
-            while the app kept moving (the version names the commit since) */}
+        {/* what each version brought, in words, newest first */}
         <a
-          href="https://github.com/AImenes/sudokUI/commits/main/"
+          href="https://github.com/AImenes/sudokUI/releases"
           target="_blank"
           rel="noreferrer"
         >

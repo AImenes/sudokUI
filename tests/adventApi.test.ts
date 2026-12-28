@@ -346,6 +346,35 @@ describe('a door’s address in the Worker', () => {
     }
   });
 
+  it('says a calendar has closed from the day the year has turned everywhere, in every language, with nothing of the door’s puzzle', async () => {
+    const door = DOORS.find((d) => d.door === 5)!;
+    const at = (path: string, latest: string) => shareParamsOf(new URL(`${SITE}${path}`), dailies as Daily[], DOORS, latest)!;
+    // the last day, and both days it may still be 31 December somewhere (`latest` is a day ahead of UTC): as it was
+    for (const latest of ['2026-12-31', '2027-01-01', '2027-01-02']) expect(at('/advent/2026/5?vs=300', latest), latest).toMatchObject({ puzzle: door.puzzle, vs: 300, advent: { open: true } });
+    for (const lang of ['', '/nb', '/es', '/de', '/fr']) {
+      for (const no of [1, 5, 24]) {
+        const p = at(`${lang}/advent/2026/${no}?vs=300`, '2027-01-03');
+        expect(p).toEqual({ lang: lang ? lang.slice(1) : 'en', puzzle: '', advent: { year: 2026, door: no, date: `2026-12-${String(no).padStart(2, '0')}`, open: false, closed: true } });
+        const c = shareCopy(p);
+        const where = `${lang || '/en'} door ${no}: ${c.title} ${c.description}`;
+        expect(c.title.length, where).toBeLessThanOrEqual(75);
+        expect(c.description.length, where).toBeLessThanOrEqual(200);
+        expect(`${c.title} ${c.description} ${c.ogTitle}`, where).not.toMatch(/HoDoKu|5:00|\{/);
+        expect(c.title, where).toContain('2026');
+        expect(c.ogImage, where).not.toContain('/advent/door-');
+      }
+    }
+    const { env } = assets();
+    // through the Worker, by its clock: open while anyone still has New Year’s Eve (Honolulu at 22:00, and all of 1 January in UTC), closed from the 2nd
+    const page = async (now: string) => (await handleRequest(visit('/advent/2026/5?vs=300'), env, undefined, undefined, () => Date.parse(now))).text();
+    for (const now of ['2026-12-31T20:00:00Z', '2027-01-01T00:00:00Z', '2027-01-01T08:00:00Z', '2027-01-01T23:59:59Z']) {
+      expect(meta(await page(now), 'og:title'), now).toBe('Door 5: solved in 5:00. Can you beat it?');
+    }
+    const closed = await page('2027-01-02T00:00:00Z');
+    expect(meta(closed, 'og:description')).toContain('The 2026 advent calendar on sudokUI has closed, and door 5 with it');
+    expect(closed).not.toContain(door.puzzle);
+  });
+
   it('hands a door no calendar publishes to the assets', async () => {
     for (const path of ['/advent/2026/25', '/advent/2031/5', '/advent/2026/']) {
       const { env, calls } = assets();

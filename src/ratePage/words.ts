@@ -108,6 +108,7 @@ export const PAGE_KEYS: readonly string[] = [
   'Only {n} givens. A puzzle needs at least 17 to have a unique solution.',
   'Conflicting givens: two {digit}s share a row, column or box.',
   'That is not a valid puzzle.',
+  'This grid is already solved.',
   'The puzzle has no solution.',
   'The puzzle has more than one solution.',
   'The puzzle could not be rated.'

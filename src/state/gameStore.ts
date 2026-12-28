@@ -35,13 +35,13 @@ import type { MarkLayer } from './settings';
 import type { GenerationTiming } from '../engine/worker';
 import { useStats } from './stats';
 import type { GameTally } from './stats';
-import { useTelemetry, type PlayKind } from './telemetry';
+import { useTelemetry, type ChosenHow, type PlayKind } from './telemetry';
 import { isTimed } from './timing';
 import { asksForGames, boardWord, noteHelp, noteSolved } from './ratingHistory';
 import { useDailyStats, keepsHelp, helpedOnDevice } from './dailyStats';
 import { countHere, isStopped } from './history';
 import type { DailyResult, PlayedDaily } from './dailyStats';
-import { dailyClosed, dailyLocked, localDateKey } from '../content/dailies';
+import { dailyClosed, dailyLocked, dayName, localDateKey } from '../content/dailies';
 import { adventNo } from '../content/advent';
 import { doorDate, doorCounts, doorState } from '../content/season';
 import { justifyMove } from './pools';
@@ -235,6 +235,10 @@ const SHARED_UNIT_KEYS = msg("These cells share a row, column or box, so one dig
 const SHARED_UNIT_HOLD_AUTO = msg("These cells share a row, column or box, so one digit can't go in all of them. Meant to strike out the candidate? Press and hold the number.");
 /** the keyboard, Auto candidates on */
 const SHARED_UNIT_KEYS_AUTO = msg("These cells share a row, column or box, so one digit can't go in all of them. Meant to strike out the candidate? Hold Shift as you press the number, or switch to Corner (X).");
+/** what the digit that fills the last empty cell says when the game is not won by it and "Show conflicts" is off (input) */
+const FULL_BUT_WRONG = msg('Every cell is filled, but a digit repeats somewhere. Run Check to find it');
+/** what a key meant for the board says over the pause card (App.tsx); resumed, the player has done it, and it goes (togglePause) */
+export const PAUSED_KEYS = msg('Paused. Press P to resume.');
 /** what the ring around bivalue cells says when the marks are notes: it reads the centre marks alone */
 const NOTES_RING_CENTRE = msg('Your marks are notes for now, so the rings read your centre marks alone, as each cell’s candidates; corner marks do not count');
 
@@ -629,6 +633,18 @@ export interface GameInfo {
    * game starts without it
    */
   secret?: boolean;
+  /**
+   * How the puzzle of a new game was chosen, one word of a closed list
+   * (src/state/telemetry.ts, ChosenHow), for its start's and its solve's
+   * line in the counts, and for nothing else: it goes into no link, no
+   * report, no copy of the progress and no record. In memory only, while
+   * the page is open (untold, below): nothing is stored on a device for
+   * the counts by default. So Restart keeps it, and after a reload the
+   * game's lines say nothing of it, as those of a game begun in a version
+   * from before 2.2.3. A daily, a door, practice and a shared link have
+   * none, as their kind says it
+   */
+  chosen?: ChosenHow;
 }
 
 /**
@@ -1322,12 +1338,13 @@ interface GameStore {
    *  trainer is closed. Each history step keeps it (Snapshot), and the
    *  save too, so a reload closes the trainer as Close does */
   chainHandover: ChainHandover | null;
-  startGame: (puzzle: string, score: number, level: Level, practiceTech?: Tech | null, dailyKey?: string, generation?: GenerationTiming) => void;
+  startGame: (puzzle: string, score: number, level: Level, practiceTech?: Tech | null, dailyKey?: string, generation?: GenerationTiming, chosen?: ChosenHow) => void;
   /**
    * A position pasted as text (src/content/textGrid.ts): the puzzle is its
    * givens, checked and rated as every import is; digits the text marks as
    * placed become entries, and its candidates the centre marks under the
-   * exhaustive contract, so hints continue from them. Rated off the main
+   * exhaustive contract, so hints continue from them. One whose digits
+   * solve the puzzle already is refused as solved. Rated off the main
    * thread (validatePuzzleOff); resolves to why the puzzle was refused,
    * null once it is on the board, or undefined where the request was no
    * longer current when its rating came (`still`, or the game on the board
@@ -1528,7 +1545,7 @@ function recordWin(s: GameStore) {
       const { level, dailyKey, adventDoor, puzzle } = info;
       if (!info.practiceTech) useStats.getState().recordSolve(level, ms, !assisted, dailyKey, isTimed(info, s.untimed), adventDoor ? undefined : puzzle);
     },
-    () => useTelemetry.getState().track('completed', info.level, Math.floor(ms / 1000), kindOf(info), info.adventDoor, assisted),
+    () => useTelemetry.getState().track('completed', info.level, Math.floor(ms / 1000), kindOf(info), info.adventDoor, assisted, info.chosen),
     () => recordDaily(useGame.getState()),
     // and for the player's own rating (ratingHistory.ts), and the whole of their history (history.ts)
     () => noteSolved({ info, assisted, autoCandidates: s.autoCandidates, ms }),
@@ -1715,14 +1732,22 @@ function autoOn(cells: CellState[], contract: MarkContract): string | null {
   return null;
 }
 
+/** the step of the undo history that the latest notice came with, if it came with one (noticeIds); in this page's memory only */
+let toldOf: Snapshot | undefined;
+
 /**
  * The store's set, every notice or let-go line it sets numbered anew
  * (noticeId), so the toast is said and timed again when the same words
- * come again (two presses of Back to it in a row)
+ * come again (two presses of Back to it in a row). A notice set in the
+ * same change as a step of the undo history tells of that step (marks
+ * filled, auto candidates off, a jump in Steps), so Undo of the step takes
+ * it away; but a practice's first find stands, whatever is undone, and so
+ * do its words.
  */
 function noticeIds<S extends (partial: never, replace?: never) => void>(set: S, get: () => GameStore): S {
   return ((partial: Partial<GameStore> | ((s: GameStore) => Partial<GameStore>), replace?: boolean) => {
     const p = typeof partial === 'function' ? partial(get()) : partial;
+    if (p?.notice) toldOf = p.practiceFound && !get().practiceFound ? undefined : p.history?.[p.history.length - 1];
     (set as unknown as (p: Partial<GameStore>, r?: boolean) => void)(p && (p.notice || p.letGo) ? { ...p, noticeId: get().noticeId + 1 } : p, replace);
   }) as unknown as S;
 }
@@ -1790,7 +1815,7 @@ export const useGame = create<GameStore>()(
       chainGoal: null,
       chainSuggest: false,
       chainHandover: null,
-      startGame: (puzzle, score, level, practiceTech = null, dailyKey, generation) => {
+      startGame: (puzzle, score, level, practiceTech = null, dailyKey, generation, chosen) => {
         // a puzzle string may write its empty cells as zeros; the app
         // writes dots, everywhere, so the same puzzle always compares equal
         puzzle = puzzle.replace(/0/g, '.');
@@ -1849,6 +1874,7 @@ export const useGame = create<GameStore>()(
             practiceTech,
             ...(dailyKey ? { dailyKey } : {}),
             ...(generation && useSettings.getState().developerMode ? { generation } : {}),
+            ...(chosen ? { chosen } : {}),
             // the app's own digits, strikes and candidates are not the
             // player's work: only what differs from them is (workOf)
             ...(fastForward ? { opening: encodePosition(cells, true) } : {})
@@ -1935,8 +1961,8 @@ export const useGame = create<GameStore>()(
           return;
         }
         if (!s.info) return;
-        const { challenge, dailyNo, fromLink, pastDailyHidden, adventYear, adventDoor, secret } = s.info;
-        get().startGame(s.info.puzzle, s.info.score, s.info.level, s.info.practiceTech, s.info.dailyKey, s.info.generation);
+        const { challenge, dailyNo, fromLink, pastDailyHidden, adventYear, adventDoor, secret, chosen } = s.info;
+        get().startGame(s.info.puzzle, s.info.score, s.info.level, s.info.practiceTech, s.info.dailyKey, s.info.generation, chosen);
         const t = translator();
         // a challenger's time (a share link's ?vs=) is still the one to
         // beat, a published daily is still that daily (with the help it
@@ -2170,7 +2196,7 @@ export const useGame = create<GameStore>()(
         const keep = question && (await question);
         if (keep === null || (question && (!play.acts() || !sameEntry()))) return undefined;
         set({ custom: false, customBackup: null, scanPreview: null, scanDoubts: [] });
-        get().startGame(puzzle, v.score, v.level);
+        get().startGame(puzzle, v.score, v.level, null, undefined, undefined, 'own');
         set({
           notice: ratingHiddenNow()
             ? t('Puzzle checked. It has a unique solution')
@@ -2382,6 +2408,11 @@ export const useGame = create<GameStore>()(
         // a mark written, or a candidate struck or given back, is seen: Hide marks goes off
         if (mode === 'corner' || mode === 'center') showMarks();
         const won = s.info ? checkWin(cells, s.info.solution) : false;
+        // the last empty cell filled, and no win: a full grid that is not
+        // the solution always repeats a digit somewhere. Show conflicts has
+        // it in red; with that off nothing else would say why no win comes
+        const fullButWrong =
+          !!s.info && !won && !useSettings.getState().showConflicts && cells.every((c) => c.value) && !s.cells.every((c) => c.value);
         // practice: did one of these moves do what the target does? Not
         // on a board solved before: the solve keeps the verdict it was
         // made with, as its tally and its time do. A move that needs the
@@ -2407,6 +2438,7 @@ export const useGame = create<GameStore>()(
           won,
           ...afterEdit(s, cells),
           errors: [],
+          ...(fullButWrong ? { notice: translator()(FULL_BUT_WRONG) } : {}),
           ...(found ? withFind(s, findOf(s.practiceTarget!)) : {}),
           ...(won ? winClock(get()) : {})
         });
@@ -2570,6 +2602,8 @@ export const useGame = create<GameStore>()(
           // comes back to play, the clock going on from the winning time
           ...(s.won ? { paused: false, startedAt: Date.now() } : {}),
           ...(won ? winClock(get()) : {}),
+          // what was said of the step undone is no longer so (noticeIds)
+          ...(prev === toldOf ? { notice: null } : {}),
           errors: []
         });
         if (won) recordWin(get());
@@ -2650,8 +2684,8 @@ export const useGame = create<GameStore>()(
             materialized = true;
             notice = t(
               into === 'corner'
-                ? 'Auto candidates off. Current state written to corner marks (Ctrl+Z reverts)'
-                : 'Auto candidates off. Current state written to centre marks (Ctrl+Z reverts)'
+                ? 'Auto candidates off. Current state written to corner marks (Undo goes back)'
+                : 'Auto candidates off. Current state written to centre marks (Undo goes back)'
             );
           } else {
             notice = t('Auto candidates off');
@@ -2720,7 +2754,10 @@ export const useGame = create<GameStore>()(
               (i) => !cells[i].given && !cells[i].value
             );
         let corrected = 0;
+        // a whole-board fill also settles what the marks mean (below)
+        let changed = !partial && s.markContract !== 'exhaustive';
         for (const i of targets) {
+          if (cells[i][layer] !== g.cands[i]) changed = true;
           if (cells[i][layer] && cells[i][layer] !== g.cands[i]) corrected++;
           cells[i][layer] = g.cands[i];
           restorePracticeMark(cells[i], g.cands[i]);
@@ -2743,9 +2780,10 @@ export const useGame = create<GameStore>()(
         // the marks just written are seen: Hide marks goes off
         showMarks();
         set({
-          cells,
-          history: [...s.history, snap(s)],
-          future: [],
+          // a fill of cells that hold just these marks already is no step,
+          // or an Undo would seem to do nothing. The history goes in as it
+          // is, for the notice to be told of its last step (noticeIds)
+          ...(changed ? { cells, history: [...s.history, snap(s)], future: [] } : { history: s.history }),
           assisted: true, // the machine wrote your candidates for you
           // a full-board fill makes every mark machine-complete; a partial
           // fill says nothing about the player's other marks
@@ -2784,7 +2822,8 @@ export const useGame = create<GameStore>()(
         let changed = 0;
         for (const i of targets) {
           const c = cells[i];
-          if (!c.corner && !c.center) continue;
+          // no marks, or the same in both layers: nothing a swap would change
+          if (c.corner === c.center) continue;
           [c.corner, c.center] = [c.center, c.corner];
           changed++;
         }
@@ -3185,7 +3224,7 @@ export const useGame = create<GameStore>()(
           errors: [],
           revertIndex: null,
           proofs: [],
-          notice: t('Back to the last correct position (Ctrl+Z restores your entries)')
+          notice: t('Back to the last correct position (Undo restores your entries)')
         });
       },
 
@@ -3444,14 +3483,14 @@ export const useGame = create<GameStore>()(
             ? path.length > 1
               ? t(
                   candidatesOn
-                    ? '{n} easier steps played first, then the {name}; auto candidates on (Ctrl+Z goes back)'
-                    : '{n} easier steps played first, then the {name} (Ctrl+Z goes back)',
+                    ? '{n} easier steps played first, then the {name}; auto candidates on (Undo goes back)'
+                    : '{n} easier steps played first, then the {name} (Undo goes back)',
                   vars
                 )
               : t(
                   candidatesOn
-                    ? '{n} easier step played first, then the {name}; auto candidates on (Ctrl+Z goes back)'
-                    : '{n} easier step played first, then the {name} (Ctrl+Z goes back)',
+                    ? '{n} easier step played first, then the {name}; auto candidates on (Undo goes back)'
+                    : '{n} easier step played first, then the {name} (Undo goes back)',
                   vars
                 )
             : proof.trail
@@ -3472,11 +3511,15 @@ export const useGame = create<GameStore>()(
       importText: async (position, still = () => true) => {
         const givens = givensOf(position);
         const asked = stillAsked(get, still);
+        // its placed digits fill the grid, and rightly: nothing is left to
+        // play, and no move left to win it with, however few its givens
+        const filled = position.values.every(Boolean) ? puzzleFault(position.values.join('')) : null;
+        if (filled?.fault === 'solved') return faultReason(translator(), filled);
         const v = await validatePuzzleOff(givens);
         if (!asked()) return undefined;
         if (!v.ok) return v.reason;
         // a game under way goes aside first (openOver), as for a link
-        get().openOver(() => (get().startGame(givens, v.score, v.level), true));
+        get().openOver(() => (get().startGame(givens, v.score, v.level, null, undefined, undefined, 'own'), true));
         const placed = position.values.some((d, i) => d && !position.given[i]);
         if (!position.cands && !placed) return null;
         const t = translator();
@@ -3539,7 +3582,7 @@ export const useGame = create<GameStore>()(
         if (!asked()) return undefined;
         if (!v.ok) return v.reason;
         if (resumed()) return null;
-        get().openOver(() => (get().startGame(puzzle, v.score, v.level), true));
+        get().openOver(() => (get().startGame(puzzle, v.score, v.level, null, undefined, undefined, 'own'), true));
         if (site) set({ notice: importedFrom(site, v) });
         return null;
       },
@@ -3691,7 +3734,7 @@ export const useGame = create<GameStore>()(
           hintStage: 'hidden',
           errors: [],
           revertIndex: null,
-          notice: t('Jumped to step {k} of {n} (Ctrl+Z goes back)', { k: Math.min(k, steps.length - 1) + 1, n: steps.length })
+          notice: t('Jumped to step {k} of {n} (Undo goes back)', { k: Math.min(k, steps.length - 1) + 1, n: steps.length })
         });
       },
 
@@ -3699,7 +3742,8 @@ export const useGame = create<GameStore>()(
         const s = get();
         if (s.won) return;
         if (s.paused) {
-          set({ paused: false, startedAt: Date.now() });
+          // told to press P, the player has: pressed again for a line still up, it would pause
+          set({ paused: false, startedAt: Date.now(), ...(s.notice === translator()(PAUSED_KEYS) ? { notice: null } : {}) });
         } else {
           set({ paused: true, elapsedBefore: s.elapsedMs() });
         }
@@ -3744,7 +3788,7 @@ export const useGame = create<GameStore>()(
       // written only by the page that holds the play (src/state/play.ts)
       storage: createJSONStorage(() => play.storageInPlay()),
       partialize: (s) => ({
-        info: s.info,
+        info: untold(s.info),
         // Leave room for the record and rating at the last move. Only
         // omit undo data that giveBack would restore nothing from.
         cells: s.won || s.solved ? s.cells.map(c => {
@@ -3755,9 +3799,9 @@ export const useGame = create<GameStore>()(
         // an in-progress custom entry survives a reload, and so does the
         // game it was opened over, which Cancel brings back
         custom: s.custom,
-        customBackup: s.custom ? s.customBackup : null,
+        customBackup: s.custom ? untoldGame(s.customBackup) : null,
         // the game a link opened another over, until it comes back
-        setAside: s.setAside,
+        setAside: s.setAside?.customBackup ? { ...untoldGame(s.setAside), customBackup: untoldGame(s.setAside.customBackup) } : untoldGame(s.setAside),
         autoCandidates: s.autoCandidates,
         elapsedBefore: s.elapsedMs(),
         // a game the player paused comes back paused
@@ -3847,6 +3891,14 @@ export function importedFrom(site: string, rating: Pick<GameInfo, 'level' | 'sco
     ? t('Imported from {site}', { site })
     : t('Imported from {site}, HoDoKu rating {score} ({level})', { site, score: rating.score, level: t.level(rating.level) });
 }
+
+/** a game as it is saved: without how its puzzle was chosen (GameInfo.chosen), which is for the counts alone and is never stored */
+function untold(info: GameInfo | null): GameInfo | null {
+  if (!info?.chosen) return info;
+  const { chosen: _, ...rest } = info;
+  return rest;
+}
+const untoldGame = <T extends GameBackup | null>(game: T): T => (game?.info?.chosen ? { ...game, info: untold(game.info) } : game);
 
 /** a saved game's info with its band as one of HoDoKu's five levels; a name that is no band at all is left as it was */
 export function levelled(info: GameInfo): GameInfo {
@@ -4065,7 +4117,7 @@ export function gameName(g: { info: GameInfo | null; custom?: boolean; customBac
   }
   const info = g.info;
   if (!info) return t('the puzzle you were typing in');
-  if (info.dailyKey) return info.dailyKey === localDateKey() ? t('today’s daily') : t('the daily for {date}', { date: info.dailyKey });
+  if (info.dailyKey) return info.dailyKey === localDateKey() ? t('today’s daily') : t('the daily for {date}', { date: dayName(info.dailyKey, t.locale) });
   if (info.adventDoor) return t('door {door} of the advent calendar', { door: info.adventDoor });
   if (info.practiceTech) return t('your {name} practice', { name: t.tech(info.practiceTech) });
   if (info.fromLink) return t('your game on a shared puzzle');
@@ -4436,7 +4488,7 @@ function countStart() {
   if (!(s.info.practiceTech ? s.history.length > 0 : playedOn(s))) return;
   if (useSettings.getState().dontCount) return;
   useGame.setState({ counted: true });
-  useTelemetry.getState().track('started', s.info.level, 0, kindOf(s.info), s.info.adventDoor);
+  useTelemetry.getState().track('started', s.info.level, 0, kindOf(s.info), s.info.adventDoor, undefined, s.info.chosen);
 }
 
 // the full solve path of the current puzzle, cached — rating a hard puzzle
