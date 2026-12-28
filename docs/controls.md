@@ -38,7 +38,10 @@ below describe the older Regular layout.
 
 ## Desktop selection
 
-Shift switches to corner marks. Shift and the arrow keys extend the
+Shift switches to corner marks, with the number pad's digits too:
+Windows takes Shift away from those while NumLock is on, so the key is
+told by what it became, End for 1 (`shiftHeld`, `src/ui/shortcutKeys.ts`).
+Shift and the arrow keys extend the
 selection, including through cells already selected. Four small corners
 mark the keyboard cursor. Each move announces its row and column and the
 selected count. Releasing Shift keeps the cells selected. A plain arrow
@@ -48,6 +51,11 @@ With a pointer, Ctrl (Command on Mac) and click adds or removes a cell.
 Use the same modifier with a drag to extend, or M to latch Multi.
 Alt and drag still selects a rectangle. Tab to the board to see its
 focus ring. After a click, using a modifier leaves the board edge alone.
+The mouse's other buttons do nothing on the board: a right click opens
+the browser's menu, and enters no armed digit.
+
+A letter with Ctrl, Command or Alt is the browser's or the system's, but
+for Undo, Redo and Select all: Alt+W wipes nothing.
 
 ## The edit row: five equal buttons
 

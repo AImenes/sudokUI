@@ -962,7 +962,7 @@ describe('M: one rule for where a candidate list goes', () => {
     g().setMode('corner');
     g().toggleAutoCandidates();
     expect(g().cells[R1C2]).toMatchObject({ corner: bits(4, 5, 7, 8), center: 0 });
-    expect(g().notice).toBe('Auto candidates off. Current state written to corner marks (Ctrl+Z reverts)');
+    expect(g().notice).toBe('Auto candidates off. Current state written to corner marks (Undo goes back)');
     g().startGame(EASY, 196, 'Easy');
     useSettings.getState().set({ materializeLayer: 'corner' });
     g().toggleAutoCandidates();
@@ -975,6 +975,73 @@ describe('M: one rule for where a candidate list goes', () => {
     g().setMode('corner');
     g().toggleAutoCandidates('center');
     expect(g().cells[R1C2]).toMatchObject({ corner: 0, center: bits(4, 5, 7, 8) });
+  });
+});
+
+describe('a press that changes nothing is no step for Undo', () => {
+  // Fill writes the layer set in Settings, centre marks here
+  beforeEach(() => g().setMode('digit'));
+
+  it('Fill pressed again says it has filled, and one Undo takes the marks away', () => {
+    g().fillCandidates();
+    const filled = board();
+    const steps = g().history.length;
+    g().fillCandidates();
+    expect(board()).toBe(filled);
+    expect(g().history).toHaveLength(steps);
+    expect(g().notice).toBe('Filled centre marks');
+    g().undo();
+    expect(g().cells.every((c) => !c.center)).toBe(true);
+    // said of the marks, so gone with them
+    expect(g().notice).toBeNull();
+    // with nothing changed, what was undone can still be redone
+    g().redo();
+    expect(board()).toBe(filled);
+    g().undo();
+    g().select([R1C1], false);
+    g().input(4);
+    g().undo();
+    expect(g().future).toHaveLength(1);
+    g().select([R1C2], false);
+    mark(R1C2, { center: engineGrid(g().cells).cands[R1C2] });
+    g().fillCandidates();
+    expect(g().future).toHaveLength(1);
+  });
+
+  it('Fill is a step where it writes one mark, or only settles what the marks mean', () => {
+    g().fillCandidates();
+    const steps = g().history.length;
+    mark(R1C2, { center: bit(4) });
+    g().fillCandidates();
+    expect(g().history).toHaveLength(steps + 1);
+    expect(g().notice).toBe('Filled centre marks; corrected 1 cell');
+    // the same marks, but the player had said they were notes
+    g().setMarkContract('open');
+    g().fillCandidates();
+    expect(g().history).toHaveLength(steps + 2);
+    expect(g().markContract).toBe('exhaustive');
+    g().undo();
+    expect(g().markContract).toBe('open');
+  });
+
+  it('Fill that writes nothing is help all the same', () => {
+    mark(R1C1, { center: bits(4, 5) });
+    g().select([R1C1], false);
+    g().fillCandidates();
+    expect(g().history).toHaveLength(0);
+    expect(g().assisted).toBe(true);
+    expect(g().notice).toBe('Filled centre marks in selection');
+  });
+
+  it('Swap passes over a cell with the same marks in both layers', () => {
+    mark(R1C1, { corner: bits(4, 5), center: bits(4, 5) });
+    g().convertMarks();
+    expect(g().history).toHaveLength(0);
+    expect(g().notice).toBe('No marks to swap');
+    mark(R1C2, { corner: bit(8) });
+    g().convertMarks();
+    expect(g().history).toHaveLength(1);
+    expect(g().notice).toBe('Swapped corner and centre marks in 1 cell');
   });
 });
 

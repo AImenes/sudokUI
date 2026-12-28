@@ -227,7 +227,7 @@ describe('Hide marks and the game', () => {
     expect(g().notice).toBe('Auto candidates are on: every empty cell already shows its candidates, so there is nothing to fill.');
     hide();
     g().toggleAutoCandidates();
-    expect(g().notice).toBe('Auto candidates off. Current state written to centre marks (Ctrl+Z reverts)');
+    expect(g().notice).toBe('Auto candidates off. Current state written to centre marks (Undo goes back)');
     expect(g().cells.filter((c) => c.center).length).toBe(EMPTY.length);
     expect(hidden()).toBe(false);
   });

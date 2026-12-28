@@ -724,7 +724,8 @@ that is gone.
   scripts/build-learn.ts finds its hashed name), which starts the app's
   own worker (src/engine/worker.ts, the same file the app precaches) and
   asks it `explain`: why Load would refuse the puzzle
-  (src/engine/validity.ts), or its rating HoDoKu's way, uniqueness on,
+  (src/engine/validity.ts; a grid already solved, which Load refuses, it
+  still rates, as there is nothing to play here), or its rating HoDoKu's way, uniqueness on,
   and its crux (generator.ts, `cruxIndex`: the single most expensive
   step, the one the Steps panel marks). The text is read as Import reads it (src/content/importRead.ts,
   shared with importRating.ts) and refused in Import's words
@@ -980,7 +981,11 @@ out of it.
   every notice and line the store sets has a number of its own
   (`noticeId`), which draws the toast's words anew and starts its fade
   again, so the same words said again (Back to it pressed twice) are
-  heard again. It is empty while the page is hidden and fades only once
+  heard again. A notice that came with a step of the undo history (Fill,
+  auto candidates off, Back to correct, a jump in Steps) goes when Undo
+  takes that step back, as it is no longer true; any other stays, a
+  practice's find too. "Paused. Press P to resume." goes as the game
+  resumes. It is empty while the page is hidden and fades only once
   it can be seen, so a notice that came while hidden is told when the
   page is shown. A first visit's "ready to play offline" (the service
   worker installed, `appStatus.offlineReady`) is said by the toast too,
@@ -1003,7 +1008,10 @@ out of it.
   either side (160 px wide) leaves it at the foot. While Multi is on, its
   switch in the mode row, which shows the count and the ✕, is kept clear
   as a key is, and Multi's own notice goes at the first cell selected
-  ([controls.md](controls.md)).
+  ([controls.md](controls.md)). With "Show conflicts" off, the digit that
+  fills the last empty cell of a grid that is not the solution is
+  answered by one: a digit repeats somewhere, and Check finds it. With it
+  on the digits stand in red already.
 - **The daily.** New, then Daily puzzle (and the past-daily note's link,
   and the daily's own address) go on with that day's daily when it is on
   the board, solved or not, in the slot, or behind a puzzle being typed
@@ -1139,7 +1147,8 @@ out of it.
   rather than a Dvorak comma wiping), and whether Space is a
   focused button's (the player reached it with Tab) or the board's mode
   cycle (a button the mouse pressed, even after Escape gives focus back
-  to it).
+  to it), and whether Shift is held on the number pad, where Windows
+  says it is not.
 - [You.tsx](../src/ui/You.tsx): the player's own progress, a dialog that
   opens over any of the others, with a first page and one for each part
   ([you.md](you.md)). [YourRating.tsx](../src/ui/YourRating.tsx) draws the

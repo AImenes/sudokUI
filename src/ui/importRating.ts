@@ -21,7 +21,9 @@
 // to the puzzle the text would open, not to the text: an edit that leaves
 // the same puzzle (a space, a line break) keeps it, and an answer for any
 // other puzzle is dropped. What Load would refuse has none, and Load still
-// says why, under the box; so does a daily's or a door's own address,
+// says why, under the box (but a HoDoKu library string that has every cell
+// placed rightly, which Load does not open, shows the rating of its
+// givens); so does a daily's or a door's own address,
 // which names a day rather than a puzzle (its puzzle and its published
 // rating come with the day's list, which may have to be fetched, and a
 // day still to come shows nothing). With the difficulty hidden while

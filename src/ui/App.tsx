@@ -4,7 +4,7 @@
 import { controlArt } from './controlArt';
 import React, { Suspense, useEffect, useLayoutEffect, useState, useRef } from 'react';
 import { landing, lifted, type Landing } from './emptySpace';
-import { useGame, practiceProgress, foundNotice, rateImport, stillAsked, Proof, listLayer, useResting, useRatingHidden, ratingHiddenNow, countedOf, noRoom, whileChosen, chosenSettled, openUnderNotice } from '../state/gameStore';
+import { useGame, practiceProgress, foundNotice, rateImport, stillAsked, Proof, listLayer, useResting, useRatingHidden, ratingHiddenNow, countedOf, noRoom, whileChosen, chosenSettled, openUnderNotice, PAUSED_KEYS } from '../state/gameStore';
 import { play, usePlay, markActed } from '../state/play';
 import { cellName, PEERS } from '../engine/board';
 import { useSettings, applySeason, nextPreset } from '../state/settings';
@@ -98,7 +98,7 @@ import { useYouChip } from './youChip';
 import { useDailyStats, keepsHelp } from '../state/dailyStats';
 import { useTelemetry } from '../state/telemetry';
 import { BRAND } from './brand';
-import { shortcutKey, followKeyFocus } from './shortcutKeys';
+import { shortcutKey, shiftHeld, followKeyFocus } from './shortcutKeys';
 
 /** a no-break space: the &nbsp; after the rating's word in the top bar */
 const NBSP = String.fromCharCode(160);
@@ -1403,8 +1403,9 @@ export default function App() {
       if (e.code === 'Space' && keyFocus.current?.spaceIsControls(e)) return;
       if (!e.metaKey) {
         const other = e.ctrlKey || e.altKey;
+        const shift = shiftHeld(e);
         setTempMode(
-          e.shiftKey && other ? 'color' : e.shiftKey ? 'corner' : other ? 'center' : null
+          shift && other ? 'color' : shift ? 'corner' : other ? 'center' : null
         );
       }
       const mod = e.metaKey || e.ctrlKey;
@@ -1436,7 +1437,7 @@ export default function App() {
           e.code === 'Space';
         if (forBoard) {
           e.preventDefault();
-          useGame.setState({ notice: translator()('Paused. Press P to resume.') });
+          useGame.setState({ notice: translator()(PAUSED_KEYS) });
         }
         return;
       }
@@ -1457,9 +1458,9 @@ export default function App() {
         return void (e.preventDefault(), redo());
       if (mod && k === 'KeyA')
         return void (e.preventDefault(), select(Array.from({ length: 81 }, (_, i) => i), false));
-      // any other letter with Ctrl or Cmd is the browser's or the system's
-      // (Ctrl+H, Ctrl+P, Cmd+W...): it never wipes, pauses or hints
-      if (mod && k.startsWith('Key')) return;
+      // any other letter with Ctrl, Cmd or Alt is the browser's or the system's
+      // (Ctrl+H, Cmd+W, Alt+D...): it never wipes, pauses or hints
+      if ((mod || e.altKey) && k.startsWith('Key')) return;
       if (e.code.startsWith('Digit') || e.code.startsWith('Numpad')) {
         const d = Number(e.code.replace('Digit', '').replace('Numpad', ''));
         if (d >= 1 && d <= 9) {
@@ -2019,7 +2020,7 @@ export default function App() {
                   {revertIndex !== null && (
                     <p>
                       {t(
-                        'Jump back to the last position where everything was correct? Your later entries are removed. Ctrl+Z brings them back.'
+                        'Jump back to the last position where everything was correct? Your later entries are removed. Undo brings them back.'
                       )}
                     </p>
                   )}

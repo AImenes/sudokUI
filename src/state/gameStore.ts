@@ -235,6 +235,10 @@ const SHARED_UNIT_KEYS = msg("These cells share a row, column or box, so one dig
 const SHARED_UNIT_HOLD_AUTO = msg("These cells share a row, column or box, so one digit can't go in all of them. Meant to strike out the candidate? Press and hold the number.");
 /** the keyboard, Auto candidates on */
 const SHARED_UNIT_KEYS_AUTO = msg("These cells share a row, column or box, so one digit can't go in all of them. Meant to strike out the candidate? Hold Shift as you press the number, or switch to Corner (X).");
+/** what the digit that fills the last empty cell says when the game is not won by it and "Show conflicts" is off (input) */
+const FULL_BUT_WRONG = msg('Every cell is filled, but a digit repeats somewhere. Run Check to find it');
+/** what a key meant for the board says over the pause card (App.tsx); resumed, the player has done it, and it goes (togglePause) */
+export const PAUSED_KEYS = msg('Paused. Press P to resume.');
 /** what the ring around bivalue cells says when the marks are notes: it reads the centre marks alone */
 const NOTES_RING_CENTRE = msg('Your marks are notes for now, so the rings read your centre marks alone, as each cell’s candidates; corner marks do not count');
 
@@ -1339,7 +1343,8 @@ interface GameStore {
    * A position pasted as text (src/content/textGrid.ts): the puzzle is its
    * givens, checked and rated as every import is; digits the text marks as
    * placed become entries, and its candidates the centre marks under the
-   * exhaustive contract, so hints continue from them. Rated off the main
+   * exhaustive contract, so hints continue from them. One whose digits
+   * solve the puzzle already is refused as solved. Rated off the main
    * thread (validatePuzzleOff); resolves to why the puzzle was refused,
    * null once it is on the board, or undefined where the request was no
    * longer current when its rating came (`still`, or the game on the board
@@ -1727,14 +1732,22 @@ function autoOn(cells: CellState[], contract: MarkContract): string | null {
   return null;
 }
 
+/** the step of the undo history that the latest notice came with, if it came with one (noticeIds); in this page's memory only */
+let toldOf: Snapshot | undefined;
+
 /**
  * The store's set, every notice or let-go line it sets numbered anew
  * (noticeId), so the toast is said and timed again when the same words
- * come again (two presses of Back to it in a row)
+ * come again (two presses of Back to it in a row). A notice set in the
+ * same change as a step of the undo history tells of that step (marks
+ * filled, auto candidates off, a jump in Steps), so Undo of the step takes
+ * it away; but a practice's first find stands, whatever is undone, and so
+ * do its words.
  */
 function noticeIds<S extends (partial: never, replace?: never) => void>(set: S, get: () => GameStore): S {
   return ((partial: Partial<GameStore> | ((s: GameStore) => Partial<GameStore>), replace?: boolean) => {
     const p = typeof partial === 'function' ? partial(get()) : partial;
+    if (p?.notice) toldOf = p.practiceFound && !get().practiceFound ? undefined : p.history?.[p.history.length - 1];
     (set as unknown as (p: Partial<GameStore>, r?: boolean) => void)(p && (p.notice || p.letGo) ? { ...p, noticeId: get().noticeId + 1 } : p, replace);
   }) as unknown as S;
 }
@@ -2395,6 +2408,11 @@ export const useGame = create<GameStore>()(
         // a mark written, or a candidate struck or given back, is seen: Hide marks goes off
         if (mode === 'corner' || mode === 'center') showMarks();
         const won = s.info ? checkWin(cells, s.info.solution) : false;
+        // the last empty cell filled, and no win: a full grid that is not
+        // the solution always repeats a digit somewhere. Show conflicts has
+        // it in red; with that off nothing else would say why no win comes
+        const fullButWrong =
+          !!s.info && !won && !useSettings.getState().showConflicts && cells.every((c) => c.value) && !s.cells.every((c) => c.value);
         // practice: did one of these moves do what the target does? Not
         // on a board solved before: the solve keeps the verdict it was
         // made with, as its tally and its time do. A move that needs the
@@ -2420,6 +2438,7 @@ export const useGame = create<GameStore>()(
           won,
           ...afterEdit(s, cells),
           errors: [],
+          ...(fullButWrong ? { notice: translator()(FULL_BUT_WRONG) } : {}),
           ...(found ? withFind(s, findOf(s.practiceTarget!)) : {}),
           ...(won ? winClock(get()) : {})
         });
@@ -2583,6 +2602,8 @@ export const useGame = create<GameStore>()(
           // comes back to play, the clock going on from the winning time
           ...(s.won ? { paused: false, startedAt: Date.now() } : {}),
           ...(won ? winClock(get()) : {}),
+          // what was said of the step undone is no longer so (noticeIds)
+          ...(prev === toldOf ? { notice: null } : {}),
           errors: []
         });
         if (won) recordWin(get());
@@ -2663,8 +2684,8 @@ export const useGame = create<GameStore>()(
             materialized = true;
             notice = t(
               into === 'corner'
-                ? 'Auto candidates off. Current state written to corner marks (Ctrl+Z reverts)'
-                : 'Auto candidates off. Current state written to centre marks (Ctrl+Z reverts)'
+                ? 'Auto candidates off. Current state written to corner marks (Undo goes back)'
+                : 'Auto candidates off. Current state written to centre marks (Undo goes back)'
             );
           } else {
             notice = t('Auto candidates off');
@@ -2733,7 +2754,10 @@ export const useGame = create<GameStore>()(
               (i) => !cells[i].given && !cells[i].value
             );
         let corrected = 0;
+        // a whole-board fill also settles what the marks mean (below)
+        let changed = !partial && s.markContract !== 'exhaustive';
         for (const i of targets) {
+          if (cells[i][layer] !== g.cands[i]) changed = true;
           if (cells[i][layer] && cells[i][layer] !== g.cands[i]) corrected++;
           cells[i][layer] = g.cands[i];
           restorePracticeMark(cells[i], g.cands[i]);
@@ -2756,9 +2780,10 @@ export const useGame = create<GameStore>()(
         // the marks just written are seen: Hide marks goes off
         showMarks();
         set({
-          cells,
-          history: [...s.history, snap(s)],
-          future: [],
+          // a fill of cells that hold just these marks already is no step,
+          // or an Undo would seem to do nothing. The history goes in as it
+          // is, for the notice to be told of its last step (noticeIds)
+          ...(changed ? { cells, history: [...s.history, snap(s)], future: [] } : { history: s.history }),
           assisted: true, // the machine wrote your candidates for you
           // a full-board fill makes every mark machine-complete; a partial
           // fill says nothing about the player's other marks
@@ -2797,7 +2822,8 @@ export const useGame = create<GameStore>()(
         let changed = 0;
         for (const i of targets) {
           const c = cells[i];
-          if (!c.corner && !c.center) continue;
+          // no marks, or the same in both layers: nothing a swap would change
+          if (c.corner === c.center) continue;
           [c.corner, c.center] = [c.center, c.corner];
           changed++;
         }
@@ -3198,7 +3224,7 @@ export const useGame = create<GameStore>()(
           errors: [],
           revertIndex: null,
           proofs: [],
-          notice: t('Back to the last correct position (Ctrl+Z restores your entries)')
+          notice: t('Back to the last correct position (Undo restores your entries)')
         });
       },
 
@@ -3457,14 +3483,14 @@ export const useGame = create<GameStore>()(
             ? path.length > 1
               ? t(
                   candidatesOn
-                    ? '{n} easier steps played first, then the {name}; auto candidates on (Ctrl+Z goes back)'
-                    : '{n} easier steps played first, then the {name} (Ctrl+Z goes back)',
+                    ? '{n} easier steps played first, then the {name}; auto candidates on (Undo goes back)'
+                    : '{n} easier steps played first, then the {name} (Undo goes back)',
                   vars
                 )
               : t(
                   candidatesOn
-                    ? '{n} easier step played first, then the {name}; auto candidates on (Ctrl+Z goes back)'
-                    : '{n} easier step played first, then the {name} (Ctrl+Z goes back)',
+                    ? '{n} easier step played first, then the {name}; auto candidates on (Undo goes back)'
+                    : '{n} easier step played first, then the {name} (Undo goes back)',
                   vars
                 )
             : proof.trail
@@ -3485,6 +3511,10 @@ export const useGame = create<GameStore>()(
       importText: async (position, still = () => true) => {
         const givens = givensOf(position);
         const asked = stillAsked(get, still);
+        // its placed digits fill the grid, and rightly: nothing is left to
+        // play, and no move left to win it with, however few its givens
+        const filled = position.values.every(Boolean) ? puzzleFault(position.values.join('')) : null;
+        if (filled?.fault === 'solved') return faultReason(translator(), filled);
         const v = await validatePuzzleOff(givens);
         if (!asked()) return undefined;
         if (!v.ok) return v.reason;
@@ -3704,7 +3734,7 @@ export const useGame = create<GameStore>()(
           hintStage: 'hidden',
           errors: [],
           revertIndex: null,
-          notice: t('Jumped to step {k} of {n} (Ctrl+Z goes back)', { k: Math.min(k, steps.length - 1) + 1, n: steps.length })
+          notice: t('Jumped to step {k} of {n} (Undo goes back)', { k: Math.min(k, steps.length - 1) + 1, n: steps.length })
         });
       },
 
@@ -3712,7 +3742,8 @@ export const useGame = create<GameStore>()(
         const s = get();
         if (s.won) return;
         if (s.paused) {
-          set({ paused: false, startedAt: Date.now() });
+          // told to press P, the player has: pressed again for a line still up, it would pause
+          set({ paused: false, startedAt: Date.now(), ...(s.notice === translator()(PAUSED_KEYS) ? { notice: null } : {}) });
         } else {
           set({ paused: true, elapsedBefore: s.elapsedMs() });
         }

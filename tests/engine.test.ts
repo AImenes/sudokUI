@@ -146,6 +146,17 @@ describe('validatePuzzle (import & custom entry pre-play check)', async () => {
     if (!v.ok) expect(v.reason).toContain('Conflicting');
   });
 
+  it('rejects a grid that is full and right: nothing is left to play', () => {
+    const full = gridToString(solve(parseGrid(EASY)!)!);
+    const v = validatePuzzle(full);
+    expect(v).toEqual({ ok: false, reason: 'This grid is already solved.' });
+    // one empty cell is a puzzle still, and a full grid that clashes is told so
+    expect(validatePuzzle('.' + full.slice(1)).ok).toBe(true);
+    const wrong = validatePuzzle(full[1] + full.slice(1));
+    expect(wrong.ok).toBe(false);
+    if (!wrong.ok) expect(wrong.reason).toContain('Conflicting');
+  });
+
   it('rejects multi-solution puzzles', () => {
     // strip givens from EASY one by one until uniqueness first breaks — the
     // result keeps far more than 17 givens, so the uniqueness branch (not

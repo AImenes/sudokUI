@@ -1072,6 +1072,10 @@ export function Grid({ cursor }: { cursor?: number }) {
     // click. Only an actual focus change should light the whole board.
     svgRef.current?.setAttribute('data-pointer-focus', '');
     fingerDown.current = e.pointerType !== 'mouse';
+    // the mouse plays with its first button alone: a right click is the
+    // browser's menu, and neither it nor the wheel's click may enter the
+    // armed digit or select
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
     const g = useGame.getState();
     // multi-select makes every plain press additive; with a digit armed
     // the press still enters the digit, as number-first entry promises

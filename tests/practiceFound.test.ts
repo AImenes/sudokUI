@@ -391,6 +391,15 @@ describe('practice: another instance of the technique is found when the credit o
     expect(g().cells[cellOf('r7c4')].excluded & bit(9)).toBe(0);
   });
 
+  it('the first find says so until it has been read: Undo of the move that made it leaves both', () => {
+    pointing();
+    strike('r7c4', 9);
+    expect(g().notice).toBe('You found the Locked Candidates (Pointing) 🎯');
+    g().undo();
+    expect(g().practiceFound).toBe(true);
+    expect(g().notice).toBe('You found the Locked Candidates (Pointing) 🎯');
+  });
+
   it("the prepared step's own move is found at once, as ever, before any credit is back; a practice gives the worker the longer time for every move, found or not", async () => {
     pointing();
     // another instance first: asked with the time a heavy technique takes

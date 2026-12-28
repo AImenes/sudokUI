@@ -2,11 +2,12 @@
  * The keyboard (src/ui/shortcutKeys.ts, App.tsx): shortcuts follow the
  * letter printed on a key, so Ctrl+Z undoes on German and French
  * keyboards and the key printed Z on a French one is not a wipe; letters of
- * other scripts keep the US places; and Space presses a button only when
- * the keyboard brought focus to it. The hunt of November 2026.
+ * other scripts keep the US places; Shift with the number pad is Shift on
+ * Windows too; and Space presses a button only when the keyboard brought
+ * focus to it. The hunts of November and December 2026.
  */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { shortcutKey, followKeyFocus } from '../src/ui/shortcutKeys';
+import { shortcutKey, shiftHeld, followKeyFocus } from '../src/ui/shortcutKeys';
 
 /** a key as a keyboard sends it: its US place and the character printed on it */
 const press = (code: string, key: string) => shortcutKey({ code, key });
@@ -73,6 +74,32 @@ describe('a shortcut follows the letter printed on the key', () => {
     expect(press('KeyW', '∑')).toBe('KeyW'); // Option+W on a Mac
     expect(press('KeyE', 'Dead')).toBe('KeyE');
     expect(press('KeyH', 'Process')).toBe('KeyH');
+  });
+});
+
+describe('Shift with the number pad', () => {
+  const pad = (code: string, key: string, shiftKey = false, numLock = true) =>
+    shiftHeld({ code, key, shiftKey, getModifierState: (name: string) => name === 'NumLock' && numLock });
+
+  it('is held where Windows took it away: with NumLock on, End is Shift+1', () => {
+    const keys = ['End', 'ArrowDown', 'PageDown', 'ArrowLeft', 'Clear', 'ArrowRight', 'Home', 'ArrowUp', 'PageUp'];
+    keys.forEach((key, i) => expect(pad(`Numpad${i + 1}`, key), key).toBe(true));
+  });
+
+  it('is held where the browser says so, on the number pad and off it', () => {
+    expect(pad('Numpad1', 'End', true)).toBe(true);
+    expect(pad('Numpad1', '1', true, false)).toBe(true);
+    expect(pad('Digit1', '!', true)).toBe(true);
+  });
+
+  it('is not held for a plain digit, with NumLock off, or for the arrow and End keys themselves', () => {
+    expect(pad('Numpad1', '1')).toBe(false);
+    expect(pad('Numpad1', 'End', false, false)).toBe(false);
+    expect(pad('End', 'End')).toBe(false);
+    expect(pad('ArrowDown', 'ArrowDown')).toBe(false);
+    expect(pad('Digit1', '1')).toBe(false);
+    // an input method's key says nothing of Shift
+    expect(pad('Numpad1', 'Process')).toBe(false);
   });
 });
 

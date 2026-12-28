@@ -127,6 +127,8 @@ export function faultReason(t: Words, f: PuzzleFault): string {
       return t('Conflicting givens: two {digit}s share a row, column or box.', { digit: f.digit });
     case 'unreadable':
       return t('That is not a valid puzzle.');
+    case 'solved':
+      return t('This grid is already solved.');
     case 'none':
       return t('The puzzle has no solution.');
     case 'several':
