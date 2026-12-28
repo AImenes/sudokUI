@@ -247,6 +247,64 @@ test.describe('without a service worker', () => {
     await expect(body.locator('.hint-key')).toHaveText(`${cell![0]} means row ${cell![1]}, column ${cell![2]}, counted from the top left.`);
   });
 
+  const NINE = [1500, 1600, 1550, 1500, 1200, 1100, 1000, 1150, 1250];
+  test('with HoDoKu’s score the win screen offers the title once, from the tenth puzzle; a yes shows it there and then', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.clock.install({ time: new Date('2026-12-25T10:00:00') });
+    await open(page, { ratingShown: 'hodoku', countPlaysAsked: true }, finished(NINE));
+    const won = await solveIt(page);
+    const offer = won.locator('.rating-offer');
+    await expect(offer).toContainText('See your own title?');
+    await expect(offer).toContainText('HoDoKu stays on the board.');
+    await expect(won).not.toContainText('Your first title');
+    for (const name of ['Show my title', 'No thanks']) expect(await offer.getByRole('button', { name }).evaluate((el) => (el as HTMLElement).offsetHeight)).toBeGreaterThanOrEqual(44);
+    expect(await won.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+    await offer.getByRole('button', { name: 'Show my title' }).click();
+    await expect(won).toContainText('Your sudokUI rating · It counts as 1730 for your rating. Your rating is here: about 1500.');
+    // the title stands in one place, and the focus does not fall out of the screen
+    await expect(won.getByText('Your first title: Knight', { exact: true }).first()).toBeVisible();
+    await expect(offer).toHaveText('See the nine titles');
+    await expect(offer).toBeFocused();
+    await offer.getByRole('button').click();
+    await expect(you(page).locator('[data-page=rating]')).toBeVisible();
+    // the board keeps HoDoKu's score, and Settings says what is on
+    await page.keyboard.press('Escape');
+    await expect(you(page)).toHaveCount(0);
+    await won.getByRole('button', { name: 'Close' }).first().click();
+    await expect(page.locator('.topbar .score-btn strong')).toHaveText('862');
+    await expect(await settings(page)).toBeChecked();
+  });
+
+  test('No thanks is the end of it: nothing is turned on, and it is not offered again', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-25T10:00:00') });
+    await open(page, { ratingShown: 'hodoku', countPlaysAsked: true }, finished([...NINE, 1300]));
+    const won = await solveIt(page);
+    await won.getByRole('button', { name: 'No thanks' }).click();
+    await expect(won.locator('.rating-offer')).toHaveText('You can turn it on later in Settings, under Ratings.');
+    await expect(won).not.toContainText(/Your sudokUI rating|Knight/);
+    await page.reload();
+    await expect(won).toBeVisible();
+    await expect(won.locator('.rating-offer')).toHaveCount(0);
+    await won.getByRole('button', { name: 'Close' }).first().click();
+    await expect(await settings(page)).not.toBeChecked();
+  });
+
+  for (const [why, more, lines] of [
+    ['with nine puzzles', {}, NINE.slice(1)],
+    ['with sudokUI’s score', { ratingShown: 'sudokui' }, NINE],
+    ['with the personal rating switched off', { personalRating: false }, NINE],
+    ['with the progress hidden', { showProgress: false }, NINE],
+    ['while the line on counting plays is there', { countPlaysAsked: false }, NINE]
+  ] as const) {
+    test(`no offer ${why}`, async ({ page }) => {
+      await page.clock.install({ time: new Date('2026-12-25T10:00:00') });
+      await open(page, { ratingShown: 'hodoku', countPlaysAsked: true, ...more }, finished([...lines]));
+      const won = await solveIt(page);
+      await expect(won).toBeVisible();
+      await expect(won.locator('.rating-offer')).toHaveCount(0);
+    });
+  }
+
   test('until there is a number, the win screen says how far there is to it; a hidden difficulty tells no price', async ({ page }) => {
     await page.clock.install({ time: new Date('2026-12-25T10:00:00') });
     await open(page, { ratingShown: 'sudokui', confirmAssist: true, hideRating: true }, finished([1500, 1600, 1550]));

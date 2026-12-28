@@ -224,6 +224,12 @@ interface Settings extends ThemeState, Appearance {
   personalRating: boolean;
   personalAlongside?: boolean;
   /**
+   * the win screen has offered the title and the rating to a player with
+   * HoDoKu's score on the board (the owner, 28 December 2026: once, after
+   * ten puzzles). Whatever the answer, it never comes again
+   */
+  personalOffered: boolean;
+  /**
    * You, Show my progress (docs/you.md): titles, records, streaks and
    * everything else that compares with earlier play. Off, it is hidden
    * everywhere, and results are still kept on the device
@@ -380,6 +386,7 @@ export const useSettings = create<Settings>()(
       showGauge: false,
       ratingShown: 'hodoku',
       personalRating: true,
+      personalOffered: false,
       showProgress: true,
       titleInBar: true,
       developerMode: false,
@@ -479,8 +486,12 @@ export const useSettings = create<Settings>()(
       // (keepCorners) became the choice of three, "Corner marks"
       // (cornerStyle): on, Two rows, its own drawing now for every cell;
       // off or never stored, 3×3, the board as it was. A choice already
-      // there stays as it is
-      version: 3,
+      // there stays as it is.
+      // Version 4 (28 December 2026): to look at sudokUI's score and go
+      // back to HoDoKu's no longer turns the personal rating on
+      // (choosePuzzleRating). Who had sudokUI's score on the board before
+      // had their rating with it, and keeps it whichever they show
+      version: 4,
       migrate: (stored, version) => {
         let state = (stored ?? {}) as Partial<Settings>;
         if (version < 1) state = { ...state, scrollOverBoard: false };
@@ -489,6 +500,7 @@ export const useSettings = create<Settings>()(
           const { keepCorners, ...rest } = state as Partial<Settings> & { keepCorners?: unknown };
           state = { ...rest, cornerStyle: rest.cornerStyle ?? (keepCorners === true ? 'twoRows' : 'grid') };
         }
+        if (version < 4 && state.ratingShown === 'sudokui' && state.personalRating !== false) state = { ...state, personalAlongside: true };
         return state as Settings;
       }
     }
@@ -503,11 +515,15 @@ export const useSettings = create<Settings>()(
 export const showsYourRating = (s: Pick<Settings, 'ratingShown' | 'personalRating' | 'showProgress' | 'personalAlongside'>): boolean =>
   s.showProgress && s.personalRating && (s.ratingShown === 'sudokui' || s.personalAlongside === true);
 
-/** The board, Settings and You share this exact preference. */
+/**
+ * The board, Settings and You share this exact preference. To look at the
+ * other score and back turns nothing on: the personal rating stays beside
+ * HoDoKu's score once a puzzle has been finished with sudokUI's (ratingHistory.ts,
+ * noteSolved), once the player has turned it on, or has said yes to it on the win screen.
+ */
 export function choosePuzzleRating(choice: Settings['ratingShown']) {
   const s = useSettings.getState();
-  if (s.ratingShown === choice) return;
-  s.set({ ratingShown: choice, personalAlongside: !!s.personalAlongside || (s.ratingShown === 'sudokui' && s.personalRating) });
+  if (s.ratingShown !== choice) s.set({ ratingShown: choice });
 }
 
 /**

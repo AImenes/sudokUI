@@ -5,7 +5,7 @@
 // and what help would take off that puzzle. Which way the last puzzle moved
 // the number is told on its page in You alone, and it is never beside other
 // players.
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useT, type Translator } from '../content/i18n';
 import { points } from '../content/points';
 import { nameIfBroken, softHyphens } from '../content/softHyphens';
@@ -17,6 +17,7 @@ import { askAgain, FASTEST_MS, countsForRating, helpOf, startOver, useRatingHist
 import { useShowsOwnRating } from '../state/playerRating';
 import { useGame, useRatingHidden } from '../state/gameStore';
 import { useOwnRating } from '../state/ownRating';
+import { useSettings } from '../state/settings';
 import { openYou } from '../state/you';
 import { OnceButton } from './OwnRating';
 import { useConfirmationPress } from './useConfirmationPress';
@@ -199,6 +200,56 @@ export function YourRatingHere() {
         {parts && had && <Prices parts={parts} had={had} />}
       </div>
     </section>
+  );
+}
+
+/**
+ * On the win screen, once, for a player with HoDoKu's score on the board who
+ * has finished enough puzzles (the owner's yes, 28 December 2026). Yes shows
+ * what they come to at once, in the screen's own lines; `told`: those tell a
+ * new title, so this need not
+ */
+export function RatingOffer({ told }: { told: boolean }) {
+  const t = useT();
+  const id = React.useId();
+  const you = useYourRating();
+  const [answer, setAnswer] = useState<'yes' | 'no' | null>(null);
+  const place = useRef<HTMLDivElement>(null);
+  // asked once, whatever comes of it, as with the line on counting plays
+  useEffect(() => useSettings.getState().set({ personalOffered: true }), []);
+  const say = (yes: boolean) => {
+    setAnswer(yes ? 'yes' : 'no');
+    if (yes) useSettings.getState().set({ personalAlongside: true });
+    place.current?.focus({ preventScroll: true });
+  };
+  const link = (words: string) => (
+    <button type="button" className="learn-link" aria-label={nameIfBroken(words)} onClick={() => openYou('rating')}>
+      {softHyphens(words)}
+    </button>
+  );
+  return (
+    <div className={answer ? 'rating-offer answered' : 'rating-offer'} ref={place} tabIndex={-1} role="group" aria-labelledby={id}>
+      {answer === null ? (
+        <>
+          <strong id={id}>{softHyphens(t('See your own title?'))}</strong>
+          <p>{softHyphens(t('You have solved enough puzzles for one of nine titles and a rating of your own, kept on this device. HoDoKu stays on the board.'))}</p>
+          <div className="rating-offer-row">
+            <button type="button" onClick={() => say(true)}>{t('Show my title')}</button>
+            <button type="button" onClick={() => say(false)}>{t('No thanks')}</button>
+          </div>
+        </>
+      ) : (
+        <div id={id} role="status">
+          {answer === 'no' ? (
+            <p>{t('You can turn it on later in {settings}, under {ratings}.', { settings: t('Settings'), ratings: t('Ratings') })}</p>
+          ) : !you || (you.waiting > 0 && !you.stuck) ? (
+            <p>{t('Working it out…')}</p>
+          ) : (
+            link(you.title === null || told ? t('See the nine titles') : t('Your title: {title}', { title: titleNames(t)[you.title] }))
+          )}
+        </div>
+      )}
+    </div>
   );
 }
 

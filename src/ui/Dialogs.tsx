@@ -53,7 +53,7 @@ import { readImportText, useImportRating, countRatingCheck } from './importRatin
 import { PreviewBoard } from './ImportPreview';
 import { openAppLink, lockedLine, linkLock } from './links';
 import { useToday } from './useToday';
-import { asksAfter, TestersNote } from './testersNote';
+import { asksAfter, showTestersNote, testerSigns, TestersNote } from './testersNote';
 import { dailyNumber, localDateKey, dailyClosed, PUBLIC_FROM } from '../content/dailies';
 import { dailyLine, doorLine, fieldLine } from '../content/dailyLine';
 import { resultShare } from '../content/resultShare';
@@ -87,12 +87,12 @@ import { useSettings } from '../state/settings';
 import { useShownRating, useShowsOwnRating } from '../state/playerRating';
 import { useOwnRating } from '../state/ownRating';
 import { solvesOf, useProgress, useStopped } from '../state/history';
-import { freshCredit, unmetLast, useRatingHistory, useShowsYourRating, useYourRating } from '../state/ratingHistory';
+import { freshCredit, unmetLast, useOffersRating, useRatingHistory, useShowsYourRating, useYourRating } from '../state/ratingHistory';
 import { TOLD_FROM } from '../personalRating/number';
 import { openYou } from '../state/you';
 import { ownRatingText } from './ownRatingText';
 import { TitleIcon, titleNames } from './titles';
-import { YourRatingHere } from './YourRating';
+import { RatingOffer, YourRatingHere } from './YourRating';
 import { Givens, OwnRatingCard, OtherRatings } from './OwnRating';
 import { headingHyphens, nameIfBroken, softHyphens } from '../content/softHyphens';
 import { headingWords } from './headingWords';
@@ -2722,6 +2722,13 @@ export function VictoryDialog({
   useEffect(() => {
     if (askCount) useSettings.getState().set({ countPlaysAsked: true });
   }, [askCount]);
+  // Android's call for testers: after the fifth finished puzzle, and now and then
+  const asksTesters = !askCount && !info?.practiceTech && asksAfter(solvesOf(bands).solved) && showTestersNote(testerSigns());
+  // the title and the rating, offered once to a player with HoDoKu's score on the board. It
+  // waits for a win with nothing else to ask, and once there it stays until this screen closes
+  const offers = useOffersRating();
+  const offered = useRef(false);
+  if (offers && !askCount && !asksTesters && !info?.practiceTech) offered.current = true;
   // a dialog as every other: focus in, Tab kept inside, Escape as Admire
   // the grid (the backdrop takes no tap, so a stray one cannot close it)
   const { ref, onTab } = useDialog(onClose);
@@ -2908,7 +2915,7 @@ export function VictoryDialog({
         {keeps && (
           <>
             <span className="sr-only" role="status">
-              {!cameFirst.current && cameLine}
+              {!cameFirst.current && cameLine && (own ? cameLine : `${t('Your sudokUI rating')} · ${cameLine}`)}
             </span>
             <span className="sr-only" role="status">
               {!titleFirst.current && titleLine}
@@ -2950,6 +2957,7 @@ export function VictoryDialog({
           </button>
         )}
         {titleLine && <span id={`${summaryId}title`} hidden>{titleLine}</span>}
+        {offered.current && <RatingOffer told={!!titleLine} />}
         {practiceLine && <p className={practiceFound ? 'solve-clean' : 'solve-assisted'}>{practiceLine}</p>}
         {challengeLine && <p className={challengeBeaten ? 'solve-clean' : 'solve-assisted'}>{challengeLine}</p>}
         {(summary || creditsDue) && (
@@ -3114,7 +3122,7 @@ export function VictoryDialog({
           </p>
         )}
         {/* last, under everything the win has to say (testersNote.tsx) */}
-        {!askCount && !titleLine && !info.practiceTech && asksAfter(solvesOf(bands).solved) && <TestersNote win />}
+        {asksTesters && !titleLine && <TestersNote win />}
       </div>
     </div>
   );

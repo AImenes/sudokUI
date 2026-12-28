@@ -8359,6 +8359,31 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   color: var(--text);
 }
 
+/* the title and the rating, offered once beside HoDoKu's score (YourRating.tsx, RatingOffer) */
+.rating-offer {
+  margin-top: 12px;
+  padding: 12px 12px 4px;
+  border: 1px solid var(--edge, rgba(128, 128, 160, 0.3));
+  border-radius: 12px;
+  outline: none;
+}
+.rating-offer.answered { margin-top: 0; padding: 0; border: 0; }
+.rating-offer p { margin: 4px 0 0; font-size: 13px; line-height: 1.45; text-wrap: pretty; }
+.rating-offer .learn-link { min-height: 44px; }
+.rating-offer-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5em), 1fr)); gap: 0 8px; }
+.rating-offer-row button {
+  min-height: 44px;
+  padding: 4px;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.rating-offer-row button + button { color: var(--text); font-weight: 450; }
+
 /* a title reached with this puzzle, a button to the nine of them: its drawing
    draws itself, once, where a solve is celebrated at all (src/ui/titles.tsx,
    .title-icon) */

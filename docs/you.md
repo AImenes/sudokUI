@@ -140,8 +140,33 @@ titles, best five and *Challenge me*. Hiding progress disables this switch.
 
 `showsYourRating` in `src/state/settings.ts` requires both `showProgress`
 and `personalRating`. The initial HoDoKu view also needs `personalAlongside`.
-Turning on Personal rating or switching back from sudokUI with it enabled
-sets that flag. This preserves each player's initial view on upgrade.
+Turning on Personal rating sets that flag, and so does finishing a puzzle
+with sudokUI's score on the board, or a yes to the offer below. To look at
+sudokUI's score and go back turns nothing on. (Up to 2.2.2 it did. Settings
+of version 3 with sudokUI's score chosen get the flag as they are read,
+since those players had their rating with it.)
+
+## The one offer to HoDoKu players
+
+A player who shows HoDoKu's score has a title and a rating too, but would
+never hear of them. The win screen therefore offers them **once**: "See your
+own title?", with *Show my title* and *No thanks* (the owner's decision,
+28 December 2026; `RatingOffer` in `src/ui/YourRating.tsx`, `useOffersRating`
+in `src/state/ratingHistory.ts`). It comes when all of this holds:
+
+- HoDoKu's score is shown, and the player's own rating is not.
+- Personal rating and Show my progress have not been turned off.
+- Ten puzzles are kept, so there is a number to show at once.
+- It has not been offered before (`personalOffered`), whatever the answer was.
+- The win screen asks nothing else: not the line on counting plays, nor the
+  invitation to Android testers. The offer then waits for the next win. After
+  a practice puzzle it does not come either.
+
+*Show my title* turns the rating on there and then, and the screen's own
+lines tell what the puzzle counted as and the title. *No thanks* says where
+to find it later. Closing the screen without an answer counts as asked. The
+puzzle's own rating stays HoDoKu's. Nothing about the offer or the answer is
+sent as such.
 
 ## The shortcut in the top bar
 

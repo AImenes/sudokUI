@@ -17,6 +17,7 @@ import { test, expect, Page } from '@playwright/test';
 import { parseGrid, gridToString } from '../../src/engine/board';
 import { solve } from '../../src/engine/bruteForce';
 import { gameOnBoard } from './ready';
+import { finished, save, SETTINGS, withPast } from './progress';
 
 /** the group's page, as the owner made it (TESTERS_GROUP in src/ui/testersNote.tsx) */
 const TESTERS_GROUP = 'https://groups.google.com/g/sudokui-testers';
@@ -293,6 +294,14 @@ test.describe('the win screen on an Android phone', () => {
     const kept = await page.evaluate(() => [...Object.keys(localStorage), ...Object.values(localStorage), ...Object.keys(sessionStorage)].join('\n'));
     expect(kept).not.toMatch(/tester/i);
     expect(sent.join('\n')).not.toMatch(/tester/i);
+  });
+
+  test('never beside the offer of a title: that one waits for a win with nothing else to ask', async ({ page }) => {
+    await withPast(page, { lines: finished([1500, 1600, 1550, 1500, 1200, 1100, 1000, 1150, 1250, 1300, 1350]) });
+    await win(page, 24);
+    await expect(page.locator(WIN_NOTE)).toBeVisible();
+    await expect(page.locator('.victory .rating-offer')).toHaveCount(0);
+    expect((await save(page, SETTINGS)).personalOffered).toBe(false);
   });
 
   for (const [before, asks] of [[3, false], [5, false], [23, false], [24, true]] as const) {

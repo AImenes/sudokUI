@@ -795,7 +795,7 @@ describe('the setting', () => {
   it('is 3×3 by default, and for settings stored without the old switch on; Two rows for a player who had “Corner marks keep their place” on', async () => {
     expect(DEFAULTS.cornerStyle).toBe('grid');
     expect('keepCorners' in DEFAULTS).toBe(false);
-    expect(useSettings.persist.getOptions().version).toBe(3);
+    expect(useSettings.persist.getOptions().version).toBe(4);
     const read = async (state: Record<string, unknown>, version: number) => {
       useSettings.setState(DEFAULTS);
       storage.set(KEY, JSON.stringify({ state, version }));

@@ -71,7 +71,7 @@ export const band = (solves: number, unassisted: number, bestMs = 240_000, befor
 const savesOf = ({ settings, lines, title = null, stats, daily, history }: Past): [string, string][] =>
   (
     [
-      [SETTINGS, settings && { state: settings, version: 3 }],
+      [SETTINGS, settings && { state: settings, version: 4 }],
       [RATING, lines && { state: { engine: VERSION, rule: 2, lines, notes: {}, title }, version: 1 }],
       [STATS, stats && { state: stats, version: 0 }],
       [DAILY, daily && { state: { tokens: {}, submitted: {}, pending: {}, played: {}, helped: {}, summaries: {}, ...daily }, version: 2 }],
