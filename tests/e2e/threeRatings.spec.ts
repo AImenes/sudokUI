@@ -836,7 +836,8 @@ for (const [what, puzzle] of [['beyond our rating', LOKI], ['3000+', INKALA], ['
       await page.setViewportSize({ width, height: 844 });
       await open(page);
       await rateFirst(page, puzzle);
-      const at = () => page.evaluate(() => ['.rated-line', '.rated-play'].map((what) => document.querySelector(`#rate-result ${what}`)!.getBoundingClientRect().top + scrollY));
+      // (a full grid has no Play this puzzle: its copy button stands first in that row)
+      const at = () => page.evaluate(() => ['.rated-line', '.rated-play, .rated-more button'].map((what) => document.querySelector(`#rate-result ${what}`)!.getBoundingClientRect().top + scrollY));
       const first = await at();
       await settled(page);
       (await at()).forEach((y, i) => expect(y - first[i], `${width}`).toBeGreaterThan(-2));

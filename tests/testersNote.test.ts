@@ -173,7 +173,7 @@ describe('the privacy page', () => {
       marker: 'og for at den verken skal foreslå å installere sudokUI fra nettleseren eller å teste appen (se under)',
       words: [
         'Fram til 1. mars 2027 inviterer sudokui.app spillere til å hjelpe til med å teste appen, med en lenke til testgruppen på Google Grupper',
-        'i Innstillinger, og nederst på seiersskjermen etter det femte sudokuet du har løst og deretter hvert 25',
+        'i Innstillinger, og nederst på seiersskjermen etter den femte sudokuen du har løst og deretter hver 25',
         'bare når sudokui.app er åpnet i en nettleser som oppgir at den kjører på Android, ikke i appen fra Google Play eller i sudokUI installert fra nettleseren',
         'avgjøres på enheten din ut fra nettleserens brukeragent, om sudokUI kjører som app, datoen og hvor mange sudokuer du har løst',
         'ingenting sendes eller lagres for den, og lenken forteller ikke Google hvilken side du kom fra',
@@ -210,8 +210,8 @@ describe('the privacy page', () => {
       marker: '',
       words: [
         'mars 2027, sudokui.app invite à aider à tester cette application',
-        'après votre cinquième sudoku terminé, puis tous les 25',
-        'la date et le nombre de sudokus terminés',
+        'après votre cinquième grille terminée, puis toutes les 25',
+        'la date et le nombre de grilles terminées',
         'rien n’est envoyé ni conservé pour cela',
         'peut voir qui l’a rejoint'
       ]
