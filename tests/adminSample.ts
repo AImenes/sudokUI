@@ -19,6 +19,7 @@ import { sqliteD1, type SqliteD1 } from './sqliteD1';
 import { ratingSql } from '../worker/adminRatings';
 import { ALONE, HELPED, YOUTUBE_FROM } from '../worker/telemetry';
 import { adventNo } from '../src/content/advent';
+import { BUCKET_MAX } from '../src/content/dailies';
 import { ACCESS_HEADER } from '../worker/access';
 import { ACCESS_SECRETS, certsEndpoint, claimsAt, keysOver, signer } from './accessToken';
 import { named, withoutElements, withoutTags } from './htmlText';
@@ -430,7 +431,8 @@ export async function sampleRun(now: Date, options: SampleOptions = {}): Promise
   if (options.comparison) {
     for (let i = 1; i <= 60; i++) {
       const n = 6 + (i * 11) % 21;
-      s.hist.push({ puzzle_no: i, n, n_unassisted: n, bucket: 25 + (i * 53) % 94 });
+      // one day so hard that its median is past two hours
+      s.hist.push({ puzzle_no: i, n, n_unassisted: n, bucket: i === 47 ? BUCKET_MAX : 25 + (i * 53) % 94 });
     }
   }
   if (options.release) {

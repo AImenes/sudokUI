@@ -173,7 +173,7 @@ Until then, the app shows the rating alone. The name of the hardest step is not 
 | Daily times that players choose to send | Everyone gets the same puzzle and the calendar picks it, so nobody chooses an easy one | Only people who finished, and only one to two a day in November. A full year at that rate has a 17% to 54% chance of showing our lead over HoDoKu |
 | Games begun and finished at each level | At which levels games are left. They can't show which step somebody gave up on | These counts exist today and are kept for three months. Keeping or publishing more needs a change to the privacy page first |
 
-One thing comes before the daily times are used this way: the privacy page must say that the times are also used to check the rating.
+One thing comes before the daily times are used this way: the privacy page must say that the times are also used to check the rating. Since 26 December 2026 it does. The owner's private page compares our rating, SE and HoDoKu's with the median times of the closed dailies and doors ([how to read it](connect-the-analytics.md#reading-the-rating-comparison)). It is about Medium and Hard, because hardly any harder puzzle is published there. Section 8 says which times may judge which version.
 
 **No study switch in the app in 2027.** Version 1 proposed one, off by default. On 17 December the project noted about 50 finished games a day. If 3 in 10 are hard puzzles and 1 in 10 players says yes, a switch would bring roughly 550 useful games a year. Both shares are guesses, and December has the Advent calendar. That is more than the 400 games that forty invited solvers can give us in one summer. But the solvers' puzzles are chosen to settle the question, everyone who gives up is counted, and the app doesn't have to ask anybody for anything. So I would still start with them, and look at a switch again after the benchmark. Times for puzzles that players picked themselves are not used as evidence either: strong players choose hard puzzles, and that hides how hard the puzzles are.
 
@@ -218,3 +218,14 @@ The statuses, pencil marks, digits in view, the finds on each rung and the formu
 | 10th, AI Escargot | 1389742 | 29938907 | 1728000 | 33056649 | 4 |
 
 A C++ and a JavaScript version agree to the millisecond on 200 of 200 puzzles, and all 940 turned copies we tried gave the same number. A third program was written from this page and the definition alone. It gave the right total for 93 of 93 other puzzles on its first run, and for the six above. After that we wrote out the places it had asked about.
+
+## 8. Which times may judge which version
+
+A rating tuned on some times will look good on the same times. So:
+
+1. **Version 1.0 was frozen on 24 December 2026 and has never been tuned on the times players send from sudokUI.** All of them may judge it.
+2. **A later version may be judged only on puzzles that closed after it was frozen.** A puzzle closes when its last time can be sent, about nine days after its day.
+3. **The other way out is to say so.** If a later version is shown on older times, the page or the paper must say which times were used to tune it. If none were, it may be judged on all, like 1.0.
+4. **Two versions are compared on the same puzzles,** and only on those that may judge both.
+
+The owner's private page holds the rule by itself. `worker/calendarRatings.json` keeps the scores and the frozen day of every version, and whether the times may have been used to tune it (`sawTimes`). A new version starts with yes. Someone who knows that no such time was used changes it by hand, and says so here.

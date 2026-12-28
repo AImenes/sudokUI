@@ -190,7 +190,7 @@ describe('the privacy page', () => {
         'Solo aparece cuando sudokui.app se abre en un navegador que dice funcionar en Android, no en la app de Google Play ni en sudokUI instalado desde el navegador',
         'del agente de usuario del navegador, de si sudokUI funciona como app, de la fecha y de cuántos sudokus has terminado',
         'no se envía ni se guarda nada por ella, y el enlace no le dice a Google desde qué página llegaste',
-        'Te unes en el sitio de Google, con una cuenta de Google y según la política de privacidad de Google',
+        'Te unes en el sitio de Google, con una cuenta de Google y según su política de privacidad',
         'puede ver quién se ha unido; los demás miembros no'
       ]
     },
@@ -211,7 +211,7 @@ describe('the privacy page', () => {
       words: [
         'mars 2027, sudokui.app invite à aider à tester cette application',
         'après votre cinquième sudoku terminé, puis tous les 25',
-        'de la date et du nombre de sudokus que vous avez terminés',
+        'la date et le nombre de sudokus terminés',
         'rien n’est envoyé ni conservé pour cela',
         'peut voir qui l’a rejoint'
       ]
