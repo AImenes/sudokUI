@@ -65,7 +65,7 @@ function RatingChoice({ note }: { note: string }) {
             {t(
               'Your choice sets the number on the board, in the browser tab, at the finish and on the dial in New. On a small screen H marks HoDoKu. Only HoDoKu has a gauge in the top bar. Import always shows HoDoKu and adds sudokUI when selected.'
             )}{' '}
-            {t('Your personal rating always uses sudokUI. You can turn it on with either puzzle score.')}
+            {t('Your personal rating always uses sudokUI. You can turn it on with either puzzle rating.')}
           </dd>
           <dt>{t('What stays the same')}</dt>
           <dd>{t('Levels, records, links and pictures follow HoDoKu whatever you choose, and a hidden difficulty stays hidden while you play. You can switch back at any time, and nothing is lost.')}</dd>

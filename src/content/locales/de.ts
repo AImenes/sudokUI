@@ -1102,7 +1102,7 @@ const de: LearnLocale = {
           "heading": "Deine eigene Wertung",
           "paragraphs": [
             "Wie beim Schach und beim Klettern kannst du deinen Fortschritt an einer eigenen Zahl ablesen. Schalte unter Einstellungen › Bewertungen die Option „Persönliche Wertung“ ein. Sie beruht immer auf der sudokUI-Skala, auch wenn du auf dem Spielfeld die HoDoKu-Bewertung siehst.",
-            "Deine Wertung zeigt, was du erreicht hast. Sie erscheint nach zehn gewerteten Lösungen. Bis zur zwanzigsten zählt dein fünfthöchstes Ergebnis. Ohne Hilfe zählt die sudokUI-Bewertung des Rätsels, höchstens 3000 Punkte. Hilfe kann Punkte kosten. Nach der zwanzigsten steigt deine Wertung bei einem höheren Ergebnis um ein Zehntel des Abstands, höchstens 50 Punkte. Ein leichteres Rätsel ändert nur etwas, wenn es knapp unter deinem Niveau liegt und du dir einen Schritt zeigen lässt. Dann kann die Wertung um bis zu 20 Punkte sinken.",
+            "Deine Wertung zeigt, was du erreicht hast. Sie erscheint nach zehn gewerteten Lösungen. Bis zur zwanzigsten zählt dein fünfthöchstes Ergebnis. Ohne Hilfe zählt die sudokUI-Bewertung des Rätsels, höchstens 3000 Punkte. Hilfe kann Punkte kosten. Nach der zwanzigsten steigt deine Wertung bei einem höheren Ergebnis um ein Zehntel des Abstands, höchstens 50 Punkte. Ein leichteres Rätsel ändert nur etwas, wenn es knapp unter deiner Wertung liegt und du dir einen Schritt zeigen lässt. Dann kann die Wertung um bis zu 20 Punkte sinken.",
             "Sobald du eine Wertung hast, kannst du unter Neu › Fordere mich heraus ein Sudoku knapp über deiner Wertung suchen. Die Schaltfläche erscheint, wenn deine Wertung sichtbar ist und unter 3000 liegt.",
             "Ein einziges gelöstes 2200er macht dich nicht zum 2200er-Spieler. Für schnelleres Lösen gibt es keine Extrapunkte. Ein abgebrochenes Rätsel kostet dich nichts. Es gibt neun Titel vom Neuling bis zum Großmeister. Den ersten bekommst du mit deiner Wertung. Die Schwellen für die weiteren Titel reichen von 1000 bis 2500. Einmal verdiente Titel behältst du.",
             "Für jeden Titel betrachten wir die letzten 20 gewerteten Lösungen. Rätsel mit mehr als 400 Punkten unter dem Zielwert überspringen wir. Für den Titel Experte zählen Rätsel ab 1600. Fünf davon müssen nach Abzug der Hilfen je mindestens 2000 Punkte bringen. Ein neues Rätsel kann ein älteres aus den 20 verdrängen. Bis du den Titel erreichst, kann dein Fortschritt daher schwanken.",
@@ -1944,6 +1944,27 @@ const de: LearnLocale = {
         "Schwierigkeitsbewertung"
       ],
       "definition": "Die Schwierigkeit eines Sudokus als Zahl, HoDoKu-Bewertung genannt: die Summe der Technikpunkte aller Schritte auf dem Lösungsweg von HoDoKu selbst, berechnet mit einer getreuen Kopie des Lösers von HoDoKu, also dieselbe Zahl, die HoDoKu angibt. Die Schritte in sudokUI folgen dem eigenen Löser von sudokUI, der einen anderen Weg nehmen kann, deshalb ergeben ihre Punkte nicht immer die Bewertung. Die eigene Bewertung von sudokUI gibt es als Vorabversion in den Einstellungen."
+    },
+    "sudokui-rating": {
+      "term": "sudokUI-Bewertung",
+      "aka": [
+        "eigene Bewertung von sudokUI"
+      ],
+      "definition": "Die eigene Schätzung von sudokUI, wie viel Aufwand ein Sudoku kostet, um Ziffern zu setzen und um Kandidaten auszuschließen. Je höher die Zahl, desto größer der Aufwand, und weder deine Zeit noch deine Hinweise ändern sie. Sie ist eine Vorabversion, die du in den Einstellungen wählen kannst, und die Stufe kommt weiterhin von HoDoKu."
+    },
+    "se-rating": {
+      "term": "SE-Bewertung",
+      "aka": [
+        "SE"
+      ],
+      "definition": "Wie schwer ein Sudoku auf der SE-Skala ist, von 1,0 bis etwa 12. Der schwerste Schritt auf dem Lösungsweg von SE bestimmt die Zahl, deshalb kann ein einziger kniffliger Schritt sie in die Höhe treiben, auch wenn der Rest leicht ist. sudokUI zeigt sie zum Vergleich neben den beiden anderen."
+    },
+    "personal-rating": {
+      "term": "persönliche Wertung",
+      "aka": [
+        "deine Wertung"
+      ],
+      "definition": "Eine Zahl für dich, nicht für das Sudoku. Sie zeigt auf der sudokUI-Skala, was du erreicht hast, je nach den gelösten Sudokus und der genutzten Hilfe. Du bekommst sie nach zehn gewerteten Lösungen zusammen mit deinem ersten Titel, einem von neun, von Neuling bis Großmeister, und behältst jeden Titel, auch wenn deine Wertung sinkt."
     },
     "difficulty-band": {
       "term": "Schwierigkeitsstufe",

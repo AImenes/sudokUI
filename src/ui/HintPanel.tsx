@@ -453,6 +453,8 @@ export function HintPanel({
     roles
       .map((r) => (r === 'primary' ? labels?.primary : r === 'secondary' ? labels?.secondary : labels?.fins))
       .filter((s): s is string => !!s);
+  // (the colon is each language's own: French sets a space before it)
+  const named = (word: string, roles: Role[]) => lent(roles).reduce((lead, note) => t('{lead}: {note}', { lead, note }), word);
   // what a derived chain's truths are under: its first node's premise
   const premise = premiseOf(hint);
   // a swatch is drawn like the role's mark: a disc, the solved digit's
@@ -571,13 +573,13 @@ export function HintPanel({
               {legend.shown.has('place') && (
                 <li>
                   <i className="swatch-place" />
-                  <HintText>{[t('place'), ...lent(legend.intoPlace)].join(': ')}</HintText>
+                  <HintText>{named(t('place'), legend.intoPlace)}</HintText>
                 </li>
               )}
               {legend.shown.has('elim') && (
                 <li>
                   <i className="swatch-elim" />
-                  <HintText>{legend.removeWords ?? [t('remove'), ...lent(legend.intoRemove)].join(': ')}</HintText>
+                  <HintText>{legend.removeWords ?? named(t('remove'), legend.intoRemove)}</HintText>
                 </li>
               )}
               {premise && legend.shown.has('true') && (

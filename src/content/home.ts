@@ -176,7 +176,7 @@ export const HOME: Record<Lang, HomeCopy> = {
     ],
     h1: 'sudokUI',
     intro:
-      'Juega al sudoku gratis, consulta la puntuación compatible con HoDoKu y aprende a tu ritmo. Explora 82 técnicas y practica 62 de ellas con sudokus reales. Las pistas explican una jugada en tu tablero. Código abierto, juego sin conexión y un sudoku diario, sin anuncios ni cuenta.',
+      'Juega al sudoku gratis, consulta la dificultad compatible con HoDoKu y aprende a tu ritmo. Explora 82 técnicas y practica 62 de ellas con sudokus reales. Las pistas explican una jugada en tu tablero. Código abierto, juego sin conexión y un sudoku diario, sin anuncios ni cuenta.',
     links: [
       'Técnicas para resolver sudokus, explicadas',
       'Calcula la dificultad de un sudoku',

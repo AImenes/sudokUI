@@ -6464,6 +6464,11 @@ html:not([lang='en']) .copy-btn {
     --copy: 84px;
     padding-left: calc(var(--copy) + 10px);
   }
+
+  /* (or "Recommencer" leaves its last letter on a line of its own) */
+  html:not([lang='en']) .copy-btn {
+    padding-inline: 1px;
+  }
 }
 
 /* the narrowest phones: the words get what the copy and the arrow can spare */
@@ -8138,6 +8143,16 @@ kbd {
   justify-content: center;
   gap: 5px;
   min-height: 44px;
+}
+
+/* the copy in the help is narrower than the button, and beside the icon the
+   long word lost its last letters to a line of their own: the icon goes
+   above the words, as on the other copies. Two words may take two lines, so
+   it keeps its padding on a phone */
+.copy-btn.assist.auto-candidates {
+  flex-direction: column;
+  gap: 2px;
+  padding-inline: 3px;
 }
 
 .assist-zone .candidate-row button:not(.toggled):first-child,

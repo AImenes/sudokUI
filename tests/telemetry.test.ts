@@ -2213,7 +2213,7 @@ describe('the privacy page', () => {
     const RATED = {
       en: [
         'Checking a puzzle’s rating in Import',
-        'the app works out its level and HoDoKu rating on your device, and shows them before you load it only when you press “Reveal rating”; from then until the dialog closes, it shows the rating of each puzzle you paste',
+        'the app works out its level and its rating on your device (HoDoKu’s, and sudokUI’s too when you have chosen it), and shows them before you load it only when you press “Reveal rating”; from then until the dialog closes, it shows the rating of each puzzle you paste',
         'When it shows one, the app sends one line while online: that a rating was checked, the level shown, whether the app runs installed, as the app from Google Play, or in a browser tab, and the app’s version',
         'Not the puzzle, not its score, not where it came from',
         'A puzzle pasted without pressing “Reveal rating” sends nothing',
@@ -2226,7 +2226,7 @@ describe('the privacy page', () => {
       ],
       nb: [
         'Sjekke en oppgaves vanskelighetsgrad i Importer',
-        'regner appen ut nivået og HoDoKu-vanskelighetsgraden på enheten din, og viser dem før du laster den inn bare når du trykker «Vis vanskelighetsgrad»; fra da av og til vinduet lukkes, viser den vanskelighetsgraden for hver oppgave du limer inn',
+        'regner appen ut nivået og vanskelighetsgraden på enheten din (HoDoKus, og også sudokUIs når du har valgt den), og viser dem før du laster den inn bare når du trykker «Vis vanskelighetsgrad»; fra da av og til vinduet lukkes, viser den vanskelighetsgraden for hver oppgave du limer inn',
         'Når den viser en, sender appen én linje mens du er på nett: at en vanskelighetsgrad ble sjekket, nivået som ble vist, om appen kjører installert, som appen fra Google Play eller i en nettleserfane, og appens versjon',
         'Ikke oppgaven, ikke HoDoKu-vanskelighetsgraden, ikke hvor den kom fra',
         'En oppgave som limes inn uten at du trykker «Vis vanskelighetsgrad», sender ingenting',
@@ -2239,7 +2239,7 @@ describe('the privacy page', () => {
       ],
       es: [
         'Consultar la dificultad de un sudoku en Importar',
-        'la app calcula su nivel y su dificultad HoDoKu en tu dispositivo, y solo los muestra antes de cargarlo cuando pulsas «Ver dificultad»; desde entonces y hasta que se cierra el cuadro, muestra la dificultad de cada sudoku que pegues',
+        'la app calcula su nivel y su dificultad en tu dispositivo (la de HoDoKu, y también la de sudokUI si la has elegido), y solo los muestra antes de cargarlo cuando pulsas «Ver dificultad»; desde entonces y hasta que se cierra el cuadro, muestra la dificultad de cada sudoku que pegues',
         'Cuando muestra una, la app envía una línea mientras estás en línea: que se consultó una dificultad, el nivel mostrado, si la app funciona instalada, como la app de Google Play o en una pestaña del navegador, y la versión de la app',
         'Ni el sudoku, ni su dificultad HoDoKu, ni de dónde vino',
         'Un sudoku pegado sin pulsar «Ver dificultad» no envía nada',

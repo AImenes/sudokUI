@@ -183,7 +183,7 @@ export const PRIVACY: Record<Lang, PrivacyCopy> = {
       {
         heading: 'Checking a puzzle’s rating in Import',
         paragraphs: [
-          'When you paste a puzzle into Import, the app works out its level and HoDoKu rating on your device, and shows them before you load it only when you press “Reveal rating”; from then until the dialog closes, it shows the rating of each puzzle you paste.',
+          'When you paste a puzzle into Import, the app works out its level and its rating on your device (HoDoKu’s, and sudokUI’s too when you have chosen it), and shows them before you load it only when you press “Reveal rating”; from then until the dialog closes, it shows the rating of each puzzle you paste.',
           'When it shows one, the app sends one line while online: that a rating was checked, the level shown, whether the app runs installed, as the app from Google Play, or in a browser tab, and the app’s version. Not the puzzle, not its score, not where it came from. A puzzle pasted without pressing “Reveal rating” sends nothing.',
           'The line goes once per puzzle while the page is open: changing the box without changing the puzzle, pasting the same puzzle again or opening Import again sends nothing more; which puzzles were counted is kept in memory only, so nothing is stored on your device, and a reload starts afresh.',
           'A puzzle the app cannot load shows no rating and sends nothing, and with the difficulty hidden while playing, Import offers no rating and sends nothing. The rating is worked out on your device, and the puzzle is not sent for it.',
@@ -377,7 +377,7 @@ export const PRIVACY: Record<Lang, PrivacyCopy> = {
       {
         heading: 'Sjekke en oppgaves vanskelighetsgrad i Importer',
         paragraphs: [
-          'Når du limer inn en oppgave i Importer, regner appen ut nivået og HoDoKu-vanskelighetsgraden på enheten din, og viser dem før du laster den inn bare når du trykker «Vis vanskelighetsgrad»; fra da av og til vinduet lukkes, viser den vanskelighetsgraden for hver oppgave du limer inn.',
+          'Når du limer inn en oppgave i Importer, regner appen ut nivået og vanskelighetsgraden på enheten din (HoDoKus, og også sudokUIs når du har valgt den), og viser dem før du laster den inn bare når du trykker «Vis vanskelighetsgrad»; fra da av og til vinduet lukkes, viser den vanskelighetsgraden for hver oppgave du limer inn.',
           'Når den viser en, sender appen én linje mens du er på nett: at en vanskelighetsgrad ble sjekket, nivået som ble vist, om appen kjører installert, som appen fra Google Play eller i en nettleserfane, og appens versjon. Ikke oppgaven, ikke HoDoKu-vanskelighetsgraden, ikke hvor den kom fra. En oppgave som limes inn uten at du trykker «Vis vanskelighetsgrad», sender ingenting.',
           'Linjen sendes én gang per oppgave mens siden er åpen: å endre feltet uten å endre oppgaven, lime inn den samme oppgaven igjen eller åpne Importer på nytt sender ikke mer; hvilke oppgaver som er telt, huskes bare i minnet, så ingenting lagres på enheten din, og laster du siden på nytt, begynner det forfra.',
           'En oppgave appen ikke kan laste inn, viser ingen vanskelighetsgrad og sender ingenting, og mens vanskelighetsgraden er skjult under spillet, tilbyr Importer ingen og sender ingenting. Vanskelighetsgraden regnes ut på enheten din, og oppgaven sendes ikke for det.',
@@ -524,7 +524,7 @@ export const PRIVACY: Record<Lang, PrivacyCopy> = {
           'El resumen público muestra el número de resultados enviados de partidas resueltas sin ayuda. A partir de diez se muestra también un tiempo típico. Excluimos el 30 % más rápido y el 30 % más lento (redondeando hacia abajo en cada extremo) y calculamos la media del resto.',
           'Redondeamos a cinco minutos hasta recibir treinta tiempos. Después redondeamos al minuto para tiempos inferiores a 20 minutos y a cinco minutos para los demás. La estimación solo se actualiza cada diez envíos más.',
           'Los tiempos individuales se quedan en el servidor. No se muestra la posición de nadie. La página privada de administración muestra el total por casilla de adviento y, a partir de diez tiempos, la mediana de los intervalos de 15 segundos.',
-          'Una vez cerrado el plazo de envío, la página privada compara tres puntuaciones de dificultad (sudokUI, SE y HoDoKu) con los tiempos medianos de los sudokus diarios y de adviento que tengan al menos diez tiempos sin ayuda cada uno. Muestra con qué frecuencia cada sistema acertó cuál de dos sudokus llevó más tiempo. Tu puntuación personal se queda en tu dispositivo.'
+          'Una vez cerrado el plazo de envío, la página privada compara tres medidas de dificultad (sudokUI, SE y HoDoKu) con los tiempos medianos de los sudokus diarios y de adviento que tengan al menos diez tiempos sin ayuda cada uno. Muestra con qué frecuencia cada sistema acertó cuál de dos sudokus llevó más tiempo. Tu puntuación personal se queda en tu dispositivo.'
         ]
       },
       {
@@ -571,7 +571,7 @@ export const PRIVACY: Record<Lang, PrivacyCopy> = {
       {
         heading: 'Consultar la dificultad de un sudoku en Importar',
         paragraphs: [
-          'Cuando pegas un sudoku en Importar, la app calcula su nivel y su dificultad HoDoKu en tu dispositivo, y solo los muestra antes de cargarlo cuando pulsas «Ver dificultad»; desde entonces y hasta que se cierra el cuadro, muestra la dificultad de cada sudoku que pegues.',
+          'Cuando pegas un sudoku en Importar, la app calcula su nivel y su dificultad en tu dispositivo (la de HoDoKu, y también la de sudokUI si la has elegido), y solo los muestra antes de cargarlo cuando pulsas «Ver dificultad»; desde entonces y hasta que se cierra el cuadro, muestra la dificultad de cada sudoku que pegues.',
           'Cuando muestra una, la app envía una línea mientras estás en línea: que se consultó una dificultad, el nivel mostrado, si la app funciona instalada, como la app de Google Play o en una pestaña del navegador, y la versión de la app. Ni el sudoku, ni su dificultad HoDoKu, ni de dónde vino. Un sudoku pegado sin pulsar «Ver dificultad» no envía nada.',
           'La línea se envía una vez por sudoku mientras la página está abierta: cambiar el texto sin cambiar el sudoku, volver a pegar el mismo sudoku o abrir Importar de nuevo no envía nada más; qué sudokus se han contado se recuerda solo en memoria, así que no se guarda nada en tu dispositivo, y al recargar la página se empieza de nuevo.',
           'Un sudoku que la app no puede cargar no muestra dificultad y no envía nada, y con la dificultad oculta durante la partida, Importar no ofrece ninguna y no envía nada. La dificultad se calcula en tu dispositivo, y el sudoku no se envía para ello.',
@@ -765,7 +765,7 @@ export const PRIVACY: Record<Lang, PrivacyCopy> = {
       {
         heading: 'Die Bewertung eines Sudokus in „Importieren“ abfragen',
         paragraphs: [
-          'Wenn du ein Sudoku in „Importieren“ einfügst, ermittelt die App seine Stufe und HoDoKu-Bewertung auf deinem Gerät und zeigt sie vor dem Laden nur, wenn du auf „Bewertung zeigen“ drückst; von da an, bis der Dialog sich schließt, zeigt sie die Bewertung jedes Sudokus, das du einfügst.',
+          'Wenn du ein Sudoku in „Importieren“ einfügst, ermittelt die App seine Stufe und seine Bewertung auf deinem Gerät (die von HoDoKu und, wenn du sie gewählt hast, auch die von sudokUI) und zeigt sie vor dem Laden nur, wenn du auf „Bewertung zeigen“ drückst; von da an, bis der Dialog sich schließt, zeigt sie die Bewertung jedes Sudokus, das du einfügst.',
           'Wenn sie eine zeigt, sendet die App eine Meldung, solange du online bist: dass eine Bewertung abgefragt wurde, die angezeigte Stufe, ob die App installiert läuft, als die App aus Google Play oder in einem Browser-Tab, und die Version der App. Nicht das Sudoku, nicht seine Bewertung, nicht woher es kam. Ein Sudoku, das eingefügt wird, ohne dass du auf „Bewertung zeigen“ drückst, sendet nichts.',
           'Die Meldung geht einmal pro Sudoku, solange die Seite offen ist: Den Text zu ändern, ohne das Sudoku zu ändern, dasselbe Sudoku erneut einzufügen oder „Importieren“ erneut zu öffnen, sendet nichts weiter; welche Sudokus gezählt wurden, wird nur im Arbeitsspeicher gehalten, sodass nichts auf deinem Gerät gespeichert wird, und ein Neuladen fängt von vorn an.',
           'Ein Sudoku, das die App nicht laden kann, zeigt keine Bewertung und sendet nichts, und wenn die Schwierigkeit beim Spielen ausgeblendet ist, bietet „Importieren“ keine Bewertung an und sendet nichts. Die Bewertung wird auf deinem Gerät ermittelt, und das Sudoku wird dafür nicht gesendet.',
@@ -959,7 +959,7 @@ export const PRIVACY: Record<Lang, PrivacyCopy> = {
       {
         heading: 'Consulter la difficulté d’une grille dans Importer',
         paragraphs: [
-          'Quand vous collez une grille dans Importer, l’application calcule son niveau et sa difficulté HoDoKu sur votre appareil, et ne les affiche avant que vous la chargiez que si vous appuyez sur «\u202fVoir la difficulté\u202f»\u202f; à partir de là et jusqu’à la fermeture de la fenêtre, elle affiche la difficulté de chaque grille que vous collez.',
+          'Quand vous collez une grille dans Importer, l’application calcule son niveau et sa difficulté sur votre appareil (celle de HoDoKu, et aussi celle de sudokUI si vous l’avez choisie), et ne les affiche avant que vous la chargiez que si vous appuyez sur «\u202fVoir la difficulté\u202f»\u202f; à partir de là et jusqu’à la fermeture de la fenêtre, elle affiche la difficulté de chaque grille que vous collez.',
           'Quand elle en affiche une, l’application envoie un message, en ligne\u00a0: qu’une difficulté a été consultée, le niveau affiché, si l’application fonctionne en mode installé, comme application Google Play ou dans un onglet du navigateur, et la version de l’application. Ni la grille, ni sa difficulté HoDoKu, ni sa provenance. Une grille collée sans appuyer sur «\u202fVoir la difficulté\u202f» n’envoie rien.',
           'Le message part une fois par grille tant que la page est ouverte\u00a0: modifier le texte sans changer la grille, coller de nouveau la même grille ou rouvrir Importer n’envoie rien de plus\u202f; les grilles déjà comptées ne sont gardées qu’en mémoire, donc rien n’est stocké sur votre appareil, et un rechargement repart de zéro.',
           'Une grille que l’application ne peut pas charger n’affiche aucune difficulté et n’envoie rien, et quand la difficulté est masquée pendant la partie, Importer ne propose aucune difficulté et n’envoie rien. La difficulté est calculée sur votre appareil, et la grille n’est pas envoyée pour cela.',

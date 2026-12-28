@@ -1039,6 +1039,10 @@ export function InfoDialog({
                 {softHyphens(t('How the sudokUI rating works'))}
               </a>
             </li>
+            {/* the number on the board may be sudokUI's, which the ranges below say nothing of */}
+            <li>
+              {t('All ranges use HoDoKu points.')} {t('The level is always HoDoKu’s.')}
+            </li>
           </ul>
           <BandTable />
         </Part>

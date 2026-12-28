@@ -148,7 +148,7 @@ export const ADVENT_PAGE: Record<Lang, AdventPageCopy> = {
     howHeading: 'Cómo funciona',
     how: [
       'Una casilla se abre en su día, a medianoche según tu propio reloj, y sigue abierta hasta el 31 de diciembre, así que puedes recuperar un día que te hayas saltado. Una casilla cuyo día no ha llegado está bloqueada: ningún enlace ni dirección la abre antes de tiempo.',
-      'La puntuación de HoDoKu suele subir desde unos 100 puntos en la casilla 1 hasta unos {top} en la casilla 24. Los sudokus de las casillas 1 a {easy} son de nivel Fácil y se pueden resolver solo con únicos. En las casillas {medium} a 24 prueba también con candidatos bloqueados, pares o tríos.',
+      'La dificultad HoDoKu suele subir desde unos 100 puntos en la casilla 1 hasta unos {top} en la casilla 24. Los sudokus de las casillas 1 a {easy} son de nivel Fácil y se pueden resolver solo con únicos. En las casillas {medium} a 24 prueba también con candidatos bloqueados, pares o tríos.',
       'Si resuelves el sudoku sin ayuda, puedes enviar tu tiempo desde la pantalla de victoria el día en que se abre la casilla o hasta 7 días después, como muy tarde el 31 de diciembre. Los resultados indican cuántas soluciones sin ayuda se han registrado para esa casilla. A partir de 10 envíos aparece también un tiempo típico redondeado.',
       'A partir del 1 de enero el calendario está cerrado. Una casilla que hayas empezado se queda en la app, y puedes terminarla.'
     ],

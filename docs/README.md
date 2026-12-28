@@ -161,7 +161,7 @@ not from a chat. Where two disagree, the newer one wins, and should be fixed.
   Swordfish are missing here); what a true "HoDoKu mode" would take; and
   scripts/compare-hodoku.ts to run it again.
 - [se-rating.md](se-rating.md): the SE rating, Sudoku Explainer's, ported
-  in December 2026 and shown for comparison with either puzzle score.
+  in December 2026 and shown for comparison with either puzzle rating.
   What it is, what the port was checked against, how fast
   it is, how the LGPL lets us have it under the GPL, and how to run the
   comparison again. The port is in

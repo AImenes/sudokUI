@@ -58,7 +58,7 @@ export function BandTable({
               <span className={`level-badge level-${p.toLowerCase()}`}>{levelOf(p)}</span>
             </td>
             <td>
-              {rangeOf(p, levelOf, upToOf, aboveOf, unlimited)}: {noteOf(p)}
+              {t('{lead}: {note}', { lead: rangeOf(p, levelOf, upToOf, aboveOf, unlimited), note: noteOf(p) })}
             </td>
           </tr>
         ))}

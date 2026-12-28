@@ -396,7 +396,6 @@ export function RatingExplainer() {
   const lt = useLearnText();
   const { rating } = lt.loc;
   const t = useT();
-  const own = useShowsOwnRating();
   return (
     <>
       <CurrentRating />
@@ -408,8 +407,8 @@ export function RatingExplainer() {
         </a>
       </p>
       <YourRatingHere />
-      {/* under a tab named for sudokUI's own rating, what follows needs its name */}
-      {own && <h4>{softHyphens(t('HoDoKu rating'))}</h4>}
+      {/* what follows stands under a button about sudokUI's own rating, so it needs its name whichever of the two the tab is named for */}
+      <h4 className="learn-heading">{headingWords(t('HoDoKu rating'))}</h4>
       <p className="learn-lead">{softHyphens(rating.summary)}</p>
       <dl className="learn-points">
         {rating.points.map((p) => (

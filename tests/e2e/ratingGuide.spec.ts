@@ -119,6 +119,39 @@ for (const [lang, ratingShown] of [['en', 'hodoku'], ['en', 'sudokui'], ['nb', '
   });
 }
 
+// two texts the app joins with a colon: French sets a no-break space before it (docs/translations.md)
+test('in French the colon keeps its space in New’s levels, the levels’ table and the hint’s legend', async ({ page }) => {
+  await page.route('**/api/**', route => route.fulfill({ status: 204 }));
+  await page.addInitScript(() => {
+    localStorage.setItem('sudokui-welcomed', '1');
+    localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: { confirmAssist: false }, version: 3 }));
+  });
+  const { grid } = RATING_EXAMPLES[0];
+  await page.goto(`/fr/#p=${grid}`);
+  await gameOnBoard(page, grid);
+  /** the texts joined there, once the guide's own French is in them */
+  const joined = async (at: string, first: string) => {
+    await expect(page.locator(at).first()).toContainText(first);
+    const texts = await page.locator(at).evaluateAll(all => all.map(e => e.textContent!));
+    return texts.filter(text => text.includes(':'));
+  };
+  await page.locator('.topbar .level-chip').click();
+  const levels = await joined('.level-line', 'singletons');
+  await page.keyboard.press('Escape');
+  await page.locator('.topbar .score-btn').click();
+  await page.getByRole('button', { name: fr['Rating guide'], exact: true }).click();
+  const ranges = await joined('.band-table td:last-child', 'singletons');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.keyboard.press('h');
+  await page.keyboard.press('h');
+  const legend = await joined('.hint-legend li', fr.place);
+  expect([levels.length, ranges.length, legend.length].map(n => n > 0)).toEqual([true, true, true]);
+  expect(levels).toHaveLength(5);
+  expect(ranges).toHaveLength(7);
+  for (const text of [...levels, ...ranges, ...legend]) expect(text).toMatch(/^[^:]*[^\s:]\u00a0: [^:]+$/);
+});
+
 for (const [lang, ratingShown] of [['en', 'hodoku'], ['nb', 'sudokui'], ['es', 'hodoku'], ['de', 'sudokui'], ['fr', 'hodoku']] as const) {
   test(`Settings, under Ratings, and the help lead to the article too (${lang}, ${ratingShown} chosen)`, async ({ page }) => {
     const { grid } = RATING_EXAMPLES[0];

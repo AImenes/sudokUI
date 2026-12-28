@@ -369,7 +369,7 @@ const levelDescription = (loc: LearnLocale | undefined, level: LevelPick, t: Tra
   const note = (loc?.bandNotes ?? BAND_NOTES)[level];
   const parent = pickLevel(level);
   if (parent !== level) return t('Shown as {level} · {note}', { level: t.level(parent), note });
-  return `${(loc?.bandLeads ?? BAND_LEADS)[level]}: ${note}`;
+  return t('{lead}: {note}', { lead: (loc?.bandLeads ?? BAND_LEADS)[level], note });
 };
 
 /** the scores a row of the menu covers; a pick's row is drawn under its level, so it says its own range alone: "up to 400" */

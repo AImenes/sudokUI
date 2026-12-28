@@ -451,7 +451,9 @@ describe('the rest of the help is eight parts that open', () => {
       'The score and the hardest technique determine the level.',
       'Your hints may follow a different path.',
       'How the HoDoKu rating works, in full',
-      'How the sudokUI rating works'
+      'How the sudokUI rating works',
+      // (the number on the board may be sudokUI's, and the table under this is not on its scale)
+      'All ranges use HoDoKu points. The level is always HoDoKu’s.'
     ]);
     expect(parts[3].html).toContain('<button class="learn-link">How the HoDoKu rating works, in full</button>');
     expect([...parts[3].html.matchAll(/<tr[^>]*><td>(.*?)<\/td><td>(.*?)<\/td><\/tr>/g)].map((r) => `${plain(r[1])}: ${plain(r[2])}`)).toEqual([

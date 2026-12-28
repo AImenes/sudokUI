@@ -98,7 +98,7 @@ The gauge switch is available only with HoDoKu. The
 whole design is in [sudokui-rating-app.md](sudokui-rating-app.md).
 
 **Ratings → Personal rating** shows a rating of the player's own, with its
-titles. It always uses sudokUI’s scale and works with either puzzle score.
+titles. It always uses sudokUI’s scale and works with either puzzle rating.
 It starts hidden with HoDoKu and visible with sudokUI. Once enabled, it
 stays on when you change scales. Turning it off hides it on both scales.
 When *Show my progress* is off, the switch is disabled. Eligible solves

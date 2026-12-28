@@ -41,7 +41,9 @@ the English, never a blank.
   Never build a key at run time (`t(\`Use ${x}?\`)`): write the whole
   sentence with a placeholder, so each language can order it its own way.
   Never glue translated pieces into a sentence either; a sentence is one
-  key.
+  key. Two texts that stand with a colon between them are joined by
+  `t('{lead}: {note}', { lead, note })`: French sets a no-break space
+  before the colon.
 - `src/content/locales/ui.<lang>.ts` are the tables, `names.<lang>.ts` the
   technique, band and family names, `engine.<lang>.ts` the engine's
   sentences; `app.<lang>.ts` bundles the three. It is fetched the first
@@ -167,6 +169,9 @@ emoji and button symbols.
 | sudokUI rating (as a name, beside its number) | sudokUI-vanskelighetsgrad | dificultad sudokUI |
 | SE rating | SE-vanskelighetsgrad | dificultad SE |
 | the player's own rating (Your rating, Personal rating), never the word used for a puzzle's (25 December 2026) | rating, ratingen (Din rating, Personlig rating) | puntuación (Tu puntuación, Puntuación personal) |
+| the three ratings side by side: a heading or a sentence may say numbers instead, and never the player's word | tallene | las cifras |
+| dial (of New, *Aim for a rating*) | skiven | el dial |
+| gauge (in the top bar, HoDoKu's alone), never the dial's word (28 December 2026) | måleren (Vis måler for vanskelighetsgrad) | el indicador (Mostrar el indicador de dificultad) |
 | the nine titles, names of a rank and not of the player, so in the one form chess uses for its titles | Novise, Lærling, Speider, Ridder, Taktiker, Strateg, Ekspert, Mester, Stormester | Principiante, Aprendiz, Explorador, Caballero, Táctico, Estratega, Experto, Maestro, Gran maestro |
 | You, the page with the player's own progress; its name stands in every sentence that names it, and it is never the word for the player (25 December 2026) | Min side (til du lukker Min side) | Mi espacio, in «» in a sentence (hasta que cierres «Mi espacio») |
 | progress (the player's own) | fremgang | progreso |
@@ -326,6 +331,9 @@ reads as a complaint, not a level).
 | sudokUI rating (as a name, beside its number) | sudokUI-Bewertung | difficulté sudokUI |
 | SE rating | SE-Bewertung | difficulté SE |
 | the player's own rating (Your rating, Personal rating), never the word used for a puzzle's (25 December 2026) | Wertung (Deine Wertung, Persönliche Wertung) | cote (Votre cote, Cote personnelle) |
+| the three ratings side by side: a heading or a sentence may say numbers instead, and never the player's word | die Bewertungen, die Zahlen (never Werte) | les nombres (never évaluations) |
+| dial (of New, *Aim for a rating*) | die Skala | le cadran |
+| gauge (in the top bar, HoDoKu's alone), never the dial's word (28 December 2026) | die Anzeige (Bewertungsanzeige einblenden) | la jauge (Afficher la jauge de difficulté) |
 | the nine titles, names of a rank and not of the player, so in the one form chess uses for its titles | Neuling, Lehrling, Späher, Ritter, Taktiker, Stratege, Experte, Meister, Großmeister | Novice, Apprenti, Éclaireur, Chevalier, Tacticien, Stratège, Expert, Maître, Grand maître |
 | You (the page with the player's own progress; a page is named as it speaks to the player, and stands in quotation marks inside a sentence) | Du (unter „Du“) | Vous (dans « Vous ») |
 | progress (all that You shows, also where a line about a copy says history) | Fortschritt | progression |

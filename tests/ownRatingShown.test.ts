@@ -54,6 +54,7 @@ const { CurrentRating, ShareDialog, VictoryDialog } = await import('../src/ui/Di
 const { ButtonHelp } = await import('../src/ui/buttonHelp');
 const { AimSection } = await import('../src/ui/AimForRating');
 const { HeaderSample } = await import('../src/ui/Appearance');
+const { RatingExplainer } = await import('../src/ui/Learn');
 
 const WORKED = '..6.....3.5.4...7..7.2...61.3.81.6..5.......7..8.59.4.12...4.8..4...8.3.6.....1..';
 /** a trial was needed: 2710 */
@@ -154,6 +155,13 @@ describe('the rating card', () => {
     // HoDoKu's gauge leads only where HoDoKu does
     expect(html).not.toContain('import-stack');
     expect(drawn(CurrentRating, WORKED)).toContain('import-stack');
+  });
+
+  it('the guide names HoDoKu’s part, under the button about ours, whichever number is chosen', () => {
+    for (const settings of [{}, OWN]) {
+      const words = wordsOf(drawn(RatingExplainer, WORKED, settings));
+      expect(words).toMatch(/How the sudokUI rating works .*HoDoKu rating The HoDoKu rating adds up the points/);
+    }
   });
 
   it('calls our number a preview, and shows what the work is made of', () => {
