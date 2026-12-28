@@ -248,7 +248,7 @@ describe('the rating card', () => {
 });
 
 describe('the help', () => {
-  const level = (html: string) => wordsOf(html).match(/Level and rating (The puzzle’s level and its [^.]*\.)/)?.[1];
+  const level = (html: string) => wordsOf(html).match(/Level and rating (How hard the puzzle is: its level and its [^.]*\. Higher is harder\.)/)?.[1];
 
   it('names the number the player chose, also while the difficulty is hidden, and then works nothing out', () => {
     expect(level(drawn(HELP, WORKED))).toBe('How hard the puzzle is: its level and its HoDoKu rating. Higher is harder.');
@@ -292,14 +292,17 @@ describe('a number to look at, and nothing else', () => {
   // Levels, the S puzzles, dailies, records, links, pictures and the counts
   // are HoDoKu's whatever the player looks at (docs/sudokui-rating-app.md,
   // section 1). They cannot follow the choice by accident while none of
-  // them can see it: these are the only files that may.
+  // them can see it: these are the only files that may. (The counts know
+  // which one is chosen, a word from a closed list on a start's line and
+  // the owner's decision of 28 December 2026; the level and every number
+  // on their lines stay HoDoKu's.)
   const files = readdirSync('src', { recursive: true, encoding: 'utf8' })
     .map((f) => `src/${f.replace(/\\/g, '/')}`)
     .filter((f) => /\.tsx?$/.test(f) && !f.startsWith('src/sudokuiRating/') && !f.startsWith('src/content/locales/'));
   const having = (what: RegExp) => files.filter((f) => what.test(readFileSync(f, 'utf8'))).sort();
 
   it('only the choice’s own row, and the one hook that reads it, know the setting', () => {
-    expect(having(/\bratingShown\b/)).toEqual(['src/state/playerRating.ts', 'src/state/settings.ts', 'src/ui/RatingChoice.tsx']);
+    expect(having(/\bratingShown\b/)).toEqual(['src/state/playerRating.ts', 'src/state/settings.ts', 'src/state/telemetry.ts', 'src/ui/RatingChoice.tsx']);
     expect(having(/\buseShowsOwnRating\b/)).toEqual([
       'src/state/playerRating.ts',
       'src/ui/AimForRating.tsx',
@@ -311,7 +314,9 @@ describe('a number to look at, and nothing else', () => {
       // You offers the direct path to the rating choices when HoDoKu is selected.
       'src/ui/You.tsx',
       'src/ui/YourRating.tsx',
-      'src/ui/buttonHelp.tsx'
+      'src/ui/buttonHelp.tsx',
+      // the player's own number stands in the top bar beside sudokUI's alone: beside HoDoKu's the title stands by itself
+      'src/ui/youChip.ts'
     ]);
   });
 

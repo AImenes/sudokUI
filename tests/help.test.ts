@@ -375,7 +375,7 @@ describe('the rest of the help is eight parts that open', () => {
     expect([...html.matchAll(/<h4[^>]*>(.*?)<\/h4>/g)].map((m) => plain(m[1]).split('\u00AD').join(''))).toEqual(['What the buttons do', ...PARTS.map((p) => p[0])]);
     // the version and its link stay in sight, under the parts
     expect(plain(html.slice(html.lastIndexOf('</section>')))).toMatch(/^sudokUI v\S+ · what's new$/);
-    expect(html).toContain('<a href="https://github.com/AImenes/sudokUI/commits/main/" target="_blank" rel="noreferrer">what&#x27;s new</a>');
+    expect(html).toContain('<a href="https://github.com/AImenes/sudokUI/releases" target="_blank" rel="noreferrer">what&#x27;s new</a>');
   });
 
   it('a teaser is a line of 60 letters at the most, in English too', () => {
