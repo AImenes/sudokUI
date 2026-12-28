@@ -10,6 +10,7 @@ import { parseGrid, gridToString } from '../../src/engine/board';
 import { solve } from '../../src/engine/bruteForce';
 import { PRIVACY } from '../../src/content/privacy';
 import { finished, withPast, WORKED } from './progress';
+import { gameOnBoard } from './ready';
 
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
 const SOLUTION = gridToString(solve(parseGrid(EASY)!)!);
@@ -111,6 +112,70 @@ test.describe('a part whose file cannot be fetched', () => {
     await expect(page.getByRole('dialog')).toHaveCount(0);
     expect(crashes).toEqual([]);
     await playTheCell(page);
+  });
+
+  test('with a game the browser had no room for, the bar does not say that it is saved, and Later is its first choice', async ({ page }) => {
+    await open(page);
+    await page.evaluate(() => {
+      const set = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key: string, text: string) {
+        if ((window as any).full && key === 'sudokui-game-v1') throw new DOMException('No room', 'QuotaExceededError');
+        set.call(this, key, text);
+      };
+      (window as any).full = true;
+    });
+    await page.locator('svg.board').click({ position: { x: 5, y: 5 } });
+    await expect(page.locator('.toast')).toContainText('Could not save this game.');
+    await page.route(GUIDE_FILE, (route) => route.fulfill({ status: 404, contentType: 'text/plain', body: 'not found' }));
+    await page.keyboard.press('KeyL');
+    const bar = page.locator('.update-bar');
+    await expect(bar.locator('span')).toHaveText('A part of sudokUI could not load, and this game could not be saved. Reloading may lose your moves.');
+    await expect(bar.getByRole('button', { name: 'Later' })).not.toHaveClass(/ghost/);
+    await expect(bar.getByRole('button', { name: 'Reload' })).toHaveClass(/ghost/);
+    // room again: the next move saves the game, and the bar says so
+    await page.evaluate(() => ((window as any).full = false));
+    await playTheCell(page);
+    await expect(bar.locator('span')).toHaveText('A part of sudokUI could not load. Reload to continue; your game is saved.');
+    await expect(bar.getByRole('button', { name: 'Later' })).toHaveClass(/ghost/);
+  });
+});
+
+test.describe('a new version ready', () => {
+  test('waits with its bar while the browser has no room for the game, or for the puzzles of the rating, and comes once both are saved', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: { confirmAssist: false }, version: 1 })));
+    await open(page);
+    await installed(page);
+    await page.reload();
+    await gameOnBoard(page);
+    expect(await page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+    await page.evaluate(() => {
+      const set = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key: string, text: string) {
+        if (((window as any).full as string[]).includes(key)) throw new DOMException('No room', 'QuotaExceededError');
+        set.call(this, key, text);
+      };
+      (window as any).full = ['sudokui-game-v1', 'sudokui-rating-v1'];
+    });
+    // help is noted for the rating, and a cell picked is saved with the game
+    if (await page.locator('.pause-card').isVisible()) await page.getByRole('button', { name: 'Resume game' }).click();
+    await page.keyboard.press('KeyH');
+    await expect(page.locator('.toast')).toContainText('Could not save this game.');
+    // the same worker under another address is a newer one to the browser: it installs, and waits
+    await page.evaluate(async () => {
+      const registration = await navigator.serviceWorker.register('/sw.js?newer');
+      while (!registration.waiting) await new Promise((r) => setTimeout(r, 50));
+    });
+    const bar = page.locator('.update-bar');
+    await page.waitForTimeout(500);
+    await expect(bar).toHaveCount(0);
+    // room for the game alone
+    await page.evaluate(() => ((window as any).full = ['sudokui-rating-v1']));
+    await playTheCell(page);
+    await page.waitForTimeout(500);
+    await expect(bar).toHaveCount(0);
+    await page.evaluate(() => ((window as any).full = []));
+    await page.locator('svg.board').click({ position: { x: 5, y: 5 } });
+    await expect(bar.locator('span')).toHaveText('A new version of sudokUI is ready. Reload when it suits you; your game is saved.');
   });
 });
 

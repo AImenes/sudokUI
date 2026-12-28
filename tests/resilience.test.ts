@@ -396,4 +396,21 @@ describe('app status', () => {
     useAppStatus.getState().reload();
     expect(reloaded).toBe(true);
   });
+
+  it('the error screen says that the game is saved only where it is', async () => {
+    const { useAppStatus } = await import('../src/state/appStatus');
+    const { ErrorBoundary } = await import('../src/ui/ErrorBoundary');
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const screen = new ErrorBoundary({ children: null });
+    screen.state = { error: new Error('broken') };
+    const words = () => renderToStaticMarkup(screen.render() as React.ReactElement);
+    // (a test before filled the browser)
+    useAppStatus.setState({ boardSave: null });
+    expect(words()).toContain('Your game is saved on this device');
+    // (the notice has been read, and nothing has been saved since)
+    useAppStatus.setState({ boardSave: 'warned' });
+    expect(words()).toContain('Could not save this game. Closing or reloading may lose your moves.');
+    expect(words()).not.toContain('Your game is saved');
+    useAppStatus.setState({ boardSave: null });
+  });
 });

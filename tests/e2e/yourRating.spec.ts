@@ -706,6 +706,32 @@ test('a saved board with no room for its rating warns before the page closes', a
   expect(await kept(page)).toBe(0);
 });
 
+test('a solve the browser had no room for is in the history once the board can be saved again, after a reload too', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-26T11:00:00') });
+  await open(page, { ratingShown: 'sudokui' }, finished([1500, 1600, 1550, 1500, 1200, 1100, 1000, 1150, 1250]));
+  await page.evaluate(() => {
+    const set = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (name, text) {
+      if ((window as any).full && name.startsWith('sudokui-')) throw new DOMException('Full', 'QuotaExceededError');
+      set.call(this, name, text);
+    };
+    (window as any).full = true;
+  });
+  await page.clock.fastForward('10:00');
+  await enterFresh(page, WORKED, 81);
+  const won = page.locator('.victory[role=dialog]');
+  await expect(won).toContainText('It counts as 1730 for your rating.');
+  await expect(won).toContainText('Some progress could not be saved.');
+  expect(await kept(page)).toBe(9);
+  await page.evaluate(() => ((window as any).full = false));
+  await won.getByRole('button', { name: 'Close' }).first().click();
+  await page.locator('svg.board').click();
+  await expect.poll(() => kept(page)).toBe(10);
+  await page.reload();
+  await gameOnBoard(page);
+  expect(await kept(page)).toBe(10);
+});
+
 test('personal progress alongside HoDoKu uses sudokUI and a two-day solve earns full credit', async ({ page }) => {
   await page.clock.install({ time: new Date('2026-12-25T10:00:00') });
   await open(page, { ratingShown: 'hodoku' }, finished([1500, 1600, 1550, 1500, 1200, 1100, 1000, 1150, 1250]));

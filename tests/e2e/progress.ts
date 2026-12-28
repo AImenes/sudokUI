@@ -115,6 +115,26 @@ export async function solveBoard(page: Page): Promise<void> {
   await expect(page.locator('.victory[role=dialog]')).toBeVisible();
 }
 
+/** the lines, as they stand, of what `selector` finds: how many there are, and those that begin with the dot between two parts */
+export const dottedLines = (page: Page, selector: string): Promise<{ lines: number; dots: string[] }> =>
+  page.locator(selector).evaluate((e) => {
+    const lines: { top: number; text: string }[] = [];
+    const walk = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+    for (let node = walk.nextNode(); node; node = walk.nextNode())
+      [...node.nodeValue!].forEach((sign, i) => {
+        const range = document.createRange();
+        range.setStart(node!, i);
+        range.setEnd(node!, i + 1);
+        const box = [...range.getClientRects()].pop();
+        if (!box || !sign.trim()) return;
+        const middle = (box.top + box.bottom) / 2;
+        const last = lines[lines.length - 1];
+        if (last && Math.abs(last.top - middle) < 6) last.text += sign;
+        else lines.push({ top: middle, text: sign });
+      });
+    return { lines: lines.length, dots: lines.map(({ text }) => text).filter((text) => text.startsWith('·')) };
+  });
+
 /** the words that are cut in the middle where they stand, each with a stroke at the cut: a new line begins inside them, and no soft hyphen is there */
 export const cut = (page: Page, selector: string): Promise<string[]> =>
   page.locator(selector).evaluateAll((all) =>

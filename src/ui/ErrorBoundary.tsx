@@ -7,6 +7,7 @@
 import React from 'react';
 import { translator, makeTranslator, rich } from '../content/i18n';
 import type { Translator } from '../content/i18n';
+import { useAppStatus } from '../state/appStatus';
 import { play, setClearing } from '../state/play';
 import { putPlayMarkerBack } from '../state/dailyStats';
 
@@ -120,7 +121,9 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
         <h1>{t('Something went wrong')}</h1>
         <p>
           {t(
-            'sudokUI hit an error it could not recover from. Your game is saved on this device, so reloading usually brings it straight back.'
+            useAppStatus.getState().boardSave
+              ? 'Could not save this game. Closing or reloading may lose your moves.'
+              : 'sudokUI hit an error it could not recover from. Your game is saved on this device, so reloading usually brings it straight back.'
           )}
         </p>
         <p className="crash-detail">{String(error.message || error)}</p>

@@ -601,6 +601,36 @@ test.describe('one page plays at a time', () => {
     await expect(cover(a)).toBeVisible();
   });
 
+  test('the site’s data cleared under the only page: no cover, the page plays on, and its game is saved again from its memory', async ({ context }) => {
+    const a = await context.newPage();
+    await open(a, `/#p=${EASY}`);
+    await enter(a, 5);
+    await settled(a);
+    await mark(a);
+    // cleared from this tab, and the board touched
+    await a.evaluate(() => localStorage.clear());
+    await a.locator('svg.board').click();
+    expect(await saved(a)).toMatchObject({ puzzle: EASY, entries: 5 });
+    await enter(a, 1);
+    expect((await saved(a)).entries).toBe(6);
+    // cleared while another tab is in front (the browser's own settings), and back in this one
+    await shown(a, false);
+    await a.evaluate(() => localStorage.clear());
+    await shown(a, true);
+    await a.waitForTimeout(3500);
+    expect(await a.evaluate(() => (window as any).__coverSeen)).toBe(false);
+    expect(await same(a)).toBe(true);
+    await a.locator('.pause-card').getByRole('button', { name: /Resume/ }).click();
+    await expect(a.locator('.pause-card')).toHaveCount(0);
+    expect((await saved(a)).entries).toBe(6);
+    await enter(a, 1);
+    await expect.poll(async () => (await saved(a)).entries).toBe(7);
+    // and it opens again with the game
+    await a.goto('/');
+    await expect(a.locator('svg.board')).toBeVisible();
+    expect(await saved(a)).toMatchObject({ puzzle: EASY, entries: 7 });
+  });
+
   test('two pages in view: the one that does not play has the cover, and its Play here hands over', async ({ context }) => {
     const a = await context.newPage();
     await open(a, `/#p=${EASY}`);

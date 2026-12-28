@@ -94,7 +94,7 @@ import { ownRatingText } from './ownRatingText';
 import { TitleIcon, titleNames } from './titles';
 import { RatingOffer, YourRatingHere } from './YourRating';
 import { Givens, OwnRatingCard, OtherRatings } from './OwnRating';
-import { headingHyphens, nameIfBroken, softHyphens } from '../content/softHyphens';
+import { headingHyphens, heldDots, nameIfBroken, softHyphens } from '../content/softHyphens';
 import { headingWords } from './headingWords';
 import { Fireworks } from './Fireworks';
 import { useMedia } from './useMedia';
@@ -510,10 +510,21 @@ export function NewGameDialog({
     if (!opened) return;
     dropPooled(entry.puzzle);
     // A low HoDoKu total can still mean a demanding sudokUI challenge.
-    // Confirm the matching score without changing the board preference.
+    // Confirm the matching score without changing the board preference,
+    // and where HoDoKu's level looks too easy for one, say why.
     const g = useGame.getState();
     if (challenge && !ownNumber && !ratingHiddenNow() && !g.notice && g.info?.puzzle === entry.puzzle) {
-      useGame.setState({ notice: t('Challenge · sudokUI {rating}', { rating: challenge }) });
+      const looksEasy = entry.level === 'Easy' || entry.level === 'Medium';
+      useGame.setState({
+        notice: heldDots(
+          t(
+            looksEasy
+              ? 'Challenge · sudokUI {rating}. HoDoKu counts differently, so its level can look easy.'
+              : 'Challenge · sudokUI {rating}',
+            { rating: challenge }
+          )
+        )
+      });
     }
   });
 
@@ -556,7 +567,7 @@ export function NewGameDialog({
         </span>
       </span>
       {!ownNumber && <span className="level-range">{rowRange(level, t)}</span>}
-      <span className="level-line">{ownNumber && level === 'Extreme' ? t('Forcing chains, forcing nets or a long solution') : levelDescription(loc, level, t)}</span>
+      <span className="level-line">{ownNumber && level === 'Extreme' ? t('Forcing chains, forcing nets or a long solution') : heldDots(levelDescription(loc, level, t))}</span>
     </button>
   );
   // what Surprise me does, in one short line; how to see the level after
@@ -1144,7 +1155,15 @@ function useScan(onDone: () => void, begin?: BeginSearch) {
     try {
       const mod = await import('../scan/scanner').catch(() => undefined);
       if (!wanted()) return;
-      if (!mod) return setScanError(t('The photo reader could not be loaded. Reload to continue; your game is saved.'));
+      if (!mod) {
+        return setScanError(
+          t(
+            useAppStatus.getState().boardSave
+              ? 'A part of sudokUI could not load, and this game could not be saved. Reloading may lose your moves.'
+              : 'The photo reader could not be loaded. Reload to continue; your game is saved.'
+          )
+        );
+      }
       const blob = source instanceof Blob ? source : await mod.captureFrame(source);
       if (!wanted()) return;
       const r = await mod.scanImage(blob);
@@ -2914,7 +2933,7 @@ export function VictoryDialog({
         )}
         <h3>{t('Solved!')}{celebrate && !smooth && ' 🎉'}</h3>
         <p className="solve-result" data-untimed={why || undefined}>
-          {rich(softHyphens(resultLine()), {
+          {rich(softHyphens(heldDots(resultLine())), {
             time: <strong>{mm}:{ss}</strong>
           })}
         </p>

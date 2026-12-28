@@ -129,6 +129,10 @@ function keep(change: (s: RatingHistory) => Partial<RatingHistory>): boolean {
   }
 }
 
+// a solve the browser had no room for is written when it has room again
+// (zustand's persist writes on every set, even one that changes nothing)
+play.ratingAgain = () => void keep((s) => s);
+
 /**
  * A change nobody here asked for: the engine's answers, or the title kept as
  * the rating is shown again in another tab. Without Web Locks every open tab

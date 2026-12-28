@@ -157,8 +157,12 @@ function proofText(p: Proof, t: Translator): string {
 
 /** a new version waiting, or a file that could not load (offline in a
  *  first visit, or a deploy took it): the player decides when to reload;
- *  the game is saved either way. Only a question that needs an answer
- *  stands here: the first visit's "ready to play offline", which needs
+ *  the game is saved either way. Where the browser refused the last save,
+ *  a reload would lose moves: a new version then waits until the game is
+ *  saved again (and what a win brought to the records, which the win
+ *  screen says a closed page would lose), and a file that could not load
+ *  is told of with that in mind, Later first. Only a question that needs
+ *  an answer stands here: the first visit's "ready to play offline", which needs
  *  none, is said by the toast (App, `offlineUp`), which lets every touch
  *  through to the keys under it. Until 1.2.1 it stood here, and a tap on
  *  a number key under it was lost */
@@ -167,6 +171,9 @@ function UpdateBar() {
   const reason = useAppStatus((s) => s.reason);
   const reload = useAppStatus((s) => s.reload);
   const dismiss = useAppStatus((s) => s.dismiss);
+  const unsaved = useAppStatus((s) => !!s.boardSave);
+  const progressUnsaved = useAppStatus((s) => s.statsUnsaved || s.ratingUnsaved);
+  const up = updateReady && (reason === 'chunk' || !(unsaved || progressUnsaved));
   const t = useT();
   // the bar and the toast share the foot of the screen: while the bar is
   // up, the toast stands above it (styles.css, --update-bar-h), so a line
@@ -175,7 +182,7 @@ function UpdateBar() {
   useLayoutEffect(() => {
     const el = bar.current;
     const root = document.documentElement.style;
-    if (!updateReady || !el) return void root.removeProperty('--update-bar-h');
+    if (!up || !el) return void root.removeProperty('--update-bar-h');
     const measure = () => root.setProperty('--update-bar-h', `${el.offsetHeight}px`);
     measure();
     const seen = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
@@ -184,19 +191,23 @@ function UpdateBar() {
       seen?.disconnect();
       root.removeProperty('--update-bar-h');
     };
-  }, [updateReady]);
-  if (!updateReady) return null;
+  }, [up]);
+  if (!up) return null;
   return (
     <div className="update-bar" role="status" ref={bar}>
       <span>
         {t(
           reason === 'chunk'
-            ? 'A part of sudokUI could not load. Reload to continue; your game is saved.'
+            ? unsaved
+              ? 'A part of sudokUI could not load, and this game could not be saved. Reloading may lose your moves.'
+              : 'A part of sudokUI could not load. Reload to continue; your game is saved.'
             : 'A new version of sudokUI is ready. Reload when it suits you; your game is saved.'
         )}
       </span>
-      <button onClick={reload}>{t('Reload')}</button>
-      <button className="ghost" onClick={dismiss}>
+      <button className={unsaved ? 'ghost' : undefined} onClick={reload}>
+        {t('Reload')}
+      </button>
+      <button className={unsaved ? undefined : 'ghost'} onClick={dismiss}>
         {t('Later')}
       </button>
     </div>

@@ -89,6 +89,9 @@ export const softHyphens = (text: string): string => LONG_WORDS.reduce((t, [word
 /** the same for the line under a switch (src/ui/Toggle.tsx) */
 export const switchHyphens = (text: string): string => SWITCH_WORDS.reduce((t, [word, broken]) => t.replace(word, broken), softHyphens(text));
 
+/** a dot between two parts of a line stays with the part before it, so where the line breaks there, the next one never begins with a dot */
+export const heldDots = (text: string): string => text.replace(/ · /g, '\u00a0· ');
+
 /*
  * A heading on a zoomed phone.
  *

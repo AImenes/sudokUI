@@ -11,6 +11,7 @@ import { test, expect, Page } from '@playwright/test';
 import { parseGrid, gridToString } from '../../src/engine/board';
 import { solve } from '../../src/engine/bruteForce';
 import { answer } from '../../src/sudokuiRating';
+import { dottedLines, enterFresh } from './progress';
 import { gameOnBoard } from './ready';
 
 const WORKED = '..6.....3.5.4...7..7.2...61.3.81.6..5.......7..8.59.4.12...4.8..4...8.3.6.....1..';
@@ -202,7 +203,7 @@ test('hidden, nothing on the page tells it, and nothing is worked out; solved, t
     await page.keyboard.press(`Digit${solution[cell]}`);
   }
   const won = page.getByRole('dialog', { name: 'Solved' });
-  await expect(won.locator('.solve-result')).toHaveText(new RegExp(`^Easy · sudokUI rating ${EASY_RATING} · \\d+:\\d\\d$`));
+  await expect(won.locator('.solve-result')).toHaveText(new RegExp(`^Easy\u00a0· sudokUI rating ${EASY_RATING}\u00a0· \\d+:\\d\\d$`));
   const described = page.locator(`[id="${await won.getAttribute('aria-describedby')}"]`);
   expect(await described.evaluate((e) => e.textContent)).toMatch(new RegExp(`^Easy · sudokUI rating ${EASY_RATING} · \\d+:\\d\\d$`));
 });
@@ -538,4 +539,28 @@ test('tap the HoDoKu score to compare, switch and switch back on the same unsolv
   await page.locator('[data-section="ratings"]').click();
   await expect(page.locator('.rating-choice [aria-pressed=true]')).toHaveAccessibleName('HoDoKu');
   expect(await state()).toEqual(before);
+});
+
+test('the win’s line never breaks before a dot on a narrow phone, in any language, with either rating', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.clock.install({ time: new Date(2026, 11, 15, 12) });
+  await open(page, SECOND, { ratingShown: 'sudokui' });
+  await page.clock.fastForward('10:03');
+  await enterFresh(page, SECOND, 81);
+  const line = page.locator('.victory .solve-result');
+  await expect(line).toContainText('10:0');
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const lang of ['en', 'nb', 'es', 'de', 'fr']) for (const ratingShown of ['sudokui', 'hodoku']) {
+    await page.evaluate((change) => {
+      const save = JSON.parse(localStorage.getItem('sudokui-settings-v1')!);
+      localStorage.setItem('sudokui-settings-v1', JSON.stringify({ ...save, state: { ...save.state, ...change } }));
+    }, { lang, ratingShown });
+    await page.reload();
+    await expect(line).toContainText(ratingShown === 'sudokui' ? '2710' : '1922');
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [320, 344, 360, 375, 412]) {
+      await page.setViewportSize({ width, height: 640 });
+      expect((await dottedLines(page, '.victory .solve-result')).dots, `${lang}, ${ratingShown}, ${width}`).toEqual([]);
+    }
+  }
 });

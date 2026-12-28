@@ -8,6 +8,7 @@ const ui: Dictionary = {
   "Take as long as you like. To discourage copying, solves averaging less than {n} seconds per empty cell do not count.": "Prenez tout votre temps. Pour décourager la copie, les grilles résolues en moins de {n} seconde en moyenne par case vide ne comptent pas.",
   "{n} of {total} puzzles": "{n} grilles sur {total}",
   "Challenge \u00b7 sudokUI {rating}": "Défi · sudokUI {rating}",
+  "Challenge · sudokUI {rating}. HoDoKu counts differently, so its level can look easy.": "Défi · sudokUI {rating}. HoDoKu calcule autrement, son niveau peut donc sembler facile.",
   "Back to this puzzle": "Revenir à cette grille",
   "This puzzle": "Cette grille",
   "Rating guide": "Guide des difficultés",
@@ -387,6 +388,7 @@ const ui: Dictionary = {
   "{cell} cannot be {wrong}: a {tech} removes it after {n} easier step.": "{cell} ne peut pas être {wrong} : la technique {tech} l’élimine après {n} étape plus facile.",
   "{cell} cannot be {wrong}: a {tech} removes it after {n} easier steps.": "{cell} ne peut pas être {wrong} : la technique {tech} l’élimine après {n} étapes plus faciles.",
   "A part of sudokUI could not load. Reload to continue; your game is saved.": "Un élément de sudokUI n’a pas pu être chargé. Rechargez pour continuer ; votre partie est enregistrée.",
+  "A part of sudokUI could not load, and this game could not be saved. Reloading may lose your moves.": "Un élément de sudokUI n’a pas pu être chargé et votre partie n’a pas pu être enregistrée. Si vous rechargez la page, vous risquez de perdre vos coups.",
   "A new version of sudokUI is ready. Reload when it suits you; your game is saved.": "Une nouvelle version de sudokUI est prête. Rechargez quand vous voulez ; votre partie est enregistrée.",
   "Reload": "Recharger",
   "Later": "Plus tard",
@@ -1540,7 +1542,6 @@ const ui: Dictionary = {
   "Listed in the sudokUI guide": "Dans le guide de sudokUI",
   "Challenge me": "Lancez-moi un défi",
   "Just above my sudokUI rating": "Juste au-dessus de ma cote sudokUI",
-  "Closest match": "La plus proche",
   "Closest match · sudokUI {rating}": "La plus proche · sudokUI {rating}",
 };
 

@@ -11,6 +11,7 @@ const ui: Dictionary = {
   "Take as long as you like. To discourage copying, solves averaging less than {n} seconds per empty cell do not count.": "Bruk så lang tid du vil. For å motvirke kopiering teller ikke løsninger med et snitt på under {n} sekunder per tom rute.",
   "{n} of {total} puzzles": "{n} av {total} oppgaver",
   "Challenge \u00b7 sudokUI {rating}": "Utfordring · sudokUI {rating}",
+  "Challenge · sudokUI {rating}. HoDoKu counts differently, so its level can look easy.": "Utfordring · sudokUI {rating}. HoDoKu regner på en annen måte, så nivået kan se lett ut.",
   "Back to this puzzle": "Tilbake til denne oppgaven",
   "This puzzle": "Denne oppgaven",
   "Rating guide": "Om vanskelighetsgradene",
@@ -391,6 +392,7 @@ const ui: Dictionary = {
   "{cell} cannot be {wrong}: a {tech} removes it after {n} easier step.": "{cell} kan ikke være {wrong}: teknikken {tech} fjerner {wrong} der etter {n} lettere steg.",
   "{cell} cannot be {wrong}: a {tech} removes it after {n} easier steps.": "{cell} kan ikke være {wrong}: teknikken {tech} fjerner {wrong} der etter {n} lettere steg.",
   "A part of sudokUI could not load. Reload to continue; your game is saved.": "En del av sudokUI kunne ikke lastes inn. Last inn på nytt for å fortsette; spillet ditt er lagret.",
+  "A part of sudokUI could not load, and this game could not be saved. Reloading may lose your moves.": "En del av sudokUI kunne ikke lastes inn, og spillet kunne ikke lagres. Du kan miste trekk hvis du laster inn på nytt.",
   "A new version of sudokUI is ready. Reload when it suits you; your game is saved.": "En ny versjon av sudokUI er klar. Last inn på nytt når det passer deg; spillet ditt er lagret.",
   "Reload": "Last inn på nytt",
   "Later": "Senere",
@@ -1544,7 +1546,6 @@ const ui: Dictionary = {
   "Listed in the sudokUI guide": "Oppført i teknikkguiden til sudokUI",
   "Challenge me": "Utfordre meg",
   "Just above my sudokUI rating": "Litt over ratingen min i sudokUI",
-  "Closest match": "Nærmeste treff",
   "Closest match · sudokUI {rating}": "Nærmeste treff · sudokUI {rating}",
 };
 

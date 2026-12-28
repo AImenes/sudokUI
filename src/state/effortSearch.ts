@@ -22,14 +22,26 @@ interface Aim {
   target: number;
   /** Set only for a personal challenge. The displayed number rounds down. */
   above?: number;
+  /** Ends the search and its workers at once: Stop, the menu closing, another aim. */
   signal: AbortSignal;
+  /** The player pressed Stop: the closest board so far is still wanted. */
+  stopped?: () => boolean;
 }
 
 const CLOSE = 20;
 /** Even after many requests, never jump more than this far past the challenge target. */
 const EXTRA = 150;
 const POOL_MS = 250;
-const SEARCH_MS = 1500;
+/** Challenge me starts a game by itself, so its press is answered soon. */
+const CHALLENGE_MS = 1500;
+/**
+ * The dial has Stop beside it and may take its time. Of the generator's
+ * boards about one in 30 answers 1500, one in 85 answers 2500 and one in
+ * 400 or more is above 3000. The busy machine this was measured on made and
+ * rated 40 of them in a second.
+ */
+const DIAL_MS = 20_000;
+const TOP_MS = 60_000;
 
 /** Credit without help is the puzzle's rating, up to the top of the scale. */
 const credit = ({ rating }: Candidate) => Math.min(rating, SHOWN_UP_TO);
@@ -46,6 +58,10 @@ interface Goal {
 // last few for this visit, and never count an unaccepted offer as a play.
 const skipped = new Set<string>();
 let offered: string | undefined;
+
+/** A board near enough to end the search. Only one of 3000 or more answers the dial's last tick. */
+const hits = ({ target, floor }: Goal, candidate: Candidate | null): boolean =>
+  gap(target, candidate) <= (floor === undefined && target === SHOWN_UP_TO ? 0 : CLOSE);
 
 function goal({ target, above }: Aim): Goal | null {
   const seen = metForms();
@@ -74,7 +90,7 @@ function nearest({ target, floor, seen }: Goal, choices: Candidate[]): Candidate
     const points = credit(candidate);
     if (floor !== undefined) {
       if (points <= floor || points > target + EXTRA) continue;
-    } else if ((points === SHOWN_UP_TO) !== (target === SHOWN_UP_TO)) continue;
+    } else if (points === SHOWN_UP_TO && target < SHOWN_UP_TO) continue;
     const distance = gap(target, candidate);
     if (!best || distance < gap(target, best) || (distance === gap(target, best) && candidate.rating < best.rating)) best = candidate;
   }
@@ -103,8 +119,8 @@ function supplement(aim: Goal, choices: Candidate[], signal: AbortSignal): Promi
   });
   const closest = () => nearest(aim, choices);
   const first = closest();
-  const close = gap(target, first) <= CLOSE;
-  if (!queue.length && close) return Promise.resolve();
+  const close = hits(aim, first);
+  if (signal.aborted || (!queue.length && close)) return Promise.resolve();
 
   return new Promise((resolve) => {
     let rater: Worker | undefined;
@@ -119,7 +135,8 @@ function supplement(aim: Goal, choices: Candidate[], signal: AbortSignal): Promi
       generator?.terminate();
       resolve();
     };
-    const timer = setTimeout(finish, close ? POOL_MS : SEARCH_MS);
+    const limit = aim.floor !== undefined ? CHALLENGE_MS : target === SHOWN_UP_TO ? TOP_MS : DIAL_MS;
+    const timer = setTimeout(finish, close ? POOL_MS : limit);
     signal.addEventListener('abort', finish);
 
     const next = () => {
@@ -141,7 +158,7 @@ function supplement(aim: Goal, choices: Candidate[], signal: AbortSignal): Promi
           rater.postMessage(entry.puzzle);
           return;
         }
-        if (close || gap(target, closest()) <= CLOSE) return finish();
+        if (close || hits(aim, closest())) return finish();
         // A single attempt rated in full. Both the hit and the misses go
         // through the same check here, whatever the requested level.
         if (!generator) {
@@ -166,20 +183,22 @@ function supplement(aim: Goal, choices: Candidate[], signal: AbortSignal): Promi
 /**
  * The reserve is a separate, precached chunk made by scripts/build-effort-seeds.ts.
  * Leave the answer in its pools until the player accepts it, even when the
- * game in hand has to be put aside first.
+ * game in hand has to be put aside first. The dial's answer can lie outside
+ * its range: the closest there was when the time ran out, or at Stop.
  */
 export async function findEffort(aim: Aim): Promise<EffortMatch | null> {
-  const { target, above, signal } = aim;
-  if (signal.aborted || !Number.isFinite(target) || target < 500 || target > SHOWN_UP_TO) return null;
+  const { target, above, signal, stopped } = aim;
+  const over = () => signal.aborted && !stopped?.();
+  if (over() || !Number.isFinite(target) || target < 500 || target > SHOWN_UP_TO) return null;
   if (above !== undefined && (!Number.isFinite(above) || above >= SHOWN_UP_TO)) return null;
   const reserve = await import('../content/effortSeeds.json').then((m) => m.default as Candidate[], () => []);
-  if (signal.aborted) return null;
+  if (over()) return null;
   const start = goal(aim);
   if (!start) return null;
   const choices = [...reserve];
   await supplement(start, choices, signal);
   // Check again after the wait. A game may have changed in the meantime.
-  const current = !signal.aborted && goal(aim);
+  const current = !over() && goal(aim);
   const found = current && nearest(current, choices);
   if (!found) return null;
   offered = found.form;

@@ -1481,6 +1481,20 @@ describe('storage and the engine’s work', () => {
     expect(g().solved).toBe(true);
   });
 
+  it('a solve the storage had no room for is written with the next save of the board that finds room, and an erase that was refused is not', async () => {
+    useRatingHistory.setState({ title: 2 });
+    full = true;
+    await finish();
+    expect(kept().lines).toHaveLength(1);
+    expect(inBrowser().lines).toEqual([]);
+    expect(eraseRating()).toBe(false);
+    expect(useAppStatus.getState().ratingUnsaved).toBe(true);
+    full = false;
+    g().select([0], false);
+    expect(inBrowser()).toMatchObject({ title: 2, lines: kept().lines.map(lineText) });
+    expect(useAppStatus.getState().ratingUnsaved).toBe(false);
+  });
+
   it('nothing of it goes over the network: a game sends its two lines, which say of the rating only that it is on or off, at the start, and a device left out sends none', async () => {
     // (the counts wait a second for company: what earlier tests left goes first)
     const send = useTelemetry.getState().flush;

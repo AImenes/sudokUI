@@ -8,6 +8,7 @@ const ui: Dictionary = {
   "Take as long as you like. To discourage copying, solves averaging less than {n} seconds per empty cell do not count.": "Tómate el tiempo que quieras. Para evitar que se copien soluciones, no cuentan las partidas con una media inferior a {n} segundos por casilla vacía.",
   "{n} of {total} puzzles": "{n} de {total} sudokus",
   "Challenge \u00b7 sudokUI {rating}": "Reto · sudokUI {rating}",
+  "Challenge · sudokUI {rating}. HoDoKu counts differently, so its level can look easy.": "Reto · sudokUI {rating}. HoDoKu calcula de otra forma, así que su nivel puede parecer fácil.",
   "Back to this puzzle": "Volver a este sudoku",
   "This puzzle": "Este sudoku",
   "Rating guide": "Guía de dificultad",
@@ -387,6 +388,7 @@ const ui: Dictionary = {
   "{cell} cannot be {wrong}: a {tech} removes it after {n} easier step.": "{cell} no puede ser {wrong}: la técnica {tech} lo elimina tras {n} paso más fácil.",
   "{cell} cannot be {wrong}: a {tech} removes it after {n} easier steps.": "{cell} no puede ser {wrong}: la técnica {tech} lo elimina tras {n} pasos más fáciles.",
   "A part of sudokUI could not load. Reload to continue; your game is saved.": "Una parte de sudokUI no se ha podido cargar. Recarga para continuar; tu partida está guardada.",
+  "A part of sudokUI could not load, and this game could not be saved. Reloading may lose your moves.": "No se ha podido cargar una parte de sudokUI ni guardar la partida. Si recargas la página, podrías perder tus jugadas.",
   "A new version of sudokUI is ready. Reload when it suits you; your game is saved.": "Hay una nueva versión de sudokUI lista. Recarga cuando te venga bien; tu partida está guardada.",
   "Reload": "Recargar",
   "Later": "Más tarde",
@@ -1540,7 +1542,6 @@ const ui: Dictionary = {
   "Listed in the sudokUI guide": "En la guía de sudokUI",
   "Challenge me": "Ponme a prueba",
   "Just above my sudokUI rating": "Un poco por encima de mi puntuación en sudokUI",
-  "Closest match": "El más cercano",
   "Closest match · sudokUI {rating}": "El más cercano · sudokUI {rating}",
 };
 

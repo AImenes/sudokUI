@@ -6,6 +6,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { play } from './play';
+import { isNumber, isObject, isText, list, record } from './savedParts';
 import { Tech, Level, TECHS, asLevel } from '../engine/ratings';
 import { worth } from '../content/frequency';
 import { translator } from '../content/i18n';
@@ -75,6 +76,13 @@ function readLogoRecords(records?: LogoRecords): LogoRecords {
   return Object.fromEntries(Object.entries(records ?? {}).filter(([key, ms]) =>
     /^s1-(Easy|Medium|Hard|Unfair|Extreme)-([1-9]|[1-4][0-9]|50)$/.test(key) &&
     (ms === null || (typeof ms === 'number' && Number.isFinite(ms) && ms >= 0))));
+}
+
+/** a tally as it was saved, what is damaged in it counted as nothing */
+function readTally(saved: unknown, otherwise: GameTally): GameTally {
+  if (!isObject(saved)) return otherwise;
+  const { unaided, hinted, errors, beyond } = saved;
+  return { unaided: record(unaided, isNumber), hinted: record(hinted, isNumber), errors: isNumber(errors) ? errors : 0, beyond: isNumber(beyond) ? beyond : 0 };
 }
 
 export interface Stats {
@@ -206,7 +214,14 @@ export const useStats = create<Stats>()(
       // bands', so a record written now still reads in an older build
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<Stats>;
-        return { ...current, ...p, logoRecords: readLogoRecords(p.logoRecords), bands: foldBands(p.bands ?? {}), pending: current.pending };
+        return {
+          ...current,
+          techs: record(p.techs, isObject, current.techs),
+          game: readTally(p.game, current.game),
+          dailyDays: list(p.dailyDays, isText, current.dailyDays),
+          logoRecords: readLogoRecords(p.logoRecords),
+          bands: foldBands(record(p.bands, isObject))
+        };
       }
     }
   )

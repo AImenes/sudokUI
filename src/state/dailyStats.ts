@@ -21,6 +21,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { play } from './play';
+import { isNumber, isObject, isText, record } from './savedParts';
 import type { PublicStats } from '../content/dailies';
 import type { Level } from '../engine/ratings';
 import { useSettings } from './settings';
@@ -80,6 +81,8 @@ export function newest<T>(record: Record<string, T>): Record<string, T> {
 /** a daily keeps its help, and the player has been told so (`told`) or not yet (`used`) */
 export type Helped = 'used' | 'told';
 
+const isHelped = (one: unknown, no: string): boolean => /^\d+$/.test(no) && (one === 'used' || one === 'told');
+
 // An older tab rewrites the daily save without `helped`. Taking the play
 // back can reload this page, losing even its in-memory copy. Keep just
 // the same bounded notes separately, cleared with the rest of play history.
@@ -97,9 +100,7 @@ function savedHelp(): Record<string, Helped> {
       return {};
     }
     const notes = JSON.parse(raw);
-    return Object.fromEntries(Object.entries(notes).filter((entry): entry is [string, Helped] =>
-      /^\d+$/.test(entry[0]) && (entry[1] === 'used' || entry[1] === 'told')
-    ));
+    return record<Helped>(notes, isHelped);
   } catch {
     return {};
   }
@@ -310,14 +311,22 @@ export function migrateKept(persisted: unknown, version: number): Kept {
  * and a daily helped once stays helped.
  */
 export function mergeKept(persisted: unknown, current: DailyStatsState): DailyStatsState {
-  const { stats: _old, summaries, helped, ...s } = (persisted ?? {}) as Partial<Kept> & { stats?: unknown };
+  const { tokens, submitted, pending, played, summaries, helped } = (persisted ?? {}) as Partial<Kept>;
   // (noted as read, so that a change another page makes in it is seen: helpChanged)
   play.storage().getItem(DAILY_HELP_KEY);
   const note = savedHelp();
   // what stands in the browser is the help there is: another page may have taken out a copy that this one had read.
   // This page's own memory of it counts only where neither the save (an older build's) nor the note says anything
-  const own = helped || Object.keys(note).length ? {} : current.helped;
-  return { ...current, ...s, stats: summaries ?? current.stats, helped: newest({ ...own, ...helped, ...note }) };
+  const own = isObject(helped) || Object.keys(note).length ? {} : current.helped;
+  return {
+    ...current,
+    tokens: record(tokens, isText, current.tokens),
+    submitted: record(submitted, isNumber, current.submitted),
+    pending: record(pending, isObject, current.pending),
+    played: record(played, isObject, current.played),
+    stats: record(summaries, isObject, current.stats),
+    helped: newest({ ...own, ...record<Helped>(helped, isHelped), ...note })
+  };
 }
 
 /** the note of the help on dailies differs from what this page last read or wrote of it: another page has changed it */

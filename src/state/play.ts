@@ -133,6 +133,12 @@ export class Play {
   hereAsked = false;
   /** what must be done before this page writes a save again, once (savesTogether.ts, settleFirst) */
   first: (() => void) | null = null;
+  /**
+   * Writes the rating history once more, as its store has it (ratingHistory.ts,
+   * which imports this module). Never a text kept from the write that was
+   * refused: that could be half of a copy, or an erase, that was taken back
+   */
+  ratingAgain: (() => void) | null = null;
   hooks: PlayHooks = { give: () => {}, taken: () => {}, lost: () => {} };
   /** told whenever role or taking changes (the UI's store) */
   onChange: () => void = () => {};
@@ -184,6 +190,21 @@ export class Play {
     }
   }
 
+  /**
+   * The board has found room, so a rating history the browser refused before
+   * may find it too: a solve told on the win screen is else lost when the
+   * page closes. Not over a save another tab has written since.
+   */
+  private saveRatingAgain(storage: Store) {
+    if (!this.ratingAgain || !useAppStatus.getState().ratingUnsaved) return;
+    try {
+      if (storage.getItem(RATING) !== (this.last(RATING) ?? null)) return;
+    } catch {
+      return;
+    }
+    this.ratingAgain();
+  }
+
   constructor(private readonly deps: PlayDeps) {
     this.id = deps.id ?? randomId();
     this.wait = deps.wait ?? WAIT_MS;
@@ -201,19 +222,50 @@ export class Play {
    * This page may write the saves now: it holds the play, and the holder's
    * name in storage is still its own. A page that finds another's there
    * lost the play while it could not hear (frozen): it is a view from now.
+   * One that finds no name at all plays on (nameAgain).
    */
   mayWrite(): boolean {
     if (this.role === 'solo') return true;
     if (this.role !== 'player') return false;
-    let holder: string | null = null;
     try {
-      holder = this.deps.storage()?.getItem(HOLDER_KEY) ?? null;
+      const storage = this.deps.storage();
+      const holder = storage?.getItem(HOLDER_KEY) ?? null;
+      if (holder === this.id || this.nameless) return true;
+      if (holder === null && this.nameAgain(storage)) return true;
     } catch {
       return false;
     }
-    if (holder === this.id || this.nameless) return true;
     this.lose();
     return false;
+  }
+
+  /**
+   * No page's name is in storage. Nothing in the app takes it away, and a
+   * page that takes the play writes its own there at once, so the site's
+   * data was cleared under this page, which still holds the lock: it writes
+   * its name again and plays on, and its game is saved from its memory at
+   * the next write. What was cleared is no other page's save, so it is no
+   * reason to read the saves again. False where a save stands that this
+   * page never wrote or read: another page has written since, and its saves
+   * are never written over.
+   */
+  private nameAgain(storage: Store | null): boolean {
+    if (!this.grant) return false;
+    const stands = [...this.seen.keys()].map((key) => ({ key, text: storage?.getItem(key) ?? null }));
+    if (stands.some(({ key, text }) => text !== null && text !== this.seen.get(key))) return false;
+    for (const { key, text } of stands) this.seen.set(key, text);
+    this.writeName(storage);
+    return true;
+  }
+
+  /** this page's name as the holder's. Where storage is full or blocked, the lock alone says who plays */
+  private writeName(storage: Store | null) {
+    try {
+      storage?.setItem(HOLDER_KEY, this.id);
+      this.nameless = !storage;
+    } catch {
+      this.nameless = true;
+    }
   }
 
   /** a save read through this page (persist's storage): what it now knows the save to be */
@@ -295,6 +347,7 @@ export class Play {
           if (!storage && !previous) useAppStatus.setState({ boardSave: 'failed' });
           if (storage && previous) useAppStatus.setState({ boardSave: null });
           if (storage && this.heldStats !== undefined) this.finishWinSave(storage);
+          if (storage) this.saveRatingAgain(storage);
         } else {
           try {
             storage?.setItem(name, value);
@@ -545,13 +598,7 @@ export class Play {
 
   /** the lock is this page's: its name goes into storage, and the app is told whether the saves changed meanwhile */
   private held(): 'held' {
-    try {
-      this.deps.storage()?.setItem(HOLDER_KEY, this.id);
-      this.nameless = false;
-    } catch {
-      // storage full or blocked: the lock alone says who plays
-      this.nameless = true;
-    }
+    this.writeName(this.deps.storage());
     const changed = this.changed();
     const back = this.cached;
     this.cached = false;

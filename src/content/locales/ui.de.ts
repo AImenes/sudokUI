@@ -8,6 +8,7 @@ const ui: Dictionary = {
   "Take as long as you like. To discourage copying, solves averaging less than {n} seconds per empty cell do not count.": "Lass dir Zeit. Um das Abschreiben zu erschweren, zählen Lösungen mit durchschnittlich weniger als {n} Sekunden pro leerem Feld nicht.",
   "{n} of {total} puzzles": "{n} von {total} Rätseln",
   "Challenge \u00b7 sudokUI {rating}": "Herausforderung · sudokUI {rating}",
+  "Challenge · sudokUI {rating}. HoDoKu counts differently, so its level can look easy.": "Herausforderung · sudokUI {rating}. HoDoKu rechnet anders, daher kann die Stufe leicht wirken.",
   "Back to this puzzle": "Zurück zu diesem Rätsel",
   "This puzzle": "Dieses Rätsel",
   "Rating guide": "Bewertungen erklärt",
@@ -387,6 +388,7 @@ const ui: Dictionary = {
   "{cell} cannot be {wrong}: a {tech} removes it after {n} easier step.": "{cell} kann keine {wrong} sein: Die Technik {tech} streicht die {wrong} dort nach {n} leichteren Schritt.",
   "{cell} cannot be {wrong}: a {tech} removes it after {n} easier steps.": "{cell} kann keine {wrong} sein: Die Technik {tech} streicht die {wrong} dort nach {n} leichteren Schritten.",
   "A part of sudokUI could not load. Reload to continue; your game is saved.": "Ein Teil von sudokUI konnte nicht geladen werden. Lade neu, um fortzufahren; dein Spiel ist gespeichert.",
+  "A part of sudokUI could not load, and this game could not be saved. Reloading may lose your moves.": "Ein Teil von sudokUI konnte nicht geladen und das Spiel nicht gespeichert werden. Beim Neuladen können Züge verloren gehen.",
   "A new version of sudokUI is ready. Reload when it suits you; your game is saved.": "Eine neue Version von sudokUI ist bereit. Lade neu, wann es dir passt; dein Spiel ist gespeichert.",
   "Reload": "Neu laden",
   "Later": "Später",
@@ -1540,7 +1542,6 @@ const ui: Dictionary = {
   "Listed in the sudokUI guide": "Im Leitfaden von sudokUI aufgeführt",
   "Challenge me": "Fordere mich heraus",
   "Just above my sudokUI rating": "Knapp über meiner sudokUI-Wertung",
-  "Closest match": "Nächster Treffer",
   "Closest match · sudokUI {rating}": "Nächster Treffer · sudokUI {rating}",
 };
 
