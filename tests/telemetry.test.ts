@@ -34,6 +34,8 @@ import {
   LANDING_SLOTS,
   PLAY_KINDS,
   PLAY_LANGS,
+  RATINGS_SHOWN,
+  CHOSEN_HOW,
   SHARE_KINDS,
   SHARE_VIAS,
   BATCH_MAX,
@@ -53,6 +55,7 @@ import {
 import { PLAY_PACKAGE, PLAY_START } from '../src/content/googlePlay';
 import { levelsQuery, timesQuery, countriesQuery, versionsQuery, hoursQuery, landingDaysQuery } from '../worker/adminMore';
 import { youtubeQuery } from '../worker/adminYoutube';
+import { chosenQuery } from '../worker/adminChosen';
 import { CREATE_GAME_DAYS, gameDaysQuery } from '../worker/gameDays';
 import {
   handleAdmin,
@@ -148,8 +151,8 @@ const post = (body: unknown, headers: Record<string, string> = {}) =>
   });
 
 /** the dashboard's five further queries, in the order it asks them (worker/adminMore.ts) */
-/** the five further tables' queries (worker/adminMore.ts), then the landings by word's and the visits from YouTube (worker/adminYoutube.ts) */
-const MORE_QUERIES = () => [levelsQuery(), timesQuery(), countriesQuery(), versionsQuery(), hoursQuery(), landingDaysQuery(), youtubeQuery()];
+/** the five further tables' queries (worker/adminMore.ts), then the landings by word's, the visits from YouTube (worker/adminYoutube.ts) and the ratings shown and puzzles chosen (worker/adminChosen.ts) */
+const MORE_QUERIES = () => [levelsQuery(), timesQuery(), countriesQuery(), versionsQuery(), hoursQuery(), landingDaysQuery(), youtubeQuery(), chosenQuery()];
 
 describe('a solve says whether help was used', () => {
   const solve = (over: Record<string, unknown> = {}) => good({ kind: 'practice', lang: 'en', ...over });
@@ -1727,8 +1730,8 @@ describe('the dashboard', () => {
     const res = await handleRequest(get(access), assets(secrets), undefined, admin);
     expect(res.status).toBe(200);
     expect(res.headers.get('x-answered-by')).toBeNull();
-    // the main query, the five further ones, the landings by word (worker/adminMore.ts) and the visits from YouTube
-    expect(sql.calls).toHaveLength(8);
+    // the main query, the five further ones, the landings by word (worker/adminMore.ts), the visits from YouTube and the ratings shown and puzzles chosen
+    expect(sql.calls).toHaveLength(9);
   });
 
   it('reads the dataset through the SQL API with the token, which never reaches the page', async () => {
@@ -1761,7 +1764,7 @@ describe('the dashboard', () => {
   it('opens with "Toward 100 a day" and the reading to copy, from the rows already fetched, and keeps 28 days of landings by word', async () => {
     const { calls, fetch } = api(() => json({ meta: [], data: ROWS, rows: ROWS.length }));
     const html = await (await handleAdmin(new Request(`${SITE}${ADMIN_PATH}`, { headers: access }), secrets, { fetch, now: NOW, accessKeys }))!.text();
-    // nothing more asked for the top: the main query, the five further tables, the landings by word and the visits from YouTube
+    // nothing more asked for the top: the main query, the five further tables, the landings by word, the visits from YouTube and the ratings shown and puzzles chosen
     expect(calls.map((c) => c.init?.body)).toEqual([adminQuery(), ...MORE_QUERIES()]);
     expect(html.indexOf('<h2>Toward 100 a day</h2>')).toBeGreaterThan(html.indexOf('<h1>'));
     expect(html.indexOf('<h2>Toward 100 a day</h2>')).toBeLessThan(html.indexOf('<dt>Completed, last 7 days</dt>'));
@@ -1796,16 +1799,17 @@ describe('the dashboard', () => {
     const res = (await handleAdmin(req(access), secrets, { fetch: routed, now: NOW, accessKeys }))!;
     expect(res.status).toBe(200);
     expect(res.headers.get('cache-control')).toBe('private, no-store');
-    // ten queries: the calendar's over the last 30 days, its window not yet open in October; the last, every day's games to keep
+    // eleven queries: the calendar's over the last 30 days, its window not yet open in October; the last, every day's games to keep
     expect(calls.map((c) => c.init?.body)).toEqual(dashboardChecks(NOW()).map((c) => c.sql));
-    expect(calls).toHaveLength(10);
+    expect(calls).toHaveLength(11);
     expect(calls[8].init?.body).toBe(youtubeQuery());
-    expect(calls[9].init?.body).toBe(gameDaysQuery());
+    expect(calls[9].init?.body).toBe(chosenQuery());
+    expect(calls[10].init?.body).toBe(gameDaysQuery());
     expect(calls[1].init?.body).toBe(adventSql(30));
     for (const c of calls) expect(c.url).toBe(sqlApi(secrets.ADMIN_ACCOUNT_ID));
     const html = await res.text();
     expect(html).toContain('<h1>sudokUI admin: query check</h1>');
-    expect(html).toContain('<p>8 of 10 accepted.</p>');
+    expect(html).toContain('<p>9 of 11 accepted.</p>');
     expect(html).toContain('<tr><td>The main query: plays, shares, landings</td><td>Accepted</td><td>200</td><td>1</td><td>1</td>');
     expect(html).toContain('<tr><td>Help used and levels</td><td>Refused</td><td>422</td>');
     expect(html).toContain('<tr><td>Visits from YouTube</td><td>Accepted</td><td>200</td><td>0</td><td>0</td>');
@@ -1875,7 +1879,7 @@ describe('the dashboard', () => {
     const { calls, fetch } = api(() => answers.shift()!);
     const res = (await handleAdmin(new Request(`${SITE}${ADMIN_PATH}`, { headers: token }), secrets, { fetch, now: DEC, accessKeys }))!;
     expect(res.status).toBe(200);
-    expect(calls).toHaveLength(9);
+    expect(calls).toHaveLength(10);
     expect(calls.slice(2).map((c) => c.init?.body)).toEqual(MORE_QUERIES());
     expect(calls[0].init?.body).toBe(adminQuery());
     expect(calls[1].url).toBe(sqlApi(secrets.ADMIN_ACCOUNT_ID));
@@ -1957,7 +1961,7 @@ describe('the privacy page', () => {
       expect(page.html).toContain('Cloudflare');
     }
     expect(PRIVACY.en.sections[0].paragraphs.join(' ')).toContain('15-second');
-    expect(PRIVACY.en.sections[0].paragraphs.join(' ')).toContain('Nothing is stored on your device');
+    expect(PRIVACY.en.sections[0].paragraphs.join(' ')).toContain('Nothing is stored on your device for these counts by default.');
     expect(PRIVACY.en.sections[1].paragraphs[0]).toContain('Help count plays, including offline ones');
   });
 
@@ -2094,6 +2098,29 @@ describe('the privacy page', () => {
       expect(traffic.paragraphs.join(' '), lang).toContain('utm_source');
       expect(traffic.paragraphs.join(' '), lang).not.toContain('#s=');
     }
+  });
+
+  it('says in every language which rating a start says is shown, every way a new puzzle is chosen, and that no rating or title goes', () => {
+    /** the page's word for each of CHOSEN_HOW, and for the personal rating */
+    const WAYS: Record<(typeof HOME_LANGS)[number], [Record<(typeof CHOSEN_HOW)[number], string>, string, string]> = {
+      en: [{ level: 'a level,', beginner: 'Beginner', nightmare: 'Nightmare', logo: 'an S puzzle', aim: 'a rating you aimed for', challenge: 'Challenge me', surprise: 'Surprise me', own: 'typed, pasted or scanned', other: 'or some other way' }, 'never your rating or your title', 'whether your personal rating is on'],
+      nb: [{ level: 'et nivå,', beginner: 'Nybegynner', nightmare: 'Mareritt', logo: 'en S-oppgave', aim: 'en vanskelighetsgrad du siktet mot', challenge: 'Utfordre meg', surprise: 'Overrask meg', own: 'skrevet inn, limt inn eller skannet', other: 'eller en annen måte' }, 'aldri ratingen eller tittelen din', 'om personlig rating er slått på'],
+      es: [{ level: 'un nivel,', beginner: 'Principiante', nightmare: 'Pesadilla', logo: 'un sudoku con forma de S', aim: 'una dificultad a la que apuntaste', challenge: 'Ponme a prueba', surprise: 'Sorpréndeme', own: 'escrito, pegado o escaneado', other: 'u otra forma' }, 'nunca tu puntuación ni tu título', 'si tienes activada la puntuación personal'],
+      de: [{ level: 'eine Stufe,', beginner: 'Anfänger', nightmare: 'Albtraum', logo: 'ein S-Rätsel', aim: 'eine angepeilte Bewertung', challenge: 'Fordere mich heraus', surprise: 'Überrasch mich', own: 'eingetippt, eingefügt oder gescannt', other: 'oder ein anderer Weg' }, 'nie deine Wertung oder dein Titel', 'ob deine persönliche Wertung eingeschaltet ist'],
+      fr: [{ level: 'un niveau,', beginner: 'Débutant', nightmare: 'Cauchemar', logo: 'une grille en S', aim: 'une difficulté visée', challenge: 'Lancez-moi un défi', surprise: 'Surprenez-moi', own: 'saisie, collée ou scannée', other: 'ou une autre façon' }, 'jamais votre cote ni votre titre', 'si votre cote personnelle est activée']
+    };
+    /** and that a reload takes the word, as nothing is stored for it */
+    const AFTER = { en: /closed or reloaded/, nb: /lukket eller lastet på nytt/, es: /cerrado o recargado/, de: /geschlossen oder neu geladen/, fr: /fermée ou rechargée/ };
+    expect(RATINGS_SHOWN).toHaveLength(3);
+    for (const lang of HOME_LANGS) {
+      const [ways, never, on] = WAYS[lang];
+      const [, , , shown, chosen] = PRIVACY[lang].sections[0].paragraphs;
+      for (const word of [/\(HoDoKu, sudokUI /, never, on]) expect(shown, lang).toMatch(word);
+      for (const way of CHOSEN_HOW) expect(chosen, `${lang} ${way}`).toContain(ways[way]);
+      expect(chosen, lang).toMatch(AFTER[lang]);
+    }
+    // the names are the ones the New puzzle dialog has in each language
+    for (const [lang, ui] of [['nb', NB], ['es', ES]] as const) for (const name of ['Challenge me', 'Surprise me']) expect(PRIVACY[lang].sections[0].paragraphs[4]).toContain(`«${(ui as Record<string, string>)[name]}»`);
   });
 
   it('says how many unfinished puzzles’ help the app keeps, as each language writes the number', () => {

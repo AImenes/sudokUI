@@ -98,7 +98,8 @@ beforeEach(async () => {
   broken = 0;
   await settle();
   eraseRating();
-  useSettings.getState().set({ ...SHOWN, useUniqueness: true });
+  // (a puzzle finished with the rating shown keeps it beside HoDoKu's score from then on: not from one test to the next)
+  useSettings.getState().set({ ...SHOWN, personalAlongside: false, useUniqueness: true });
   // (no game kept beside the board by the test before)
   useGame.setState({ setAside: null, custom: false, customBackup: null });
   start();
@@ -1480,7 +1481,7 @@ describe('storage and the engine’s work', () => {
     expect(g().solved).toBe(true);
   });
 
-  it('nothing of it goes over the network: a game sends the two lines it always sent, which say nothing of the rating, and a device left out sends none', async () => {
+  it('nothing of it goes over the network: a game sends its two lines, which say of the rating only that it is on or off, at the start, and a device left out sends none', async () => {
     // (the counts wait a second for company: what earlier tests left goes first)
     const send = useTelemetry.getState().flush;
     await send();
@@ -1493,7 +1494,9 @@ describe('storage and the engine’s work', () => {
     const lines: Record<string, unknown>[] = JSON.parse(String(fetched.mock.calls[0][1]!.body));
     expect(lines.map((line) => line.event)).toEqual(['started', 'completed']);
     const says = ['event', 'band', 'bucket', 'standalone', 'version', 'source', 'kind', 'lang'];
-    expect(Object.keys(lines[0]).sort()).toEqual([...says].sort());
+    // the start says which rating is shown and whether the player's own is on, two words from closed lists
+    expect(Object.keys(lines[0]).sort()).toEqual([...says, 'shown', 'personal'].sort());
+    expect([typeof lines[0].personal, ['hodoku', 'sudokui', 'hidden'].includes(String(lines[0].shown))]).toEqual(['boolean', true]);
     expect(Object.keys(lines[1]).sort()).toEqual([...says, 'assisted'].sort());
 
     fetched.mockClear();

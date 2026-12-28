@@ -35,7 +35,7 @@ import type { MarkLayer } from './settings';
 import type { GenerationTiming } from '../engine/worker';
 import { useStats } from './stats';
 import type { GameTally } from './stats';
-import { useTelemetry, type PlayKind } from './telemetry';
+import { useTelemetry, type ChosenHow, type PlayKind } from './telemetry';
 import { isTimed } from './timing';
 import { asksForGames, boardWord, noteHelp, noteSolved } from './ratingHistory';
 import { useDailyStats, keepsHelp, helpedOnDevice } from './dailyStats';
@@ -629,6 +629,18 @@ export interface GameInfo {
    * game starts without it
    */
   secret?: boolean;
+  /**
+   * How the puzzle of a new game was chosen, one word of a closed list
+   * (src/state/telemetry.ts, ChosenHow), for its start's and its solve's
+   * line in the counts, and for nothing else: it goes into no link, no
+   * report, no copy of the progress and no record. In memory only, while
+   * the page is open (untold, below): nothing is stored on a device for
+   * the counts by default. So Restart keeps it, and after a reload the
+   * game's lines say nothing of it, as those of a game begun in a version
+   * from before 2.2.3. A daily, a door, practice and a shared link have
+   * none, as their kind says it
+   */
+  chosen?: ChosenHow;
 }
 
 /**
@@ -1322,7 +1334,7 @@ interface GameStore {
    *  trainer is closed. Each history step keeps it (Snapshot), and the
    *  save too, so a reload closes the trainer as Close does */
   chainHandover: ChainHandover | null;
-  startGame: (puzzle: string, score: number, level: Level, practiceTech?: Tech | null, dailyKey?: string, generation?: GenerationTiming) => void;
+  startGame: (puzzle: string, score: number, level: Level, practiceTech?: Tech | null, dailyKey?: string, generation?: GenerationTiming, chosen?: ChosenHow) => void;
   /**
    * A position pasted as text (src/content/textGrid.ts): the puzzle is its
    * givens, checked and rated as every import is; digits the text marks as
@@ -1528,7 +1540,7 @@ function recordWin(s: GameStore) {
       const { level, dailyKey, adventDoor, puzzle } = info;
       if (!info.practiceTech) useStats.getState().recordSolve(level, ms, !assisted, dailyKey, isTimed(info, s.untimed), adventDoor ? undefined : puzzle);
     },
-    () => useTelemetry.getState().track('completed', info.level, Math.floor(ms / 1000), kindOf(info), info.adventDoor, assisted),
+    () => useTelemetry.getState().track('completed', info.level, Math.floor(ms / 1000), kindOf(info), info.adventDoor, assisted, info.chosen),
     () => recordDaily(useGame.getState()),
     // and for the player's own rating (ratingHistory.ts), and the whole of their history (history.ts)
     () => noteSolved({ info, assisted, autoCandidates: s.autoCandidates, ms }),
@@ -1790,7 +1802,7 @@ export const useGame = create<GameStore>()(
       chainGoal: null,
       chainSuggest: false,
       chainHandover: null,
-      startGame: (puzzle, score, level, practiceTech = null, dailyKey, generation) => {
+      startGame: (puzzle, score, level, practiceTech = null, dailyKey, generation, chosen) => {
         // a puzzle string may write its empty cells as zeros; the app
         // writes dots, everywhere, so the same puzzle always compares equal
         puzzle = puzzle.replace(/0/g, '.');
@@ -1849,6 +1861,7 @@ export const useGame = create<GameStore>()(
             practiceTech,
             ...(dailyKey ? { dailyKey } : {}),
             ...(generation && useSettings.getState().developerMode ? { generation } : {}),
+            ...(chosen ? { chosen } : {}),
             // the app's own digits, strikes and candidates are not the
             // player's work: only what differs from them is (workOf)
             ...(fastForward ? { opening: encodePosition(cells, true) } : {})
@@ -1935,8 +1948,8 @@ export const useGame = create<GameStore>()(
           return;
         }
         if (!s.info) return;
-        const { challenge, dailyNo, fromLink, pastDailyHidden, adventYear, adventDoor, secret } = s.info;
-        get().startGame(s.info.puzzle, s.info.score, s.info.level, s.info.practiceTech, s.info.dailyKey, s.info.generation);
+        const { challenge, dailyNo, fromLink, pastDailyHidden, adventYear, adventDoor, secret, chosen } = s.info;
+        get().startGame(s.info.puzzle, s.info.score, s.info.level, s.info.practiceTech, s.info.dailyKey, s.info.generation, chosen);
         const t = translator();
         // a challenger's time (a share link's ?vs=) is still the one to
         // beat, a published daily is still that daily (with the help it
@@ -2170,7 +2183,7 @@ export const useGame = create<GameStore>()(
         const keep = question && (await question);
         if (keep === null || (question && (!play.acts() || !sameEntry()))) return undefined;
         set({ custom: false, customBackup: null, scanPreview: null, scanDoubts: [] });
-        get().startGame(puzzle, v.score, v.level);
+        get().startGame(puzzle, v.score, v.level, null, undefined, undefined, 'own');
         set({
           notice: ratingHiddenNow()
             ? t('Puzzle checked. It has a unique solution')
@@ -3476,7 +3489,7 @@ export const useGame = create<GameStore>()(
         if (!asked()) return undefined;
         if (!v.ok) return v.reason;
         // a game under way goes aside first (openOver), as for a link
-        get().openOver(() => (get().startGame(givens, v.score, v.level), true));
+        get().openOver(() => (get().startGame(givens, v.score, v.level, null, undefined, undefined, 'own'), true));
         const placed = position.values.some((d, i) => d && !position.given[i]);
         if (!position.cands && !placed) return null;
         const t = translator();
@@ -3539,7 +3552,7 @@ export const useGame = create<GameStore>()(
         if (!asked()) return undefined;
         if (!v.ok) return v.reason;
         if (resumed()) return null;
-        get().openOver(() => (get().startGame(puzzle, v.score, v.level), true));
+        get().openOver(() => (get().startGame(puzzle, v.score, v.level, null, undefined, undefined, 'own'), true));
         if (site) set({ notice: importedFrom(site, v) });
         return null;
       },
@@ -3744,7 +3757,7 @@ export const useGame = create<GameStore>()(
       // written only by the page that holds the play (src/state/play.ts)
       storage: createJSONStorage(() => play.storageInPlay()),
       partialize: (s) => ({
-        info: s.info,
+        info: untold(s.info),
         // Leave room for the record and rating at the last move. Only
         // omit undo data that giveBack would restore nothing from.
         cells: s.won || s.solved ? s.cells.map(c => {
@@ -3755,9 +3768,9 @@ export const useGame = create<GameStore>()(
         // an in-progress custom entry survives a reload, and so does the
         // game it was opened over, which Cancel brings back
         custom: s.custom,
-        customBackup: s.custom ? s.customBackup : null,
+        customBackup: s.custom ? untoldGame(s.customBackup) : null,
         // the game a link opened another over, until it comes back
-        setAside: s.setAside,
+        setAside: s.setAside?.customBackup ? { ...untoldGame(s.setAside), customBackup: untoldGame(s.setAside.customBackup) } : untoldGame(s.setAside),
         autoCandidates: s.autoCandidates,
         elapsedBefore: s.elapsedMs(),
         // a game the player paused comes back paused
@@ -3847,6 +3860,14 @@ export function importedFrom(site: string, rating: Pick<GameInfo, 'level' | 'sco
     ? t('Imported from {site}', { site })
     : t('Imported from {site}, HoDoKu rating {score} ({level})', { site, score: rating.score, level: t.level(rating.level) });
 }
+
+/** a game as it is saved: without how its puzzle was chosen (GameInfo.chosen), which is for the counts alone and is never stored */
+function untold(info: GameInfo | null): GameInfo | null {
+  if (!info?.chosen) return info;
+  const { chosen: _, ...rest } = info;
+  return rest;
+}
+const untoldGame = <T extends GameBackup | null>(game: T): T => (game?.info?.chosen ? { ...game, info: untold(game.info) } : game);
 
 /** a saved game's info with its band as one of HoDoKu's five levels; a name that is no band at all is left as it was */
 export function levelled(info: GameInfo): GameInfo {
@@ -4436,7 +4457,7 @@ function countStart() {
   if (!(s.info.practiceTech ? s.history.length > 0 : playedOn(s))) return;
   if (useSettings.getState().dontCount) return;
   useGame.setState({ counted: true });
-  useTelemetry.getState().track('started', s.info.level, 0, kindOf(s.info), s.info.adventDoor);
+  useTelemetry.getState().track('started', s.info.level, 0, kindOf(s.info), s.info.adventDoor, undefined, s.info.chosen);
 }
 
 // the full solve path of the current puzzle, cached — rating a hard puzzle

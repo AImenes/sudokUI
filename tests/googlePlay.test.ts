@@ -202,7 +202,7 @@ describe('a page the app from Google Play opens', () => {
     t.shared('puzzle', 'sheet', 'Hard');
     await useTelemetry.getState().flush();
     expect(bodies).toEqual([
-      { event: 'started', band: 'Hard', bucket: 0, standalone: false, version: expect.any(String), source: 'play', kind: 'new', lang: 'en' },
+      { event: 'started', band: 'Hard', bucket: 0, standalone: false, version: expect.any(String), source: 'play', kind: 'new', lang: 'en', shown: 'hodoku', personal: false },
       { event: 'completed', band: 'Hard', bucket: 36, standalone: false, version: expect.any(String), source: 'play', kind: 'new', lang: 'en', assisted: false },
       { event: 'shared', band: 'Hard', bucket: 0, standalone: false, version: expect.any(String), source: 'play', what: 'puzzle', via: 'sheet' }
     ]);
@@ -281,7 +281,7 @@ describe('a page the app from Google Play opens, offline', () => {
     useTelemetry.getState().track('started', 'Hard', 0, 'new');
     const kept = JSON.parse(storage.get(STORAGE_KEY) ?? 'null');
     expect(kept.queue).toEqual([
-      { event: 'started', band: 'Hard', bucket: 0, standalone: false, version: expect.any(String), source: 'play', kind: 'new', lang: 'en', optin: true, returning: false, offline: true }
+      { event: 'started', band: 'Hard', bucket: 0, standalone: false, version: expect.any(String), source: 'play', kind: 'new', lang: 'en', shown: 'hodoku', personal: false, optin: true, returning: false, offline: true }
     ]);
     // the kept line is the one place: no other key holds play, and no key holds the marker
     expect([...storage.entries()].filter(([, v]) => /"source":"play"/.test(v)).map(([k]) => k)).toEqual([STORAGE_KEY]);

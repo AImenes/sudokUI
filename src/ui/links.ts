@@ -576,10 +576,11 @@ async function openLink(link: AppLink, from: LinkFrom, wanted: () => boolean, dr
     if (v.ok) {
       // a share address is someone's link; a bare #p= is mostly the Learn
       // pages' own (their examples and their paste box), so its game is
-      // counted as a new one. Marked as it opens, so a game the one slot
+      // counted as a new one, chosen some other way than in the app, or, in
+      // Import, the player's own. Marked as it opens, so a game the one slot
       // lets go is named apart from it (gameStore.ts, letGoLine)
       game().openOver(() => {
-        game().startGame(cells, v.score, v.level);
+        game().startGame(cells, v.score, v.level, null, undefined, undefined, share ? undefined : from === 'import' ? 'own' : 'other');
         if (share) fromLink();
         return true;
       });

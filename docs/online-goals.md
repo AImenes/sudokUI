@@ -1185,7 +1185,8 @@ main query; the Christmas section's (over the calendar's window from 1
 November, and before that over the last 30 days, so it meets the
 calendar page's landings and the doors' shares counted since 25
 November); the five further tables'; the landings by word; and, since
-version 2.2.3, the visits from YouTube. For
+version 2.2.3, the visits from YouTube and the ratings shown and puzzles
+chosen. For
 each it shows whether the API accepted it, its HTTP status, how many
 rows came back, how many of them the page's own reader keeps (fewer
 means a column it reads is missing or of another type, and that table
@@ -1615,3 +1616,55 @@ address is read than before.
   once. Links in a Short's description or comments cannot be tapped on
   YouTube, so a Short's viewers are counted only through the link on the
   channel or a related film. Nothing ties a visit to a game.
+
+## Two more words on a game's line (28 December 2026)
+
+The owner, on 28 December 2026: each game's own line may say two more
+things, from closed lists, and nothing more: which rating the player has
+chosen to see, and how the puzzle was chosen. No number, no title, no
+puzzle and no identifier. From version 2.2.3.
+
+- **The rating shown.** A start says `shown`: `hodoku`, `sudokui` or
+  `hidden` ("Hide difficulty while playing"), and `personal`: whether the
+  personal rating is on (`showsYourRating` in src/state/settings.ts), both
+  as Settings stands at the first move, on a game of any kind. A game that
+  Surprise me hid still says what Settings says. A solve says neither: its
+  line has a time, and gets no more to be told apart by.
+- **How it was chosen.** A start and a solve of the kind `new` say
+  `chosen`: `level` (one of the five, not which: the band says that),
+  `beginner`, `nightmare`, `logo` (an S puzzle), `aim` (a rating aimed for,
+  on either scale, never the number), `challenge` (Challenge me),
+  `surprise` (Surprise me), `own` (typed, pasted or scanned) or `other`
+  (the first game the app opens by itself, a puzzle from a Learn page or
+  the rating page). The daily, a door, practice and a shared link are told
+  by their kind.
+- **Where it lives.** In the open page's memory only (`chosen` on
+  `GameInfo`; `untold` in src/state/gameStore.ts takes it out of every
+  save). Nothing is stored on a device for the live counts (see "Norwegian
+  law, in brief"), and that stays so: the privacy page's sentence is the
+  one it was. Restart keeps the word. It goes into no link, no report, no
+  copy of the progress and no list of finished puzzles.
+- **A line that does not say.** A game that came back after the page was
+  closed or reloaded, one begun in an older version, and every line from
+  one. It is taken as before and never guessed at. So more solves than
+  starts are "Not said", and a way's solves are a floor, not a rate.
+- **The points.** `shown`, `personal` and `chosen` are blobs 9, 10 and 11,
+  after every older place, empty where a line does not say
+  (worker/telemetry.ts).
+- **Never roll the Worker back alone.** `checkEvent` refuses a line with a
+  field it does not know, and with it the whole request. A Worker from
+  before 2.2.3 therefore answers 400 to every start from an app of 2.2.3,
+  and to every solve of a new puzzle, and those games are lost to the
+  counts. App and Worker go out together and go back together. An app that
+  is still open, or cached, from 2.2.3 after a rollback goes uncounted
+  until it has updated.
+- **The dashboard** (`worker/adminChosen.ts`): "Ratings shown and puzzles
+  chosen" under "What they play", from one small query of its own, in the
+  page as text and in `/admin?check`. Games begun by rating shown, with
+  personal rating on within each, and new puzzles by how they were chosen:
+  begun, solved, and solved without help. The last 7 whole days, the 7
+  before and the last 28. A share only of 50 games or more. Games that do
+  not say have a row of their own and are never spread over the others.
+  Nothing is set against a country or a language.
+- **The privacy page** has the two lists in five languages, and says that
+  of the personal rating only whether it is on is counted.

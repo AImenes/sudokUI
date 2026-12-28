@@ -14,6 +14,7 @@
 import { handleAdmin, adminQuery, adventQuery, adventYearOn, type AdminEnv } from '../worker/admin';
 import { levelsQuery, timesQuery, countriesQuery, versionsQuery, hoursQuery, landingDaysQuery } from '../worker/adminMore';
 import { YOUTUBE_DAYS, youtubeQuery } from '../worker/adminYoutube';
+import { chosenQuery } from '../worker/adminChosen';
 import { gameDaysQuery } from '../worker/gameDays';
 import { sqliteD1, type SqliteD1 } from './sqliteD1';
 import { ratingSql } from '../worker/adminRatings';
@@ -47,6 +48,8 @@ export const PLAY_FROM = '2026-12-02';
 export const RATED_FROM = '2026-12-03';
 /** the first day the made-up month has rating checks on the rating page, the source page (the page began rating on 9 December 2026) */
 export const PAGE_RATED_FROM = '2026-12-09';
+/** the first day the made-up month has games that say which rating is shown and how the puzzle was chosen; the devices follow the update over some days */
+export const CHOSEN_FROM = '2026-12-12';
 
 /** one main-query row before it is written as the API writes it */
 interface MainRow {
@@ -74,6 +77,8 @@ export interface Sample {
   landingDays: Record<string, string | number>[];
   /** the landings from YouTube by the video their link named, from the day YouTube got its own word (YOUTUBE_FROM): after the pages tests/adminPage.test.ts holds the page to (adminBefore) */
   youtube: Record<string, string | number>[];
+  /** the month's games again, by the rating shown and by how the puzzle was chosen (worker/adminChosen.ts) */
+  choices: Record<string, string | number>[];
   /** every day's games begun and completed by kind, and of them kept offline, as the query for the days to keep reads them: the month above, and the days before it back to SAMPLE_FIRST_DAY or Analytics Engine's three months */
   gameDays: Record<string, string | number>[];
   /** the daily's times sent per UTC day (daily_result), and the doors' histogram (daily_hist) */
@@ -93,7 +98,7 @@ export function sampleData(now: Date, seed = 7): Sample {
   const around = (mean: number) => Math.max(0, Math.round(mean * (0.75 + rnd() * 0.5)));
   const todayMs = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
   const gone = (now.getTime() - todayMs) / DAY_MS;
-  const out: Sample = { main: [], advent: [], levels: [], times: [], countries: [], versions: [], hours: [], landingDays: [], youtube: [], gameDays: [], sent: [], hist: [] };
+  const out: Sample = { main: [], advent: [], levels: [], times: [], countries: [], versions: [], hours: [], landingDays: [], youtube: [], choices: [], gameDays: [], sent: [], hist: [] };
   const main = (day: string, event: string, source: string, kind: string, via: string, n: number, flags: Partial<MainRow> = {}) => {
     if (n > 0) out.main.push({ day, event, source, kind, via, n, standalone: 0, offline: 0, optin: 0, optin_offline: 0, optin_returning: 0, ...flags });
   };
@@ -258,6 +263,34 @@ export function sampleData(now: Date, seed = 7): Sample {
       }
     }
   }
+  // the ratings shown and the puzzles chosen: the levels' rows again, summed
+  // over the bands, so the two agree; from CHOSEN_FROM a growing part of the
+  // games says it, in fixed parts, not drawn
+  const plays = new Map<string, { day: string; event: string; kind: string; help: string; n: number }>();
+  for (const { day, event, kind, help, n } of out.levels as { day: string; event: string; kind: string; help: string; n: number }[]) {
+    const key = [day, event, kind, help].join('|');
+    const p = plays.get(key);
+    if (p) p.n += n;
+    else plays.set(key, { day, event, kind, help, n });
+  }
+  const SHOWN = [['hodoku', 'on', 0.05], ['hodoku', 'off', 0.6], ['sudokui', 'on', 0.22], ['sudokui', 'off', 0.05], ['hidden', 'on', 0.03], ['hidden', 'off', 0.05]] as const;
+  const CHOSEN = [['level', 0.42], ['beginner', 0.08], ['nightmare', 0.06], ['logo', 0.1], ['aim', 0.07], ['challenge', 0.06], ['surprise', 0.05], ['own', 0.08], ['other', 0.08]] as const;
+  for (const p of plays.values()) {
+    const since = (Date.parse(`${p.day.slice(0, 10)}T00:00:00Z`) - Date.parse(`${CHOSEN_FROM}T00:00:00Z`)) / DAY_MS;
+    const says = since < 0 ? 0 : Math.min(0.9, 0.3 + since * 0.1);
+    let left = p.n;
+    const row = (part: number, shown: string, personal: string, chosen: string) => {
+      const n = Math.min(left, Math.round(p.n * says * part));
+      if (n) out.choices.push({ ...p, shown, personal, chosen, n });
+      left -= n;
+    };
+    const ways: readonly (readonly [string, number])[] = p.kind === 'new' ? CHOSEN : [['', 1]];
+    for (const [way, a] of ways) {
+      if (p.event === 'started') for (const [shown, personal, b] of SHOWN) row(a * b, shown, personal, way);
+      else row(a, '', '', way);
+    }
+    if (left) out.choices.push({ ...p, shown: '', personal: '', chosen: '', n: left });
+  }
   // the main query's rows as the API sums them: per day, event, source, kind and way
   const summed = new Map<string, MainRow>();
   for (const r of out.main) {
@@ -382,6 +415,7 @@ export function sampleAnswers(now: Date, s = sampleData(now)): Map<string, unkno
     [hoursQuery(), { data: s.hours }],
     [landingDaysQuery(), { data: s.landingDays }],
     [youtubeQuery(), { data: s.youtube }],
+    [chosenQuery(), { data: s.choices }],
     [gameDaysQuery(), { data: s.gameDays }]
   ]);
   const advent = adventQuery(now, year);

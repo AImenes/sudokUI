@@ -68,7 +68,7 @@ import type { PictureCell } from '../content/boardImage';
 import { walkFrames } from '../engine/hintFrames';
 import type { Sent, Press } from './send';
 import { useTelemetry } from '../state/telemetry';
-import type { ShareKind } from '../state/telemetry';
+import type { ChosenHow, ShareKind } from '../state/telemetry';
 import { OUR_RATING_URL, PRIVACY_URL } from '../content/staticRoutes';
 import { WHY } from '../content/why';
 import { useLearnLocale } from './useLearnLocale';
@@ -154,9 +154,11 @@ const practising = () => {
  * before starts again in its place, as Restart starts it. `found` may be a
  * draw still to be made (Random S), so an answer of Cancel deals none.
  * `chosen` runs once it is settled that a game opens (the menu closes).
+ * `how` is how its puzzle was chosen, for the counts (gameStore.ts,
+ * GameInfo.chosen); a game that goes on where it was left keeps its own.
  * False when none did.
  */
-export async function startFound(found: FoundPuzzle | (() => FoundPuzzle), chosen?: () => void): Promise<boolean> {
+export async function startFound(found: FoundPuzzle | (() => FoundPuzzle), chosen?: () => void, how: ChosenHow = 'other'): Promise<boolean> {
   // (a search's hit that comes while the player is asked about another game: that one is the newer wish)
   if (!play.acts() || useGame.getState().keepAsk) return false;
   takeLoadTurn();
@@ -174,7 +176,7 @@ export async function startFound(found: FoundPuzzle | (() => FoundPuzzle), chose
   chosen?.();
   const entry = typeof found === 'function' ? found() : found;
   const g = useGame.getState();
-  const go = () => g.startGame(entry.puzzle, entry.score, entry.level, null, undefined, entry.generation);
+  const go = () => g.startGame(entry.puzzle, entry.score, entry.level, null, undefined, entry.generation, how);
   if (onBoard(entry)) {
     if (g.solved) go();
   } else if (g.resumeSetAside(kept(entry), keep)) useGame.setState({ notice: whereLeft() });
@@ -205,7 +207,17 @@ interface StartHow {
   link?: boolean;
   secret?: boolean;
   auto?: boolean;
+  /** the player chose no level: the app did (an entry given up with no game behind it) */
+  unasked?: boolean;
   chosen?: () => void;
+}
+
+/** how the puzzle of a game of New's was chosen, for the counts (gameStore.ts, GameInfo.chosen); practice has no word, as its kind says it */
+function chosenHow(req: GenRequest, { secret, auto, unasked }: StartHow): ChosenHow | undefined {
+  if (req.kind === 'tech') return undefined;
+  if (auto || unasked) return 'other';
+  if (secret) return 'surprise';
+  return req.level === 'Beginner' ? 'beginner' : req.level === 'Nightmare' ? 'nightmare' : 'level';
 }
 
 export function useNewGame() {
@@ -233,7 +245,8 @@ export function useNewGame() {
    */
   const start = (req: GenRequest, how: StartHow = {}): Promise<boolean> => (how.auto ? begin(req, how) : whileChosen(begin(req, how)));
 
-  const begin = async (req: GenRequest, { link = false, secret = false, auto = false, chosen }: StartHow): Promise<boolean> => {
+  const begin = async (req: GenRequest, how: StartHow): Promise<boolean> => {
+    const { link = false, secret = false, auto = false, chosen } = how;
     if (!play.acts()) return false;
     const key = poolKeyOf(req);
     // named in the player's language where it is shown (GeneratingDialog)
@@ -248,7 +261,7 @@ export function useNewGame() {
     if (!auto) takeLoadTurn();
     const open = ({ puzzle, score, level, generation }: PoolEntry, keep: Keep | undefined) => {
       const go = () => {
-        startGame(puzzle, score, level, req.kind === 'tech' ? req.tech : null, undefined, generation);
+        startGame(puzzle, score, level, req.kind === 'tech' ? req.tech : null, undefined, generation, chosenHow(req, how));
         if (secret) useGame.getState().keepSecret();
       };
       if (swap) go();
@@ -480,8 +493,8 @@ export function NewGameDialog({
   onKept?: () => void;
   /** the Import dialog, by a way in */
   onImport: (via: ImportWay) => void;
-  /** an S puzzle, or the draw of one, or a rating search's result (startFound): whether a game opened */
-  onFound: (found: FoundPuzzle | (() => FoundPuzzle)) => Promise<boolean>;
+  /** an S puzzle, or the draw of one, or a rating search's result (startFound), and which of them it is, for the counts: whether a game opened */
+  onFound: (found: FoundPuzzle | (() => FoundPuzzle), how: ChosenHow) => Promise<boolean>;
   /** the game on the board keeps its level secret by Surprise me's mark, and the player's own setting does not hide it: the menu says how to see it */
   secret?: boolean;
 }) {
@@ -492,8 +505,8 @@ export function NewGameDialog({
   const beginSearch = useNewSearch();
   // HoDoKu removes a hit from the pool when it is found. The sudokUI
   // search leaves it there until the player has agreed to start it.
-  const playHoDoKu = (entry: PoolEntry) => void onFound(entry).then((opened) => opened || filePoolEntries([entry]));
-  const playEffort = (entry: PoolEntry, challenge?: string) => void onFound(entry).then((opened) => {
+  const playHoDoKu = (entry: PoolEntry) => void onFound(entry, 'aim').then((opened) => opened || filePoolEntries([entry]));
+  const playEffort = (entry: PoolEntry, challenge?: string) => void onFound(entry, challenge ? 'challenge' : 'aim').then((opened) => {
     if (!opened) return;
     dropPooled(entry.puzzle);
     // A low HoDoKu total can still mean a demanding sudokUI challenge.
@@ -521,7 +534,7 @@ export function NewGameDialog({
         // board, kept aside, or behind a puzzle being typed in
         const { info, customBackup, setAside } = useGame.getState();
         const held = [info, customBackup?.info, setAside?.info, setAside?.customBackup?.info].map((i) => i?.puzzle);
-        void onFound(number ? numberedLogoPuzzle(level, number) : () => takeLogoPuzzle(level, ...held));
+        void onFound(number ? numberedLogoPuzzle(level, number) : () => takeLogoPuzzle(level, ...held), 'logo');
       }}
     />
   );

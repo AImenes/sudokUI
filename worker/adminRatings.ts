@@ -451,7 +451,7 @@ export function ratingBlock(data: Series[] | null, book: RatingBook = pinned): B
       now.sawTimes
         ? `sudokUI ${book.now} was frozen on ${now.frozen}. Earlier times may have been used to tune it, so only puzzles closed after that day count, for all three ratings.`
         : `sudokUI ${book.now} was frozen on ${now.frozen} and never tuned on these times, so every closed puzzle may judge it. A later version may be judged only on puzzles closed after it was frozen.`,
-      'Personal ratings, titles and the selected rating stay on the device. The rating checks above count puzzles rated in Import or on the public page.'
+      'Personal ratings and titles stay on the device. Which rating is shown is counted in a table of its own, never beside a time. The rating checks above count puzzles rated in Import or on the public page.'
     ]
   };
 }

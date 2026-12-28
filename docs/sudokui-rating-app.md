@@ -143,7 +143,7 @@ With help      Average 1584    1880 · 1800 · 1800 · 1250 · 1190
 - **Settings → Ratings → Personal rating** works with either puzzle score and always uses sudokUI's scale. It starts hidden with HoDoKu and visible with sudokUI. Once enabled it stays on when you switch scales. Turning it off hides it on both scales. The switch is disabled while *Show my progress* is off.
 - **The switch only hides.** The puzzles you finish, and the help you had, are kept whichever rating is chosen and whether the number is shown or not. So the number is there the day you want to see it. *Show my progress* in [You](you.md) hides it too, with the rest of your progress. The engine rests while the number is hidden, and catches up when it is shown again. Only *Start over* and *Erase play history* delete what is kept, and *Start over* leaves the help on puzzles that are not finished, or one could ask for a hint, start over and have the puzzle count as solved alone. Until this version, off meant that nothing new was kept. That was the plan too, but someone who played for a year with HoDoKu's rating would then have started from nothing.
 - **Where it is shown.** In You it has a page with the titles and how it works, and your best five have one beside it. When you win, one quiet line says "It counts as 1730 for your rating", and a new title is told there once. The optional badge in the top bar opens You. It shows your title and number too when there is room on a wide screen. The line under *Your sudokUI rating* in Learn and in the board comparison opens that page. It is never beside another player's, and never with the points gained. Which way the last puzzle that counted moved it is told on its page in You, and nowhere else.
-- **It is never sent.** There is no account, no ranking and no prize, and there may never be one that rests on it.
+- **It is never sent.** Nor is the title. From 2.2.3 the count of a game begun says whether *Personal rating* is on, yes or no, and which puzzle rating is shown ([online-goals.md](online-goals.md), "Two more words on a game's line"). There is no account, no ranking and no prize, and there may never be one that rests on it.
 
 ### The number
 
@@ -704,7 +704,7 @@ If the daily had help on the other device, it has had help here as well (section
 
 ## 6. What the app sends today, said plainly
 
-When online, the app reports by default that a game was started and finished, without an ID. "Leave this device out of the counts" stops those reports. Three things to know about it:
+When online, the app reports by default that a game was started and finished, without an ID. From 2.2.3 the start also says which puzzle rating is shown and whether *Personal rating* is on, and both reports of a new puzzle say how it was chosen, one word of a fixed list. "Leave this device out of the counts" stops those reports. Three things to know about it:
 
 - The server can't see this setting, so it still counts a visit when a shared link, a daily's link, the home page or the calendar's page is opened from outside sudokui.app.
 - A daily time still goes if you tap Send, or if you turned on automatic sending.

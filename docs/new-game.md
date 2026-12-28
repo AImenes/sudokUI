@@ -256,7 +256,9 @@ is told where the secret is met:
   you solve the puzzle. Change this in Settings".
 
 A marked game is counted as any new game is: `kindOf` reads nothing of
-the mark, and nothing new is sent.
+the mark. Since 2.2.3 a new game's lines say how its puzzle was chosen,
+Surprise me among the ways ([online-goals.md](online-goals.md), "Two more
+words on a game's line").
 
 ## The game you were in
 
@@ -592,7 +594,9 @@ part at a line's end ("Stopped. The closest: Unfair ·" over "1034"): the
 spaces around the dot between them do not break.
 
 The game that starts is an ordinary game with its level and rating on
-show, counted as any new game is; nothing new is sent.
+show, counted as any new game is. Since 2.2.3 its lines say that a rating
+was aimed for, never which ([online-goals.md](online-goals.md), "Two more
+words on a game's line").
 
 How long it takes (`npx vite-node scripts/bench-aim.ts`; one core each on
 a laptop-class machine, three benches side by side; a phone is slower).

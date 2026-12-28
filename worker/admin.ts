@@ -73,6 +73,10 @@
  * from, the visits from YouTube (adminYoutube.ts): which of sudokUI's own
  * videos the link stood under, week against week and four weeks against
  * four, from one small query more, and the links to post under each video.
+ * Since 2.2.3 (the owner's decision of 28 December 2026), under What they
+ * play, closed until a click: games begun by the rating the player has
+ * chosen to see, with the personal rating on or off, and new games by how
+ * the puzzle was chosen (adminChosen.ts), from a small query of its own.
  */
 import {
   DAYS_SHOWN,
@@ -119,6 +123,7 @@ import {
   type MoreBlocks,
   type MoreMetrics
 } from './adminMore';
+import { choicesFor, chosenBlock, chosenQuery, CHOSEN_COLUMNS } from './adminChosen';
 import { STYLE, about, block, columnsOf, contents, cue, keepDates, refBlock, section, tile, tiles, type Block } from './adminHtml';
 import { readTime, soFarOf, todayOf, todaySection, type SoFar } from './adminToday';
 import { readingOf, towardOf, towardSection, verdictLine } from './adminGoal';
@@ -570,6 +575,8 @@ export interface AdminExtras {
   youtube?: Block;
   dailySent?: Block | null;
   comparison?: Block;
+  /** games by the rating shown and by how the puzzle was chosen (adminChosen.ts) */
+  chosen?: Block;
   /** the all-time numbers, from the days kept in the database, under Today so far (gameDays.ts, allTimeBlock), as HTML */
   allTime?: string;
 }
@@ -755,6 +762,7 @@ export function renderAdmin(m: Metrics, extras: AdminExtras = {}): string {
       }),
       block(ratingChecksBlock(m.today, w)),
       extras.comparison ? block(extras.comparison) : '',
+      extras.chosen ? refBlock(extras.chosen, 'Games begun by the rating shown and the personal rating, and new games by how the puzzle was chosen.') : '',
       ...(more ? [block(more.help), block(more.levels), block(more.times)] : [])
     ]
       .filter(Boolean)
@@ -1344,8 +1352,13 @@ export async function handleAdmin(request: Request, env: AdminEnv, options: Admi
   // help used, levels, practice, countries, versions and hours (adminMore.ts): five small queries of their own
   const moreMetrics = await moreFor(env, now, doFetch, sqlApi(env.ADMIN_ACCOUNT_ID));
   const more = moreBlocks(moreMetrics);
-  // landings per day by word, 28 days (adminMore.ts), and those from YouTube by video, 56 days (adminYoutube.ts): two more
-  const [byWord, byVideo] = await Promise.all([landingDaysFor(env, now, doFetch, sqlApi(env.ADMIN_ACCOUNT_ID)), youtubeFor(env, now, doFetch, sqlApi(env.ADMIN_ACCOUNT_ID))]);
+  // landings per day by word, 28 days (adminMore.ts), those from YouTube by video, 56 days (adminYoutube.ts), and the ratings shown and how puzzles were chosen, 28 days (adminChosen.ts): three more
+  const [byWord, byVideo, choices] = await Promise.all([
+    landingDaysFor(env, now, doFetch, sqlApi(env.ADMIN_ACCOUNT_ID)),
+    youtubeFor(env, now, doFetch, sqlApi(env.ADMIN_ACCOUNT_ID)),
+    choicesFor(env, now, doFetch, sqlApi(env.ADMIN_ACCOUNT_ID))
+  ]);
+  const chosen = chosenBlock(choices, now);
   const [sent, comparison] = await Promise.all([dailySent(env.DB, now), ratingInsights(env.DB, now)]);
   const metrics = metricsOf(rows, now);
   // the games of every day kept in the database, the closed days still missing kept now, and all time (gameDays.ts): one query more, and the database
@@ -1367,6 +1380,7 @@ export async function handleAdmin(request: Request, env: AdminEnv, options: Admi
     youtube: youtubeBlock(byVideo),
     dailySent: dailySentBlock(rows, sent),
     comparison: comparison === undefined ? undefined : ratingBlock(comparison),
+    chosen,
     allTime
   });
   return request.method === 'HEAD' ? page('', 200) : page(html);
@@ -1439,7 +1453,8 @@ export async function keepGameDays(env: AdminEnv, now: Date, doFetch: typeof fet
  * them (adminCheck.ts): the main one, the calendar's (over its window in
  * season, and before 1 November over the last DAYS_SHOWN days, so it
  * meets data before it is needed), the five further tables', the
- * landings by word and the visits from YouTube
+ * landings by word, the visits from YouTube, and the ratings shown and
+ * puzzles chosen
  */
 export function dashboardChecks(now: Date): QueryCheck[] {
   const year = adventYearOn(now);
@@ -1462,6 +1477,7 @@ export function dashboardChecks(now: Date): QueryCheck[] {
     more('When games begin', hoursQuery(), ['hour']),
     more('Landings per day by word', landingDaysQuery(), LANDING_DAY_COLUMNS),
     more('Visits from YouTube', youtubeQuery(), YOUTUBE_COLUMNS),
+    more('Ratings shown and puzzles chosen', chosenQuery(), CHOSEN_COLUMNS),
     {
       name: "Every day's games, to keep in the database",
       sql: gameDaysQuery(),

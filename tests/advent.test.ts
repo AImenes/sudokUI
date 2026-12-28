@@ -186,9 +186,10 @@ describe('a door as a game', () => {
     expect(submit).not.toHaveBeenCalled();
     expect(dailyResultOf(g())).toMatchObject({ no, unassisted: true, hints: 0, grid: g().info!.solution });
     expect(tracked).toEqual([
-      ['started', doors[4].level, 0, 'advent', 5],
+      // the last place, how the puzzle was chosen, is a new puzzle's alone
+      ['started', doors[4].level, 0, 'advent', 5, undefined, undefined],
       // a solve also says whether help was used: here none
-      ['completed', doors[4].level, expect.any(Number), 'advent', 5, false]
+      ['completed', doors[4].level, expect.any(Number), 'advent', 5, false, undefined]
     ]);
     // its time counts on its day and up to a week late, not later
     for (const [day, open] of [['2026-12-05', true], ['2026-12-12', true], ['2026-12-13', false]] as const) {

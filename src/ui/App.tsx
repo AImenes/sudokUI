@@ -919,7 +919,7 @@ export default function App() {
         // Easy S28 is an outlier for a first game (1660 vs 730–1340).
         // Leave it in the deck for the next draw and in the numbered collection.
         const { puzzle, score, level } = takeLogoPuzzle('Easy', numberedLogoPuzzle('Easy', 28).puzzle);
-        openUnderNotice(() => useGame.getState().startGame(puzzle, score, level));
+        openUnderNotice(() => useGame.getState().startGame(puzzle, score, level, null, undefined, undefined, 'other'));
       } finally {
         clearTimeout(slow);
         setFirstDue(false);
@@ -1982,7 +1982,7 @@ export default function App() {
                         // the game from before the entry comes back, a reload
                         // or not; with none (a save from before the backup was
                         // kept), a fresh easy one
-                        if (!useGame.getState().info) start({ kind: 'level', level: 'Easy' });
+                        if (!useGame.getState().info) start({ kind: 'level', level: 'Easy' }, { unasked: true });
                       }}
                     >
                       {t('Cancel')}
@@ -2062,7 +2062,7 @@ export default function App() {
             onAdvent={() => setDialog('advent')}
             onImport={openImport}
             // An S puzzle or a rating search result starts an ordinary game.
-            onFound={(found) => startFound(found, closeDialog)}
+            onFound={(found, how) => startFound(found, closeDialog, how)}
             onCustom={typeItIn}
             onKept={
               kept

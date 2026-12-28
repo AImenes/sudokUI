@@ -33,7 +33,17 @@
  * so the rating checks by level come with the plays and the shares. It is
  * no start and no game, and nothing that counts games reads it. A share of
  * the Import dialog's picture of the rating gauge is a `shared` line of
- * kind `gauge`. Identical events fold into one point with a count,
+ * kind `gauge`. From 2.2.3 on (28 December 2026, the owner's decision) a
+ * play line says two more things, each a word of a closed list, in three
+ * places of their own after the eighth, so no older line and no older
+ * query moves: a `started` line which rating the player has chosen to see
+ * (RATINGS_SHOWN) in the ninth blob and whether the personal rating is on
+ * (ON, OFF) in the tenth; a `started` or a `completed` line of a new game
+ * (kind `new`) how the puzzle was chosen (CHOSEN_HOW) in the eleventh. A
+ * place a line has nothing for is empty, and a line that says neither
+ * keeps the blobs it had. A solve never says which rating is shown: its
+ * line has a time, and gets no more to tell it apart by. Identical events
+ * fold into one point with a count,
  * because WAE takes at most POINTS_MAX writes per invocation: the app
  * never sends more than that many events at once (src/state/telemetry.ts),
  * and a batch from anywhere else is kept to its first POINTS_MAX points.
@@ -163,6 +173,32 @@ export const PLAY_LANGS = ['en', 'nb', 'es', 'de', 'fr'] as const;
 export type PlayLang = (typeof PLAY_LANGS)[number];
 
 /**
+ * Which rating the player has chosen to see, on a start's line (2.2.3), in
+ * its ninth blob: HoDoKu's, sudokUI's, or none while playing ("Hide
+ * difficulty while playing"). The setting alone, at the first move: never
+ * a rating's number
+ */
+export const RATINGS_SHOWN = ['hodoku', 'sudokui', 'hidden'] as const;
+export type RatingShown = (typeof RATINGS_SHOWN)[number];
+
+/** whether the personal rating is on, on the same line, in its tenth blob; never the rating or the title */
+export const ON = 'on';
+export const OFF = 'off';
+
+/**
+ * How the puzzle of a new game was chosen, on its start's and its solve's
+ * line (2.2.3), in the eleventh blob (src/state/gameStore.ts, GameInfo's
+ * `chosen`): one of the five levels in the New puzzle dialog's list (the
+ * line's band says which); its Beginner and its Nightmare; one of the S
+ * puzzles; a rating aimed at on the dial, whichever scale and whatever
+ * number; Challenge me; Surprise me; a puzzle of the player's own, typed,
+ * pasted or scanned; or some other way, such as a Learn page's example or
+ * the first game the app opens with
+ */
+export const CHOSEN_HOW = ['level', 'beginner', 'nightmare', 'logo', 'aim', 'challenge', 'surprise', 'own', 'other'] as const;
+export type ChosenHow = (typeof CHOSEN_HOW)[number];
+
+/**
  * the most events one request may carry: what the app sends at most
  * (src/state/telemetry.ts, BATCH_MAX), and no more than the points one
  * invocation may write. Identical events fold into one point with their
@@ -222,9 +258,14 @@ export interface TelemetryEvent {
   door?: number;
   /** a solve's line with its kind only: whether any help was used in the game; an older app does not say */
   assisted?: boolean;
+  /** a start's line with its kind only: the rating chosen to be seen, and whether the personal rating is on; both or neither (an app from before 2.2.3 sends neither) */
+  shown?: RatingShown;
+  personal?: boolean;
+  /** a new game's start or solve only (kind new): how its puzzle was chosen, when the app knows (a game begun in an app from before 2.2.3 does not say) */
+  chosen?: ChosenHow;
 }
 
-/** what goes to WAE: one index, four blobs (five for a rating checked, six for a share or a play line with its kind and language, seven for a door's play line or share, eight for a solve that says whether help was used, five for a landing, six for one from a named video of ours, seven for a door's landing), six doubles (see the header) */
+/** what goes to WAE: one index, four blobs (five for a rating checked, six for a share or a play line with its kind and language, seven for a door's play line or share, eight for a solve that says whether help was used, ten for a start that says which rating is shown, eleven for a new game's line that says how its puzzle was chosen, five for a landing, six for one from a named video of ours, seven for a door's landing), six doubles (see the header) */
 export interface DataPoint {
   indexes: string[];
   blobs: string[];
@@ -286,6 +327,14 @@ export function checkEvent(x: unknown): TelemetryEvent | null {
   // no; no start, no share and no older line says it
   const helped = kinded && e.event === 'completed' && e.assisted !== undefined;
   if (e.assisted !== undefined && (!helped || typeof e.assisted !== 'boolean')) return null;
+  // a start's line with its kind may say which rating the player has
+  // chosen to see and whether the personal rating is on, both or neither;
+  // a solve's never does, nor a share's, nor an older line
+  const seen = kinded && e.event === 'started' && (e.shown !== undefined || e.personal !== undefined);
+  if (seen && (typeof e.shown !== 'string' || !(RATINGS_SHOWN as readonly string[]).includes(e.shown) || typeof e.personal !== 'boolean')) return null;
+  // a new game's line may say how its puzzle was chosen; no other kind does
+  const chosen = kinded && e.kind === 'new' && e.chosen !== undefined;
+  if (chosen && (typeof e.chosen !== 'string' || !(CHOSEN_HOW as readonly string[]).includes(e.chosen))) return null;
   if (shared) {
     // a share says what and how, and nothing a play line says besides:
     // no time, and never kept, so none of the opt-in's flags
@@ -295,7 +344,7 @@ export function checkEvent(x: unknown): TelemetryEvent | null {
   }
   // nothing else rides along: a field this list does not know is refused,
   // so the closed list stays closed
-  const fields = ['event', 'band', 'bucket', 'standalone', 'version', 'source', 'offline', 'optin', 'returning', ...(shared ? ['what', 'via'] : kinded ? ['kind', 'lang'] : []), ...(door ? ['door'] : []), ...(helped ? ['assisted'] : [])];
+  const fields = ['event', 'band', 'bucket', 'standalone', 'version', 'source', 'offline', 'optin', 'returning', ...(shared ? ['what', 'via'] : kinded ? ['kind', 'lang'] : []), ...(door ? ['door'] : []), ...(helped ? ['assisted'] : []), ...(seen ? ['shown', 'personal'] : []), ...(chosen ? ['chosen'] : [])];
   for (const key of Object.keys(e)) {
     if (!fields.includes(key)) return null;
   }
@@ -312,7 +361,9 @@ export function checkEvent(x: unknown): TelemetryEvent | null {
     ...(shared ? { what: e.what as ShareKind, via: e.via as ShareVia } : {}),
     ...(kinded ? { kind: e.kind as PlayKind, lang: e.lang as PlayLang } : {}),
     ...(door ? { door: e.door as number } : {}),
-    ...(helped ? { assisted: e.assisted as boolean } : {})
+    ...(helped ? { assisted: e.assisted as boolean } : {}),
+    ...(seen ? { shown: e.shown as RatingShown, personal: e.personal as boolean } : {}),
+    ...(chosen ? { chosen: e.chosen as ChosenHow } : {})
   };
 }
 
@@ -349,6 +400,15 @@ export function pointOf(e: TelemetryEvent, country: string, count = 1): DataPoin
     if (!e.door) blobs.push('');
     blobs.push(e.assisted ? HELPED : ALONE);
   }
+  // which rating is shown and whether the personal one is on, always the
+  // ninth and the tenth; how the puzzle was chosen, always the eleventh:
+  // the places before them that this line has nothing for stay empty
+  const at = (place: number, ...words: string[]) => {
+    while (blobs.length < place - 1) blobs.push('');
+    blobs.push(...words);
+  };
+  if (e.shown) at(9, e.shown, e.personal ? ON : OFF);
+  if (e.chosen) at(11, e.chosen);
   return {
     indexes: [e.event],
     blobs,
@@ -360,7 +420,7 @@ export function pointOf(e: TelemetryEvent, country: string, count = 1): DataPoin
 export function fold(events: TelemetryEvent[], country: string): DataPoint[] {
   const points = new Map<string, DataPoint>();
   for (const e of events) {
-    const key = [e.event, e.band, e.bucket, e.standalone, e.version, e.source, e.offline, e.optin, e.returning, e.what ?? '', e.via ?? '', e.kind ?? '', e.lang ?? '', e.door ?? '', e.assisted ?? ''].join('|');
+    const key = [e.event, e.band, e.bucket, e.standalone, e.version, e.source, e.offline, e.optin, e.returning, e.what ?? '', e.via ?? '', e.kind ?? '', e.lang ?? '', e.door ?? '', e.assisted ?? '', e.shown ?? '', e.personal ?? '', e.chosen ?? ''].join('|');
     const p = points.get(key);
     if (p) p.doubles[1]++;
     else points.set(key, pointOf(e, country));

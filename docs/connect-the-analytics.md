@@ -182,6 +182,9 @@ Reserve new puzzles and new players for independent validation.
   puzzle or its score. Since November 2026 a
   start or a solve also says what kind of game it was (the daily, a new
   puzzle, practice, or one from a share link) and the app's language.
+  Since version 2.2.3 a start also says which rating the player has
+  chosen to see and whether the personal rating is on, and a new puzzle's
+  start and solve say how it was chosen, each from a closed list.
   The share pages and the three home pages (`/`, `/nb/`, `/es/`) count a
   landing there too when a person arrives from outside the site, with
   one word for where the link was opened from (or, with no referrer or
@@ -510,7 +513,12 @@ the advent calendar, `1` to `24`, on a door's play line, on a share of a
 door game (always on a door's line; on a link or a picture of a door game
 from the app of 25 November 2026 on) and on a landing on a door's address
 (from 25 November 2026), empty on every other line; `blob8` for a solve
-whether help was used (`helped`, `alone`);
+whether help was used (`helped`, `alone`); `blob9` for a start the
+rating the player has chosen to see (`hodoku`, `sudokui`, `hidden`) and
+`blob10` whether the personal rating is on (`on`, `off`); `blob11` for a
+new puzzle's start and solve how it was chosen (`level`, `beginner`,
+`nightmare`, `logo`, `aim`, `challenge`, `surprise`, `own`, `other`; all
+three empty from builds before 2.2.3);
 `double1` the 15-second time bucket (0 for a start, a share and a rating
 checked);
 `double2` how many events the row stands for; `double3` installed;
