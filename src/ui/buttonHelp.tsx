@@ -384,7 +384,7 @@ export function ButtonHelp({ t }: { t: Translator }) {
                 )}
               </span>
             ),
-            line: ownNumber ? msg('The puzzle’s level and its sudokUI rating, a preview.') : msg('The puzzle’s level and its HoDoKu rating.'),
+            line: ownNumber ? msg('How hard the puzzle is: its level and its sudokUI rating, a preview. Higher is harder.') : msg('How hard the puzzle is: its level and its HoDoKu rating. Higher is harder.'),
             // the badge is a button that opens New game (App.tsx, .level-chip), hidden or told
             more: [
               msg('Tap the level to open New game.'),
@@ -402,10 +402,10 @@ export function ButtonHelp({ t }: { t: Translator }) {
             copy: (
               <span className="you-chip">
                 <TitleIcon title={chip.title} />
-                {!oneColumn && <strong>{chip.number}</strong>}
+                {!oneColumn && chip.number && <strong>{chip.number}</strong>}
               </span>
             ),
-            line: oneColumn ? msg('Your title badge opens your progress, records and backups.') : msg('Your title and your rating. Opens your records, your progress and backups.'),
+            line: oneColumn || !chip.number ? msg('Your title badge opens your progress, records and backups.') : msg('Your title and your rating. Opens your records, your progress and backups.'),
             more: [msg('It steps aside when the bar is short of room. Settings has the same page, under You.')]
           }
         ]

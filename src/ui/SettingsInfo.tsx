@@ -1179,10 +1179,9 @@ export function InfoDialog({
 
       <p className="dialog-note version-note">
         sudokUI v{__APP_VERSION__} ·{' '}
-        {/* every change, newest first: the releases page stopped at v1.0.0
-            while the app kept moving (the version names the commit since) */}
+        {/* what each version brought, in words, newest first */}
         <a
-          href="https://github.com/AImenes/sudokUI/commits/main/"
+          href="https://github.com/AImenes/sudokUI/releases"
           target="_blank"
           rel="noreferrer"
         >

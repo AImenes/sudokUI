@@ -251,12 +251,12 @@ describe('the help', () => {
   const level = (html: string) => wordsOf(html).match(/Level and rating (The puzzle’s level and its [^.]*\.)/)?.[1];
 
   it('names the number the player chose, also while the difficulty is hidden, and then works nothing out', () => {
-    expect(level(drawn(HELP, WORKED))).toBe('The puzzle’s level and its HoDoKu rating.');
-    expect(level(drawn(HELP, WORKED, { ratingShown: 'sudokui' }))).toBe('The puzzle’s level and its sudokUI rating, a preview.');
+    expect(level(drawn(HELP, WORKED))).toBe('How hard the puzzle is: its level and its HoDoKu rating. Higher is harder.');
+    expect(level(drawn(HELP, WORKED, { ratingShown: 'sudokui' }))).toBe('How hard the puzzle is: its level and its sudokUI rating, a preview. Higher is harder.');
     asked.length = 0;
     for (const [settings, info] of [[{ hideRating: true }, {}], [{}, { secret: true }]] as const) {
       const html = drawn(HELP, WORKED, { ratingShown: 'sudokui', ...settings }, info);
-      expect(level(html)).toBe('The puzzle’s level and its sudokUI rating, a preview.');
+      expect(level(html)).toBe('How hard the puzzle is: its level and its sudokUI rating, a preview. Higher is harder.');
       expect(html).not.toContain('1730');
     }
     expect(asked.filter(Boolean)).toEqual([]);

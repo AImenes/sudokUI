@@ -99,6 +99,13 @@ describe('the way to You in the top bar', () => {
     expect(said(useYouChip)).toEqual({ title: 4, name: 'Tactician', number: '1700', label: 'You: Tactician, about 1700' });
   });
 
+  it('stands without the number beside HoDoKu’s score, which is on another scale', () => {
+    useRatingHistory.setState({ lines: finished(10) });
+    useSettings.setState({ ...SHOWN, ratingShown: 'hodoku', personalAlongside: true });
+    expect(said(useYouChip)).toEqual({ title: 4, name: 'Tactician', number: '', label: 'You: Tactician' });
+    useSettings.setState({ personalAlongside: undefined });
+  });
+
   it('wears the highest title reached, not the one the number stands at', () => {
     useRatingHistory.setState({ lines: finished(10), title: 6 });
     expect(said(useYouChip)).toMatchObject({ title: 6, name: 'Expert', number: '1700' });
@@ -171,6 +178,19 @@ describe('You', () => {
     expect(you()).toMatchObject({ page: 'home', to: ['options', 'ratings', 'copy'] });
     expect(you().text).toContain('Discover your rating');
     expect(you().text).toContain('No finished games yet. Your solves by level, best times and the daily streak will show here.');
+  });
+
+  it('beside HoDoKu’s score the invitation says how far there is to a rating, and when there is one already', () => {
+    openYou();
+    useSettings.setState({ ratingShown: 'hodoku' });
+    expect(you().text).toContain('after 10 different puzzles');
+    expect(you().text).not.toContain('So far');
+    useRatingHistory.setState({ lines: finished(3) });
+    expect(you().text).toContain('after 10 different puzzles');
+    expect(you().text).toContain('So far: 3 of 10.');
+    useRatingHistory.setState({ lines: finished(10) });
+    expect(you().text).toContain('You have finished enough puzzles for a rating and a title.');
+    expect(you().text).not.toContain('after 10');
   });
 
   it('with the original HoDoKu defaults there is no title, no number and no best five, and all else is there', () => {

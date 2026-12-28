@@ -128,7 +128,7 @@ export function RatingPreferences({ inYou = false, children }: { inYou?: boolean
         hint={
           !s.showProgress
             ? t('Turn on Show my progress to see your rating.')
-            : t('Uses sudokUI with either puzzle score. Your rating and titles stay on this device.')
+            : t('A rating and a title of your own, from the puzzles you finish. It works with either puzzle rating and stays on this device.')
         }
         disabled={!s.showProgress}
         sub

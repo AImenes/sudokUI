@@ -126,7 +126,7 @@ This also rules out two faults in our older lab programs. They give a finished g
 Your rating
 Strategist                          about 1800
 ==================------------
-3 of 5 puzzles on the way to Expert
+3 of 5 puzzles worth 2000 or more. Next title: Expert
 Your rating reflects the puzzles you've finished and the help you used.
 Solving faster earns no extra credit. You lose nothing by taking a break or leaving a puzzle.
 
@@ -180,7 +180,7 @@ One for each digit. They were proposed and drawn by Astra, and the owner asked f
 - **The first one comes with the number,** at the tenth puzzle.
 - **You keep it.** Nothing you do afterwards takes a title away.
 - **It can say something else than the number.** The title says what you have done. The number says roughly what you manage now, and moves slowly. Until the twentieth puzzle that counts the two always agree, unless an older title is kept (*What is stored* and *The first rule*, below). How often they differ later is under *Why this rule*.
-- **The way to the next one is told in puzzles:** "3 of 5 puzzles on the way to Expert". It names the nearest title above yours: the one with the most puzzles done, and the lowest of those. That is mostly the title right above. But each title has challenges of its own, so someone who solves a few very hard puzzles among many easier ones can be closer to Master than to Strategist, and is told so. It counts the last twenty challenges as they stand now, so it can go down again when the oldest falls out. In the code that is `nextTitle` (`title`, `done` and `takes`) of `YourRating`, in `src/state/ratingHistory.ts`.
+- **The way to the next one is told in puzzles:** "3 of 5 puzzles worth 2000 or more. Next title: Expert". It names the nearest title above yours: the one with the most puzzles done, and the lowest of those. That is mostly the title right above. But each title has challenges of its own, so someone who solves a few very hard puzzles among many easier ones can be closer to Master than to Strategist, and is told so. It counts the last twenty challenges as they stand now, so it can go down again when the oldest falls out. In the code that is `nextTitle` (`title`, `done` and `takes`) of `YourRating`, in `src/state/ratingHistory.ts`.
 - **It is celebrated once,** on the win screen of the puzzle that reached it, with the highest title if there were two. The drawing draws itself. It is still with *Celebrate a solved puzzle* off, or when your device asks for less motion. A reload, or a copy brought in, celebrates nothing.
 - **It marks how far you have come in sudokUI,** and says nothing about anyone else. There is no list of who has which.
 - **It goes with the rating.** Turning off *Personal rating* or *Show my progress* hides the title too.

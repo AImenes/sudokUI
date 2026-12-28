@@ -764,7 +764,7 @@ const es: LearnLocale = {
     "Nightmare": "no se exige ninguna técnica concreta"
   },
   "rating": {
-    "summary": "sudokUI suma los puntos de cada paso de la solución de HoDoKu. La puntuación y la técnica más difícil determinan el nivel. Las pistas pueden seguir otro camino.",
+    "summary": "La dificultad HoDoKu suma los puntos de cada paso de la solución de HoDoKu. La puntuación y la técnica más difícil determinan el nivel. Las pistas pueden seguir otro camino.",
     "points": [
       {
         "title": "El orden de búsqueda de HoDoKu",

@@ -1709,7 +1709,7 @@ export default function App() {
               <button className="you-chip" onClick={() => openYou()} title={chip.label} aria-label={chip.label}>
                 <TitleIcon title={chip.title} />
                 <span>{chip.name}</span>
-                <strong>{chip.number}</strong>
+                {chip.number && <strong>{chip.number}</strong>}
               </button>
             )}
             {showTimer && <Timer />}

@@ -389,7 +389,7 @@ test('a first visit to You explains calibration and opens the personal page dire
   await open(page, { settings: {} });
   const dialog = await openYou(page);
   const discover = dialog.locator('.you-discover');
-  await expect(discover).toContainText(`sudokUI rating after ${TOLD_FROM} qualifying solves`);
+  await expect(discover).toContainText(`after ${TOLD_FROM} different puzzles`);
   await discover.click();
   await expect(dialog.locator('.you-rating-link')).toHaveCount(0);
   await dialog.getByRole('button', { name: 'sudokUI (preview)' }).click();

@@ -712,7 +712,7 @@ const nb: LearnLocale = {
     "Nightmare": "ingen bestemt teknikk kreves"
   },
   "rating": {
-    "summary": "sudokUI legger sammen poengene for hvert steg i løsningen til HoDoKu. Poengsummen og den vanskeligste teknikken avgjør nivået. Hintene dine kan følge en annen vei.",
+    "summary": "HoDoKu-vanskelighetsgraden legger sammen poengene for hvert steg i løsningen til HoDoKu. Poengsummen og den vanskeligste teknikken avgjør nivået. Hintene dine kan følge en annen vei.",
     "points": [
       {
         "title": "Søkerekkefølgen i HoDoKu",

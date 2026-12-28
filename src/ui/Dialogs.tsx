@@ -87,12 +87,14 @@ import { useSettings } from '../state/settings';
 import { useShownRating, useShowsOwnRating } from '../state/playerRating';
 import { useOwnRating } from '../state/ownRating';
 import { solvesOf, useProgress, useStopped } from '../state/history';
-import { freshCredit, unmetLast, useRatingHistory, useShowsYourRating } from '../state/ratingHistory';
+import { freshCredit, unmetLast, useRatingHistory, useShowsYourRating, useYourRating } from '../state/ratingHistory';
+import { TOLD_FROM } from '../personalRating/number';
+import { openYou } from '../state/you';
 import { ownRatingText } from './ownRatingText';
 import { TitleIcon, titleNames } from './titles';
 import { YourRatingHere } from './YourRating';
 import { Givens, OwnRatingCard, OtherRatings } from './OwnRating';
-import { headingHyphens, softHyphens } from '../content/softHyphens';
+import { headingHyphens, nameIfBroken, softHyphens } from '../content/softHyphens';
 import { headingWords } from './headingWords';
 import { Fireworks } from './Fireworks';
 import { useMedia } from './useMedia';
@@ -2628,6 +2630,7 @@ export function VictoryDialog({
   // what this solve came to for the player's own rating, where they keep one
   const history = useRatingHistory();
   const keeps = useShowsYourRating();
+  const you = useYourRating();
   const came = keeps && info ? freshCredit(history, info.puzzle) : null;
   const cameLine =
     came === 'none'
@@ -2649,7 +2652,13 @@ export function VictoryDialog({
             : // the help was another time: the line above says this solve had none
               'You had help with this puzzle earlier, so it counts as {n} for your rating.',
           { n: points(came.credit) }
-        ) + (came.first === null ? '' : ` ${t('Your rating is here: about {n}.', { n: points(came.first) })}`);
+        ) +
+        (came.first !== null
+          ? ` ${t('Your rating is here: about {n}.', { n: points(came.first) })}`
+          : // until the first number: how far there is to it
+          you?.number === null && !you.waiting
+          ? ` ${t('So far: {n} of {total}.', { n: you.finished, total: TOLD_FROM })}`
+          : '');
   // the title this puzzle reached, if it did: one line, for the highest of them
   const reached = came && typeof came === 'object' ? came.title : null;
   const titleLine =
@@ -2935,10 +2944,10 @@ export function VictoryDialog({
         {progressUnsaved && <p className="solve-assisted" role="status">{t('Some progress could not be saved. Save a copy in You before closing this page.')}</p>}
         {cameLine && <p className="solve-record" id={`${summaryId}you`}>{!own && <strong>{t('Your sudokUI rating')} · </strong>}{cameLine}</p>}
         {titleLine && reached !== null && (
-          <p className={celebrate ? 'new-title party' : 'new-title'}>
+          <button type="button" className={celebrate ? 'new-title party' : 'new-title'} aria-label={nameIfBroken(titleLine)} onClick={() => openYou('rating')}>
             <TitleIcon title={reached} />
             <span>{softHyphens(titleLine)}</span>
-          </p>
+          </button>
         )}
         {titleLine && <span id={`${summaryId}title`} hidden>{titleLine}</span>}
         {practiceLine && <p className={practiceFound ? 'solve-clean' : 'solve-assisted'}>{practiceLine}</p>}

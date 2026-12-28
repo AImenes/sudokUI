@@ -159,6 +159,7 @@ export function OwnRatingCard({ puzzle, won, compare }: { puzzle: string; won: b
           <PuzzleScores puzzle={puzzle} compare={compare}
             value={over && asked ? value : text.short}
             spoken={over && asked ? value : text.words} />
+          <p className="own-rating-note">{t('Higher is harder. Each number has its own scale, so do not compare one with another.')}</p>
         </div>
       ) : (
       <div className="own-rating-line" ref={line} tabIndex={-1}>
@@ -216,14 +217,14 @@ export function OwnRatingCard({ puzzle, won, compare }: { puzzle: string; won: b
             <p><strong>{explainer}</strong> · {t('Rates the hardest step on its path. A single tough step can give a high score even in a short solve.')}</p>
           </>
         )}
-        <p>{compare && <strong>sudokUI · </strong>}{t('It estimates how much work a puzzle is for a person. The bars show each part’s share. A single hard step can take more effort than placing many digits.')}</p>
+        <p>{compare && <strong>sudokUI · </strong>}{t('It estimates how much work a puzzle is for a person. A single hard step can take more effort than placing many digits.')}{shares && (won || expanded) && ` ${t('The bars show each part’s share.')}`}</p>
         <p>
           {t(
             'It was tuned on solving times from two other sites, and stays a preview until it has been tested on new players. From about {n} there are few times to go by.',
             { n: points(ESTIMATE_FROM) }
           )}
         </p>
-        <p>{t('The level is always HoDoKu’s. Each number is on a scale of its own, so do not compare one with another.')}</p>
+        <p>{t('The level is always HoDoKu’s.')}{!compare && ` ${t('Each number is on a scale of its own, so do not compare one with another.')}`}</p>
         <div className="own-rating-source">
           <a href={`${langRoot(t.lang)}${RATING_URL.slice(1)}#sudokui`} target="_blank" rel="noreferrer">
             {softHyphens(t('See a worked example'))}

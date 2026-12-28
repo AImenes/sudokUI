@@ -1000,6 +1000,7 @@
 }
 .compare-ratings .se-rating { margin-top: 5px; }
 .compare-ratings .se-rating .own-rating-note { grid-column: 1 / -1; }
+.compare-ratings > .own-rating-note { margin: 10px 0 14px; }
 .compare-ratings .other-rating.long-value { font-size: 13px; }
 .puzzle-ratings .own-rating-about summary { min-height: 44px; }
 .puzzle-ratings .work-disclosure { margin-top: 5px; }

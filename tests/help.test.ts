@@ -181,7 +181,7 @@ describe('the help opens on the controls', () => {
     const said = Object.fromEntries(entries.map((e) => [e.name, [e.line, ...e.more]]));
     expect(said).toEqual({
       // the level's badge opens New game (App.tsx, .level-chip), and the help says so at both ends
-      'Level and rating': ['The puzzle’s level and its HoDoKu rating.', 'Tap the level to open New game.', 'Tap the number to compare sudokUI, HoDoKu and SE for this puzzle. Choose which score to show on the board.'],
+      'Level and rating': ['How hard the puzzle is: its level and its HoDoKu rating. Higher is harder.', 'Tap the level to open New game.', 'Tap the number to compare sudokUI, HoDoKu and SE for this puzzle. Choose which score to show on the board.'],
       'Timer and pause': ['Pause stops the clock and covers the board.', 'Press it again, or P, to go on.'],
       Presets: ['Cycle through appearance presets, including your saved custom settings.'],
       'How to play': ['Opens this page.'],
@@ -293,7 +293,7 @@ describe('the help opens on the controls', () => {
     expect(hidden.copy).not.toContain('1348');
     // (the 🎲 of a hidden level opens New game as the badge does)
     expect([hidden.line, ...hidden.more]).toEqual([
-      'The puzzle’s level and its HoDoKu rating.',
+      'How hard the puzzle is: its level and its HoDoKu rating. Higher is harder.',
       'Tap the level to open New game.',
       'Difficulty is hidden until you solve the puzzle. Change this in Settings'
     ]);
@@ -447,7 +447,7 @@ describe('the rest of the help is eight parts that open', () => {
     ]);
     // the rating: its summary a point to a sentence, the link to the whole of it, and the levels' table
     expect(points['HoDoKu rating']).toEqual([
-      'sudokUI adds up the points for each step in HoDoKu’s solution.',
+      'The HoDoKu rating adds up the points for each step in HoDoKu’s solution.',
       'The score and the hardest technique determine the level.',
       'Your hints may follow a different path.',
       'How the HoDoKu rating works, in full',

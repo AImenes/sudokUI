@@ -11,6 +11,7 @@ import { points } from '../content/points';
 import { nameIfBroken, softHyphens } from '../content/softHyphens';
 import { prices, type Help } from '../personalRating/credit';
 import { TOLD_FROM, type Best } from '../personalRating/number';
+import { TITLE_FROM } from '../personalRating/titles';
 import type { Parts } from '../sudokuiRating';
 import { askAgain, FASTEST_MS, countsForRating, helpOf, startOver, useRatingHistory, useYourRating, type YourRating } from '../state/ratingHistory';
 import { useShowsOwnRating } from '../state/playerRating';
@@ -68,7 +69,7 @@ export function RatingHead({ you }: { you: YourRating }) {
           <span className="own-rating-track" aria-hidden="true">
             <span className="own-rating-bar" style={{ width: `${(100 * next.done) / next.takes}%` }} />
           </span>
-          <span className="own-rating-note">{t('{n} of {total} puzzles on the way to {title}', { n: next.done, total: next.takes, title: titleNames(t)[next.title] })}</span>
+          <span className="own-rating-note">{t('{n} of {total} puzzles worth {target} or more. Next title: {title}', { n: next.done, total: next.takes, target: points(TITLE_FROM[next.title]), title: titleNames(t)[next.title] })}</span>
         </>
       )}
     </>
@@ -233,6 +234,28 @@ function Prices({ parts, had }: { parts: Parts; had: Help }) {
       </dl>
     </details>
   );
+}
+
+/**
+ * In the question before Hint and Scan: the most that one step can take from
+ * the puzzle on the board, whichever kind comes, so that it says nothing of
+ * the next one. Nothing while the difficulty is hidden, or before the number is there
+ */
+export function DearestStep() {
+  const t = useT();
+  const info = useGame((s) => s.info);
+  const hidden = useRatingHidden();
+  const asked = info && !hidden && countsForRating(info) ? info : null;
+  const rating = useOwnRating(asked?.puzzle);
+  const assisted = useGame((s) => s.assisted);
+  const solved = useGame((s) => s.solved);
+  const untimed = useGame((s) => s.untimed);
+  const had = useRatingHistory((s) => asked && helpOf(s, { info: asked, assisted, solved, untimed }));
+  const parts = rating?.state === 'answered' ? rating.report.parts : null;
+  if (!parts || !had) return null;
+  const { digit, simple, hard } = prices(parts, had);
+  const most = Math.max(digit, simple ?? 0, hard ?? 0);
+  return most > 0 ? <> {t('One step takes at most {n} points here.', { n: points(most) })}</> : null;
 }
 
 /** quiet, at the very end: the rating thrown away, with the question first */

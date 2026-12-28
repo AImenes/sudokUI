@@ -60,7 +60,7 @@ line.
 | Page | What it says |
 | --- | --- |
 | You | The title and the number, named "Highest title" and "Rating now" ("Your sudokUI rating" when the board shows HoDoKu), and the way to the next title. Solved, Unassisted, and the daily streak (or how many dailies, below two days). Then a row for each page below that has something in it |
-| Your rating | The same block, which way the last puzzle that counted moved the number, what the number is or what it waits for (with *Try again* where a puzzle could not be worked out; opening You is a try too), the nine titles, How your rating works, Start over |
+| Your rating | The same block, beside HoDoKu's score a line that every number here is on sudokUI's scale, which way the last puzzle that counted moved the number, what the number is or what it waits for (with *Try again* where a puzzle could not be worked out; opening You is a try too), the nine titles, How your rating works, Start over |
 | Your best five | The five puzzles that counted most, without help and with help |
 | Records by level | Solves, unassisted, best and average by level (`Records.tsx`) |
 | Daily puzzles | The streak, how many, the doors of each year's advent calendar, and the count month by month |
@@ -79,7 +79,9 @@ display, **Discover your rating** opens Ratings inside You. Turn on
 **Personal rating** there to keep HoDoKu on the board and see your own
 rating on sudokUI's scale. A link to Your rating appears under the puzzle
 rating choice, and the rating card replaces the invitation on the first
-page. Turning off Personal rating or Show my progress hides both.
+page. Puzzles are kept for the rating while it is off, so the invitation
+says how many there are so far, and from the tenth that a rating and a title
+are ready. Turning off Personal rating or Show my progress hides both.
 Eligible puzzles still count. A backup preview still describes all the
 records the file would bring in, even with progress hidden.
 
@@ -87,7 +89,9 @@ records the file would bring in, even with progress hidden.
 puzzles finished against the target in `TOLD_FROM`. The top bar stays clear.
 While the engine works, it says "Working it out…". Where the records hold solves
 and the rating knows of no puzzle yet, the rating's page says that it
-starts with the puzzles finished from now on.
+starts with the puzzles finished from now on. The win screen counts too:
+"It counts as 900 for your rating. So far: 4 of 10." A new title there is a
+button that opens Your rating.
 
 ## What the two switches do
 
@@ -165,12 +169,17 @@ used:
 | 3 | Hide the name beside the brand’s mark |
 | 4 | Hide the divider and reduce spacing |
 
+With HoDoKu's score on the board the title stands without the number
+(since 2.2.3). HoDoKu's number and the player's are on different scales, and
+side by side they read as one: "HoDoKu rating 784" next to "Tactician 1600"
+looks like an easy puzzle and may be a hard one.
+
 A small screen starts at the badge. It steps aside before the level or
 puzzle rating is shortened. Without the shortcut the steps begin at 0.
 The app measures again when the window, the words or the figures change.
 
 The badge opens You. A screen reader
-hears "You: Tactician, about 1750". The help draws it among the buttons
+hears "You: Tactician, about 1750", and beside HoDoKu's score "You: Tactician". The help draws it among the buttons
 ([help.md](help.md)) while the player has one.
 
 ## How it stands on the screen

@@ -13,6 +13,7 @@ import { useConfirmationPress } from './useConfirmationPress';
 import { useStillCounts } from '../state/ratingHistory';
 import { CHECK_POINTS, MARKS_POINTS } from '../personalRating/credit';
 import { Modal } from './Dialogs';
+import { DearestStep } from './YourRating';
 import { PALETTE, colourName } from './Grid';
 import { TapGate } from './keyTap';
 import { useMedia, PHONE } from './useMedia';
@@ -744,7 +745,7 @@ export function Controls({
           <p className="dialog-note">
             {t('This solve will count as assisted.')}
             {forRating && pending === 'Check' && ` ${t('Each check costs up to {n} points of credit for this puzzle.', { n: CHECK_POINTS })}`}
-            {forRating && (pending === 'Hint' || pending === 'Scan') && ` ${t('Naming a technique can cost credit for this puzzle. Seeing the step can cost more.')}`}
+            {forRating && (pending === 'Hint' || pending === 'Scan') && <> {t('Naming a technique can cost credit for this puzzle. Seeing the step can cost more.')}<DearestStep /></>}
             {forRating && pending === 'Chain' && ` ${t('Opening Chain fills candidates. This costs up to {n} points once per puzzle.', { n: MARKS_POINTS })}`}
             {forRating && (pending === 'Fill once' || pending === 'Auto candidates') && ` ${t('Filling candidates costs up to {n} points once per puzzle.', { n: MARKS_POINTS })}`}
           </p>

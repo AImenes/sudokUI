@@ -8359,8 +8359,9 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   color: var(--text);
 }
 
-/* a title reached with this puzzle: its drawing draws itself, once, where a
-   solve is celebrated at all (src/ui/titles.tsx, .title-icon) */
+/* a title reached with this puzzle, a button to the nine of them: its drawing
+   draws itself, once, where a solve is celebrated at all (src/ui/titles.tsx,
+   .title-icon) */
 .new-title {
   display: inline-flex;
   align-items: center;
@@ -8371,8 +8372,10 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   border-radius: 12px;
   background: color-mix(in srgb, var(--accent) 12%, transparent);
   color: var(--text);
+  font: inherit;
   font-weight: 650;
   text-align: start;
+  cursor: pointer;
 }
 @media (max-width: 239.98px) {
   .new-title { flex-direction: column; gap: 4px; padding: 8px 4px; font-size: 14px; text-align: center; }

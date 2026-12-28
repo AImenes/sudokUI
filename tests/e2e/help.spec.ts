@@ -503,7 +503,7 @@ test.describe('the help at a desk', () => {
     const dialog = await openHelp(page);
     await partOf(dialog, 'HoDoKu rating').getByRole('button', { name: 'HoDoKu rating', exact: true }).click();
     await expect(partOf(dialog, 'HoDoKu rating').locator('.help-points li')).toHaveText([
-      'sudokUI adds up the points for each step in HoDoKu’s solution.',
+      'The HoDoKu rating adds up the points for each step in HoDoKu’s solution.',
       'The score and the hardest technique determine the level.',
       'Your hints may follow a different path.',
       'How the HoDoKu rating works, in full',
@@ -620,7 +620,7 @@ test.describe('the help at a desk', () => {
     const rating = partOf(dialog, 'HoDoKu rating');
     await rating.getByRole('button', { name: 'HoDoKu rating', exact: true }).click();
     await expect(rating.locator('.help-points li')).toHaveText([
-      'sudokUI adds up the points for each step in HoDoKu’s solution.',
+      'The HoDoKu rating adds up the points for each step in HoDoKu’s solution.',
       'The score and the hardest technique determine the level.',
       'Your hints may follow a different path.',
       'How the HoDoKu rating works, in full',
@@ -631,7 +631,7 @@ test.describe('the help at a desk', () => {
     // the source and the list of changes
     await partOf(dialog, 'Offline and install').getByRole('button', { name: 'Offline and install', exact: true }).click();
     await expect(partOf(dialog, 'Offline and install').getByRole('link', { name: 'github.com/AImenes/sudokUI' })).toHaveAttribute('href', 'https://github.com/AImenes/sudokUI');
-    await expect(dialog.getByRole('link', { name: 'what\'s new' })).toHaveAttribute('href', 'https://github.com/AImenes/sudokUI/commits/main/');
+    await expect(dialog.getByRole('link', { name: 'what\'s new' })).toHaveAttribute('href', 'https://github.com/AImenes/sudokUI/releases');
     await expect(dialog.locator('.version-note')).toHaveText(/^sudokUI v\S+ · what's new$/);
   });
 

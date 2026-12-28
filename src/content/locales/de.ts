@@ -814,7 +814,7 @@ const de: LearnLocale = {
     "Nightmare": "keine bestimmte Technik erforderlich"
   },
   "rating": {
-    "summary": "sudokUI addiert die Punkte für jeden Schritt der HoDoKu-Lösung. Die Punktzahl und die schwierigste Technik bestimmen die Stufe. Deine Hinweise können einem anderen Lösungsweg folgen.",
+    "summary": "Die HoDoKu-Bewertung addiert die Punkte für jeden Schritt der HoDoKu-Lösung. Die Punktzahl und die schwierigste Technik bestimmen die Stufe. Deine Hinweise können einem anderen Lösungsweg folgen.",
     "points": [
       {
         "title": "Die Suchreihenfolge von HoDoKu",
