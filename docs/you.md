@@ -26,8 +26,8 @@ The owner's wishes, and Astra's advice on how to meet them:
   the streak where a daily was won. Nobody could see it together. Now it
   is one page, and the other places point to it.
 - **A discreet shortcut.** The badge opens You with one press. The title
-  and rating appear beside it when space allows. The shortcut can be
-  turned off.
+  appears beside it when space allows, and the rating with it while
+  sudokUI's score is on the board. The shortcut can be turned off.
 - **The history can be moved.** There is no account and no sync. The
   player saves a file and brings it in on the other device.
 
@@ -43,6 +43,7 @@ that somebody opened it or saved a copy is not counted either.
 | The title badge in the top bar | the first page |
 | Learn, Practice: "Your record", at the top of the list, with the daily streak from two days | Records by level |
 | The win screen: "Your record" | Records by level |
+| The win screen: a new title, and the link after the one offer to players with HoDoKu's score | Your rating |
 | The line under *Your sudokUI rating* in the board comparison or in Learn → Theory → HoDoKu rating | Your rating |
 
 The two rows in Settings are always there. The others go while progress is

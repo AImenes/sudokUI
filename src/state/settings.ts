@@ -461,7 +461,13 @@ export const useSettings = create<Settings>()(
         const prior = stored as Partial<Settings>;
         const merged: Settings = {
           ...current, theme: 'dark', font: 'classic', appFont: 'classic',
-          buttonStyle: 'regular', fitAssist: false, ...prior
+          buttonStyle: 'regular', fitAssist: false, ...prior,
+          // Since 2.2.3 (28 December 2026) to look at sudokUI's score and go back
+          // to HoDoKu's no longer turns the personal rating on (choosePuzzleRating).
+          // Who had sudokUI's score on the board before had their rating with it,
+          // and keeps it whichever they show. Told by personalOffered, which 2.2.2
+          // never wrote and every write since does, and not by a new version (below)
+          ...(prior.personalOffered === undefined && prior.ratingShown === 'sudokui' && prior.personalRating !== false ? { personalAlongside: true } : {})
         };
         // A returning player's existing mix is their first Custom slot.
         if (prior.customAppearance === undefined) {
@@ -487,11 +493,13 @@ export const useSettings = create<Settings>()(
       // (cornerStyle): on, Two rows, its own drawing now for every cell;
       // off or never stored, 3×3, the board as it was. A choice already
       // there stays as it is.
-      // Version 4 (28 December 2026): to look at sudokUI's score and go
-      // back to HoDoKu's no longer turns the personal rating on
-      // (choosePuzzleRating). Who had sudokUI's score on the board before
-      // had their rating with it, and keeps it whichever they show
-      version: 4,
+      // NO NEW VERSION without a thought for the tab still open on the old
+      // one: every open window writes this save and takes the others' writes
+      // (the listener at the end of this file), and persist writes what it
+      // has migrated back, down as well as up. Two windows of two versions
+      // would so write to each other without end. A step that can be told by
+      // a key the old version never wrote belongs in merge, above
+      version: 3,
       migrate: (stored, version) => {
         let state = (stored ?? {}) as Partial<Settings>;
         if (version < 1) state = { ...state, scrollOverBoard: false };
@@ -500,7 +508,6 @@ export const useSettings = create<Settings>()(
           const { keepCorners, ...rest } = state as Partial<Settings> & { keepCorners?: unknown };
           state = { ...rest, cornerStyle: rest.cornerStyle ?? (keepCorners === true ? 'twoRows' : 'grid') };
         }
-        if (version < 4 && state.ratingShown === 'sudokui' && state.personalRating !== false) state = { ...state, personalAlongside: true };
         return state as Settings;
       }
     }

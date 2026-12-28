@@ -2761,10 +2761,11 @@ export function VictoryDialog({
   // Android's call for testers: after the fifth finished puzzle, and now and then
   const asksTesters = !askCount && !info?.practiceTech && asksAfter(solvesOf(bands).solved) && showTestersNote(testerSigns());
   // the title and the rating, offered once to a player with HoDoKu's score on the board. It
-  // waits for a win with nothing else to ask, and once there it stays until this screen closes
+  // waits for a win with nothing else to ask and everything saved (it says that they are kept on
+  // this device), and once there it stays until this screen closes
   const offers = useOffersRating();
   const offered = useRef(false);
-  if (offers && !askCount && !asksTesters && !info?.practiceTech) offered.current = true;
+  if (offers && !askCount && !asksTesters && !info?.practiceTech && !boardSave && !progressUnsaved) offered.current = true;
   // a dialog as every other: focus in, Tab kept inside, Escape as Admire
   // the grid (the backdrop takes no tap, so a stray one cannot close it)
   const { ref, onTab } = useDialog(onClose);

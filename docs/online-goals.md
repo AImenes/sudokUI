@@ -655,8 +655,9 @@ can be trusted:
   (vite.config.ts, from Workers Builds' `WORKERS_CI_COMMIT_SHA`), in the
   Info dialog and on every line the app sends, so a change in the
   numbers or a bug report can be tied to a deploy. (A landing is written
-  by the Worker and carries package.json's plain version.) The Info dialog's "what's new" links to
-  the commit history instead of a releases page that stopped at v1.0.0.
+  by the Worker and carries package.json's plain version.) Since 2.2.3 the Info dialog's "what's new" links to
+  the releases page, where each version is told in words; before that, to
+  the commit history.
 - **The dashboard says what it counts.** "Installed" is "Solved in
   installed app": games played from a home-screen or desktop icon added
   through the browser, not a count of installs. Every percentage shows

@@ -289,7 +289,7 @@ describe('the Christmas season', () => {
   it('is kept: whether the player picked, the theme from before and the season it went on in', async () => {
     applySeason('2026-12-01');
     const saved = JSON.parse(storage.get(KEY)!);
-    expect(saved.version).toBe(4);
+    expect(saved.version).toBe(3);
     expect(saved.state).toMatchObject({ theme: 'christmas', themePicked: false, themeBefore: 'charcoal', themeAutoYear: 2026 });
     // the page starts again from only what was stored
     const stored = storage.get(KEY)!;

@@ -405,7 +405,7 @@ describe('the setting', () => {
   const KEY = 'sudokui-settings-v1';
   it('is off by default, and off for settings stored before it came, with no migration', async () => {
     expect(DEFAULTS.hideMarks).toBe(false);
-    expect(useSettings.persist.getOptions().version).toBe(4);
+    expect(useSettings.persist.getOptions().version).toBe(3);
     useSettings.setState(DEFAULTS);
     storage.set(KEY, JSON.stringify({ state: { theme: 'light', themePicked: true, keepCorners: true }, version: 2 }));
     await useSettings.persist.rehydrate();

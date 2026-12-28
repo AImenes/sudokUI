@@ -103,13 +103,16 @@ describe('the switches', () => {
     expect(showsYourRating(useSettings.getState())).toBe(false);
   });
 
-  it('who had sudokUI’s score on the board before version 4 keeps the rating beside either; nobody else gets it', async () => {
+  it('who had sudokUI’s score on the board before 2.2.3 keeps the rating beside either; nobody else gets it', async () => {
     for (const [state, kept] of [
       [{ ratingShown: 'sudokui', personalRating: true }, true],
       [{ ratingShown: 'sudokui' }, true],
       [{ ratingShown: 'sudokui', personalRating: false }, false],
       [{ ratingShown: 'hodoku', personalRating: true }, false],
-      [{ ratingShown: 'hodoku', personalRating: true, personalAlongside: true }, true]
+      [{ ratingShown: 'hodoku', personalRating: true, personalAlongside: true }, true],
+      // (a save 2.2.3 has written says so with personalOffered: there, only looked at)
+      [{ ratingShown: 'sudokui', personalRating: true, personalOffered: false }, false],
+      [{ ratingShown: 'sudokui', personalRating: true, personalOffered: true, personalAlongside: false }, false]
     ] as const) {
       useSettings.setState({ personalAlongside: undefined });
       storage.set(SETTINGS, JSON.stringify({ state, version: 3 }));

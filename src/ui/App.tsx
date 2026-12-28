@@ -200,14 +200,16 @@ function UpdateBar() {
           reason === 'chunk'
             ? unsaved
               ? 'A part of sudokUI could not load, and this game could not be saved. Reloading may lose your moves.'
-              : 'A part of sudokUI could not load. Reload to continue; your game is saved.'
+              : progressUnsaved
+                ? 'Some progress could not be saved. Save a copy in You before closing this page.'
+                : 'A part of sudokUI could not load. Reload to continue; your game is saved.'
             : 'A new version of sudokUI is ready. Reload when it suits you; your game is saved.'
         )}
       </span>
-      <button className={unsaved ? 'ghost' : undefined} onClick={reload}>
+      <button className={unsaved || progressUnsaved ? 'ghost' : undefined} onClick={reload}>
         {t('Reload')}
       </button>
-      <button className={unsaved ? undefined : 'ghost'} onClick={dismiss}>
+      <button className={unsaved || progressUnsaved ? undefined : 'ghost'} onClick={dismiss}>
         {t('Later')}
       </button>
     </div>
