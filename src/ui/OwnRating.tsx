@@ -4,12 +4,12 @@ import React, { useLayoutEffect, useRef, useState } from 'react';
 import { choosePuzzleRating } from '../state/settings';
 import { SplitS } from './SplitS';
 import { HodokuMark } from './HodokuMark';
-import { langRoot, useT } from '../content/i18n';
+import { langRoot, useT, type Translator } from '../content/i18n';
 import { points } from '../content/points';
 import { RATING_URL } from '../content/staticRoutes';
 import { VERSION } from '../sudokuiRating/parameters';
 import { retryOwnRating, useOwnRating } from '../state/ownRating';
-import { retrySeRating, useSeRating } from '../state/seRating';
+import { retrySeRating, useSeRating, type SeRating } from '../state/seRating';
 import { ESTIMATE_FROM, SHOWN_UP_TO, ownRatingText, workShares } from './ownRatingText';
 import { nameIfBroken, softHyphens } from '../content/softHyphens';
 
@@ -83,6 +83,10 @@ function PuzzleScores({ puzzle, compare, value, spoken }: {
   // while the card is open, even if the player changes their mind.
   const [first] = useState(compare.own);
   const label = t('Show on board');
+  const own = useOwnRating(puzzle);
+  const se = useSeRating(puzzle);
+  const settled = [own, se].every((rating) => rating?.state === 'answered' || rating?.state === 'failed');
+  const seText = seRatingText(se, t);
   return (
     <>
       <div className="rating-picker" role="group" aria-label={label}>
@@ -96,7 +100,7 @@ function PuzzleScores({ puzzle, compare, value, spoken }: {
               <strong>{isOwn ? t('sudokUI (preview)') : 'HoDoKu'}</strong>
               <small>{softHyphens(isOwn ? t('Estimated effort') : t('Total step cost'))}</small>
             </span>
-            <span className={isOwn ? 'own-rating-value' : 'hodoku-value'} aria-live="polite" aria-atomic="true">
+            <span className={isOwn ? 'own-rating-value' : 'hodoku-value'}>
               {isOwn ? <Said dash={value !== spoken} line={value} words={spoken} /> : compare.score}
             </span>
             <span className="rating-check" aria-hidden="true" />
@@ -104,6 +108,11 @@ function PuzzleScores({ puzzle, compare, value, spoken }: {
         ))}
       </div>
       <SeRatingLine puzzle={puzzle} compact />
+      {/* The numbers come one by one, and alone neither says whose it is:
+          a screen reader is told both by name, once, when both are there. */}
+      <span className="sr-only" role="status">
+        {settled && `${t('sudokUI {score}', { score: spoken })}, ${explainer} ${seText === '—' ? t('no number') : seText}`}
+      </span>
     </>
   );
 }
@@ -256,22 +265,22 @@ export function OtherRatings({ puzzle, hodoku }: { puzzle: string; hodoku: strin
   );
 }
 
-/** the SE rating, one line: the figure alone, never the step behind it */
+/** the SE rating as written: the figure alone, never the step behind it */
+function seRatingText(rating: SeRating | undefined, t: Translator): string {
+  if (rating?.state === 'failed') return '—';
+  if (rating?.state !== 'answered') return t('Working it out…');
+  const found = rating.report;
+  if (!found) return t('no number');
+  return found.atLeast ? t('at least {n}', { n: t.num1(found.rating) }) : t.num1(found.rating);
+}
+
+/** the SE rating, one line. In the comparison the card itself tells a
+ * screen reader when it is there, with its name (PuzzleScores) */
 function SeRatingLine({ puzzle, compact = false }: { puzzle: string; compact?: boolean }) {
   const t = useT();
   const rating = useSeRating(puzzle);
   const line = useRef<HTMLParagraphElement>(null);
-  const found = rating?.state === 'answered' ? rating.report : null;
-  const value =
-    rating?.state === 'answered'
-      ? found
-        ? found.atLeast
-          ? t('at least {n}', { n: t.num1(found.rating) })
-          : t.num1(found.rating)
-        : t('no number')
-      : rating?.state === 'failed'
-      ? '—'
-      : t('Working it out…');
+  const value = seRatingText(rating, t);
   return (
     <div className="se-rating">
       {compact && (
@@ -284,7 +293,7 @@ function SeRatingLine({ puzzle, compact = false }: { puzzle: string; compact?: b
         </>
       )}
       <p className={value.length > 5 ? 'other-rating long-value' : 'other-rating'} ref={line} tabIndex={-1}>
-        <span aria-live="polite">
+        <span aria-live={compact ? undefined : 'polite'}>
           {compact
             ? <Said dash={value === '—'} line={value} words={t('no number')} />
             : <Said dash={value === '—'} line={t('SE {score}', { score: value })} words={t('SE {score}', { score: t('no number') })} />}

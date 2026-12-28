@@ -254,7 +254,8 @@ test('opened by the shortcut and closed in a window too narrow for it, the focus
   await open(page);
   await page.locator('.you-chip').click();
   await at(page, 'home');
-  await page.setViewportSize({ width: 600, height: 800 });
+  // (under 300 px the top bar never has room for it, in any font)
+  await page.setViewportSize({ width: 280, height: 800 });
   // (the bar has seen its new width before You is closed)
   await expect(page.locator('.you-chip')).toBeHidden();
   await page.keyboard.press('Escape');

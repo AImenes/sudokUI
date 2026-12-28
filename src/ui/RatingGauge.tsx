@@ -69,12 +69,19 @@ export function useRatingFit(ref: React.RefObject<HTMLElement>, deps: unknown[])
       else delete bar.dataset.brand;
     };
     const fit = () => {
-      let f = bar?.querySelector('.you-chip') ? (bar.clientWidth > 860 ? -2 : -1) : 0;
+      const chip = bar?.querySelector('.you-chip');
+      let f = chip ? (bar!.clientWidth > 860 ? -2 : -1) : 0;
       for (; f < 4; f++) {
         step(f);
         if (fits()) break;
       }
       step(f);
+      // What went after the badge may have left room for it: the words
+      // take more than twice its width.
+      if (chip && f > 0) {
+        bar!.dataset.you = 'badge';
+        if (!fits()) bar!.dataset.you = 'out';
+      }
     };
     fit();
     if (typeof ResizeObserver === 'undefined') return;

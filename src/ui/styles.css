@@ -2669,7 +2669,8 @@ html .assist-zone .zone-note.gone {
   justify-content: center;
 }
 
-.hint-actions button {
+.hint-actions button,
+.proof-list button {
   padding: 8px 14px;
   border-radius: 8px;
   border: none;
@@ -2679,7 +2680,8 @@ html .assist-zone .zone-note.gone {
   font-size: 13px;
 }
 
-.hint-actions button.ghost {
+.hint-actions button.ghost,
+.proof-list button.ghost {
   background: none;
   border: 1px solid var(--edge, rgba(128, 128, 160, 0.3));
   color: var(--text);
@@ -2746,6 +2748,8 @@ html .assist-zone .zone-note.gone {
   color: var(--text);
   cursor: pointer;
   font-size: 15px;
+  /* (a button centres its words: seen as soon as the explanation takes two lines) */
+  text-align: start;
 }
 
 .level-btn span {
@@ -5644,11 +5648,14 @@ textarea {
 }
 
 .path-jump {
+  /* (the number in the middle of the chip, also where a finger's row makes it taller) */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-width: 52px;
   padding: 3px 8px;
   font-size: 12px;
   font-variant-numeric: tabular-nums;
-  text-align: center;
   border-radius: 6px;
   background: var(--tint-bg, var(--sel-bg));
   color: var(--text);
@@ -7470,7 +7477,8 @@ kbd {
     min-height: 44px;
   }
 
-  .hint-actions button {
+  .hint-actions button,
+  .proof-list button {
     min-height: 40px;
     padding: 10px 16px;
   }
@@ -7696,6 +7704,23 @@ kbd {
   .practice-badge {
     display: none; /* not enough room; the practice dialog still shows it */
   }
+}
+
+/* a phone zoomed to about 150% or more (a 320 px one at 200% is 160 px
+   wide): beside the clock and the buttons the level and the number would
+   have no room at all, so they take a line of their own under them */
+@media (max-width: 299.98px) {
+  .topbar { flex-wrap: wrap; row-gap: 0; }
+  .topbar .game-meta { order: 1; flex: 1 0 100%; }
+  .topbar .brand:has(+ .game-meta)::after { content: none; }
+  .topbar .you-chip { display: none; }
+}
+/* and here the buttons alone fill the first line: the brand's mark steps
+   aside, and a long time takes its room from the buttons */
+@media (max-width: 219.98px) {
+  .topbar .brand { display: none; }
+  .topbar .topbar-right { flex: 1 1 100%; min-width: 0; justify-content: space-between; }
+  .topbar .icon-btn { flex: 0 1 34px; min-width: 24px; }
 }
 
 /* Keep every explanation beside the board, also on tall monitors. */
@@ -8045,7 +8070,11 @@ kbd {
   .num-btn {
     aspect-ratio: 0.9;
     min-height: 44px;
-    font-size: 20px;
+    /* (a phone zoomed to 200% has keys of 13 to 17 px: the browser's own
+       6 px on each side would push the digit under the next key, and at
+       160 px a digit of 20 is as wide as its key) */
+    padding-inline: 0;
+    font-size: min(20px, 11vw);
     width: 100%;
   }
 
@@ -8742,7 +8771,8 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 }
 
 /* the search and the order of the list, one row: the field takes the room,
-   the order stands at its right */
+   the order stands at its right. Scan's field looks the same, in a plain
+   dialog: it has no row to fill, and the hand's properties are its own */
 .learn-toolbar {
   display: flex;
   gap: var(--gap-2);
@@ -8750,6 +8780,13 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 
 /* (16 px: a phone's browser zooms the page for a field under that) */
 .learn-search { flex: 1 1 0; }
+.scan-search {
+  --gap-3: 12px;
+  --box-edge: var(--edge, rgba(128, 128, 160, 0.28));
+  --box-radius: 12px;
+  width: 100%;
+  text-overflow: ellipsis;
+}
 .learn-search, .practice-search {
   min-width: 0;
   height: 44px;
@@ -10219,6 +10256,24 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   :root .switch .knob { top: 2px; left: 2px; forced-color-adjust: none; background: ButtonText; }
   :root[data-theme] .switch.on, :root .switch.on { forced-color-adjust: none; background: Highlight; }
   :root[data-theme] .switch.on .knob, :root .switch.on .knob { background: HighlightText; }
+  /* (Multi's little switch the same) */
+  .multi-track { border: 1px solid ButtonText; box-sizing: border-box; }
+  .multi-knob { top: 1px; left: 1px; forced-color-adjust: none; background: ButtonText; }
+  .multi-switch.on .multi-track { forced-color-adjust: none; background: Highlight; }
+  .multi-switch.on .multi-knob { background: HighlightText; }
+  /* what is chosen is told by its ground elsewhere, and here it has none: it
+     gets a ring, a heavier one where the focus is too (Multi has its own).
+     Theory's pages keep the line under the chosen one alone (their unseen
+     edges would all be drawn), and the Colour keys their colours, as the
+     two sets' small discs in Settings do, whose ring is round the disc */
+  :is([aria-pressed='true'], [aria-current='true'], :is(.hub-tabs, .why-tabs) [aria-selected='true']):not(.multi),
+  input:checked + :is(.aim-chip-face, .share-half-face, .own-tile) { outline: 2px solid Highlight; outline-offset: -3px; }
+  :is([aria-pressed='true'], [aria-current='true'], :is(.hub-tabs, .why-tabs) [aria-selected='true']):focus-visible { outline-width: 4px; }
+  :root .learn-tabs button { forced-color-adjust: none; color: CanvasText; outline-color: Highlight; }
+  :root .learn-tabs button[aria-selected='true'] { border-bottom-color: Highlight; }
+  .color-btn, .swatch { forced-color-adjust: none; outline-color: Highlight; }
+  .swatch.on { outline: 2px solid Highlight; outline-offset: 0; }
+  .swatch.on:focus-visible { outline-width: 4px; }
 }
 
 /* Multi's switch in the mode row (touch screens) is Settings' in small,

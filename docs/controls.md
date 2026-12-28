@@ -16,6 +16,26 @@ Hide crosses out the eye and fills the key in both styles. A press still
 changes the accessible pressed state. In forced colours, the text
 symbols stand in for the coloured drawings.
 
+## Contrast themes
+
+In a contrast theme (Windows calls it that, CSS `forced-colors`) the
+browser puts its own colours in place of ours, and every background and
+shadow goes. What was chosen was told by those alone. Since 2.2.3 the end
+of `src/ui/styles.css` gives it a ring in the system's `Highlight`:
+
+- **What is pressed, current or chosen** has a ring of 2 px inside its
+  edge: the mode, the armed number, Hide, a level and an aim in New game,
+  Share's ways, the choices and the sections in Settings, Learn's two
+  parts and those of Why sudokUI?. The keyboard's focus on it is a ring
+  of 4 px.
+- **Theory's tabs** keep the line under the chosen one, as in our own
+  themes.
+- **The nine Colour keys** keep their colours, since a colour is all they
+  say. So do the discs under *The two colours* in Settings (*Track two
+  sets of cells*), and the chosen ones have their ring outside the disc.
+- **Multi** has an edge round its switch and a frame of dashes when it is
+  on, and the switch is then filled, as those in Settings are.
+
 ## Assist in 2.0
 
 Smoothened keeps a single warning, “Each tool counts as help”. A divider
@@ -180,6 +200,26 @@ the edit row's foot still over the fold at 639 and 636 px; 80 in Spanish
 at 360 px, the foot at 652), and a technique the chain trainer can build
 has a row of two buttons under its words: 96 px, and the edit row's foot
 28 to 31 px under the fold of that smallest phone.
+
+## The top bar and the number keys on a zoomed phone
+
+A phone's page zoomed to 200% is 195 px wide, or 160 on a small one. The
+top bar's one row was cut there: at 195 px the level and the rating lay
+under the clock, and at 160 px Settings was outside the screen. Since
+2.2.3 (`src/ui/styles.css`):
+
+- **Under 300 px** the bar has two rows: the mark, the clock and the
+  buttons, then the level and the rating. The bar is 91 px high in place
+  of 51. The title's badge is not shown, and the developer's button, if it
+  is on, has a third row.
+- **Under 220 px** the mark goes too, and the clock and the three buttons
+  share the row. The buttons are 34 px wide, and beside a long time
+  (300:00) they give way, to 24 px at the least.
+- **The number keys** have no padding at their sides in one column, and
+  their digit is at the most 11% of the width of the screen, so each digit
+  is in the middle of its key down to 160 px.
+
+Nothing changes from 300 px and up. Tests: `tests/e2e/zoomAndContrast.spec.ts`.
 
 ## Swap says what it swaps
 

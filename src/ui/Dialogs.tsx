@@ -1020,7 +1020,7 @@ export function ScanDialog({ onClose, lookFor, typed }: { onClose: () => void; l
               : t('One example per technique found with your current candidates. Choose one to see it on the board. Counts as assistance.')}
           </p>
           <input
-            className="learn-search"
+            className="learn-search scan-search"
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}

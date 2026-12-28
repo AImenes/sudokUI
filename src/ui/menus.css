@@ -934,7 +934,9 @@
 .new-dialog :is(.new-heading, .level-tag) { line-height: max(1.25em, 16px); }
 .learn-panel .band-table { overflow-wrap: anywhere; }
 .learn-panel .band-table td { line-height: 1.4; }
-.learn-panel .band-table .level-badge { max-width: 100%; white-space: normal; line-height: 1.35; overflow-wrap: anywhere; }
+/* (break-word: with anywhere the table counts one letter as a name's least
+   width, and the levels' column gets less than the names need) */
+.learn-panel .band-table .level-badge { max-width: 100%; white-space: normal; line-height: 1.35; overflow-wrap: break-word; }
 .new-dialog :is(.today-text strong, .level-name, .level-range, .aim-find, .own-tile strong) { line-height: max(20px, 1.3em); }
 .new-dialog :is(.today-text span, .new-note, .surprise-face, .level-line, .aim-chip-name) { line-height: max(18px, 1.28em); }
 .new-dialog :is(.own-tile strong, .level-name strong, .level-line, .new-note, .today-text span, .surprise-face) { overflow-wrap: anywhere; }

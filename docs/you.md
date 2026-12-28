@@ -201,6 +201,11 @@ looks like an easy puzzle and may be a hard one.
 
 A small screen starts at the badge. It steps aside before the level or
 puzzle rating is shortened. Without the shortcut the steps begin at 0.
+When a later step has made room for it again, the badge comes back (since
+2.2.3): on a phone held sideways the rating's label often goes, and takes
+more than twice the badge's width with it. Under 300 px the badge is never
+shown ([controls.md](controls.md), "The top bar and the number keys on a
+zoomed phone").
 The app measures again when the window, the words or the figures change.
 
 The badge opens You. A screen reader
