@@ -371,6 +371,9 @@ test.describe('practice on a phone: what there is to do, and whether it is done'
     await expect(coach).toHaveText('Ver cómo');
     await expect(page.locator('.practice-label')).toContainText('Candidatos bloqueados (reclamante)');
     await page.evaluate(() => document.fonts.ready);
+    // the keys start 2 px under this screen's fold, and Playwright scrolls to a key before it taps it: that is done
+    // before the first measure, so what is compared is what the find itself moves
+    await page.locator('.num-btn').first().scrollIntoViewIfNeeded();
     const before = await bar(page);
     expect(before.misfits).toEqual([]);
     const c = (await coach.boundingBox())!;

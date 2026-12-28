@@ -1673,6 +1673,12 @@ html .assist-zone .zone-note.gone {
   pointer-events: none;
 }
 
+/* (1.2, as in the other rows, put the Assist box's first caption half a
+   pixel under the fold of a phone of 360 by 640) */
+.edit-row button .edit-word {
+  line-height: 1.15;
+}
+
 .edit-icon {
   display: grid;
   place-items: center;
