@@ -2338,7 +2338,8 @@ describe('hidden or not', () => {
       { ratingShown: 'hodoku', personalRating: false, showProgress: false }
     ] as const;
     const texts = ways.map((hidden) => {
-      useSettings.setState(hidden);
+      // (and not kept beside HoDoKu's score, as it is from the first puzzle finished with sudokUI's shown)
+      useSettings.setState({ ...hidden, personalAlongside: false });
       const [phone, tablet] = [new Device(), new Device()];
       phone.solves(2, { puzzle: 0, day: '2026-12-01', finds: { X_WING: 1 } });
       phone.solve({ level: 'Easy', s: 4, alone: false, puzzle: 1 });
