@@ -25,7 +25,11 @@ import {
   landingWord,
   assistantTagged,
   linkTag,
+  linkVideo,
+  landingVideo,
+  videoTag,
   LINK_TAGS,
+  VIDEOS,
   LANDING_FROM,
   LANDING_SLOTS,
   PLAY_KINDS,
@@ -48,6 +52,7 @@ import {
 } from '../worker/telemetry';
 import { PLAY_PACKAGE, PLAY_START } from '../src/content/googlePlay';
 import { levelsQuery, timesQuery, countriesQuery, versionsQuery, hoursQuery, landingDaysQuery } from '../worker/adminMore';
+import { youtubeQuery } from '../worker/adminYoutube';
 import { CREATE_GAME_DAYS, gameDaysQuery } from '../worker/gameDays';
 import {
   handleAdmin,
@@ -143,8 +148,8 @@ const post = (body: unknown, headers: Record<string, string> = {}) =>
   });
 
 /** the dashboard's five further queries, in the order it asks them (worker/adminMore.ts) */
-/** the five further tables' queries (worker/adminMore.ts), then the landings by word's */
-const MORE_QUERIES = () => [levelsQuery(), timesQuery(), countriesQuery(), versionsQuery(), hoursQuery(), landingDaysQuery()];
+/** the five further tables' queries (worker/adminMore.ts), then the landings by word's and the visits from YouTube (worker/adminYoutube.ts) */
+const MORE_QUERIES = () => [levelsQuery(), timesQuery(), countriesQuery(), versionsQuery(), hoursQuery(), landingDaysQuery(), youtubeQuery()];
 
 describe('a solve says whether help was used', () => {
   const solve = (over: Record<string, unknown> = {}) => good({ kind: 'practice', lang: 'en', ...over });
@@ -811,7 +816,7 @@ describe('the landing count', () => {
       ['https://teams.cloud.microsoft/', 'chat'],
       ['https://m365.cloud.microsoft/', 'other'],
       // the apps of the services named, and the phone's messages apps
-      ['android-app://com.google.android.youtube/', 'social'],
+      ['android-app://com.google.android.youtube/', 'youtube'],
       ['android-app://com.whatsapp.w4b/', 'chat'],
       ['android-app://com.google.android.apps.dynamite/', 'chat'],
       ['android-app://com.google.android.apps.messaging/', 'chat'],
@@ -835,14 +840,26 @@ describe('the landing count', () => {
       ['https://notvetted.host/', 'other'],
       ['https://myslop.shop.evil.example/', 'other'],
       ['https://vetted.hosting/', 'other'],
-      // the social sites a post goes to: Instagram, Threads, X, LinkedIn, YouTube, Bluesky
+      // the social sites a post goes to: Instagram, Threads, X, LinkedIn, Bluesky
       ['https://l.instagram.com/', 'social'],
       ['https://www.threads.net/', 'social'],
       ['https://www.threads.com/', 'social'],
       ['https://t.co/abc', 'social'],
       ['https://www.linkedin.com/feed/', 'social'],
-      ['https://www.youtube.com/', 'social'],
       ['https://bsky.app/profile/x', 'social'],
+      // YouTube, a word of its own since version 2.2.3: every host of its own, its short links, its app on Android
+      ['https://www.youtube.com/', 'youtube'],
+      ['https://youtube.com/watch?v=qcFPhwcDyj0', 'youtube'],
+      ['https://m.youtube.com/', 'youtube'],
+      ['https://studio.youtube.com/', 'youtube'],
+      ['https://youtu.be/gwS4R4n3wL8', 'youtube'],
+      ['https://www.youtu.be/', 'youtube'],
+      ['android-app://com.google.android.youtube', 'youtube'],
+      ['https://notyoutube.com/', 'other'],
+      ['https://youtube.com.evil.example/', 'other'],
+      ['https://youtu.be.evil.example/', 'other'],
+      ['https://youtube.example/', 'other'],
+      ['android-app://com.google.android.youtube.evil/', 'other'],
       ['https://lemmy.world/c/sudoku', 'fediverse'],
       ['https://lemmy.ml/', 'fediverse'],
       ['https://mastodon.social/', 'fediverse'],
@@ -974,7 +991,7 @@ describe('the landing count', () => {
 
   it('counts a landing with no referrer, or only an Android app’s name, by our own tag, read from utm_source alone; a web referrer still decides, and anything else is ignored', () => {
     // the closed list: every word that names a channel, in the list's order; not none, search, ai or other
-    expect(LINK_TAGS).toEqual(['reddit', 'enjoysudoku', 'hackernews', 'facebook', 'discord', 'social', 'chat', 'mail', 'github', 'sudoku', 'directory', 'fediverse', 'press', 'poster']);
+    expect(LINK_TAGS).toEqual(['reddit', 'enjoysudoku', 'hackernews', 'facebook', 'discord', 'youtube', 'social', 'chat', 'mail', 'github', 'sudoku', 'directory', 'fediverse', 'press', 'poster']);
     expect(LANDING_FROM.filter((w) => !(LINK_TAGS as readonly string[]).includes(w))).toEqual(['none', 'search', 'ai', 'other']);
     for (const tag of LINK_TAGS) {
       // each tag is a word of the closed list, and gives that word
@@ -1057,7 +1074,9 @@ describe('the landing count', () => {
       'instagram',
       'threads',
       'linkedin',
-      'youtube',
+      'youtu.be',
+      'youtube-anything',
+      'youtubers',
       'bluesky',
       'mastodon',
       'lemmy',
@@ -1080,6 +1099,97 @@ describe('the landing count', () => {
     // the first utm_source is the one read, as the assistants' tag is
     expect(linkTag(`${SITE}/advent/?utm_source=poster&utm_source=chat`)).toBe('poster');
     expect(linkTag(`${SITE}/advent/?utm_source=newsletter&utm_source=mail`)).toBeNull();
+  });
+
+  it('tells our own videos on YouTube apart by further values of the same utm_source, a closed list, and keeps the video only for a landing from YouTube', () => {
+    expect(VIDEOS).toEqual(['app', 'rating', 'short', 'lesson']);
+    expect(VIDEOS.map(videoTag)).toEqual(['youtube-app', 'youtube-rating', 'youtube-short', 'youtube-lesson']);
+    /** the word and the video a landing at the address is counted with */
+    const of = (path: string, headers: Record<string, string> = {}) => {
+      const request = landing(path, headers);
+      const word = landingWord(request);
+      return [word, landingVideo(request, word)];
+    };
+    for (const video of VIDEOS) {
+      const tag = videoTag(video);
+      // no tag of the list of words: it gives YouTube's
+      expect(LINK_TAGS as readonly string[]).not.toContain(tag);
+      expect(linkTag(`${SITE}/?utm_source=${tag}`), tag).toBe('youtube');
+      expect(linkVideo(`${SITE}/?utm_source=${tag}`), tag).toBe(video);
+      // with no referrer, on every page that counts a landing, and with a referrer that names only an app, YouTube's or another
+      for (const path of ['/', '/nb/', '/es/', '/de/', '/fr/', '/advent/', '/advent/2026/8', `/p/${EASY}`, `/daily/${DAILY.date}`]) expect(of(`${path}?utm_source=${tag}`), `${tag} ${path}`).toEqual(['youtube', video]);
+      for (const app of ['com.google.android.youtube', 'com.whatsapp', 'com.example.browser']) expect(of(`/?utm_source=${tag}`, { referer: `android-app://${app}/` }), `${tag} ${app}`).toEqual(['youtube', video]);
+      // from YouTube's own address the address decides the word, and the tag says which video
+      for (const referer of ['https://www.youtube.com/', 'https://m.youtube.com/', 'https://youtu.be/']) expect(of(`/?utm_source=${tag}`, { referer }), `${tag} ${referer}`).toEqual(['youtube', video]);
+      // from another site it is that site's word, and no video; and so from a referrer the server cannot read
+      for (const [referer, word] of [
+        ['https://www.reddit.com/', 'reddit'],
+        ['https://www.google.com/', 'search'],
+        ['https://unknown.example/', 'other'],
+        ['not an address', 'none']
+      ])
+        expect(of(`/?utm_source=${tag}`, { referer }), `${tag} ${referer}`).toEqual([word, null]);
+      // in odd case or with spaces around it, still the video
+      for (const odd of [tag.toUpperCase(), `YouTube-${video}`, ` ${tag}`, `%20%20${tag}%20`, `+${tag}+`, `%09${tag}%0A`]) expect(of(`/?utm_source=${odd}`), `[${odd}]`).toEqual(['youtube', video]);
+      // a near miss is ignored; from YouTube's own address the word stays, with no video
+      for (const miss of [`${tag}s`, `${tag}.`, `x${tag}`, `youtube${video}`, `youtube_${video}`, `youtube--${video}`, `youtube-%20${video}`, `${tag}-nb`, `${tag}%2F1`, video]) {
+        expect(of(`/?utm_source=${miss}`), `[${miss}]`).toEqual(['none', null]);
+        expect(of(`/?utm_source=${miss}`, { referer: 'https://www.youtube.com/' }), `[${miss}]`).toEqual(['youtube', null]);
+      }
+      // no other parameter names a video, nor does the fragment
+      for (const query of [`?utm_campaign=${tag}`, `?utm_campaign=${video}&utm_source=youtube`, `?utm_content=${video}`, `#utm_source=${tag}`]) expect(of(`/${query}`)[1], query).toBeNull();
+    }
+    // YouTube with no video named: the plain tag, its address, its app
+    expect(of('/?utm_source=youtube')).toEqual(['youtube', null]);
+    expect(of('/', { referer: 'https://www.youtube.com/' })).toEqual(['youtube', null]);
+    expect(of('/', { referer: 'android-app://com.google.android.youtube/' })).toEqual(['youtube', null]);
+    // another channel's tag names none, from YouTube's address either
+    expect(of('/?utm_source=reddit', { referer: 'https://www.youtube.com/' })).toEqual(['youtube', null]);
+    // unknown names, and the names every object has
+    for (const value of ['youtube-anything', 'youtube-', 'youtube-constructor', 'youtube-gwS4R4n3wL8', 'youtube-Anders']) {
+      expect(of(`/?utm_source=${value}`), value).toEqual(['none', null]);
+      expect(linkVideo(`${SITE}/?utm_source=${value}`), value).toBeNull();
+    }
+    expect(linkVideo('not an address')).toBeNull();
+    expect(linkVideo(`${SITE}/`)).toBeNull();
+  });
+
+  it('writes the video in the sixth blob, before a door’s seventh, leaves every other landing’s blobs as they were, and writes nothing of the address', async () => {
+    const events = memoryEvents();
+    const env = withHomes({ EVENTS: events });
+    await handleRequest(landing('/?utm_source=YouTube-Rating&utm_campaign=december-film&v=gwS4R4n3wL8'), env);
+    await handleRequest(landing('/nb/?utm_source=youtube-app', { referer: 'https://www.youtube.com/watch?v=qcFPhwcDyj0' }), env);
+    // YouTube with no video, and a video's link opened from another site or with an unknown name: five blobs, as before
+    await handleRequest(landing('/', { referer: 'https://www.youtube.com/' }), env);
+    await handleRequest(landing('/?utm_source=youtube-lesson', { referer: 'https://www.reddit.com/' }), env);
+    await handleRequest(landing('/?utm_source=youtube-anything'), env);
+    expect(events.points).toEqual(
+      [
+        ['', 'home', version, '', 'youtube', 'rating'],
+        ['', 'home', version, '', 'youtube', 'app'],
+        ['', 'home', version, '', 'youtube'],
+        ['', 'home', version, '', 'reddit'],
+        ['', 'home', version, '', 'none']
+      ].map((blobs) => ({ indexes: ['landing'], blobs, doubles: [0, 1, 0, 0, 0, 0] }))
+    );
+    // on a door the video comes before the door, which keeps its place with a video and without
+    const doors = memoryEvents();
+    const slot = (query: string, headers: Record<string, string> = {}, door: number | undefined = 8) => countLanding(doors, landing(`/advent/2026/8${query}`, headers), 'advent', 'Hard', door);
+    expect(slot('?utm_source=youtube-short')).toBe(true);
+    slot('', { referer: 'https://www.youtube.com/' });
+    slot('?utm_source=youtube-short', { referer: 'https://www.facebook.com/' });
+    slot('?utm_source=youtube-short', {}, 25);
+    expect(doors.points.map((p) => p.blobs)).toEqual([
+      ['Hard', 'advent', version, '', 'youtube', 'short', '8'],
+      ['Hard', 'advent', version, '', 'youtube', '', '8'],
+      ['Hard', 'advent', version, '', 'facebook', '', '8'],
+      ['Hard', 'advent', version, '', 'youtube', 'short']
+    ]);
+    const shares = memoryEvents();
+    await handleRequest(landing(`/p/${EASY}?b=easy&utm_source=youtube-lesson`), assets({ EVENTS: shares }));
+    expect(shares.points[0].blobs).toEqual(['Easy', 'p', version, '', 'youtube', 'lesson']);
+    const written = JSON.stringify([...events.points, ...doors.points, ...shares.points]);
+    for (const part of ['utm', 'youtube-', 'YouTube-', 'Rating', 'december', 'film', 'gwS4', 'qcFP', 'anything', 'watch']) expect(written).not.toContain(part);
   });
 
   it('reads a position link’s tag only before its #s= (docs/link-tags.md), where the position still loads; after it, the tag is in the fragment, which the browser never sends', () => {
@@ -1617,8 +1727,8 @@ describe('the dashboard', () => {
     const res = await handleRequest(get(access), assets(secrets), undefined, admin);
     expect(res.status).toBe(200);
     expect(res.headers.get('x-answered-by')).toBeNull();
-    // the main query, the five further ones and the landings by word (worker/adminMore.ts)
-    expect(sql.calls).toHaveLength(7);
+    // the main query, the five further ones, the landings by word (worker/adminMore.ts) and the visits from YouTube
+    expect(sql.calls).toHaveLength(8);
   });
 
   it('reads the dataset through the SQL API with the token, which never reaches the page', async () => {
@@ -1651,7 +1761,7 @@ describe('the dashboard', () => {
   it('opens with "Toward 100 a day" and the reading to copy, from the rows already fetched, and keeps 28 days of landings by word', async () => {
     const { calls, fetch } = api(() => json({ meta: [], data: ROWS, rows: ROWS.length }));
     const html = await (await handleAdmin(new Request(`${SITE}${ADMIN_PATH}`, { headers: access }), secrets, { fetch, now: NOW, accessKeys }))!.text();
-    // nothing more asked for the top: the main query, the five further tables and the landings by word
+    // nothing more asked for the top: the main query, the five further tables, the landings by word and the visits from YouTube
     expect(calls.map((c) => c.init?.body)).toEqual([adminQuery(), ...MORE_QUERIES()]);
     expect(html.indexOf('<h2>Toward 100 a day</h2>')).toBeGreaterThan(html.indexOf('<h1>'));
     expect(html.indexOf('<h2>Toward 100 a day</h2>')).toBeLessThan(html.indexOf('<dt>Completed, last 7 days</dt>'));
@@ -1686,17 +1796,19 @@ describe('the dashboard', () => {
     const res = (await handleAdmin(req(access), secrets, { fetch: routed, now: NOW, accessKeys }))!;
     expect(res.status).toBe(200);
     expect(res.headers.get('cache-control')).toBe('private, no-store');
-    // nine queries: the calendar's over the last 30 days, its window not yet open in October; the last, every day's games to keep
+    // ten queries: the calendar's over the last 30 days, its window not yet open in October; the last, every day's games to keep
     expect(calls.map((c) => c.init?.body)).toEqual(dashboardChecks(NOW()).map((c) => c.sql));
-    expect(calls).toHaveLength(9);
-    expect(calls[8].init?.body).toBe(gameDaysQuery());
+    expect(calls).toHaveLength(10);
+    expect(calls[8].init?.body).toBe(youtubeQuery());
+    expect(calls[9].init?.body).toBe(gameDaysQuery());
     expect(calls[1].init?.body).toBe(adventSql(30));
     for (const c of calls) expect(c.url).toBe(sqlApi(secrets.ADMIN_ACCOUNT_ID));
     const html = await res.text();
     expect(html).toContain('<h1>sudokUI admin: query check</h1>');
-    expect(html).toContain('<p>7 of 9 accepted.</p>');
+    expect(html).toContain('<p>8 of 10 accepted.</p>');
     expect(html).toContain('<tr><td>The main query: plays, shares, landings</td><td>Accepted</td><td>200</td><td>1</td><td>1</td>');
     expect(html).toContain('<tr><td>Help used and levels</td><td>Refused</td><td>422</td>');
+    expect(html).toContain('<tr><td>Visits from YouTube</td><td>Accepted</td><td>200</td><td>0</td><td>0</td>');
     expect(html).toContain('unknown column blob8 (account [secret])');
     expect(html).toContain('token [secret] lacks the permission');
     expect(html).toContain('No database is bound');
@@ -1763,7 +1875,7 @@ describe('the dashboard', () => {
     const { calls, fetch } = api(() => answers.shift()!);
     const res = (await handleAdmin(new Request(`${SITE}${ADMIN_PATH}`, { headers: token }), secrets, { fetch, now: DEC, accessKeys }))!;
     expect(res.status).toBe(200);
-    expect(calls).toHaveLength(8);
+    expect(calls).toHaveLength(9);
     expect(calls.slice(2).map((c) => c.init?.body)).toEqual(MORE_QUERIES());
     expect(calls[0].init?.body).toBe(adminQuery());
     expect(calls[1].url).toBe(sqlApi(secrets.ADMIN_ACCOUNT_ID));
@@ -1861,6 +1973,7 @@ describe('the privacy page', () => {
         hackernews: 'Hacker News',
         facebook: 'Facebook',
         discord: 'Discord',
+        youtube: 'YouTube',
         social: 'another social site or app',
         chat: 'a chat app or site',
         mail: 'a mail app or webmail',
@@ -1881,6 +1994,7 @@ describe('the privacy page', () => {
         hackernews: 'Hacker News',
         facebook: 'Facebook',
         discord: 'Discord',
+        youtube: 'YouTube',
         social: 'et annet sosialt nettsted',
         chat: 'en chatapp',
         mail: 'en e-postapp',
@@ -1901,6 +2015,7 @@ describe('the privacy page', () => {
         hackernews: 'Hacker News',
         facebook: 'Facebook',
         discord: 'Discord',
+        youtube: 'YouTube',
         social: 'otra red social',
         chat: 'una app o web de chat',
         mail: 'una app de correo',
@@ -1926,9 +2041,9 @@ describe('the privacy page', () => {
     }
     // the one tag read from a link with no referrer, what it is read for, and that nothing else is read or kept
     const TAG = {
-      en: ['When the browser reports nothing, or names only the Android app that opened the link, the server reads one tag in the link itself, utm_source', 'utm_source=chatgpt.com', 'ChatGPT, Perplexity, Claude, Gemini or Copilot, the word is “an AI assistant”', 'Nothing else in the link is read for this word, and the tag is not kept', 'sudokUI puts the same tag on links of its own, from a closed list in which each value gives the word in brackets: utm_source=reddit (Reddit), ', ' or poster (a poster or flyer: the tag on the QR code of its posters and flyers).', 'Such a tag says what kind of place the link was shared in, never who shared it; any other value is ignored'],
-      nb: ['Når nettleseren ikke oppgir noe, eller bare oppgir navnet på Android-appen som åpnet lenken, leser tjeneren én merkelapp i selve lenken, utm_source', 'utm_source=chatgpt.com', 'ChatGPT, Perplexity, Claude, Gemini eller Copilot, blir ordet «en KI-assistent»', 'Ingenting annet i lenken leses for dette ordet, og merkelappen beholdes ikke', 'sudokUI setter den samme merkelappen på egne lenker, fra en lukket liste der hver verdi gir ordet i parentes: utm_source=reddit (Reddit), ', ' eller poster (en plakat eller løpeseddel: merkelappen på QR-koden på plakatene og løpesedlene).', 'aldri hvem som delte den; alle andre verdier ignoreres'],
-      es: ['Si el navegador no indica nada, o solo indica la app de Android que abrió el enlace, el servidor lee una sola etiqueta del propio enlace, utm_source', 'utm_source=chatgpt.com', 'ChatGPT, Perplexity, Claude, Gemini o Copilot, la palabra es «un asistente de IA»', 'No se lee nada más del enlace para esta palabra, y la etiqueta no se guarda', 'sudokUI pone la misma etiqueta en enlaces propios, de una lista cerrada en la que cada valor da la palabra entre paréntesis: utm_source=reddit (Reddit), ', ' o poster (un cartel o folleto: la etiqueta del código QR de sus carteles y folletos).', 'nunca quién lo compartió; cualquier otro valor se ignora']
+      en: ['When the browser reports nothing, or names only the Android app that opened the link, the server reads one tag in the link itself, utm_source', 'utm_source=chatgpt.com', 'ChatGPT, Perplexity, Claude, Gemini or Copilot, the word is “an AI assistant”', 'Nothing else in the link is read for this word, and nothing of the tag is kept but the word it gives and, for a video, its short name.', 'sudokUI puts the same tag on links of its own, from a closed list in which each value gives the word in brackets: utm_source=reddit (Reddit), ', ' or poster (a poster or flyer: the tag on the QR code of its posters and flyers).', 'Such a tag says what kind of place the link was shared in, never who shared it; any other value is ignored'],
+      nb: ['Når nettleseren ikke oppgir noe, eller bare oppgir navnet på Android-appen som åpnet lenken, leser tjeneren én merkelapp i selve lenken, utm_source', 'utm_source=chatgpt.com', 'ChatGPT, Perplexity, Claude, Gemini eller Copilot, blir ordet «en KI-assistent»', 'Ingenting annet i lenken leses for dette ordet, og av merkelappen beholdes bare ordet den gir og, for en video, kortnavnet.', 'sudokUI setter den samme merkelappen på egne lenker, fra en lukket liste der hver verdi gir ordet i parentes: utm_source=reddit (Reddit), ', ' eller poster (en plakat eller løpeseddel: merkelappen på QR-koden på plakatene og løpesedlene).', 'aldri hvem som delte den; alle andre verdier ignoreres'],
+      es: ['Si el navegador no indica nada, o solo indica la app de Android que abrió el enlace, el servidor lee una sola etiqueta del propio enlace, utm_source', 'utm_source=chatgpt.com', 'ChatGPT, Perplexity, Claude, Gemini o Copilot, la palabra es «un asistente de IA»', 'No se lee nada más del enlace para esta palabra, y de la etiqueta solo se guarda la palabra que da y, si es de un vídeo, su nombre corto.', 'sudokUI pone la misma etiqueta en enlaces propios, de una lista cerrada en la que cada valor da la palabra entre paréntesis: utm_source=reddit (Reddit), ', ' o poster (un cartel o folleto: la etiqueta del código QR de sus carteles y folletos).', 'nunca quién lo compartió; cualquier otro valor se ignora']
     };
     for (const lang of HAND_CHECKED) {
       const text = PRIVACY[lang].sections.flatMap((s) => s.paragraphs).join(' ');
@@ -1936,7 +2051,7 @@ describe('the privacy page', () => {
       // the closed list of our own tags (LINK_TAGS), each value with the word it gives, as the page says the word
       for (const tag of LINK_TAGS) expect(text, `${lang} ${tag}`).toContain(`${tag} (${WORDS[lang][tag]}`);
       // in the order of the page's own list of words, which puts Lemmy and Mastodon after Discord
-      const order: (typeof LINK_TAGS)[number][] = ['reddit', 'enjoysudoku', 'hackernews', 'facebook', 'discord', 'fediverse', 'social', 'chat', 'mail', 'github', 'sudoku', 'directory', 'press', 'poster'];
+      const order: (typeof LINK_TAGS)[number][] = ['reddit', 'enjoysudoku', 'hackernews', 'facebook', 'discord', 'fediverse', 'youtube', 'social', 'chat', 'mail', 'github', 'sudoku', 'directory', 'press', 'poster'];
       expect([...order].sort()).toEqual([...LINK_TAGS].sort());
       const at = order.map((tag) => text.indexOf(`${tag} (${WORDS[lang][tag]}`));
       expect(at, lang).toEqual([...at].sort((a, b) => a - b));
@@ -2356,7 +2471,7 @@ describe('the privacy page', () => {
   });
 
   it('names every tag of its own with its word, in the list’s order, in German and French too', () => {
-    const order: (typeof LINK_TAGS)[number][] = ['reddit', 'enjoysudoku', 'hackernews', 'facebook', 'discord', 'fediverse', 'social', 'chat', 'mail', 'github', 'sudoku', 'directory', 'press', 'poster'];
+    const order: (typeof LINK_TAGS)[number][] = ['reddit', 'enjoysudoku', 'hackernews', 'facebook', 'discord', 'fediverse', 'youtube', 'social', 'chat', 'mail', 'github', 'sudoku', 'directory', 'press', 'poster'];
     for (const lang of ['de', 'fr'] as const) {
       const text = PRIVACY[lang].sections.flatMap((s) => s.paragraphs).join(' ');
       expect(text, lang).toContain('utm_source=chatgpt.com');
@@ -2364,6 +2479,31 @@ describe('the privacy page', () => {
       expect(at.every((i) => i >= 0), `${lang}: ${order.filter((_, i) => at[i] < 0)}`).toBe(true);
       expect(at, lang).toEqual([...at].sort((a, b) => a - b));
       for (const word of ['none', 'other', 'search', 'ai']) expect(text, `${lang} ${word}`).not.toContain(`utm_source=${word}`);
+    }
+  });
+
+  it('names every video tag and the short name kept for it, says when it is read and that it never says who came, in every language', () => {
+    const says = {
+      en: { landing: 'for a link from one of sudokUI’s own videos which video', or: 'or', kept: 'the video’s short name', when: 'When the browser reports YouTube’s own address, the server still reads this tag, only to see which video it was.', who: 'The tag never says who came.' },
+      nb: { landing: 'for en lenke fra en av sudokUIs egne videoer hvilken video', or: 'eller', kept: 'kortnavnet på videoen', when: 'Oppgir nettleseren adressen til YouTube, leser tjeneren likevel merkelappen, men bare for å se hvilken video det var.', who: 'Merkelappen sier aldri hvem som kom.' },
+      es: { landing: 'para un enlace de un vídeo propio de sudokUI qué vídeo', or: 'o', kept: 'el nombre corto del vídeo', when: 'Si el navegador indica la dirección de YouTube, el servidor lee la etiqueta de todos modos, solo para saber qué vídeo era.', who: 'La etiqueta nunca dice quién llegó.' },
+      de: { landing: 'bei einem Link von einem der eigenen sudokUI-Videos welches Video', or: 'oder', kept: 'der Kurzname des Videos', when: 'Meldet der Browser die Adresse von YouTube, liest der Server diesen Parameter trotzdem, aber nur, um zu sehen, welches Video es war.', who: 'Der Parameter sagt nie, wer gekommen ist.' },
+      fr: { landing: 'pour un lien accompagnant une vidéo de sudokUI le nom court de la vidéo', or: 'ou', kept: 'le nom court de la vidéo', when: 'Quand le navigateur indique l’adresse de YouTube, le serveur lit quand même cette étiquette, mais seulement pour savoir de quelle vidéo il s’agit.', who: 'L’étiquette ne dit jamais qui est venu.' }
+    };
+    /** a list as a sentence has it: a, b, c or d */
+    const listed = (names: string[], or: string) => `${names.slice(0, -1).join(', ')} ${or} ${names[names.length - 1]}`;
+    for (const lang of HOME_LANGS) {
+      const { paragraphs } = PRIVACY[lang].sections.find((s) => s.paragraphs.some((p) => p.includes('utm_source=reddit')))!;
+      const c = says[lang];
+      expect(paragraphs[0], lang).toContain(c.landing);
+      // the closed list as the code has it, in its order, and nothing more
+      const video = paragraphs.find((p) => p.includes('utm_source=youtube-'))!;
+      expect(video, lang).toContain(`utm_source=${listed(VIDEOS.map(videoTag), c.or)}.`);
+      expect(video, lang).toContain(`(${listed([...VIDEOS], c.or)})`);
+      expect(video.match(/youtube-[a-z]+/g), lang).toEqual(VIDEOS.map(videoTag));
+      for (const words of [c.kept, c.when, c.who]) expect(video, lang).toContain(words);
+      // before the sentence that any other value is ignored
+      expect(paragraphs.indexOf(video), lang).toBe(5);
     }
   });
 
@@ -2774,7 +2914,7 @@ describe("the admin page's Christmas section", () => {
   it('names every one of our own tags in the note on where landings came from, and the places a tag is for on their rows', () => {
     const main = renderAdmin(
       metricsOf(
-        (['social', 'mail', 'directory', 'chat'] as const).map((kind) => ({ day: '2026-10-12 00:00:00', event: 'landing', source: 'home', kind, via: '', n: 1, standalone: 0, offline: 0, optin: 0, optin_offline: 0, optin_returning: 0 })),
+        (['social', 'mail', 'directory', 'chat', 'youtube'] as const).map((kind) => ({ day: '2026-10-12 00:00:00', event: 'landing', source: 'home', kind, via: '', n: 1, standalone: 0, offline: 0, optin: 0, optin_offline: 0, optin_returning: 0 })),
         new Date('2026-10-13T09:30:00Z')
       )
     );
@@ -2782,12 +2922,13 @@ describe("the admin page's Christmas section", () => {
     expect(note).toContain('utm_source=poster, on the QR code of a poster or a flyer, as Paper');
     const rest = /another channel's word \(([^)]*)\) on that word's row/.exec(note)?.[1];
     expect(rest?.split(', ')).toEqual(LINK_TAGS.filter((t) => t !== 'poster'));
-    expect(note).toContain('any other value is ignored');
+    expect(note).toContain("a tag that names one of sudokUI's own videos (youtube-rating and the like) counts as YouTube; any other value is ignored");
     expect(note).toContain('docs/link-tags.md');
-    expect(main).toContain('<tr><td>Another social site or app (X, Instagram, Threads, LinkedIn, YouTube, Bluesky and the like)</td><td>1</td><td>0</td><td>1</td><td>25%</td></tr>');
-    expect(main).toContain('<tr><td>A mail app or webmail (a newsletter or an e-mail)</td><td>1</td><td>0</td><td>1</td><td>25%</td></tr>');
-    expect(main).toContain('<tr><td>An app directory (AlternativeTo, SaaSHub, Product Hunt, vetted.host, myslop.shop and the like)</td><td>1</td><td>0</td><td>1</td><td>25%</td></tr>');
-    expect(main).toContain('<tr><td>A chat app or site (WhatsApp, Messenger, Slack, Teams and the like)</td><td>1</td><td>0</td><td>1</td><td>25%</td></tr>');
+    expect(main).toContain('<tr><td>Another social site or app (X, Instagram, Threads, LinkedIn, Bluesky and the like)</td><td>1</td><td>0</td><td>1</td><td>20%</td></tr>');
+    expect(main).toContain("<tr><td>YouTube (sudokUI's own videos included)</td><td>1</td><td>0</td><td>1</td><td>20%</td></tr>");
+    expect(main).toContain('<tr><td>A mail app or webmail (a newsletter or an e-mail)</td><td>1</td><td>0</td><td>1</td><td>20%</td></tr>');
+    expect(main).toContain('<tr><td>An app directory (AlternativeTo, SaaSHub, Product Hunt, vetted.host, myslop.shop and the like)</td><td>1</td><td>0</td><td>1</td><td>20%</td></tr>');
+    expect(main).toContain('<tr><td>A chat app or site (WhatsApp, Messenger, Slack, Teams and the like)</td><td>1</td><td>0</td><td>1</td><td>20%</td></tr>');
   });
 
   it('knows outside the window that nothing is to be read, and asks the database anyway', async () => {

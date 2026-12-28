@@ -51,7 +51,10 @@ destination is `https://sudokui.app/?utm_source=reddit`. From the same
 day every word below that names a channel is a tag of the same name (all
 but `none`, `search`, `ai` and `other`): `utm_source=facebook`,
 `utm_source=social`, `utm_source=mail` and the rest;
-[link-tags.md](link-tags.md) has the link to post on each. The tag also wins over a referrer that names only the Android
+[link-tags.md](link-tags.md) has the link to post on each. Since version
+2.2.3, at the end of December 2026, YouTube has its own word, `youtube`
+(it was `social` before), and a link under one of our own videos says
+which video (`utm_source=youtube-rating` and the like). The tag also wins over a referrer that names only the Android
 app that opened the link (Google Lens, a phone's camera). A site's
 address as the referrer still decides. The advent
 calendar's launch posts say which link each one uses and the word it
@@ -67,7 +70,8 @@ shows as ([launch-posts-2026-12.md](launch-posts-2026-12.md)).
 | Lemmy (lemmy.world, lemmy.ml), Mastodon (mastodon.social, snabelen.no and a few more large servers) | `fediverse` |
 | Reddit, as the site or the Android app, or, with none, a link with `?utm_source=reddit` (our ads) | `reddit` |
 | Hacker News | `hackernews` |
-| YouTube, X, Bluesky, LinkedIn, Instagram and a few more social sites | `social` |
+| YouTube, as the site or its Android app, or, with none, a link with `?utm_source=youtube` or a tag of one of our own videos; `social` before version 2.2.3 | `youtube` |
+| X, Bluesky, LinkedIn, Instagram and a few more social sites | `social` |
 | GitHub | `github` |
 | ChatGPT, Perplexity, Claude, Gemini, Copilot, as the referrer or, with none, as the link's `utm_source` | `ai` |
 | A poster's or a flyer's QR code (`?utm_source=poster`, promo/print/) | `poster` |

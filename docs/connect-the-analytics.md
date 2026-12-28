@@ -438,8 +438,8 @@ for the Import dialog's picture of the rating gauge), for a rating
 checked the level shown again (the slot the dashboard reads a line's
 kind from), for a landing where it came from as one word
 (`none`, `search`, `ai`, `reddit`, `enjoysudoku`, `hackernews`,
-`facebook`, `discord`, `social`, `chat`, `mail`, `github`, `sudoku`,
-`directory`, `fediverse`, `press`, `poster`,
+`facebook`, `discord`, `youtube` (from version 2.2.3; `social` before),
+`social`, `chat`, `mail`, `github`, `sudoku`, `directory`, `fediverse`, `press`, `poster`,
 `other`; empty for landings counted before the word was kept; with no
 referrer, or one that names only an Android app, every word but `none`,
 `search` and `other` can come from the link's `utm_source` tag: `ai`
@@ -448,8 +448,10 @@ docs/link-tags.md), worker/telemetry.ts `landingWord`), for a
 play line the kind of game (`daily`, `new`, `practice`, `shared`,
 `advent`; empty from builds before November 2026); `blob6` for a share
 the way it went (`sheet`, `copy`, `save`), for a play line the app's
-language (`en`, `nb`, `es`; empty from those builds), none on a rating
-checked; `blob7` the door of
+language (`en`, `nb`, `es`; empty from those builds), for a landing
+whose word is `youtube` which of our own videos its link's tag named
+(`app`, `rating`, `short`, `lesson`; from version 2.2.3), empty on every
+other landing and on a rating checked; `blob7` the door of
 the advent calendar, `1` to `24`, on a door's play line, on a share of a
 door game (always on a door's line; on a link or a picture of a door game
 from the app of 25 November 2026 on) and on a landing on a door's address

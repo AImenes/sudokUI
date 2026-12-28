@@ -23,6 +23,6 @@ For a local check, run `npm run build`, then `npx wrangler deploy --dry-run --en
 
 ## Release
 
-After review and testing, open a separate release PR from `dev` into `main`. Every push to `main` can deploy before its post-push checks finish. Wait for release approval. Keep the long-lived `dev` branch. Merge `main` back into `dev` after a squash, signed release or production hotfix so they share history again.
+After review and testing, open a separate release PR from `dev` into `main`. Every push to `main` can deploy before its post-push checks finish. Wait for release approval. For 2.2.3, first set `YOUTUBE_FROM` in `worker/telemetry.ts` to the UTC day the version goes live ([why](online-goals.md#visits-from-youtube-version-223-december-2026)). Keep the long-lived `dev` branch. Merge `main` back into `dev` after a squash, signed release or production hotfix so they share history again.
 
 [Cloudflare guide to Wrangler environments](https://developers.cloudflare.com/workers/ci-cd/builds/advanced-setups/#wrangler-environments) · [Branch control](https://developers.cloudflare.com/workers/ci-cd/builds/build-branches/)

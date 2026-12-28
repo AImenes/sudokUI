@@ -720,7 +720,9 @@ before the launch:
   (`landingFrom` in worker/telemetry.ts): none, search, ai, reddit,
   enjoysudoku, hackernews, facebook, discord, social, chat, mail, github,
   sudoku, other; since November 2026 directory, fediverse and press;
-  and poster, which only a tag gives (below). The referrer is read for
+  poster, which only a tag gives (below); and since version 2.2.3, at the
+  end of December 2026, youtube, which was in social before ("Visits from
+  YouTube" at the end). The referrer is read for
   that word and never written. Browsers usually send only another site's origin, though a site can
   choose to send its full address, query and all; only the host (or an
   Android app's package) is used, and nothing of it is written. Most apps
@@ -761,11 +763,14 @@ before the launch:
   November 2026). A site's address as the referrer still decides, and so
   does a referrer the server cannot read (`none`); any other value, a
   different case or spaces around it aside, is ignored; nothing of the
-  address is written. Why
+  address is written but the word (and, since version 2.2.3, the short name
+  of one of our own videos). Why
   `utm_source` and not a short `?via=`: the Worker already reads that one
   parameter, so it still reads one and nothing else, and the privacy page
   names one; it is also the name every link tool and newsletter tool
-  knows. A tag names a channel, never a person or a group; the launch
+  knows. That holds for our own videos on YouTube too, whose tags are
+  more values of the same parameter. A tag names a channel or a video,
+  never a person or a group; the launch
   posts ([launch-posts-2026-12.md](launch-posts-2026-12.md)) say which
   link each post uses. It counts on
   every page that counts a landing: the share addresses, the daily's, a
@@ -1164,7 +1169,8 @@ home page, a share page, the advent calendar's page or a door's
 address), with the last 7 days and the 28 summed. The landings on the
 calendar's page are in it, as they are not in the 7-day table, which
 leaves only that page to the Christmas section; a door's address counts
-in the 7-day table with the share pages.
+in the 7-day table with the share pages. The visits from YouTube have a
+block of their own as well, by video ("Visits from YouTube" at the end).
 
 ### The query check: /admin?check
 
@@ -1174,7 +1180,8 @@ uses against the real Analytics Engine SQL API, one after the other: the
 main query; the Christmas section's (over the calendar's window from 1
 November, and before that over the last 30 days, so it meets the
 calendar page's landings and the doors' shares counted since 25
-November); the five further tables'; and the landings by word. For
+November); the five further tables'; the landings by word; and, since
+version 2.2.3, the visits from YouTube. For
 each it shows whether the API accepted it, its HTTP status, how many
 rows came back, how many of them the page's own reader keeps (fewer
 means a column it reads is missing or of another type, and that table
@@ -1555,3 +1562,52 @@ feedback@sudokui.app with their channel. Kept on a branch until the creator said
   there. A smaller heading for the narrowest screens is one rule in the
   pages' shared style (which the sitemap's dates do not count), for its
   own change on main, not one held back with this branch.
+
+## Visits from YouTube (version 2.2.3, December 2026)
+
+sudokUI has films of its own on YouTube, and the dashboard should show
+which of them bring people. Until version 2.2.3 a visit from YouTube was `social`,
+with X, Instagram and the rest. Two things changed, and no more of an
+address is read than before.
+
+- **A word of its own.** `youtube` is a landing word like the others:
+  youtube.com and youtu.be with their subdomains, the YouTube app on
+  Android (`com.google.android.youtube`), and `utm_source=youtube` by the
+  rules of every other tag.
+- **Which of our own videos.** `utm_campaign` would be the usual place,
+  but the privacy page promises that the server reads one tag in a link
+  and nothing else for the word. So the videos are more values of
+  `utm_source`, a closed list (`VIDEOS` in `worker/telemetry.ts`):
+  `youtube-app`, `youtube-rating`, `youtube-short` and `youtube-lesson`.
+  Each gives the word `youtube`, and the short name (`app`, `rating`,
+  `short`, `lesson`) goes in the landing's sixth blob, which was empty on
+  every landing; a door's landing keeps its door in the seventh. The name
+  is kept only when the word is `youtube` (`landingVideo`). With
+  YouTube's address as the referrer the address decides the word, and the
+  tag may still say which video. Opened from Reddit, the same link is
+  `reddit` and no video. The links are in [link-tags.md](link-tags.md).
+- **The block on `/admin`**, "Visits from YouTube", under "Where people
+  come from" (`worker/adminYoutube.ts`): a row a video, one for the
+  visits that named none, and all of them, with the last whole day, the
+  last 7 whole days against the 7 before and the last 28 against the 28
+  before. Numbers and the change in numbers, no percentages, as the
+  counts are small. It has a small query of its own over 56 whole days
+  (`youtubeQuery`), is in `/admin?check`, and says so when the query
+  fails. Under it, closed until opened, are the links for each video in
+  the five languages; a click or a tap on one selects it (on an iPhone or
+  iPad, press and hold), with no script.
+- **The day the word came.** Before it, YouTube is in `social` and cannot
+  be taken out, so a comparison that reaches back to that day or past it
+  would show a rise that is only the new word. The block shows a dash
+  there and says from which day each comparison is fair: 15 days after
+  for the week, 57 for the four weeks. "Changes in traffic" says the same
+  in a line for its own two weeks. The day is `YOUTUBE_FROM` in
+  `worker/telemetry.ts`: **set it to the UTC day the version goes live on
+  sudokui.app**. A visit already counted as `youtube` on an earlier day
+  moves it back by itself; a day set too early does not correct itself.
+- **What it does not say.** It counts visits the server saw arriving. A
+  browser that already holds sudokUI answers the link itself and is not
+  seen, many apps report nothing, and one person can count more than
+  once. Links in a Short's description or comments cannot be tapped on
+  YouTube, so a Short's viewers are counted only through the link on the
+  channel or a related film. Nothing ties a visit to a game.

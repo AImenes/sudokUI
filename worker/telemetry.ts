@@ -58,7 +58,7 @@
  * `home` where a share page says `p` or `daily` (LANDING_SLOTS), and so
  * does a door's address, /advent/<year>/<door>, with `advent` (and, from
  * 25 November 2026, the door in the seventh blob, as a door's play line
- * has it, the sixth left empty), and the
+ * has it, the sixth left empty but for a video's name, below), and the
  * advent calendar's public page, /advent/, /nb/julekalender/ and
  * /es/calendario-de-adviento/, with `calendar` (the owner's asking of 25
  * November 2026, to see which post or picture brought people to it): the
@@ -74,10 +74,15 @@
  * `poster` on the QR code of a poster or a flyer, `chat` on a link posted
  * in a chat, `reddit` on sudokUI's own ads on Reddit, `facebook`,
  * `social`, `mail` and the rest on a link the owner posts there, each
- * giving the word of the same name. Any other value is ignored. The one
- * other thing the landing count reads from the address is the marker of
- * sudokUI's app from Google Play, from=play, and only to leave that app's
- * own opening out.
+ * giving the word of the same name. A link under one of sudokUI's own
+ * videos on YouTube says which video in the same parameter
+ * (utm_source=youtube-rating, VIDEOS), read for that when YouTube's own
+ * address is the referrer too: its word is `youtube`, and the video's
+ * short name goes in the sixth blob, which is empty for every other
+ * landing (landingVideo, from version 2.2.3). Any other value is ignored.
+ * The one other thing the landing count reads from the address is the
+ * marker of sudokUI's app from Google Play, from=play, and only to leave
+ * that app's own opening out.
  *
  * The dataset is an interface, so the tests and the dev and preview
  * servers run the whole thing over memory (memoryEvents).
@@ -219,7 +224,7 @@ export interface TelemetryEvent {
   assisted?: boolean;
 }
 
-/** what goes to WAE: one index, four blobs (five for a rating checked, six for a share or a play line with its kind and language, seven for a door's play line or share, eight for a solve that says whether help was used, five for a landing, seven for a door's landing), six doubles (see the header) */
+/** what goes to WAE: one index, four blobs (five for a rating checked, six for a share or a play line with its kind and language, seven for a door's play line or share, eight for a solve that says whether help was used, five for a landing, six for one from a named video of ours, seven for a door's landing), six doubles (see the header) */
 export interface DataPoint {
   indexes: string[];
   blobs: string[];
@@ -472,7 +477,8 @@ export function isLanding(request: Request): boolean {
  * is no referrer's: only our own tag on a poster's QR code gives it
  * (LINK_TAGS, linkTag); every other word that names a channel can come
  * from a tag of the same name too, and a tag outranks an app's name
- * (landingWord). The word is all that is written, never the address.
+ * (landingWord). The word is all that is written, never the address
+ * (and, for `youtube`, which of our own videos: landingVideo).
  */
 export const LANDING_FROM = [
   'none',
@@ -483,6 +489,7 @@ export const LANDING_FROM = [
   'hackernews',
   'facebook',
   'discord',
+  'youtube',
   'social',
   'chat',
   'mail',
@@ -495,6 +502,14 @@ export const LANDING_FROM = [
   'other'
 ] as const;
 export type LandingFrom = (typeof LANDING_FROM)[number];
+
+/**
+ * The UTC day YouTube got a word of its own, `youtube`, with version 2.2.3:
+ * the day that version went live on sudokui.app. Until then its landings
+ * were counted as `social`, so the dashboard compares no two periods that
+ * reach back to this day or past it (worker/adminInsights.ts, youtubeSince)
+ */
+export const YOUTUBE_FROM = '2026-12-29';
 
 /**
  * Our own tags, for the links the owner posts (docs/link-tags.md has a
@@ -515,7 +530,8 @@ export type LandingFrom = (typeof LANDING_FROM)[number];
  * mostly gives the same word, so a tag there costs nothing. `poster` is a
  * word only a tag gives; each of the others adds to the referrer's word
  * of the same name. `poster` and `chat` from 26 November 2026, `reddit`
- * and the rest from 1 December 2026.
+ * and the rest from 1 December 2026, `youtube` from version 2.2.3
+ * (YOUTUBE_FROM), with a tag for each of our own videos (VIDEOS).
  *
  * Not tags: `none` and `other`, which name no channel; `search`, where no
  * one posts a link; and `ai`, which has its own rule (an assistant's
@@ -535,6 +551,7 @@ export const LINK_TAGS = [
   'hackernews',
   'facebook',
   'discord',
+  'youtube',
   'social',
   'chat',
   'mail',
@@ -546,6 +563,28 @@ export const LINK_TAGS = [
   'poster'
 ] as const satisfies readonly LandingFrom[];
 export type LinkTag = (typeof LINK_TAGS)[number];
+
+/**
+ * sudokUI's own videos on YouTube, by the short name a landing keeps, and
+ * the values of utm_source that name them (videoTag): a closed list, as
+ * the tags above are, and further values of the same one parameter, so
+ * nothing more of an address is read. Each gives the word `youtube`.
+ *
+ *   app     youtube-app     the film that presents the app (youtube.com/watch?v=qcFPhwcDyj0)
+ *   rating  youtube-rating  the film about the ratings (youtu.be/gwS4R4n3wL8)
+ *   short   youtube-short   the Short about the ratings
+ *   lesson  youtube-lesson  the tutorials
+ *
+ * A name says which of our videos the link stood under, never who came.
+ * A video added here goes on the privacy page, in docs/link-tags.md and
+ * under its label on the dashboard (worker/adminYoutube.ts) in the same
+ * commit
+ */
+export const VIDEOS = ['app', 'rating', 'short', 'lesson'] as const;
+export type Video = (typeof VIDEOS)[number];
+
+/** the utm_source of a link under one of our own videos: youtube-rating */
+export const videoTag = (video: Video) => `youtube-${video}` as const;
 
 /** the AI assistants, by their hosts: as a referrer, and as the utm_source tag on a link they give (assistantTagged) */
 const AI_HOSTS = ['chatgpt.com', 'chat.openai.com', 'perplexity.ai', 'claude.ai', 'gemini.google.com', 'copilot.microsoft.com'];
@@ -585,9 +624,10 @@ const FROM_HOSTS: [LandingFrom, string[]][] = [
   ['hackernews', ['news.ycombinator.com', 'hn.algolia.com']],
   ['facebook', ['facebook.com', 'fb.com', 'fb.me']],
   ['discord', ['discord.com', 'discordapp.com', 'discord.gg']],
+  ['youtube', ['youtube.com', 'youtu.be']],
   [
     'social',
-    ['t.co', 'x.com', 'twitter.com', 'linkedin.com', 'lnkd.in', 'bsky.app', 'instagram.com', 'threads.net', 'threads.com', 'pinterest.com', 'tumblr.com', 'youtube.com', 'tiktok.com', 'vk.com']
+    ['t.co', 'x.com', 'twitter.com', 'linkedin.com', 'lnkd.in', 'bsky.app', 'instagram.com', 'threads.net', 'threads.com', 'pinterest.com', 'tumblr.com', 'tiktok.com', 'vk.com']
   ],
   // Lemmy's two best-known instances and some common Mastodon servers,
   // Norway's own among them; any other server reads as other
@@ -658,6 +698,7 @@ const FROM_APPS: [LandingFrom, string[]][] = [
   ['reddit', ['com.reddit.frontpage']],
   ['facebook', ['com.facebook.katana', 'com.facebook.lite']],
   ['discord', ['com.discord']],
+  ['youtube', ['com.google.android.youtube']],
   [
     'social',
     [
@@ -666,7 +707,6 @@ const FROM_APPS: [LandingFrom, string[]][] = [
       'com.instagram.android',
       'com.instagram.barcelona',
       'xyz.blueskyweb.app',
-      'com.google.android.youtube',
       'com.zhiliaoapp.musically',
       'com.pinterest',
       'com.tumblr'
@@ -738,14 +778,22 @@ export function assistantTagged(address: string): boolean {
 
 /**
  * Which of our own tags (LINK_TAGS) the address a landing asked for
- * carries in utm_source, in any case and with any spaces around it; null
- * for none, and for any other value, which is ignored. That one parameter
- * is the only thing read from the address for the word, and nothing of
- * it is kept.
+ * carries in utm_source, in any case and with any spaces around it; a
+ * video's tag (VIDEOS) is `youtube`; null for none, and for any other
+ * value, which is ignored. That one parameter is the only thing read from
+ * the address for the word, and nothing of it is kept but the word and a
+ * video's short name (landingVideo).
  */
 export function linkTag(address: string): LinkTag | null {
   const tag = sourceTag(address);
-  return (LINK_TAGS as readonly string[]).includes(tag) ? (tag as LinkTag) : null;
+  if ((LINK_TAGS as readonly string[]).includes(tag)) return tag as LinkTag;
+  return linkVideo(address) ? 'youtube' : null;
+}
+
+/** which of our own videos (VIDEOS) the same parameter names, in any case and with any spaces around it; null for none, and for any other value, youtube-anything too */
+export function linkVideo(address: string): Video | null {
+  const tag = sourceTag(address);
+  return VIDEOS.find((video) => videoTag(video) === tag) ?? null;
 }
 
 /**
@@ -774,7 +822,8 @@ function appReferrer(referer: string): boolean {
  * Android phone that scans a poster's code with Google Lens or its own
  * camera can name the scanning app. A web referrer (a site's address)
  * always decides, and so does one the server cannot read (`none`), tag
- * or not.
+ * or not; which of our own videos a link from YouTube stood under is read
+ * apart (landingVideo).
  */
 export function landingWord(request: Request): LandingFrom {
   const referer = request.headers.get('referer');
@@ -782,6 +831,15 @@ export function landingWord(request: Request): LandingFrom {
   if (referer && !appReferrer(referer)) return word;
   return assistantTagged(request.url) ? 'ai' : (linkTag(request.url) ?? word);
 }
+
+/**
+ * Which of our own videos on YouTube a landing's link stood under, or null.
+ * Only for a landing whose word is `youtube`, whichever gave the word: with
+ * YouTube's address as the referrer the address decides the word, and the
+ * link's tag may still say which video. The same link opened from another
+ * site (reddit.com) is that site's word and no video
+ */
+export const landingVideo = (request: Request, word: LandingFrom): Video | null => (word === 'youtube' ? linkVideo(request.url) : null);
 
 /**
  * Which page a landing was on, in the point's source slot: a puzzle's
@@ -797,16 +855,21 @@ export type LandingSlot = (typeof LANDING_SLOTS)[number];
  * Counts a landing on a share page or a home page when the request is one
  * (isLanding): a `landing` point with the band the page knows (a home
  * page knows none), which page it was (LANDING_SLOTS) in the source slot,
- * the Worker's version, the country and where it came from (landingWord),
- * and for a door's address which door, in the seventh blob.
+ * the Worker's version, the country and where it came from (landingWord);
+ * then, in the sixth blob, which of our own videos (landingVideo), and for
+ * a door's address which door, in the seventh. A landing with neither
+ * keeps its five blobs, and a door's with no video its empty sixth.
  * True when a point was written.
  */
 export function countLanding(dataset: AnalyticsEngineLike | null | undefined, request: Request, slot: LandingSlot, level?: Level, door?: number): boolean {
   if (!dataset || !isLanding(request)) return false;
   try {
-    const blobs = [level ?? '', slot, WORKER_VERSION, countryOf(request), landingWord(request)];
+    const word = landingWord(request);
+    const video = landingVideo(request, word);
+    const blobs = [level ?? '', slot, WORKER_VERSION, countryOf(request), word];
+    if (video) blobs.push(video);
     // a door's address says which door, in the seventh place, as a door's play line does
-    if (slot === 'advent' && door && Number.isInteger(door) && door >= 1 && door <= DOOR_MAX) blobs.push('', String(door));
+    if (slot === 'advent' && door && Number.isInteger(door) && door >= 1 && door <= DOOR_MAX) blobs.push(...(video ? [] : ['']), String(door));
     dataset.writeDataPoint({
       indexes: ['landing'],
       blobs,

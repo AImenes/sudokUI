@@ -116,7 +116,8 @@ describe('the whole page as text', () => {
     expect(lines).toContain('- Begun by 10:00 UTC: 16 (yesterday by 10:00, 14; 13-day median 16 · practice included; 24% by then · peak 18:00–19:00 UTC)');
     // every table: its header row, the rule, a row per row, unpadded, nothing aligned; a long table's column that is 0 or —
     // on every row named once instead, after the table (the doors still to come, every column but their days and ratings)
-    const tables = [...html.matchAll(/<table[\s\S]*?<\/table>/g)];
+    // (but the links to copy under Visits from YouTube, which the page marks no-text)
+    const tables = [...withoutRepeats(html).matchAll(/<table[\s\S]*?<\/table>/g)];
     const rules = lines.filter((l) => /^\|(-\|)+$/.test(l));
     expect(rules).toHaveLength(tables.length);
     let quietTables = 0;

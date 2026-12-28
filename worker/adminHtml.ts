@@ -186,6 +186,9 @@ th{white-space:normal;background:var(--head);font-weight:600;font-size:13px;line
 td:first-child,th:first-child{text-align:left;position:sticky;left:0;z-index:1}
 th:first-child{z-index:2}
 table.labels td:first-child{white-space:normal;min-width:12em;max-width:34ch}
+td.links,th.links{text-align:left;white-space:normal}
+.links div+div{margin-top:6px}
+.pick{overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
 tbody tr:nth-child(even) td{background:var(--stripe)}
 tbody tr:last-child td{border-bottom:0}
 tbody tr:hover td{background:var(--soft)}

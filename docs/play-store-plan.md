@@ -100,7 +100,7 @@ Play's own definitions decide the boxes (developer.android.com, "Data safety sec
 - **Encrypted in transit:** Yes, HTTPS only.
 - **Deletion:** recommend Yes. What a player sends in a report is deleted on request at feedback@sudokui.app (the privacy page says so). The counts carry nothing that could be matched to a person, and expire after three months, all but each day's totals of games begun and solved, everyone's together, which the database keeps. The rule that apps must offer account deletion applies only to apps with accounts.
 - **No ads; no advertising ID.** Check that the built bundle's manifest has no `AD_ID` permission.
-- **Optional, with one condition.** A landing (the page, the level, the country and one word for where it came from) is counted from the request, which no switch can stop. That is why the code part stops counting the app's own opens as landings (below). Until that ships, mark location and app interactions as not optional.
+- **Optional, with one condition.** A landing (the page, the level, the country, one word for where it came from and, for a link from one of our own videos on YouTube, which video) is counted from the request, which no switch can stop. That is why the code part stops counting the app's own opens as landings (below). Until that ships, mark location and app interactions as not optional.
 
 **Rule from now on:** when privacy.ts changes, re-check this form in the same week. A wrong Data safety answer is a policy breach on Play, not just a stale page.
 

@@ -6,14 +6,17 @@
 import { esc } from './adminHtml';
 import type { DayRow } from './adminModel';
 import { MEDIAN_FROM, MORE_DAYS, TOP_VERSIONS, type MoreMetrics } from './adminMore';
-import { LANDING_FROM, type LandingFrom } from './telemetry';
+import { LANDING_FROM, YOUTUBE_FROM, type LandingFrom } from './telemetry';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const date = (day: string) => new Date(day + 'T00:00:00Z');
 const short = (d: Date) => `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
-const num = (n: number) => n.toLocaleString('en-GB');
-const change = (delta: number) => (delta > 0 ? '+' : delta < 0 ? '−' : '') + num(Math.abs(delta));
+/** a UTC day with its year, 29 Dec 2026 */
+export const dayInWords = (day: string) => `${short(date(day))} ${day.slice(0, 4)}`;
+export const num = (n: number) => n.toLocaleString('en-GB');
+/** how much more or less than before: +3, −3, 0 */
+export const change = (delta: number) => (delta > 0 ? '+' : delta < 0 ? '−' : '') + num(Math.abs(delta));
 
 type Count = (day: DayRow) => number;
 interface Measure {
@@ -168,10 +171,28 @@ export function weekOverview(days: DayRow[]): string {
 
 const channel: Record<LandingFrom | '', string> = {
   none: 'No referrer', search: 'Search', ai: 'AI assistants', reddit: 'Reddit', enjoysudoku: 'Enjoy Sudoku',
-  hackernews: 'Hacker News', facebook: 'Facebook', discord: 'Discord', social: 'Social', chat: 'Chat',
+  hackernews: 'Hacker News', facebook: 'Facebook', discord: 'Discord', youtube: 'YouTube', social: 'Social', chat: 'Chat',
   mail: 'Email', github: 'GitHub', sudoku: 'Sudoku sites', directory: 'Directories', fediverse: 'Fediverse',
   press: 'Press', poster: 'Posters', other: 'Other', '': 'Unrecorded'
 };
+
+/**
+ * The UTC day YouTube got a word of its own: the day version 2.2.3 went
+ * live (YOUTUBE_FROM), or the first day the rows hold the word, should that
+ * be earlier. That day began under the old word, so only the days after it
+ * can be set against each other
+ */
+export const youtubeSince = (firstSeen?: string) => (firstSeen && firstSeen < YOUTUBE_FROM ? firstSeen : YOUTUBE_FROM);
+
+/** Until both weeks lie after that day, a rise of YouTube and a fall of Social may be only the new word: the line that says so, and from when it is over. */
+function newWord(days: DayRow[], current: DayRow[], prior: DayRow[]) {
+  const since = youtubeSince(days.find(d => (d.landingsFrom.youtube ?? 0) > 0)?.day);
+  if (prior[0].day > since || current[6].day < since) return '';
+  const clear = date(since);
+  clear.setUTCDate(clear.getUTCDate() + 15);
+  return `
+    <p class="meta">YouTube was counted under Social until ${dayInWords(since)}. Before ${dayInWords(clear.toISOString().slice(0, 10))}, a change in either may be only the new word.</p>`;
+}
 
 /** Use the union of both weeks so a source that fell to zero is still visible. */
 export function sourceComparison(days: DayRow[]) {
@@ -180,14 +201,14 @@ export function sourceComparison(days: DayRow[]) {
   const { current, prior } = weeks;
   const sources = [...LANDING_FROM, '' as const].map(key => {
     const visits = (d: DayRow) => d.landingsFrom[key] ?? 0;
-    return { name: channel[key], ...compare(current, prior, visits), active: current.filter(d => visits(d) > 0).length };
+    return { key, name: channel[key], ...compare(current, prior, visits), active: current.filter(d => visits(d) > 0).length };
   }).filter(s => s.now + s.before > 0)
     .sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta) || b.now - a.now || a.name.localeCompare(b.name));
   if (!sources.length) return '';
   const rows = sources.map(s => `<tr><td>${esc(s.name)}</td><td>${num(s.now)}</td><td>${num(s.before)}</td><td>${change(s.delta)}</td>
     <td>${s.active} / 7</td></tr>`).join('');
   return `<h3>Changes in traffic</h3>
-    <p class="meta">${period(current)} vs ${period(prior)} · UTC. Biggest changes first. The Days column shows how many of the last seven days had a home or share page visit from each source.</p>
+    <p class="meta">${period(current)} vs ${period(prior)} · UTC. Biggest changes first. The Days column shows how many of the last seven days had a home or share page visit from each source.</p>${sources.some(s => s.key === 'youtube' || s.key === 'social') ? newWord(days, current, prior) : ''}
     <div class="wide focus-table"><table>
       <thead><tr><th>Source</th><th>Recent</th><th>Prior</th><th>Change</th><th>Days</th></tr></thead>
       <tbody>${rows}</tbody></table></div>`;
