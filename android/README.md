@@ -210,7 +210,9 @@ Once the app exists in Play Console (the plan's owner's step 4):
    review has passed **and** the `assetlinks.json` checks in the next
    section pass; before that, the app shows an address bar. Post it to
    the group, which mails it to every member: each opens it on the phone,
-   signed in with the Google account they joined the group with.
+   signed in with the Google account they joined the group with. Put it in
+   the group's welcome message as well, for those who join later: the post
+   does not reach them (promo/play/testers.md).
 
 ## The two fingerprints, and assetlinks.json
 

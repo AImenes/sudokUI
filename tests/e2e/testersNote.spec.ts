@@ -1,17 +1,21 @@
 /**
- * The Settings invitation for testers of the app from Google Play, on the
- * production build (src/ui/testersNote.tsx): an Android phone in a browser
- * tab sees it, with a plain link to the testers' group on Google Groups
- * that opens in a new tab, tells Google nothing of the page and sends
- * nothing to sudokui.app; the app from Google Play (?from=play), sudokUI
- * installed from the browser, a computer and an iPhone do not, nor anyone
- * from 1 March 2027. It fits a 320 px phone in every language, in the
- * daylight and the dark theme, a phone on its side and a tablet either way
- * up, with its link underlined, and leaves the footer's lines as they were
- * and the board and the keys where they were. Nothing is kept for it, so
+ * The invitation to test the app from Google Play, on the production build
+ * (src/ui/testersNote.tsx): an Android phone in a browser tab, in Chrome,
+ * Samsung Internet or Firefox, sees it in Settings right under "Install
+ * app", and on the win screen after the fifth finished puzzle and every
+ * 25th, with a plain link to the testers' group on Google Groups that opens
+ * in a new tab, tells Google nothing of the page and sends nothing to
+ * sudokui.app; the app from Google Play (?from=play), sudokUI installed
+ * from the browser, a computer and an iPhone do not, nor anyone from 1
+ * March 2027. It fits phones from 320 px up in every language, in the
+ * daylight and the dark theme, with the text at twice its size too, a phone
+ * on its side and a tablet either way up, with its link underlined, and
+ * leaves the board and the keys where they were. Nothing is kept for it, so
  * nothing is offered to put it away.
  */
 import { test, expect, Page } from '@playwright/test';
+import { parseGrid, gridToString } from '../../src/engine/board';
+import { solve } from '../../src/engine/bruteForce';
 import { gameOnBoard } from './ready';
 
 /** the group's page, as the owner made it (TESTERS_GROUP in src/ui/testersNote.tsx) */
@@ -53,9 +57,12 @@ test.describe('an Android phone in a browser tab', () => {
     await open(page);
     const note = page.locator(NOTE);
     await expect(note).toBeVisible();
-    await expect(note).toContainText('Have an Android phone? Help test sudokUI’s app on Google Play.');
-    await expect(note).toContainText('(on Google Groups, with a Google account)');
-    const link = note.getByRole('link', { name: 'Join the testers’ group' });
+    await expect(note).toContainText('Help bring sudokUI to Google Play');
+    await expect(note).toContainText('We’re looking for Android players to test the app for at least 14 days.');
+    await expect(note).toContainText('Use your Google Play account. A separate invitation to the test follows.');
+    // right under Install app, and before the player's own page
+    await expect(page.locator('.pref-index > .home-screen-help + .testers-note + .pref-you')).toHaveCount(1);
+    const link = note.getByRole('link', { name: 'Join the testing group' });
     await expect(link).toHaveAttribute('href', TESTERS_GROUP);
     await expect(link).toHaveAttribute('target', '_blank');
     await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
@@ -144,14 +151,15 @@ for (const [name, use] of [
   });
 }
 
-/** The invitation and its link fit inside Settings and have readable contrast. */
-async function expectNoteFits(page: Page, label: string) {
-  const note = page.locator(NOTE);
+/** The invitation and its link fit inside the dialog they stand in, Settings or the win screen, and have readable contrast. */
+async function expectNoteFits(page: Page, label: string, dialog = '.settings-dialog') {
+  const at = `${dialog} .testers-note`;
+  const note = page.locator(at);
   await note.scrollIntoViewIfNeeded();
   await expect(note.locator('a')).toBeVisible();
   const fit = await page.evaluate((selector) => {
     const el = document.querySelector(selector)!;
-    const dialog = document.querySelector('.settings-dialog')!.getBoundingClientRect();
+    const dialog = el.closest('.modal')!.getBoundingClientRect();
     const box = el.getBoundingClientRect();
     const parts = [el, ...el.querySelectorAll('*')].map((p) => p.getBoundingClientRect());
     /** WCAG's contrast of a colour against the first solid background behind the note */
@@ -177,13 +185,17 @@ async function expectNoteFits(page: Page, label: string) {
       pageWide: document.documentElement.scrollWidth <= window.innerWidth && document.querySelector('.layout')!.scrollWidth <= window.innerWidth,
       underlined: getComputedStyle(link).textDecorationLine.includes('underline'),
       text: contrast(getComputedStyle(el).color),
+      small: contrast(getComputedStyle(el.querySelector('small')!).color),
+      tap: link.getBoundingClientRect().height,
       link: contrast(getComputedStyle(link).color),
       found: bg.length === 3
     };
-  }, NOTE);
+  }, at);
   expect(fit, label).toMatchObject({ inside: true, onScreen: true, pageWide: true, underlined: true, found: true });
   expect(fit.text, `${label} text`).toBeGreaterThanOrEqual(4.5);
+  expect(fit.small, `${label} small print`).toBeGreaterThanOrEqual(4.5);
   expect(fit.link, `${label} link`).toBeGreaterThanOrEqual(4.5);
+  expect(fit.tap, `${label} link’s height`).toBeGreaterThanOrEqual(44);
   // Showing this prompt never changes the playing surface underneath.
   const layout = await page.evaluate((selector) => {
     const note = document.querySelector<HTMLElement>(selector)!;
@@ -194,31 +206,121 @@ async function expectNoteFits(page: Page, label: string) {
     const after = boxes();
     note.hidden = false;
     return { before, after };
-  }, NOTE);
+  }, at);
   expect(layout.before.length).toBeGreaterThan(9);
   expect(layout.before, label).toEqual(layout.after);
 }
 
 const LANGS = [
-  ['/', 'Join the testers’ group'],
+  ['/', 'Join the testing group'],
   ['/nb/', 'Bli med i testgruppen'],
-  ['/es/', 'Únete al grupo de pruebas']
+  ['/es/', 'Únete al grupo de pruebas'],
+  ['/de/', 'Tritt der Testgruppe bei'],
+  ['/fr/', 'Rejoindre le groupe des testeurs']
 ] as const;
 
-test.describe('a 320 px Android phone', () => {
-  test.use({ viewport: { width: 320, height: 568 }, userAgent: ANDROID, hasTouch: true, isMobile: true });
+for (const [width, height] of [[320, 568], [360, 640], [390, 844], [412, 915]]) {
+  test.describe(`an Android phone of ${width} by ${height}`, () => {
+    test.use({ viewport: { width, height }, userAgent: ANDROID, hasTouch: true, isMobile: true });
 
-  for (const theme of ['light', 'dark'] as const) {
-    test(`fits the line in English, Norwegian and Spanish, readable and its link underlined in the ${theme} theme, the footer’s lines as they were`, async ({ page }) => {
+    for (const theme of ['light', 'dark'] as const) {
+      test(`fits the invitation in five languages, readable and its link underlined, in the ${theme} theme, the text at twice its size too`, async ({ page }) => {
+        await page.clock.setFixedTime(noon('2026-12-08'));
+        for (const [path, link] of LANGS) {
+          await open(page, path, theme);
+          expect(await page.evaluate(() => document.documentElement.dataset.theme), path).toBe(theme);
+          await expect(page.locator(NOTE).getByRole('link', { name: link })).toBeAttached();
+          await expectNoteFits(page, `${path} ${theme}`);
+          await page.addStyleTag({ content: '.testers-note strong { font-size: 32px !important } .testers-note :is(p, a) { font-size: 28px !important } .testers-note small { font-size: 26px !important }' });
+          await expectNoteFits(page, `${path} ${theme}, large text`);
+        }
+      });
+    }
+  });
+}
+
+for (const [name, userAgent] of [
+  ['Samsung Internet', 'Mozilla/5.0 (Linux; Android 14; SAMSUNG SM-S911B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/27.0 Chrome/125.0.0.0 Mobile Safari/537.36'],
+  ['Firefox', 'Mozilla/5.0 (Android 14; Mobile; rv:133.0) Gecko/133.0 Firefox/133.0']
+] as const) {
+  test.describe(`${name} on Android`, () => {
+    test.use({ viewport: { width: 412, height: 915 }, userAgent, hasTouch: true, isMobile: true });
+
+    test('sees it as Chrome does', async ({ page }) => {
       await page.clock.setFixedTime(noon('2026-12-08'));
-      for (const [path, link] of LANGS) {
-        await open(page, path, theme);
-        expect(await page.evaluate(() => document.documentElement.dataset.theme), path).toBe(theme);
-        await expect(page.locator(NOTE).getByRole('link', { name: link })).toBeAttached();
-        await expectNoteFits(page, `${path} ${theme}`);
-      }
+      await open(page);
+      await expect(page.locator(NOTE).getByRole('link')).toHaveAttribute('href', TESTERS_GROUP);
+    });
+  });
+}
+
+/** a player who has finished this many puzzles, solving one more; the win screen it ends on */
+async function win(page: Page, before: number, path = '/', settings: Record<string, unknown> = {}) {
+  await page.addInitScript(
+    ([n, more]) => {
+      if (localStorage.getItem('sudokui-stats-v1')) return;
+      localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: { theme: 'dark', themePicked: true, countPlaysAsked: true, ...more }, version: 2 }));
+      if (n) localStorage.setItem('sudokui-stats-v1', JSON.stringify({ state: { bands: { Easy: { solves: n - 1, unassisted: n - 1, bestMs: 60000, totalMs: 60000 * n }, Medium: { solves: 1, unassisted: 0, bestMs: 0, totalMs: 0 } } }, version: 0 }));
+    },
+    [before, settings] as const
+  );
+  await page.goto(`${path}#p=${EASY}`);
+  await gameOnBoard(page, EASY);
+  const solution = gridToString(solve(parseGrid(EASY)!)!);
+  const box = (await page.locator('svg.board').boundingBox())!;
+  for (let cell = 0; cell < 81; cell++) {
+    if (EASY[cell] !== '.') continue;
+    await page.mouse.click(box.x + ((cell % 9) + 0.5) * (box.width / 9), box.y + (Math.floor(cell / 9) + 0.5) * (box.height / 9));
+    await page.keyboard.press(`Digit${solution[cell]}`);
+  }
+  await expect(page.locator('.modal.victory')).toBeVisible();
+}
+const WIN_NOTE = '.modal.victory .testers-note';
+
+test.describe('the win screen on an Android phone', () => {
+  test.use({ viewport: { width: 360, height: 740 }, userAgent: ANDROID, hasTouch: true, isMobile: true });
+
+  test('asks after the fifth finished puzzle, last on the screen, with nothing kept for it', async ({ page }) => {
+    const sent = await lines(page);
+    await win(page, 4);
+    const note = page.locator(WIN_NOTE);
+    await expect(note.getByRole('link', { name: 'Join the testing group' })).toHaveAttribute('href', TESTERS_GROUP);
+    await expect(page.locator('.modal.victory > .testers-note:last-child')).toHaveCount(1);
+    await expectNoteFits(page, 'win screen', '.modal.victory');
+    // the way on is where it was: the buttons stand above it
+    const order = await page.evaluate(() => ['.win-main', '.win-more', '.testers-note'].map((c) => document.querySelector(`.modal.victory ${c}`)!.getBoundingClientRect().top));
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    const kept = await page.evaluate(() => [...Object.keys(localStorage), ...Object.values(localStorage), ...Object.keys(sessionStorage)].join('\n'));
+    expect(kept).not.toMatch(/tester/i);
+    expect(sent.join('\n')).not.toMatch(/tester/i);
+  });
+
+  for (const [before, asks] of [[3, false], [5, false], [23, false], [24, true]] as const) {
+    test(`after ${before + 1} finished puzzles it ${asks ? 'asks' : 'does not'}`, async ({ page }) => {
+      await win(page, before);
+      await expect(page.locator(WIN_NOTE)).toHaveCount(asks ? 1 : 0);
     });
   }
+
+  test('says nothing of it in the app from Google Play', async ({ page }) => {
+    await win(page, 4, '/?from=play');
+    await expect(page.locator(WIN_NOTE)).toHaveCount(0);
+  });
+
+  test('leaves the first win’s line about counting plays alone', async ({ page }) => {
+    await win(page, 4, '/', { countPlaysAsked: false });
+    await expect(page.locator('.modal.victory .count-note')).toBeVisible();
+    await expect(page.locator(WIN_NOTE)).toHaveCount(0);
+  });
+});
+
+test.describe('the win screen on a computer', () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  test('never asks', async ({ page }) => {
+    await win(page, 4);
+    await expect(page.locator(WIN_NOTE)).toHaveCount(0);
+  });
 });
 
 /** an Android tablet's Chrome asking for the mobile site: Android named, without "Mobile" */
@@ -233,7 +335,7 @@ for (const [name, use] of [
   test.describe(name, () => {
     test.use({ ...use, hasTouch: true, isMobile: true });
 
-    test('shows the line in Settings in every language, moving neither the board nor a key, the page never scrolling sideways', async ({ page }) => {
+    test('shows the invitation in Settings in every language, moving neither the board nor a key, the page never scrolling sideways', async ({ page }) => {
       await page.clock.setFixedTime(noon('2026-12-08'));
       for (const [path, link] of LANGS) {
         await open(page, path);

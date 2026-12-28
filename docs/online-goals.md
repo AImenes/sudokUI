@@ -1435,17 +1435,16 @@ TWA launch count as its own landing kind?"), package `app.sudokui`.
   leaving the column out while it is 0 on every day.
 - **The call for testers** (8 December 2026, until 1 March 2027). With
   the testers' Google Group made ([play-store-plan.md](play-store-plan.md),
-  Status), the site asks too: one line at the top of the footer, "Have an
-  Android phone? Help test sudokUI's app on Google Play.", a link to the
-  group's page, "Join the testers' group", and in brackets that it is on
-  Google Groups, with a Google account (`TestersNote`,
-  src/ui/testersNote.tsx). Shown only in a browser tab on an Android phone
-  or tablet: the user agent says Android (or Chromium's
-  `userAgentData.platform` does), `playedFrom` is `tab`, and the local
-  date is before `TESTERS_END`. So not in the app from Google Play (its
-  marker), not in the app installed from the browser (which the Play app
-  plays as after a reload the browser makes itself, so leaving it out
-  keeps the line out of the Play app every time; still not
+  Status), the site asks too (`TestersNote`, src/ui/testersNote.tsx):
+  "Help bring sudokUI to Google Play", one sentence, a link to the group,
+  "Join the testing group", and that it takes the Google Play account and
+  that a separate invitation to the test follows. Shown only in a browser
+  tab on an Android phone or tablet: the user agent says Android (or
+  Chromium's `userAgentData.platform` does), `playedFrom` is `tab`, and
+  the local date is before `TESTERS_END`. So not in the app from Google
+  Play (its marker), not in the app installed from the browser (which the
+  Play app plays as after a reload the browser makes itself, so leaving it
+  out keeps the invitation out of the Play app every time; still not
   `document.referrer`, as above), and not on an iPhone, an iPad or a
   computer. Nor on an Android tablet whose browser asks for the desktop
   site, as Chrome does by default from about 10 inches: its user agent
@@ -1454,13 +1453,25 @@ TWA launch count as its own landing kind?"), package `app.sudokui`.
   gap is accepted. All of it is read on the device and none of it is
   sent or kept (principle 3); the link is a plain `<a target="_blank"
   rel="noopener noreferrer">`, so Google Groups is not told which page
-  sent the visitor and sudokui.app gets no line. It sits in the footer's
-  small print, below the board and the keys, never over them, so it has
-  no button to put it away and nothing is stored for one. From 1 March
-  2027 it never shows; the file says what to remove once the app is in
-  production. The privacy page says so in a paragraph of its own under
-  "The app from Google Play", and the marker's sentence there now says
-  it keeps the app from suggesting this as well as installing.
+  sent the visitor and sudokui.app gets no line.
+  - **Where** (since 2.2.3, 28 December 2026; the footer first, then the
+    end of Settings before that). In Settings right under Install app, the
+    other thing about having sudokUI on the phone. And last on the win
+    screen, under its buttons, after the fifth finished puzzle and every
+    25th (`asksAfter`). The fifth, because somebody who has come that far
+    has begun to like it; every 25th, because the players who already had
+    more than five know the app best, and the fifth alone would never ask
+    them. The number of finished puzzles is the one the device keeps
+    anyway, so nothing is stored for the invitation, not even that it was
+    seen, and there is no button to put it away. It gives way to a new
+    title, to the first win's line about counting plays, and to practice.
+  - **No number tells how many it brings**, since nothing is counted. The
+    group's Members page does, seen before and after a release.
+  From 1 March 2027 it never shows; the file says what to remove once the
+  app is in production. The privacy page says all this in the last two
+  paragraphs of "The app from Google Play", and that sudokUI's developer
+  can see who joined the group; the marker's sentence there says it keeps
+  the app from suggesting this as well as installing.
 - **The privacy page**, in its three languages, in the same commit: the
   play line and the share line say "whether the app runs installed, as
   the app from Google Play, or in a browser tab"; no landing is counted

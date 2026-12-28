@@ -53,6 +53,7 @@ import { readImportText, useImportRating, countRatingCheck } from './importRatin
 import { PreviewBoard } from './ImportPreview';
 import { openAppLink, lockedLine, linkLock } from './links';
 import { useToday } from './useToday';
+import { asksAfter, TestersNote } from './testersNote';
 import { dailyNumber, localDateKey, dailyClosed, PUBLIC_FROM } from '../content/dailies';
 import { dailyLine, doorLine, fieldLine } from '../content/dailyLine';
 import { resultShare } from '../content/resultShare';
@@ -85,7 +86,7 @@ import { useNewSearch, type BeginSearch } from './AimFind';
 import { useSettings } from '../state/settings';
 import { useShownRating, useShowsOwnRating } from '../state/playerRating';
 import { useOwnRating } from '../state/ownRating';
-import { useProgress, useStopped } from '../state/history';
+import { solvesOf, useProgress, useStopped } from '../state/history';
 import { freshCredit, unmetLast, useRatingHistory, useShowsYourRating } from '../state/ratingHistory';
 import { ownRatingText } from './ownRatingText';
 import { TitleIcon, titleNames } from './titles';
@@ -3103,6 +3104,8 @@ export function VictoryDialog({
             </a>
           </p>
         )}
+        {/* last, under everything the win has to say (testersNote.tsx) */}
+        {!askCount && !titleLine && !info.practiceTech && asksAfter(solvesOf(bands).solved) && <TestersNote win />}
       </div>
     </div>
   );

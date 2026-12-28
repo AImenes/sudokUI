@@ -102,6 +102,7 @@ export function SettingsFrame({ onClose, links, children }: {
       <div className="pref-body">
         <aside className="pref-index" hidden={small && !!active}>
           <HomeScreenHelp />
+          <TestersNote />
           <button type="button" className="pref-you" aria-label={nameIfHeadingBroken(`${t('You||the page with your own progress')} ${t('Progress, records and backups')}`)} onClick={() => openYou()}>
             <Icon name="you" />
             <span>
@@ -121,7 +122,6 @@ export function SettingsFrame({ onClose, links, children }: {
             ))}
           </nav>
           {links}
-          <TestersNote />
           <BuildLinks />
         </aside>
         <div className="pref-panel" ref={panel} tabIndex={-1} aria-label={opened?.props.title} role="region" hidden={!active}>

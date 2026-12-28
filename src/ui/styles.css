@@ -7211,20 +7211,6 @@ kbd {
   cursor: pointer;
 }
 
-/* Android browser tabs only, until March 2027. */
-.testers-note {
-  margin: 12px 0;
-  color: var(--text);
-  font-size: 13px;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-}
-.testers-note a {
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
 /* ---------- learn: techniques, glossary, rating ---------- */
 /* long-form reading: a wider dialog, body-colour text and a roomier line */
 .modal.wide {
