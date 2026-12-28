@@ -24,7 +24,7 @@ import { TECHS, LEVELS, Tech, Level, asLevel } from '../engine/ratings';
 import type { Lang } from '../state/settings';
 import { techSlug, techFromParam } from './slugs';
 import { SITE, homePath, ogCard, fillTemplate } from './home';
-import { parseDailyUrl, dailyPath, findDaily, dailyNumber, localDateKey, dayToCome } from './dailies';
+import { parseDailyUrl, dailyPath, findDaily, dailyNumber, dayName, localDateKey, dayToCome } from './dailies';
 import type { Daily } from './dailies';
 import { parseAdventUrl, adventPath, findDoor, doorDate, doorDay } from './advent';
 import type { AdventDoor } from './advent';
@@ -58,7 +58,7 @@ export interface ShareParams {
    * then /advent/<year>/<door>. A door whose day has not come (`open`
    * false) has no puzzle, band or score on its page: it says when it opens
    */
-  advent?: { year: number; door: number; date: string; open: boolean };
+  advent?: { year: number; door: number; date: string; open: boolean; /** the calendar has closed for good, wherever the reader is */ closed?: true };
 }
 
 /** how many techniques a link names */
@@ -160,7 +160,8 @@ export function readAppLink(url: { pathname: string; search: string; hash: strin
  * names no technique), or a published door of the advent calendar
  * (/advent/<year>/<door>, from its list the same way; a door whose day
  * has not come by `latest`, the latest local date anywhere, shows no
- * puzzle). What the Worker and the dev and preview servers render from.
+ * puzzle, and neither does one of a calendar that has closed: season.ts,
+ * doorState). What the Worker and the dev and preview servers render from.
  */
 export function shareParamsOf(
   url: { pathname: string; search: string },
@@ -178,6 +179,8 @@ export function shareParamsOf(
     // a door whose day has not come by `latest` is locked, by the rule that locks a daily (dailies.ts, dayToCome)
     const advent = { year: a.year, door: a.door, date, open: !dayToCome(date, latest) };
     if (!advent.open) return { lang: a.lang, puzzle: '', advent };
+    // closed from 1 January: once `latest` is a day past that, the year has turned everywhere people live
+    if (latest > `${a.year + 1}-01-01`) return { lang: a.lang, puzzle: '', advent: { ...advent, open: false, closed: true } };
     return { lang: a.lang, puzzle: door.puzzle, level: door.level, score: door.score, vs: a.vs, advent };
   }
   const d = parseDailyUrl(url);
@@ -279,6 +282,9 @@ export interface ShareCopy {
   /** a door whose day has not come: its tab and description, which say when it opens and show no puzzle */
   titleAdventLocked: string;
   descriptionAdventLocked: string;
+  /** a door of a calendar that has closed: nothing of its puzzle, and a way to today's daily */
+  titleAdventClosed: string;
+  descriptionAdventClosed: string;
   /** what an open door's picture is, for someone who cannot see it: {door} */
   ogImageAltAdvent: string;
   /** Optional sentence naming techniques on one solution path, before the final full stop. */
@@ -320,6 +326,9 @@ export const SHARE: Record<Lang, ShareCopy> = {
     titleAdventLocked: 'Door {door} of the advent calendar opens on {date} | sudokUI',
     descriptionAdventLocked:
       'Door {door} of the sudokUI advent calendar opens on {date}. A sudoku a day from 1 to 24 December, harder as the month goes on.',
+    titleAdventClosed: 'Door {door} is closed: the {year} advent calendar is over | sudokUI',
+    descriptionAdventClosed:
+      'The {year} advent calendar on sudokUI has closed, and door {door} with it. There is a new daily sudoku every day, the same board for everyone. Play it free.',
     onPath: '. One solution uses {list}',
     vs: 'Solved in {time} on sudokUI: can you beat it?',
     and: 'and',
@@ -355,6 +364,9 @@ export const SHARE: Record<Lang, ShareCopy> = {
     titleAdventLocked: 'Luke {door} i julekalenderen åpner {date} | sudokUI',
     descriptionAdventLocked:
       'Luke {door} i julekalenderen i sudokUI åpner {date}. En sudoku hver dag fra 1. til 24. desember, vanskeligere utover måneden.',
+    titleAdventClosed: 'Luke {door} er stengt: julekalenderen {year} er ferdig | sudokUI',
+    descriptionAdventClosed:
+      'Julekalenderen for {year} i sudokUI er stengt, og luke {door} med den. Hver dag kommer det en ny sudoku, det samme brettet for alle. Spill den gratis.',
     onPath: '. Én løsning bruker {list}',
     vs: 'Løst på {time} i sudokUI: klarer du å slå det?',
     and: 'og',
@@ -390,6 +402,9 @@ export const SHARE: Record<Lang, ShareCopy> = {
     titleAdventLocked: 'Calendario de adviento, casilla {door}: se abre el {date} | sudokUI',
     descriptionAdventLocked:
       'La casilla {door} del calendario de adviento se abre el {date}. Un sudoku al día del 1 al 24 de diciembre, más difícil a lo largo del mes.',
+    titleAdventClosed: 'Calendario de adviento {year}, casilla {door}: ya está cerrado | sudokUI',
+    descriptionAdventClosed:
+      'El calendario de adviento de {year} de sudokUI se ha cerrado, y con él la casilla {door}. Cada día hay un nuevo sudoku del día, el mismo tablero para todos. Juégalo gratis.',
     onPath: '. Una solución usa {list}',
     vs: 'Resuelto en {time} en sudokUI: ¿puedes superarlo?',
     and: 'y',
@@ -425,6 +440,9 @@ export const SHARE: Record<Lang, ShareCopy> = {
     titleAdventLocked: 'Adventskalender: Türchen {door} öffnet sich am {date} | sudokUI',
     descriptionAdventLocked:
       'Türchen {door} des sudokUI-Adventskalenders öffnet sich am {date}. Ein Sudoku pro Tag vom 1. bis 24. Dezember, im Lauf des Monats schwieriger.',
+    titleAdventClosed: 'Türchen {door} ist geschlossen: Adventskalender {year} | sudokUI',
+    descriptionAdventClosed:
+      'Der Adventskalender {year} von sudokUI ist geschlossen und mit ihm Türchen {door}. Jeden Tag gibt es ein neues Sudoku des Tages, dasselbe Spielfeld für alle. Spiele es kostenlos.',
     onPath: '. Ein Weg nutzt {list}',
     vs: 'Lösungszeit auf sudokUI: {time}. Schaffst du es schneller?',
     and: 'und',
@@ -460,6 +478,9 @@ export const SHARE: Record<Lang, ShareCopy> = {
     titleAdventLocked: 'La porte {door} du calendrier de l’Avent s’ouvre le {date} | sudokUI',
     descriptionAdventLocked:
       'La porte {door} du calendrier de l’Avent de sudokUI s’ouvre le {date}. Une grille par jour du 1er au 24 décembre, plus difficile au fil du mois.',
+    titleAdventClosed: 'La porte {door} est fermée : calendrier de l’Avent {year} | sudokUI',
+    descriptionAdventClosed:
+      'Le calendrier de l’Avent {year} de sudokUI est fermé, et la porte {door} avec lui. Chaque jour apporte une nouvelle grille du jour, la même pour tous. Jouez gratuitement.',
     onPath: '. Le solveur utilise {list}',
     vs: 'Résolue en {time} sur sudokUI : ferez-vous mieux ?',
     and: 'et',
@@ -516,11 +537,12 @@ function adventCopy(p: ShareParams, advent: NonNullable<ShareParams['advent']>) 
   const level = p.level ? levelName(p.level, p.lang) : '';
   const vars = { a: ARTICLE[p.lang](level), level, score: p.score ?? '', door: advent.door, date: doorDay(advent.date, DATE_LOCALE[p.lang]) };
   const open = advent.open && !!p.level;
-  const description = open ? fill(c.descriptionAdvent, vars) : fill(c.descriptionAdventLocked, vars);
+  const year = advent.year;
+  const description = open ? fill(c.descriptionAdvent, vars) : fill(advent.closed ? c.descriptionAdventClosed : c.descriptionAdventLocked, { ...vars, year });
   const headline = fill(c.ogTitleAdvent, vars);
   const time = p.vs && open ? clockOf(p.vs) : '';
   return {
-    title: open ? fill(c.titleAdvent, vars) : fill(c.titleAdventLocked, vars),
+    title: open ? fill(c.titleAdvent, vars) : fill(advent.closed ? c.titleAdventClosed : c.titleAdventLocked, { ...vars, year }),
     description: time ? `${fill(c.vs, { time })} ${description}` : description,
     ogTitle: time ? fill(c.ogTitleAdventVs, { ...vars, time }) : headline,
     // an open door shows the picture behind it, as a paper calendar does (the
@@ -561,7 +583,7 @@ export function shareCopy(p: ShareParams) {
   const daily = !!p.daily && !!p.level;
   // a daily names no technique, whatever the address was built with
   const techs = p.techs?.length && !daily ? fill(c.onPath, { list: joinNames(p.techs.map((t) => techName(t, p.lang)), c.and) }) : '';
-  const vars = { a: ARTICLE[p.lang](level), level, score: p.score ?? '', techs, no: p.daily?.no ?? '', date: p.daily?.date ?? '' };
+  const vars = { a: ARTICLE[p.lang](level), level, score: p.score ?? '', techs, no: p.daily?.no ?? '', date: p.daily ? dayName(p.daily.date, DATE_LOCALE[p.lang], '') : '' };
   const title = daily ? fill(c.titleDaily, vars) : p.level ? fill(p.score ? c.title : c.titleNoScore, vars) : c.titleUnknown;
   const description = daily
     ? fill(c.descriptionDaily, vars)

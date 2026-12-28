@@ -265,7 +265,10 @@ day has not come anywhere on earth (the UTC date plus `EARLY_DAYS`)
 previews with the day it opens and no band, rating or puzzle; and so,
 from November 2026, does a daily whose day has not come ("sudokUI Daily
 #75 opens on 20 December", with the site's card and no challenge), since
-the app will not open it either. Titles stay within 75 characters and
+the app will not open it either. From 2.2.3 a door of a calendar that has
+closed says that: from 2 January UTC, when the year has turned everywhere,
+its preview names no puzzle, band, rating or challenge, shows the
+calendar's own card, and points to the daily. Titles stay within 75 characters and
 descriptions within 160 without a challenge, in every language
 (tests/adventApi.test.ts measures every door). `wrangler.jsonc` sends
 `/advent/*` (and `/nb/advent/*`, `/es/advent/*`) to the Worker first; any

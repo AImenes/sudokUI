@@ -515,3 +515,25 @@ test('a link to a puzzle nobody can play, shared before anything was put on the 
   await holds(page, [HARD, 0]);
   expect(hash(page)).toBe('');
 });
+
+for (const [name, bad] of [
+  ['that lost its last cells', HARD.slice(0, 78)],
+  ['whose puzzle has no solution', BROKEN]
+]) {
+  test(`a #p= link ${name}, opened in the tab, says so, and the game stays`, async ({ page }) => {
+    await page.goto(`/#p=${HARD}`);
+    await holds(page, [HARD, 0]);
+    await follow(page, `p=${bad}`);
+    await expect(page.locator('.toast')).toContainText('The shared puzzle could not be opened.');
+    await holds(page, [HARD, 0]);
+    // and it leaves the address, as a link that opened does
+    expect(hash(page)).toBe('');
+  });
+}
+
+test('a new player who opens a #p= link that lost its last cells is told, with a first game under the line', async ({ page }) => {
+  await page.goto(`/#p=${HARD.slice(0, 78)}`);
+  await expect(page.locator('.toast')).toContainText('The shared puzzle could not be opened.');
+  await expect.poll(() => saved(page).then((s) => !!s.board)).toBe(true);
+  await expect(page.locator('.toast')).toContainText('The shared puzzle could not be opened.');
+});

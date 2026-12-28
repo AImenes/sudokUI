@@ -76,7 +76,7 @@ for (const [name, use] of [
         dailyKey: today,
         dailyNo: published ? dailies.indexOf(published) + 1 : null
       });
-      await expect(page.locator('.toast').filter({ hasText: `Daily puzzle for ${today}` })).toBeVisible();
+      await expect(page.locator('.toast').filter({ hasText: `Daily puzzle for ${dayName(today, 'en-GB')}` })).toBeVisible();
       await expect(note(page)).toHaveCount(0);
     });
 

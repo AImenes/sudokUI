@@ -239,19 +239,32 @@ async function openHashLink(link: AppLink, from: 'tab' | 'history'): Promise<boo
   const { opened, elsewhere } = did;
   sayRefused(link, did);
   if (elsewhere || !play.acts()) return opened;
+  hashDone();
+  return opened;
+}
+
+/** a hash link acted on leaves the address: the game on the board has its own */
+function hashDone(): void {
   try {
     window.history.replaceState(entryState(), '', boardAddress() ?? window.location.pathname + window.location.search);
   } catch {
     /* an origin that allows no path of its own: the hash stays */
   }
-  return opened;
 }
 
-/** someone shared a puzzle the app cannot play: the toast says so, and why */
+/** a link to a puzzle the app cannot play: the toast says so, and why */
 function sayRefused(link: AppLink, { refused, dropped }: LinkOpened): void {
-  if (dropped || refused === undefined || !link.puzzle?.share) return;
+  if (dropped || refused === undefined || !link.puzzle) return;
   const t = translator();
   useGame.setState({ notice: t('The shared puzzle could not be opened. {reason}', { reason: refused }).trim() });
+}
+
+/** a #p= link that lost some of its cells on the way (a chat app leaves out a link's last dots): it names no puzzle, and the toast says so, rather than another puzzle standing there without a word */
+function sayCut(hash: string): boolean {
+  const cells = new URLSearchParams(hash.replace(/^#/, '')).get('p');
+  if (!cells) return false;
+  sayRefused({ puzzle: { cells, share: false } }, { opened: false, refused: '' });
+  return true;
 }
 
 /** a line as a sentence of its own: ended with a full stop, unless it ends with one (or a question mark, an exclamation mark, an ellipsis) already */
@@ -971,7 +984,10 @@ export default function App() {
       if (link && holds(link)) backTo(link);
       return void firstGame();
     }
-    if (!link) return void firstGame(true, !learn && !window.location.hash);
+    if (!link) {
+      const cut = sayCut(window.location.hash);
+      return void firstGame(!cut, !learn && !window.location.hash);
+    }
     void openAppLink(link, 'boot').then((did) => {
       if (did.opened) return;
       // a share page promised a puzzle the app cannot play: say so, then
@@ -1072,7 +1088,10 @@ export default function App() {
       // takes it, which keeps the hash (src/main.tsx)
       if (!play.acts()) return void (heldLink.current = link && { link, from });
       markEntry(back);
-      if (!link) return;
+      if (!link) {
+        if (sayCut(hash)) hashDone();
+        return;
+      }
       // a dialog asked about the game the link puts aside (Restart?, Steps,
       // Share) goes with that game, as it does on Back and Forward below. A
       // link that opened nothing closes nothing: the player may be typing in

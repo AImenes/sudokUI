@@ -109,7 +109,7 @@ test.describe('a daily whose day has not come', () => {
     await page.clock.setFixedTime(noon('2026-11-13'));
     await page.goto('/daily/2026-11-13');
     await expect.poll(() => saved(page).then((s) => s.dailyKey)).toBe('2026-11-13');
-    await expect(toast(page, 'Daily puzzle for 2026-11-13')).toBeVisible();
+    await expect(toast(page, 'Daily puzzle for 13 November')).toBeVisible();
   });
 });
 

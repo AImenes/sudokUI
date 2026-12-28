@@ -276,7 +276,11 @@ every page view would burn the whole daily read budget and, since
   (`null` below ten). Edge-cached 60 s through the Cache API.
 - `POST /api/daily/:n/send`: validated, two D1 writes; answers
   `{ok, accepted, stats}` with the same summary, a repeat as much as a
-  first send.
+  first send. A post another site's page made a browser send
+  (Sec-Fetch-Site not same-origin) is answered as taken and counted
+  nowhere, as `/api/t` does (from 2.2.3). The app waits ten seconds for
+  either answer; a time not answered by then waits to be sent later, with
+  the same token.
 - `GET /api/daily/:n/stats` and `POST /api/daily/:n/result`, the routes of
   builds before December 2026: the first answers 410; the second checks
   and counts the time but answers `{ok, accepted}` without statistics

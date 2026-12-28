@@ -748,6 +748,7 @@ const ui: Dictionary = {
   "Daily puzzle": "Dagens oppgave",
   "Today||the heading over the daily puzzle and the advent calendar": "I dag",
   "The same board for everyone today": "Samme brett for alle i dag",
+  "All 24 doors are open until 31 December": "Alle 24 lukene er åpne til og med 31. desember",
   "A door a day until Christmas Eve": "Én luke hver dag til julaften",
   "sudokUI puzzles": "sudokUI-oppgaver",
   "{total} puzzles · {n} per level": "{total} oppgaver · {n} per nivå",

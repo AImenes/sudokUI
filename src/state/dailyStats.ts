@@ -181,6 +181,25 @@ function makeToken(): string {
 /** the routes (worker/daily.ts): the day's summary, and a time sent */
 const api = (no: number, route: 'summary' | 'send') => `/api/daily/${no}/${route}`;
 
+/**
+ * A server that never answers must not hold the win screen: after ten
+ * seconds the request is given up, as one that failed. A time that did
+ * arrive is safe to send again, by its token
+ */
+const ANSWER_MS = 10_000;
+async function fetchSoon(url: string, init: RequestInit): Promise<Response> {
+  const given = new AbortController();
+  const timer = setTimeout(() => given.abort(), ANSWER_MS);
+  try {
+    const res = await fetch(url, { ...init, signal: given.signal });
+    // the answer itself may stop halfway too: it is read whole under the same clock
+    const body = await res.text();
+    return new Response(res.status === 204 || res.status === 304 ? null : body, { status: res.status, headers: res.headers });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /** where a page plays: sudokUI's app from Google Play, the app installed from the browser, or a browser tab */
 export type PlayedFrom = 'play' | 'pwa' | 'tab';
 
@@ -361,7 +380,7 @@ export const useDailyStats = create<DailyStatsState>()(
 
       fetchStats: async (no) => {
         try {
-          const res = await fetch(api(no, 'summary'), { headers: { accept: 'application/json' } });
+          const res = await fetchSoon(api(no, 'summary'), { headers: { accept: 'application/json' } });
           if (!res.ok) return null;
           const stats = asPublicStats(await res.json(), no);
           if (!stats) return null;
@@ -407,7 +426,7 @@ export const useDailyStats = create<DailyStatsState>()(
         try {
           let res: Response;
           try {
-            res = await fetch(api(result.no, 'send'), {
+            res = await fetchSoon(api(result.no, 'send'), {
               method: 'POST',
               headers: { 'content-type': 'application/json', accept: 'application/json' },
               // the fields by name: a result an older build kept also carries

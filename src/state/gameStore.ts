@@ -41,7 +41,7 @@ import { asksForGames, boardWord, noteHelp, noteSolved } from './ratingHistory';
 import { useDailyStats, keepsHelp, helpedOnDevice } from './dailyStats';
 import { countHere, isStopped } from './history';
 import type { DailyResult, PlayedDaily } from './dailyStats';
-import { dailyClosed, dailyLocked, localDateKey } from '../content/dailies';
+import { dailyClosed, dailyLocked, dayName, localDateKey } from '../content/dailies';
 import { adventNo } from '../content/advent';
 import { doorDate, doorCounts, doorState } from '../content/season';
 import { justifyMove } from './pools';
@@ -4065,7 +4065,7 @@ export function gameName(g: { info: GameInfo | null; custom?: boolean; customBac
   }
   const info = g.info;
   if (!info) return t('the puzzle you were typing in');
-  if (info.dailyKey) return info.dailyKey === localDateKey() ? t('today’s daily') : t('the daily for {date}', { date: info.dailyKey });
+  if (info.dailyKey) return info.dailyKey === localDateKey() ? t('today’s daily') : t('the daily for {date}', { date: dayName(info.dailyKey, t.locale) });
   if (info.adventDoor) return t('door {door} of the advent calendar', { door: info.adventDoor });
   if (info.practiceTech) return t('your {name} practice', { name: t.tech(info.practiceTech) });
   if (info.fromLink) return t('your game on a shared puzzle');

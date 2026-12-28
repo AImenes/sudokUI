@@ -507,7 +507,11 @@ export function NewGameDialog({
   const adventTitle = t('Advent calendar');
   // Prefer the compound boundary over a final two-letter fragment.
   const adventHeading = adventTitle === 'Adventskalender' ? 'Advents\u00adkalender' : headingHyphens(adventTitle);
-  const adventLine = offer === 'open' ? t('A door a day until Christmas Eve') : t('Its doors open on 1 December');
+  const adventLine = offer !== 'open'
+    ? t('Its doors open on 1 December')
+    : today.slice(5) > '12-24'
+      ? t('All 24 doors are open until 31 December')
+      : t('A door a day until Christmas Eve');
   const logos = (
     <LogoPuzzles
       card={!offer}
@@ -2860,7 +2864,7 @@ export function VictoryDialog({
     void sendText(text).then((outcome) => {
       // a door's line is a door's share, with its door
       if (door && counted) countShare(outcome, 'door', info.level, door.door);
-      else countShare(outcome, info.dailyNo ? 'daily' : 'challenge', info.level);
+      else countShare(outcome, info.dailyNo ? 'daily' : share.puzzleOnly ? 'puzzle' : 'challenge', info.level);
       if (outcome !== 'copied') return;
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);

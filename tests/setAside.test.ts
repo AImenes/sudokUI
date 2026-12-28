@@ -40,7 +40,7 @@ const { useSettings } = await import('../src/state/settings');
 const { useStats } = await import('../src/state/stats');
 const { readAppLink, isAppAddress } = await import('../src/content/share');
 const { findUrl } = await import('../src/content/importLinks');
-const { localDateKey, findDaily, dailyNumber } = await import('../src/content/dailies');
+const { localDateKey, dayName, findDaily, dailyNumber } = await import('../src/content/dailies');
 const real = await vi.importActual<typeof import('../src/content/dailies')>('../src/content/dailies');
 const { startDaily, openAppLink, backToKept, holds, backTo } = await import('../src/ui/links');
 const { boardCleared } = await import('../src/ui/ErrorBoundary');
@@ -211,7 +211,7 @@ describe('a link opened over a game under way', () => {
     expect(g().info?.dailyKey).toBe(OTHER_DAY);
     expect(g().setAside?.info?.puzzle).toBe(HARD);
     expect(g().letGo).toBe('Only one game in progress is kept at a time: your game on a shared puzzle is gone, your Hard game is kept');
-    expect(g().notice).toBe(`The daily for ${OTHER_DAY}`);
+    expect(g().notice).toBe(`The daily for ${dayName(OTHER_DAY, 'en-GB')}`);
     // as many, in the same time: the newer takes the slot, and a link asks nothing
     g().clearNotice();
     expect(g().letGo).toBeNull();
@@ -220,7 +220,7 @@ describe('a link opened over a game under way', () => {
     await open(`https://sudokui.app/p/${EASY}/`);
     expect(g().keepAsk).toBeNull();
     expect(g().setAside?.info?.dailyKey).toBe(OTHER_DAY);
-    expect(g().letGo).toBe(`Only one game in progress is kept at a time: your Hard game is gone, the daily for ${OTHER_DAY} is kept`);
+    expect(g().letGo).toBe(`Only one game in progress is kept at a time: your Hard game is gone, the daily for ${dayName(OTHER_DAY, 'en-GB')} is kept`);
   });
 
   it('never by the marks: a board filled with candidates in one tap does not push out the game an hour went into', async () => {
@@ -247,7 +247,7 @@ describe('a link opened over a game under way', () => {
     await startDaily();
     expect(named()).toBe('today’s daily');
     await startDaily(OTHER_DAY);
-    expect(named()).toBe(`the daily for ${OTHER_DAY}`);
+    expect(named()).toBe(`the daily for ${dayName(OTHER_DAY, 'en-GB')}`);
     g().startGame(HARD, 1348, 'Hard', 'NAKED_PAIR');
     expect(named()).toBe('your Naked Pair practice');
     await open(`https://sudokui.app/p/${EASY}/`);
@@ -632,7 +632,7 @@ describe('the Daily button', () => {
     expect(g().info?.dailyKey).toBe(TODAY);
     expect(g().won).toBe(false);
     expect(entries()).toBe(0);
-    expect(g().notice).toBe(`Daily puzzle for ${TODAY}. Everyone gets this same board today`);
+    expect(g().notice).toBe(`Daily puzzle for ${dayName(TODAY, 'en-GB', TODAY)}. Everyone gets this same board today`);
     // a level chosen in New puts it aside, as a link does (src/ui/Dialogs.tsx, useNewGame): the button brings it back
     play(3);
     g().openOver(() => (g().startGame(HARD, 1348, 'Hard'), true));

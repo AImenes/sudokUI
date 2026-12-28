@@ -744,6 +744,7 @@ const ui: Dictionary = {
   "Daily puzzle": "Sudoku del día",
   "Today||the heading over the daily puzzle and the advent calendar": "Hoy",
   "The same board for everyone today": "El mismo tablero para todos hoy",
+  "All 24 doors are open until 31 December": "Las 24 casillas están abiertas hasta el 31 de diciembre",
   "A door a day until Christmas Eve": "Una casilla al día hasta Nochebuena",
   "sudokUI puzzles": "Sudokus de sudokUI",
   "{total} puzzles · {n} per level": "{total} sudokus · {n} por nivel",

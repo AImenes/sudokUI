@@ -497,6 +497,11 @@ export async function handleDailyApi(request: Request, store: DailyStore | null,
   // the result: send, or result from an older build
   if (request.method !== 'POST') return json({ error: 'method' }, 405, { allow: 'POST' });
   if (rateLimited(request.headers.get('cf-connecting-ip'), now.getTime())) return json({ error: 'too many' }, 429, { 'retry-after': '600' });
+  // a time another site's page made a visitor's browser send is answered as
+  // one taken, and nothing is written, as with the play counts (telemetry.ts):
+  // the app's own post is same-origin. A browser that does not say is let through
+  const site = request.headers.get('sec-fetch-site');
+  if (site && site !== 'same-origin') return json({ ok: true, accepted: false });
   // a result is a few hundred bytes; nothing bigger is read at all
   const declared = Number(request.headers.get('content-length') ?? 0);
   if (declared > BODY_MAX) return json({ error: 'too large' }, 413);

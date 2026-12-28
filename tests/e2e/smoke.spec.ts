@@ -10,7 +10,7 @@ import { parseGrid, gridToString, digitsOf, bit } from '../../src/engine/board';
 import { solve } from '../../src/engine/bruteForce';
 import { formatPencilGrid, parsePencilGrid } from '../../src/content/textGrid';
 import { readFileSync } from 'node:fs';
-import { localDateKey } from '../../src/content/dailies';
+import { dayName, localDateKey } from '../../src/content/dailies';
 import type { Daily } from '../../src/content/dailies';
 import { TECHS, PRACTICE_TECHS } from '../../src/engine/ratings';
 import { dialAngle, TREMOR } from '../../src/ui/RatingGauge';
@@ -2689,12 +2689,12 @@ test.describe('the daily', () => {
     const third = dailies[2];
     const response = await page.goto(`/daily/${third.date}`);
     const html = await response!.text();
-    expect(html).toContain(`<meta property="og:title" content="sudokUI Daily #3, ${third.date}: can you solve it?" />`);
+    expect(html).toContain(`<meta property="og:title" content="sudokUI Daily #3, ${dayName(third.date, 'en-GB', '')}: can you solve it?" />`);
     expect(html).toContain(`<meta property="og:image" content="https://sudokui.app/og/${third.level.toLowerCase()}.png" />`);
     expect(html).toContain('<meta name="robots" content="noindex" />');
     await expect(page.locator('svg.board')).toBeVisible();
     // the notice names the day: "The daily for <date>", or "Daily puzzle for <date>" on the day itself
-    await expect(page.locator('.toast, [role=status]').filter({ hasText: third.date })).toBeVisible();
+    await expect(page.locator('.toast, [role=status]').filter({ hasText: dayName(third.date, 'en-GB') })).toBeVisible();
     await expect.poll(() => page.evaluate(() => location.pathname)).toBe(`/daily/${third.date}`);
     // the share dialog hands out the day's address, not the puzzle's
     await page.locator('.menu-row button', { hasText: 'Share' }).click();
@@ -2717,7 +2717,7 @@ test.describe('the daily', () => {
     await page.clock.install();
     await page.goto(`/daily/${today}`);
     await expect(page.locator('svg.board')).toBeVisible();
-    await expect(page.locator('.toast, [role=status]').filter({ hasText: `Daily puzzle for ${today}` })).toBeVisible();
+    await expect(page.locator('.toast, [role=status]').filter({ hasText: `Daily puzzle for ${dayName(today, 'en-GB')}` })).toBeVisible();
     const solution = gridToString(solve(parseGrid(daily.puzzle)!)!);
     const empties = [...daily.puzzle].map((ch, i) => (ch === '.' ? i : -1)).filter((i) => i >= 0);
     for (const cell of empties) {
@@ -3703,7 +3703,7 @@ test.describe('a first visit', () => {
     await expect(won).toHaveCount(0);
     const daily = dailies.find((d) => d.date === '2026-10-15')!;
     await expect.poll(() => saved(page)).toEqual({ level: daily.level, dailyKey: '2026-10-15' });
-    await expect(page.locator('.toast')).toContainText('Daily puzzle for 2026-10-15. Everyone gets this same board today');
+    await expect(page.locator('.toast')).toContainText('Daily puzzle for 15 October. Everyone gets this same board today');
     await expect.poll(() => page.evaluate(() => location.pathname)).toBe('/daily/2026-10-15');
     // today's daily won: its win screen offers no daily
     await solveSaved(page);
