@@ -511,6 +511,8 @@ test('a grid with every cell filled: nothing to rate, said as such, no picture o
   expect((await save(page, 'hodoku')).suggestedFilename()).toBe('hodoku-rating-easy-0.png');
   await expect(revealCrux(page)).toHaveCount(0);
   await expect(copyText(page)).not.toHaveAttribute('aria-disabled');
+  // nor is it a puzzle to play
+  await expect(page.locator('#rate-result .rated-play')).toHaveCount(0);
   await expect.poll(() => lines).toEqual([pageLine('Easy'), savedLine('Easy')]);
 });
 

@@ -569,7 +569,7 @@ export type LandingFrom = (typeof LANDING_FROM)[number];
  * were counted as `social`, so the dashboard compares no two periods that
  * reach back to this day or past it (worker/adminInsights.ts, youtubeSince)
  */
-export const YOUTUBE_FROM = '2026-12-29';
+export const YOUTUBE_FROM = '2026-12-28';
 
 /**
  * Our own tags, for the links the owner posts (docs/link-tags.md has a

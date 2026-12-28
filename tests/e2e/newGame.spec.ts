@@ -259,7 +259,7 @@ test.describe('Today, through the season', () => {
       await expect(daily.locator('.today-text')).toHaveText('Daily puzzleThe same board for everyone today');
       if (offer) {
         await expect(advent.locator('.advent-door-art')).toHaveAttribute('data-door', door!);
-        await expect(advent.locator('.today-text')).toHaveText(`Advent calendar${offer === 'soon' ? 'Its doors open on 1 December' : 'A door a day until Christmas Eve'}`);
+        await expect(advent.locator('.today-text')).toHaveText(`Advent calendar${offer === 'soon' ? 'Its doors open on 1 December' : door === 'all' ? 'All 24 doors are open until 31 December' : 'A door a day until Christmas Eve'}`);
         expect((await box(logos)).y).toBeGreaterThan((await box(dialog.locator('.level-rows'))).y);
       } else {
         await expect(advent).toHaveCount(0);

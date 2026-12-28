@@ -27,7 +27,7 @@ import { share, worth } from '../content/frequency';
 import { useProgress } from '../state/history';
 import { learnNextScore } from '../state/stats';
 import { LearnText, langPrefix, exampleStep, creditLine, exampleSource } from '../content/learnLocale';
-import { softHyphens, nameIfBroken } from '../content/softHyphens';
+import { heldDots, softHyphens, nameIfBroken } from '../content/softHyphens';
 import { useShowsOwnRating } from '../state/playerRating';
 import { nameTopic } from './tabTitle';
 import { useT, msg } from '../content/i18n';
@@ -652,7 +652,7 @@ function TechniqueList({
                   <span className="learn-what">
                     <Linked text={doc.what} exclude={techniqueExclusion(tech)} onTerm={onTerm} lt={lt} />
                   </span>
-                  {lt.kinLine(tech) && <span className="learn-kin">{lt.kinLine(tech)}</span>}
+                  {lt.kinLine(tech) && <span className="learn-kin">{heldDots(lt.kinLine(tech))}</span>}
                   {sort !== 'family' && (
                     <span className="learn-freq">{lt.frequency(tech)}</span>
                   )}
