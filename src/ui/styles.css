@@ -438,8 +438,9 @@ button {
   gap: 16px;
   padding: 10px 18px;
   /* installed on a phone the page reaches under the notch and the rounded
-     corners: keep the bar's content clear of them */
-  padding-top: max(10px, env(safe-area-inset-top));
+     corners: keep the bar's content clear of them (--status-cover:
+     pageTop.ts; --bar-drop: an app on an iPad's Home Screen, further down) */
+  padding-top: calc(max(10px, env(safe-area-inset-top), var(--status-cover, 0px)) + var(--bar-drop, 0px));
   padding-left: max(18px, env(safe-area-inset-left));
   padding-right: max(18px, env(safe-area-inset-right));
   background: var(--bar-bg);
@@ -7528,11 +7529,16 @@ kbd {
 }
 
 /* On iOS the Home Screen status bar fades into the first few lines of
-   the viewport. Keep the mark and timer clear of it. Leave short screens
-   with their full set of controls, and keep the board and tap sizes. */
+   the viewport. Keep the mark and timer clear of it: 16 px (24 until 28
+   December 2026, when the owner asked for a little less). Leave short
+   screens with their full set of controls, and keep the board and tap
+   sizes. An iPad on its side has the same fade, and more room. */
+@media (min-width: 861px) and (min-height: 521px) and (orientation: landscape) {
+  :root[data-ios-standalone] { --bar-drop: 12px; }
+}
 @media (max-width: 560px) and (orientation: portrait) and (min-height: 660px) {
   :root[data-ios-standalone] .topbar {
-    padding-top: calc(max(5px, env(safe-area-inset-top)) + clamp(0px, 100vh - 660px, 24px));
+    padding-top: calc(max(5px, env(safe-area-inset-top), var(--status-cover, 0px)) + clamp(0px, 100vh - 660px, 16px));
   }
   :root[data-ios-standalone] .side { gap: 8px; }
 }
@@ -7541,7 +7547,7 @@ kbd {
   .topbar {
     gap: 8px;
     padding: 5px 10px;
-    padding-top: max(5px, env(safe-area-inset-top));
+    padding-top: max(5px, env(safe-area-inset-top), var(--status-cover, 0px));
     padding-left: max(10px, env(safe-area-inset-left));
     padding-right: max(10px, env(safe-area-inset-right));
   }
@@ -7720,7 +7726,7 @@ kbd {
      (55 px, 61 by touch) and the layout's padding (18), and 640 px at
      most: 611 px at 768 px tall, 640 from 797 */
   .layout {
-    --board: min(640px, max(78vh, 100vh - 157px));
+    --board: min(640px, max(78vh, 100vh - 157px) - var(--bar-drop, 0px));
     /* 8 px more on the right: the Assist box stands 8 px out from the
        column on each side, its buttons in line with the keys, so its edge,
        not the keys', is as far from the window's right as the board is
@@ -7745,7 +7751,7 @@ kbd {
      make every var(--board) invalid, instead of falling back to vh */
   @supports (height: 100svh) {
     .layout {
-      --board: min(640px, max(78svh, 100svh - 157px));
+      --board: min(640px, max(78svh, 100svh - 157px) - var(--bar-drop, 0px));
     }
   }
 

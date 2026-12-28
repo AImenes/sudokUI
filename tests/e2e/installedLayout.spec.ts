@@ -9,13 +9,15 @@ test.use({ viewport: { width: 393, height: 793 }, hasTouch: true, isMobile: true
 
 async function open(page: Page, installed: boolean) {
   await page.clock.setFixedTime(new Date(2026, 11, 20, 15));
-  await page.addInitScript(standalone => {
+  await page.addInitScript(({ standalone, phone }) => {
     Object.defineProperty(navigator, 'standalone', { value: standalone });
+    // the phone's own screen: in the app the page starts 59 px down it, under the status bar
+    if (phone) Object.defineProperty(window, 'screen', { value: { width: 393, height: 852 } });
     localStorage.setItem('sudokui-welcomed', '1');
     localStorage.setItem('sudokui-settings-v1', JSON.stringify({
       version: 3, state: { lang: 'nb', theme: 'night', themePicked: true, appFont: 'dm', font: 'dm', buttonStyle: 'regular', fitAssist: true }
     }));
-  }, installed);
+  }, { standalone: installed, phone: page.viewportSize()!.width === 393 });
   await page.goto('/nb/#p=' + puzzle);
   await gameOnBoard(page, puzzle);
   await page.evaluate(() => document.fonts.ready);
@@ -26,7 +28,7 @@ for (const installed of [false, true]) {
     await open(page, installed);
     const mark = page.locator('.brand-mark');
     const top = async () => (await mark.boundingBox())!.y;
-    expect(Math.round(await top())).toBe(installed ? 34 : 10);
+    expect(Math.round(await top())).toBe(installed ? 26 : 10);
     expect((await page.locator('svg.board').boundingBox())!.width).toBe(373);
     await expect(page.locator('.menu-row')).toBeInViewport({ ratio: 1 });
     await expect(page.locator('.app-footer .dedication')).toBeInViewport({ ratio: 1 });
@@ -59,4 +61,62 @@ test('New and Learn keep a continuous top rule across their sticky titles', asyn
     }
     await page.keyboard.press('Escape');
   }
+});
+
+// The owner's phone, 28 December 2026: turned on its side and back, the bar
+// stood above the screen. Chromium moves no page by itself, so what iOS
+// leaves behind is made here: an offset of the page, and a page that reaches
+// up behind the status bar.
+test('turned on its side and back, the top bar stands where it stood', async ({ page }) => {
+  await open(page, true);
+  const top = async () => Math.round((await page.locator('.brand-mark').boundingBox())!.y);
+  const push = (by: number) => page.evaluate((px) => {
+    document.documentElement.style.height = `${innerHeight + px}px`;
+    window.scrollTo(0, px);
+  }, by);
+  const before = await top();
+  expect(before).toBe(26);
+  await page.setViewportSize({ width: 852, height: 393 });
+  await push(80);
+  await page.setViewportSize({ width: 393, height: 793 });
+  await push(80);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  await expect.poll(top).toBe(before);
+  // behind the status bar, as tall as the screen: down by the bar's own height
+  await page.evaluate(() => { document.documentElement.style.height = ''; });
+  await page.setViewportSize({ width: 393, height: 852 });
+  await expect.poll(top).toBe(before - 5 + 59);
+  // and under it again
+  await page.setViewportSize({ width: 393, height: 793 });
+  await expect.poll(top).toBe(before);
+});
+
+test('the page stays where iOS moved it for a text field, until the field is left', async ({ page }) => {
+  await open(page, false);
+  await page.evaluate(() => {
+    const field = document.createElement('input');
+    field.id = 'field';
+    document.body.append(field);
+    field.focus({ preventScroll: true });
+    document.documentElement.style.height = `${innerHeight + 80}px`;
+    window.scrollTo(0, 80);
+  });
+  await page.waitForTimeout(400);
+  expect(await page.evaluate(() => scrollY)).toBe(80);
+  await page.evaluate(() => document.getElementById('field')!.blur());
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+});
+
+test.describe('an iPad on its side', () => {
+  test.use({ viewport: { width: 1180, height: 796 } });
+  test('an app on its Home Screen keeps the bar a little further down, and the board still clears the foot of the window', async ({ page }) => {
+    const places = async () => [(await page.locator('.brand-mark').boundingBox())!.y, (await page.locator('svg.board').boundingBox())!].map((x) => (typeof x === 'number' ? Math.round(x) : Math.round(x.y + x.height)));
+    await open(page, false);
+    const [tabMark, tabFoot] = await places();
+    page = await page.context().newPage();
+    await open(page, true);
+    const [mark, foot] = await places();
+    expect(mark - tabMark).toBe(12);
+    expect(Math.abs(foot - tabFoot)).toBeLessThanOrEqual(1);
+  });
 });

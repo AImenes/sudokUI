@@ -29,6 +29,7 @@ import { useAppStatus, reloadIntoLatest } from './state/appStatus';
 import { useSettings, applySeason } from './state/settings';
 import { startLocales, langOfPath, langRoot } from './content/i18n';
 import { reloadMark, cameBack, entryState, rateAhead } from './ui/links';
+import { holdPageTop } from './ui/pageTop';
 import { readAppLink } from './content/share';
 
 // sudokUI's app from Google Play opens /?from=play: the marker is read
@@ -38,6 +39,7 @@ takePlayMarker();
 // iOS sets this for Home Screen launches. Browser tabs and installed
 // Android apps keep the usual header spacing.
 if ((navigator as Navigator & { standalone?: boolean }).standalone) document.documentElement.dataset.iosStandalone = '';
+holdPageTop();
 window.addEventListener('storage', historyErasedElsewhere);
 
 // /nb/, /es/, /de/ and /fr/ are the app in Norwegian, Spanish, German and
