@@ -269,8 +269,8 @@ the app will not open it either. From 2.2.3 a door of a calendar that has
 closed says that: from 2 January UTC, when the year has turned everywhere,
 its preview names no puzzle, band, rating or challenge, shows the
 calendar's own card, and points to the daily. Titles stay within 75 characters and
-descriptions within 160 without a challenge, in every language
-(tests/adventApi.test.ts measures every door). `wrangler.jsonc` sends
+descriptions within 160 without a challenge (a closed door's within 200),
+in every language (tests/adventApi.test.ts measures every door). `wrangler.jsonc` sends
 `/advent/*` (and `/nb/advent/*`, `/es/advent/*`) to the Worker first; any
 other address under them, the static `/advent/` page among them, goes
 back to the assets as it is.

@@ -249,7 +249,7 @@ function Home({ progress, you, go }: { progress: Progress; you: YourRating | nul
             <small>
               {softHyphens(kept < TOLD_FROM
                 ? t('Turn on Personal rating for a rating of your own and one of nine titles, after {n} different puzzles. HoDoKu stays on the board.', { n: TOLD_FROM })
-                : t('You have finished enough puzzles for a rating and a title. Turn on Personal rating to see them. HoDoKu stays on the board.'))}
+                : t('Turn on Personal rating for a rating and a title from the puzzles you have finished. HoDoKu stays on the board.'))}
               {kept > 0 && kept < TOLD_FROM && ` ${t('So far: {n} of {total}.', { n: kept, total: TOLD_FROM })}`}
             </small>
           </span>

@@ -62,5 +62,6 @@ The Worker refuses a line with a field it does not know, and the whole
 request with it. So don't roll the Worker back alone: one from before 2.2.3
 refuses every start from a 2.2.3 app, and every solve of a new puzzle.
 App and Worker go back together. An app still open or cached from 2.2.3 is
-not counted until it has updated.
+not counted until it has updated, and what it kept to send while offline
+(only where the player turned that on) is lost if it is sent before then.
 The games themselves go on as before: neither word is in a saved game.

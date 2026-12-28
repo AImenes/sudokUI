@@ -275,6 +275,22 @@ test.describe('without a service worker', () => {
     await expect(await settings(page)).toBeChecked();
   });
 
+  test('turned off again while the win screen is open, the offer says where to turn it on, and is not left working', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-25T10:00:00') });
+    await open(page, { ratingShown: 'hodoku', countPlaysAsked: true }, finished(NINE));
+    const won = await solveIt(page);
+    const offer = won.locator('.rating-offer');
+    await offer.getByRole('button', { name: 'Show my title' }).click();
+    await offer.getByRole('button', { name: 'See the nine titles' }).click();
+    await you(page).locator('.pref-back').first().click();
+    await you(page).getByRole('button', { name: 'What is shown' }).click();
+    await you(page).getByRole('switch', { name: /^Show my progress/ }).click();
+    await page.keyboard.press('Escape');
+    if (await you(page).count()) await page.keyboard.press('Escape');
+    await expect(you(page)).toHaveCount(0);
+    await expect(offer).toHaveText('You can turn it on later in Settings, under Ratings.');
+  });
+
   test('No thanks is the end of it: nothing is turned on, and it is not offered again', async ({ page }) => {
     await page.clock.install({ time: new Date('2026-12-25T10:00:00') });
     await open(page, { ratingShown: 'hodoku', countPlaysAsked: true }, finished([...NINE, 1300]));

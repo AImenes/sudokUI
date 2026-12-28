@@ -6,7 +6,8 @@
  * - An offset of the page is always the system's, left behind when the phone
  *   turned or the keyboard closed. It is put back to 0, except while a text
  *   field has the focus (iOS moves the page to show it) or while the page is
- *   zoomed in.
+ *   zoomed in. (Only an offset downward: above 0 is the page's own bounce
+ *   when it is pulled down, and that is left alone.)
  * - In an app on the Home Screen the page starts under the status bar. After
  *   a turn it may instead reach up behind it, all the way to the top of the
  *   screen, and env(safe-area-inset-top) then ought to say how far. Where it
@@ -39,8 +40,8 @@ export function holdPageTop(): void {
     const active = document.activeElement;
     if (active instanceof HTMLElement && (active.matches('input, textarea, select') || active.isContentEditable)) return;
     if ((window.visualViewport?.scale ?? 1) > 1.01) return;
-    if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
-    for (const el of [document.scrollingElement, document.body, document.getElementById('root')]) if (el?.scrollTop) el.scrollTop = 0;
+    if (window.scrollX > 0 || window.scrollY > 0) window.scrollTo(0, 0);
+    for (const el of [document.scrollingElement, document.body, document.getElementById('root')]) if (el && el.scrollTop > 0) el.scrollTop = 0;
   };
   const cover = () => {
     // a phone held upright, in the app on the Home Screen

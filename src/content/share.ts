@@ -179,8 +179,9 @@ export function shareParamsOf(
     // a door whose day has not come by `latest` is locked, by the rule that locks a daily (dailies.ts, dayToCome)
     const advent = { year: a.year, door: a.door, date, open: !dayToCome(date, latest) };
     if (!advent.open) return { lang: a.lang, puzzle: '', advent };
-    // closed from 1 January: once `latest` is a day past that, the year has turned everywhere people live
-    if (latest > `${a.year + 1}-01-01`) return { lang: a.lang, puzzle: '', advent: { ...advent, open: false, closed: true } };
+    // a door closes for a player with their own New Year. `latest` is a day ahead of UTC (worker/index.ts), so once it is
+    // past 2 January, UTC is past the 1st and the year has turned everywhere, Hawaii among the last
+    if (latest > `${a.year + 1}-01-02`) return { lang: a.lang, puzzle: '', advent: { ...advent, open: false, closed: true } };
     return { lang: a.lang, puzzle: door.puzzle, level: door.level, score: door.score, vs: a.vs, advent };
   }
   const d = parseDailyUrl(url);

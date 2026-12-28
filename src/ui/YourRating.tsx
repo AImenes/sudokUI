@@ -207,7 +207,8 @@ export function YourRatingHere() {
  * On the win screen, once, for a player with HoDoKu's score on the board who
  * has finished enough puzzles (the owner's yes, 28 December 2026). Yes shows
  * what they come to at once, in the screen's own lines; `told`: those tell a
- * new title, so this need not
+ * new title, so this need not. Turned off again while the screen is open, it
+ * says where to turn it on, as after No
  */
 export function RatingOffer({ told }: { told: boolean }) {
   const t = useT();
@@ -232,7 +233,7 @@ export function RatingOffer({ told }: { told: boolean }) {
       {answer === null ? (
         <>
           <strong id={id}>{softHyphens(t('See your own title?'))}</strong>
-          <p>{softHyphens(t('You have solved enough puzzles for one of nine titles and a rating of your own, kept on this device. HoDoKu stays on the board.'))}</p>
+          <p>{softHyphens(t('sudokUI can work out one of nine titles and a rating of your own from the puzzles you have finished. They are kept on this device, and HoDoKu stays on the board.'))}</p>
           <div className="rating-offer-row">
             <button type="button" onClick={() => say(true)}>{t('Show my title')}</button>
             <button type="button" onClick={() => say(false)}>{t('No thanks')}</button>
@@ -240,9 +241,9 @@ export function RatingOffer({ told }: { told: boolean }) {
         </>
       ) : (
         <div id={id} role="status">
-          {answer === 'no' ? (
+          {answer === 'no' || !you ? (
             <p>{t('You can turn it on later in {settings}, under {ratings}.', { settings: t('Settings'), ratings: t('Ratings') })}</p>
-          ) : !you || (you.waiting > 0 && !you.stuck) ? (
+          ) : you.waiting > 0 && !you.stuck ? (
             <p>{t('Working it out…')}</p>
           ) : (
             link(you.title === null || told ? t('See the nine titles') : t('Your title: {title}', { title: titleNames(t)[you.title] }))

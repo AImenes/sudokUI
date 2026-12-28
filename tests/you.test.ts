@@ -241,7 +241,7 @@ describe('You', () => {
     expect(you().text).toContain('after 10 different puzzles');
     expect(you().text).toContain('So far: 3 of 10.');
     useRatingHistory.setState({ lines: finished(10) });
-    expect(you().text).toContain('You have finished enough puzzles for a rating and a title.');
+    expect(you().text).toContain('Turn on Personal rating for a rating and a title from the puzzles you have finished.');
     expect(you().text).not.toContain('after 10');
   });
 
