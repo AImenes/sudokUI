@@ -13,6 +13,10 @@ const HEADINGS = {
   fr: ['Apparence', 'En jeu', 'Évaluations', 'Surbrillance', 'Notes', 'Indices et étapes', 'Entraînement', 'Données et confidentialité']
 };
 const SETTINGS = { en: 'Settings', nb: 'Innstillinger', es: 'Ajustes', de: 'Einstellungen', fr: 'Paramètres' };
+const LICENCES = {
+  en: 'Licences & source', nb: 'Lisenser og kildekode', es: 'Licencias y código fuente',
+  de: 'Lizenzen und Quellcode', fr: 'Licences et code source'
+};
 type Lang = keyof typeof HEADINGS;
 
 /** the player's local noon of a day in the Christmas look's season, so the dialog has every row and every theme it can have */
@@ -46,7 +50,7 @@ test.describe('Settings in parts', () => {
         const language = dialog.getByRole('combobox');
         await expect(language).toHaveValue(lang);
         await expect(language.locator('option')).toHaveText(['English', 'Norsk', 'Español', 'Deutsch', 'Français']);
-        await expect(index.locator('[data-section]')).toHaveCount(parts.length);
+        await expect(index.locator('.pref-sections [data-section]')).toHaveCount(parts.length);
         expect(await index.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
         for (const [i, part] of parts.entries()) {
           const item = index.locator(`[data-section="${part}"]`);
@@ -100,6 +104,19 @@ test.describe('Settings in parts', () => {
             await dialog.locator('.pref-back').click();
             await expect(item).toBeFocused();
           }
+        }
+        const licences = index.getByRole('button', { name: LICENCES[lang] });
+        await licences.click();
+        const legal = dialog.getByRole('region', { name: LICENCES[lang] });
+        await legal.locator('.licences summary').first().click();
+        await expect(legal.locator('.licences pre').first()).toBeVisible();
+        expect(await legal.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
+        if (width < 731) {
+          await expect(dialog.locator('.modal-head h3')).toHaveText(LICENCES[lang]);
+          await dialog.locator('.pref-back').click();
+          await expect(licences).toBeFocused();
+        } else {
+          await expect(licences).toHaveAttribute('aria-current', 'true');
         }
       });
     }

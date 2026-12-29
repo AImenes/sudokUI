@@ -8,6 +8,15 @@ import { HomeScreenHelp } from './HomeScreenHelp';
 import { useMedia } from './useMedia';
 import { BuildLinks } from './BuildLinks';
 import { TestersNote } from './testersNote';
+import { partOrStandIn } from './lazyPart';
+
+function LicencesUnavailable() {
+  const t = useT();
+  return <p role="alert">{t('The licences could not be loaded. Reconnect and reload to try again.')}</p>;
+}
+
+// A separate chunk, precached with the app, first read when the page opens.
+const Licences = React.lazy(partOrStandIn(() => import('./Licences').then(m => m?.Licences), LicencesUnavailable));
 
 const icons = {
   appearance: 'M13 21a9 9 0 1 1 8-9c0 5-5 2-7 4s3 5-1 5ZM8 9h.3M12 6h.3M16 8h.3M6 13h.3',
@@ -45,6 +54,7 @@ function Language() {
 }
 
 type Pane = React.ReactElement<{ section: Section; title: string }>;
+type Page = Section | 'licences';
 
 export function SettingsFrame({ onClose, links, children }: {
   onClose: () => void;
@@ -53,13 +63,14 @@ export function SettingsFrame({ onClose, links, children }: {
 }) {
   const t = useT();
   const small = useMedia('(max-width: 730px)');
-  const [selected, choose] = useState<Section | null>(null);
+  const [selected, choose] = useState<Page | null>(null);
   const panel = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLElement>(null);
-  const recent = useRef<Section | null>(null);
+  const recent = useRef<Page | null>(null);
   const active = selected ?? (small ? null : 'appearance');
   const items = React.Children.toArray(children) as Pane[];
-  const opened = items.find(p => p.props.section === active);
+  const licences = t('Licences & source');
+  const pageTitle = active === 'licences' ? licences : items.find(p => p.props.section === active)?.props.title;
   const descriptions: Record<Section, string> = {
     appearance: t('Theme, buttons and typefaces'),
     playing: t('Timer, scrolling and cell selection'),
@@ -88,7 +99,7 @@ export function SettingsFrame({ onClose, links, children }: {
     return true;
   };
   const title = t('Settings');
-  const heading = small && opened ? opened.props.title : title;
+  const heading = small && pageTitle ? pageTitle : title;
 
   return (
     <Modal title={title} className="settings-dialog" onClose={onClose} header={
@@ -100,7 +111,7 @@ export function SettingsFrame({ onClose, links, children }: {
       </>
     }>
       <div className="pref-body">
-        <aside className="pref-index" hidden={small && !!active}>
+        <aside className="pref-index" hidden={small && !!active} ref={list}>
           <HomeScreenHelp />
           <TestersNote />
           <button type="button" className="pref-you" aria-label={nameIfHeadingBroken(`${t('You||the page with your own progress')} ${t('Progress, records and backups')}`)} onClick={() => openYou()}>
@@ -111,7 +122,7 @@ export function SettingsFrame({ onClose, links, children }: {
             </span>
             <Icon name="next" />
           </button>
-          <nav className="pref-sections" aria-label={title} ref={list}>
+          <nav className="pref-sections" aria-label={title}>
             {items.map(({ props: { section, title: label } }) => (
               <button type="button" key={section} data-section={section} aria-current={active === section ? 'true' : undefined}
                 onClick={() => choose(section)}>
@@ -121,13 +132,28 @@ export function SettingsFrame({ onClose, links, children }: {
               </button>
             ))}
           </nav>
-          {links}
+          <nav className="project-links" aria-label="sudokUI">
+            {links}
+            <button type="button" data-section="licences" aria-current={active === 'licences' ? 'true' : undefined}
+              onClick={() => choose('licences')}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h9l5 5v15H5ZM14 2v6h5M9 12h6m-6 4h5" /></svg>
+              {licences}
+            </button>
+          </nav>
           <BuildLinks />
         </aside>
-        <div className="pref-panel" ref={panel} tabIndex={-1} aria-label={opened?.props.title} role="region" hidden={!active}>
+        <div className="pref-panel" ref={panel} tabIndex={-1} aria-label={pageTitle} role="region" hidden={!active}>
           {items.map(item => (
             <section key={item.props.section} hidden={item.props.section !== active}>{item}</section>
           ))}
+          {active === 'licences' && (
+            <section>
+              <h4 className="setting-group">{headingWords(licences)}</h4>
+              <React.Suspense fallback={<p role="status">{t('Loading…')}</p>}>
+                <Licences />
+              </React.Suspense>
+            </section>
+          )}
         </div>
       </div>
     </Modal>

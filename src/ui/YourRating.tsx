@@ -205,8 +205,8 @@ export function YourRatingHere() {
 
 /**
  * On the win screen, once, for a player with HoDoKu's score on the board who
- * has finished enough puzzles (the owner's yes, 28 December 2026). Yes shows
- * what they come to at once, in the screen's own lines; `told`: those tell a
+ * has ten puzzles saved. Only after the calculation do we know how many
+ * qualify. The win screen gives the result. `told` means it already shows a
  * new title, so this need not. Turned off again while the screen is open, it
  * says where to turn it on, as after No
  */
@@ -232,10 +232,10 @@ export function RatingOffer({ told }: { told: boolean }) {
     <div className={answer ? 'rating-offer answered' : 'rating-offer'} ref={place} tabIndex={-1} role="group" aria-labelledby={id}>
       {answer === null ? (
         <>
-          <strong id={id}>{softHyphens(t('See your own title?'))}</strong>
-          <p>{softHyphens(t('sudokUI can work out one of nine titles and a rating of your own from the puzzles you have finished. They are kept on this device, and HoDoKu stays on the board.'))}</p>
+          <strong id={id}>{softHyphens(t('Turn on Personal rating?'))}</strong>
+          <p>{softHyphens(t('You earn a personal rating and one of nine titles after {n} qualifying solves. Both stay on this device. HoDoKu stays on the board.', { n: TOLD_FROM }))}</p>
           <div className="rating-offer-row">
-            <button type="button" onClick={() => say(true)}>{t('Show my title')}</button>
+            <button type="button" onClick={() => say(true)}>{t('Turn it on')}</button>
             <button type="button" onClick={() => say(false)}>{t('No thanks')}</button>
           </div>
         </>
@@ -245,6 +245,8 @@ export function RatingOffer({ told }: { told: boolean }) {
             <p>{t('You can turn it on later in {settings}, under {ratings}.', { settings: t('Settings'), ratings: t('Ratings') })}</p>
           ) : you.waiting > 0 && !you.stuck ? (
             <p>{t('Working it out…')}</p>
+          ) : !you.waiting && you.number === null ? (
+            link(t('{n} of {total} puzzles', { n: you.finished, total: TOLD_FROM }))
           ) : (
             link(you.title === null || told ? t('See the nine titles') : t('Your title: {title}', { title: titleNames(t)[you.title] }))
           )}

@@ -186,7 +186,8 @@
   inset: -8px 12px auto;
   border-top: 1px solid var(--rule);
 }
-.settings-dialog .pref-index > .pref-sections button[aria-current] {
+.settings-dialog .pref-index .project-links [data-section] { grid-column: 1 / -1; }
+.settings-dialog .pref-index > nav button[aria-current] {
   background: var(--panel);
   background: color-mix(in srgb, var(--text) 13%, var(--bg-soft));
 }

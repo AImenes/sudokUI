@@ -1,0 +1,8 @@
+Project: Sudoku Explainer
+Copyright (C) 2006-2007 Nicolas Juillerat
+Available under the terms of the GNU General Public License, version 3
+
+Project: Sudoku Explainer
+Copyright (C) 2006-2009 Nicolas Juillerat
+Available under the terms of the GNU General Public License, version 3
+this entry point by gsf @ www.sudoku.com/boards (The Player's Forum)

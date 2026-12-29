@@ -184,8 +184,13 @@ app from Google Play right under it, with a link to the testers' group
 language. The sun or moon in the page header changes the reading theme.
 Choosing Match device removes the saved preference. Other links include
 Why sudokUI, Send feedback, Privacy, GitHub Issues and Star on GitHub.
-The star opens the repository. The Android tester invitation follows its existing
-eligibility and expiry rules. Find it near the end of Settings.
+The star opens the repository. Eligible Android devices show the tester
+invitation below **Install app** until the testing period ends.
+
+**Licences & source** opens inside Settings. The GPL, upstream notices,
+library terms and font licences are available offline after installation.
+Official builds also link to the matching GitHub revision and source ZIP.
+The links require a connection.
 
 The version and short commit hash appear together in Settings and at the
 left below the playing controls. The version opens the list of GitHub tags,

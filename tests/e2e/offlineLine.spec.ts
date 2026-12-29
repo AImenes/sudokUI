@@ -1,5 +1,5 @@
 /**
- * A first visit's "ready to play offline" never takes a touch from the
+ * A first visit's "You can open sudokUI offline" never takes a touch from the
  * keys. Until 1.2.1 it stood in the update bar at the foot of the screen,
  * which took pointer events for its six seconds: on a 320 x 568 phone it
  * lay over the lower part of the digits 3 to 7 (their centres in Spanish
@@ -22,11 +22,11 @@ import { parseGrid, gridToString } from '../../src/engine/board';
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
 
 const LANGS = {
-  en: { root: '/', line: 'sudokUI is ready to play offline.' },
-  nb: { root: '/nb/', line: 'sudokUI kan nå spilles uten nett.' },
-  es: { root: '/es/', line: 'sudokUI ya se puede jugar sin conexión.' },
-  de: { root: '/de/', line: 'sudokUI ist jetzt offline spielbar.' },
-  fr: { root: '/fr/', line: 'sudokUI est prêt pour jouer hors ligne.' }
+  en: { root: '/', line: 'You can open sudokUI offline.' },
+  nb: { root: '/nb/', line: 'Du kan åpne sudokUI uten nett.' },
+  es: { root: '/es/', line: 'Puedes abrir sudokUI sin conexión.' },
+  de: { root: '/de/', line: 'Du kannst sudokUI offline öffnen.' },
+  fr: { root: '/fr/', line: 'Vous pouvez ouvrir sudokUI hors ligne.' }
 } as const;
 
 type Board = { values: number[]; corner: number[]; center: number[] };
@@ -74,7 +74,7 @@ async function once(page: Page, act: () => Promise<void>, expected: string[], wh
   await expect.poll(async () => changes(before, await board(page)), what).toEqual(expected);
 }
 
-test.describe('"ready to play offline" on a 320 x 568 phone', () => {
+test.describe('"You can open sudokUI offline" on a 320 x 568 phone', () => {
   test.use({ viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true });
 
   for (const [lang, { root, line }] of Object.entries(LANGS))

@@ -51,10 +51,10 @@ import { SOURCE_NAMES, refusalText, unreadText, readRefusalText } from '../conte
 import { previewOf } from '../content/importRead';
 import { readImportText, useImportRating, countRatingCheck } from './importRating';
 import { PreviewBoard } from './ImportPreview';
-import { openAppLink, lockedLine, linkLock } from './links';
+import { openAppLink, lockedLine, linkLock, doorLocked } from './links';
 import { useToday } from './useToday';
 import { asksAfter, showTestersNote, testerSigns, TestersNote } from './testersNote';
-import { dailyNumber, localDateKey, dailyClosed, PUBLIC_FROM } from '../content/dailies';
+import { dailyNumber, dailyClosed, PUBLIC_FROM } from '../content/dailies';
 import { dailyLine, doorLine, fieldLine } from '../content/dailyLine';
 import { resultShare } from '../content/resultShare';
 import { adventNo } from '../content/advent';
@@ -74,7 +74,7 @@ import { WHY } from '../content/why';
 import { useLearnLocale } from './useLearnLocale';
 import type { LearnLocale } from '../content/learnLocale';
 import { BAND_LEADS, BAND_NOTES, rangeOf, TABLE_ORDER } from '../content/rating';
-import { calendarOffer } from '../content/season';
+import { calendarOffer, doorOpen } from '../content/season';
 import { DailyDrawing, AdventMotif, AdventDoor } from './TodayArt';
 import { BRAND } from './brand';
 import { LogoPuzzles } from './LogoPuzzles';
@@ -2204,7 +2204,7 @@ export function ShareDialog({ onClose, withHint = false }: { onClose: () => void
   // the two choices. A hint is drawn on the board as it stands, in a
   // picture: its dialog opens there
   const [what, setWhat] = useState<ShareWhat>(hint ? 'position' : 'puzzle');
-  const [how, setHow] = useState<ShareHow>(hint ? 'picture' : 'link');
+  const [chosenHow, setHow] = useState<ShareHow>(hint ? 'picture' : 'link');
 
   const currentAsString = () =>
     cells.map((c) => (c.given ? String(c.value) : '.')).join('');
@@ -2219,7 +2219,12 @@ export function ShareDialog({ onClose, withHint = false }: { onClose: () => void
   // a door of the advent calendar's address is its year and door, the same way
   const counted = countedOf(known);
   const door = counted?.door;
-  const advent = door && counted ? { ...door, date: counted.date, open: true } : undefined;
+  // A friend receiving the link need not hold this game. The sender can
+  // finish a saved door in January, when nobody else can open it afresh.
+  const today = useToday();
+  const lock = door ? doorLocked(door.year, door.door, today, false) : null;
+  const advent = door && counted ? { ...door, date: counted.date, open: !lock } : undefined;
+  const how = lock && chosenHow === 'link' ? 'text' : chosenHow;
 
   // the share address of this puzzle (src/content/share.ts): the path
   // carries the puzzle, so the link previews when pasted into a chat, and
@@ -2283,11 +2288,11 @@ export function ShareDialog({ onClose, withHint = false }: { onClose: () => void
   // a daily solved on this device, its share line again after the win
   // screen has closed: the one on the board, else today's, from the solve
   // as kept (src/state/dailyStats.ts)
-  const todayNo = dailyNumber(localDateKey());
+  const todayNo = dailyNumber(today);
   // the door on the board, solved on this device, offers its own line in the daily's place
   const doorNo = door ? adventNo(door.year, door.door) : null;
   const resultNo = doorNo && played[doorNo] ? doorNo : known?.dailyNo && played[known.dailyNo] ? known.dailyNo : todayNo && played[todayNo] ? todayNo : null;
-  const resultDoor = resultNo !== null && resultNo === doorNo ? door : undefined;
+  const resultDoor = resultNo !== null && resultNo === doorNo ? advent : undefined;
   // the day's count changes as others play: the line says it only from
   // the day's numbers asked for now, as the win screen asks for them
   // (nothing about the player in that request), and not from older ones
@@ -2428,7 +2433,7 @@ export function ShareDialog({ onClose, withHint = false }: { onClose: () => void
           <div className="share-ways" role="radiogroup" aria-labelledby={`${id}how`}>
             {WAYS.map(({ how: way, name, icon: Icon }) => (
               <label key={way} className="share-way">
-                <input type="radio" name={`${id}how`} data-how={way} checked={how === way} onChange={() => choose({ how: way })} />
+                <input type="radio" name={`${id}how`} data-how={way} disabled={way === 'link' && !!lock} checked={how === way} onChange={() => choose({ how: way })} />
                 <span className="own-tile">
                   <Icon />
                   <strong>{t(name)}</strong>
@@ -2436,6 +2441,7 @@ export function ShareDialog({ onClose, withHint = false }: { onClose: () => void
               </label>
             ))}
           </div>
+          {lock && <p className="new-note" role="status">{lock}</p>}
           {/* what belongs to the way chosen, and only that */}
           <div className="share-own" data-way={how}>
             {how === 'link' && known && !daily && !door && (
@@ -2881,13 +2887,15 @@ export function VictoryDialog({
   // not count (timing.ts) shares the puzzle alone: the button says Share
   // puzzle
   const keptOrThis = kept ?? (counted ? { date: counted.date, level: info.level, score: info.score, seconds: secs, assisted, ...(untimed ? { untimed: true } : {}) } : undefined);
+  // A door can stay playable long after its last day for sending a time.
+  const canChallenge = !door || doorOpen(door.year, door.door, today);
   const share = resultShare(t, {
     info,
     secs,
     assisted,
     untimed,
     kept: keptOrThis,
-    door: door && counted ? { ...door, date: counted.date } : undefined,
+    door: door && counted ? { ...door, date: counted.date, open: canChallenge } : undefined,
     stats,
     submitted: submittedSecs
   });
@@ -3124,7 +3132,7 @@ export function VictoryDialog({
             : <button onClick={onNewGame}>{t('New game')}</button>}
         </div>
         <div className="win-more">
-          <button onClick={shareResult}>{copied ? t('Copied') : share.puzzleOnly ? t('Share puzzle') : t('Challenge a friend')}</button>
+          <button onClick={shareResult}>{copied ? t('Copied') : !canChallenge ? t('Share') : share.puzzleOnly ? t('Share puzzle') : t('Challenge a friend')}</button>
           <button className="win-toggle" aria-expanded={more} aria-controls={moreId} onClick={() => setMore(!more)}>
             {t('More options')}
           </button>

@@ -90,7 +90,7 @@ import { handleRequest, Env, SHARE_TEMPLATE, HOME_PATHS, CALENDAR_PATHS } from '
 import { ACCESS_HEADER, type AccessKeys } from '../worker/access';
 import { ACCESS_SECRETS, certsEndpoint, claimsAt, keysOver, signer, type Signer } from './accessToken';
 import template from '../index.html?raw';
-import { LEVELS } from '../src/engine/ratings';
+import { ALL_TECHS, LEVELS, PRACTICE_TECHS } from '../src/engine/ratings';
 import { BUCKET_MAX, statsFromHistogram } from '../src/content/dailies';
 import dailies from '../src/content/dailies.json';
 import type { Daily } from '../src/content/dailies';
@@ -3104,18 +3104,45 @@ describe("the admin page's Christmas section", () => {
 describe('the owner’s papers that list what the app sends', () => {
   const read = (file: string) => new TextDecoder().decode(readFileSync(file));
 
-  it('the store listing says, in each language, that a rating shown in Import sends a line too, and each full description is counted and within Play’s limit', () => {
+  it('the Play listing describes the counts for starts, finishes, shares and Import ratings in each language', () => {
     const listing = read('promo/play/listing.md');
-    const blocks = [...listing.matchAll(/\*\*Full description\*\* \(([\d,]+) of 4,000\):\n\n```text\n([\s\S]*?)\n```/g)];
-    expect(blocks).toHaveLength(3);
-    for (const [, count, text] of blocks) {
-      expect([...text].length).toBe(Number(count.replace(',', '')));
-      expect([...text].length).toBeLessThanOrEqual(4000);
+    const disclosures = {
+      en: 'reports when you start or finish a game, share something or view the rating of a pasted puzzle in Import',
+      nb: 'melder appen som standard fra når du starter eller fullfører et spill, deler noe eller ser vanskelighetsgraden til en oppgave du har limt inn i Importer',
+      es: 'la app avisa cuando empiezas o terminas una partida, compartes algo o consultas la dificultad de un sudoku que has pegado en Importar',
+      de: 'meldet die App online, wenn du eine Partie beginnst oder beendest, etwas teilst oder unter „Importieren“ die Bewertung eines eingefügten Sudokus ansiehst',
+      fr: 'l’application signale les débuts et fins de partie, les partages et l’affichage de la difficulté d’une grille collée dans « Importer »'
+    };
+    const descriptions = [...listing.matchAll(/\*\*Full description\*\* \([\d,]+ of 4,000\)\n\n```text\n([\s\S]*?)\n```/g)].map((m) => m[1]);
+    expect(descriptions).toHaveLength(HOME_LANGS.length);
+    for (const lang of HOME_LANGS) {
+      const privacy = PAGES_SITE + (lang === 'en' ? '' : `/${lang}`) + PRIVACY_URL;
+      const text = descriptions.find((d) => d.includes(privacy));
+      expect(text, lang).toContain(disclosures[lang]);
+      expect(text, lang).toContain(String(PRACTICE_TECHS.length));
+      expect(text, lang).toContain(String(ALL_TECHS.length));
     }
-    const [en, nb, es] = blocks.map((b) => b[2]);
-    expect(en).toContain("two short anonymous lines per game, one when you share and one when Import shows a pasted puzzle's rating");
-    expect(nb).toContain('to korte, anonyme linjer per spill, én når du deler noe og én når Importer viser vanskelighetsgraden til en oppgave du har limt inn');
-    expect(es).toContain('dos líneas cortas y anónimas por partida, una cuando compartes algo y otra cuando Importar muestra la dificultad de un sudoku que has pegado');
+  });
+
+  it('counts the Play fields and keeps every language within the character limits', () => {
+    const listing = read('promo/play/listing.md');
+    const fields = [...listing.matchAll(/\*\*([^*]+)\*\* \(([\d,]+) of ([\d,]+)\)\n\n```text\n([\s\S]*?)\n```/g)];
+    const limits = { 'App name': 30, 'Short description': 80, 'Full description': 4000 };
+    for (const [label, limit] of Object.entries(limits)) {
+      const blocks = fields.filter((m) => m[1] === label);
+      expect(blocks, label).toHaveLength(HOME_LANGS.length);
+      for (const [, , count, maximum, text] of blocks) {
+        expect(Number(maximum.replace(',', ''))).toBe(limit);
+        expect([...text].length).toBe(Number(count.replace(',', '')));
+        expect([...text].length).toBeLessThanOrEqual(limit);
+      }
+    }
+    const notes = [...listing.matchAll(/<([a-z]{2}-[A-Z]{2})>\n([^\n]+)\n<\/\1>/g)];
+    expect(notes.map((m) => m[1])).toEqual(['en-US', 'no-NO', 'es-ES', 'de-DE', 'fr-FR']);
+    for (const [, locale, text] of notes) {
+      expect([...text].length, locale).toBeLessThanOrEqual(500);
+      expect(listing).toContain(`${locale} ${[...text].length}`);
+    }
   });
 
   it('the analytics runbook names every event and every kind of share the Worker takes', () => {

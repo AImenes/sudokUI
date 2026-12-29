@@ -281,6 +281,17 @@ const WIN_NOTE = '.modal.victory .testers-note';
 test.describe('the win screen on an Android phone', () => {
   test.use({ viewport: { width: 360, height: 740 }, userAgent: ANDROID, hasTouch: true, isMobile: true });
 
+  // These are tests of the invitation while the call for testers is open.
+  test.beforeEach(async ({ page }) => {
+    await page.clock.setFixedTime(noon('2026-12-08'));
+  });
+
+  test('stops asking on 1 March even after a fifth solve', async ({ page }) => {
+    await page.clock.setFixedTime(noon('2027-03-01'));
+    await win(page, 4);
+    await expect(page.locator(WIN_NOTE)).toHaveCount(0);
+  });
+
   test('asks after the fifth finished puzzle, last on the screen, with nothing kept for it', async ({ page }) => {
     const sent = await lines(page);
     await win(page, 4);
