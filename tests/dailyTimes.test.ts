@@ -11,6 +11,7 @@
  * request the button makes (src/state/gameStore.ts, recordDaily).
  */
 import { describe, it, expect, beforeEach } from 'vitest';
+import { ADVENT_URLS } from '../src/content/staticRoutes';
 
 const storage = new Map<string, string>();
 (globalThis as any).localStorage = {
@@ -157,8 +158,16 @@ describe('the daily’s share line', () => {
 
 describe('a door’s share line', () => {
   const today = localDateKey();
-  const door = { year: 2026, door: 5 };
+  const door = { year: 2026, door: 5, open: true };
   const played = { date: today, level: 'Easy' as const, score: 258, seconds: MINE, assisted: false };
+
+  it('keeps a closed door’s result but links to the local calendar without a challenge', () => {
+    for (const lang of LANGS)
+      for (const over of [{}, { assisted: true }, { untimed: true as const, assisted: true }]) {
+        const line = doorLine(T[lang], { ...door, open: false }, { ...played, ...over }, BELOW, MINE);
+        expect(line.split(' ').at(-1), lang).toBe('https://sudokui.app' + ADVENT_URLS[lang]);
+      }
+  });
 
   it('says, as the daily’s does, the door’s count once that very time is among the door’s, from ten the rounded typical time, in every language', () => {
     expect(doorLine(T.en, door, played, BELOW, MINE)).toBe(

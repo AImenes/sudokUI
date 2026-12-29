@@ -62,7 +62,7 @@ describe('visits from YouTube: the query', () => {
     expect(asked[0].body).toBe(youtubeQuery());
     expect((asked[0].headers as Record<string, string>).authorization).toBe('Bearer secret-token');
     expect(y!.rows.find((r) => r.video === 'rating')!.day).toBe(2);
-    for (const answer of [() => new Response('busy', { status: 503 }), () => new Response('<html>'), () => Promise.reject(new Error('gone'))]) {
+    for (const answer of [() => new Response('busy', { status: 503 }), () => new Response('<html>'), () => Response.json({}), () => Response.json({ data: null }), () => Response.json({ data: [{ day: LATER, video: '', n: null }] }), () => Promise.reject(new Error('gone'))]) {
       expect(await youtubeFor({ ADMIN_TOKEN: 'x' }, at(LATER), (async () => answer()) as unknown as typeof fetch, 'https://api.example/sql')).toBeNull();
     }
   });

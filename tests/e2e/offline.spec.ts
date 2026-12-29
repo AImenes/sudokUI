@@ -227,6 +227,30 @@ test.describe('offline', () => {
     await expect.poll(() => poodle.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBe(320);
   });
 
+  test('Licences & source opens for the first time after an offline restart', async ({ page, context }) => {
+    await open(page);
+    await installed(page);
+    const again = await relaunchOffline(context);
+    await again.locator('.gear').click();
+    await again.getByRole('button', { name: 'Licences & source' }).click();
+    const panel = again.getByRole('region', { name: 'Licences & source' });
+    for (const [subject, notice] of [
+      ['GNU General Public License', 'END OF TERMS AND CONDITIONS'],
+      ['HoDoKu', 'Bernhard Hobiger'],
+      ['Sudoku Explainer', 'Nicolas Juillerat'],
+      ['lz-string', 'Copyright (c) 2013 pieroxy'],
+      ['App and offline support', 'Copyright 2018 Google LLC'],
+      ['DM Sans', 'SIL OPEN FONT LICENSE']
+    ]) {
+      const summary = panel.locator('.licences summary', { hasText: subject });
+      await summary.click();
+      const terms = panel.locator('.licences details[open] pre');
+      await expect(terms).toBeVisible();
+      await expect(terms).toContainText(notice);
+      await summary.click();
+    }
+  });
+
   test("the Settings privacy link opens the privacy page, in each language", async ({ page, context }) => {
     await open(page);
     await installed(page);

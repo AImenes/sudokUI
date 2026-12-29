@@ -52,7 +52,7 @@ for (const [width, height, path] of [[320, 568, '/fr/'], [1366, 768, '/']] as co
     const project = settings.locator('.project-links');
     await expect(project.locator('a[href="' + path + 'learn/"]')).toHaveAttribute('target', '_blank');
     await expect(project.locator('a[href="https://github.com/AImenes/sudokUI"]')).toHaveAttribute('rel', 'noreferrer');
-    await expect(settings.locator('.project-links > *')).toHaveCount(6);
+    await expect(settings.locator('.project-links > *')).toHaveCount(7);
     await expect(settings.locator('.project-links a[href$="/issues"]')).toHaveCount(1);
     expect(await settings.locator('.build-links a').evaluateAll((anchors) =>
       anchors.map(a => (a as HTMLAnchorElement).href))).toEqual(links);

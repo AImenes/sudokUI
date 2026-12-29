@@ -13,7 +13,7 @@
  */
 import { DATASET } from './adminModel';
 import { cue, esc, keepDates, type Block } from './adminHtml';
-import { moreRowsOf, type MoreEnv, type MoreRow } from './adminMore';
+import { reportRows, type MoreEnv, type MoreRow } from './adminMore';
 import { ALONE, CHOSEN_HOW, ON, RATINGS_SHOWN, type ChosenHow, type RatingShown } from './telemetry';
 
 /** how many whole UTC days before today the block goes back, with the last 7 and the 7 before them beside */
@@ -120,7 +120,7 @@ const CHOSEN_LABELS: Record<ChosenHow, string> = {
 };
 const num = (n: number) => Math.round(n).toLocaleString('en-GB');
 /** a share, from SHARE_FROM games on; a dash below */
-const share = (part: number, whole: number) => (whole >= SHARE_FROM ? `${Math.round((part / whole) * 100)}%` : '—');
+export const choiceShare = (part: number, whole: number) => (whole >= SHARE_FROM ? `${Math.round((100 * part) / whole)}%` : '—');
 const table = (head: string[], rows: string[][]) =>
   `${cue(head.length, true)}    <div class="wide"><table class="labels">
       <thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead>
@@ -141,18 +141,18 @@ export function chosenBlock(c: Choices | null, now: Date): Block {
     ...RATINGS_SHOWN.flatMap((w) => {
       const { all, personal } = c.shown[w];
       return [
-        [RATING_LABELS[w], ...spans(all), share(all.month, said.all.month)],
-        [PERSONAL, ...spans(personal), share(personal.month, all.month)]
+        [RATING_LABELS[w], ...spans(all), choiceShare(all.month, said.all.month)],
+        [PERSONAL, ...spans(personal), choiceShare(personal.month, all.month)]
       ];
     }),
     ['All that say', ...spans(said.all), ''],
-    [PERSONAL, ...spans(said.personal), share(said.personal.month, said.all.month)],
+    [PERSONAL, ...spans(said.personal), choiceShare(said.personal.month, said.all.month)],
     ['Not said', ...spans(c.shown[''].all), '']
   ];
   const told = CHOSEN_HOW.map((w) => c.chosen[w]).reduce((a, b) => ({ begun: plus(a.begun, b.begun), solved: plus(a.solved, b.solved), alone: plus(a.alone, b.alone) }));
-  const chosenRow = (label: string, r: ChosenRow, part: string) => [label, ...spans(r.begun), part, num(r.solved.month), num(r.alone.month), share(r.alone.month, r.solved.month)];
+  const chosenRow = (label: string, r: ChosenRow, part: string) => [label, ...spans(r.begun), part, num(r.solved.month), num(r.alone.month), choiceShare(r.alone.month, r.solved.month)];
   const chosenRows = [
-    ...CHOSEN_HOW.map((w) => chosenRow(CHOSEN_LABELS[w], c.chosen[w], share(c.chosen[w].begun.month, told.begun.month))),
+    ...CHOSEN_HOW.map((w) => chosenRow(CHOSEN_LABELS[w], c.chosen[w], choiceShare(c.chosen[w].begun.month, told.begun.month))),
     chosenRow('All that say', told, ''),
     chosenRow('Not said', c.chosen[''], '')
   ];
@@ -187,7 +187,7 @@ export async function choicesFor(env: MoreEnv, now: Date, doFetch: typeof fetch,
       body: chosenQuery()
     });
     if (!res.ok) return null;
-    return choicesOf(now, moreRowsOf(JSON.parse(await res.text()), CHOSEN_COLUMNS));
+    return choicesOf(now, reportRows(JSON.parse(await res.text()), CHOSEN_COLUMNS));
   } catch {
     return null;
   }

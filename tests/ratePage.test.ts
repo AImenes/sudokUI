@@ -420,7 +420,7 @@ describe('what a player or a visitor reads names no other puzzle site', () => {
     for (const file of ['public/404.html', 'public/nb/404.html', 'public/es/404.html', 'public/de/404.html', 'public/fr/404.html']) expect(namedSites(text(file)), file).toEqual([]);
   });
 
-  it('in the listing the owner pastes into Google Play, in three languages', () => {
+  it('in the Google Play listing, in all five languages', () => {
     expect(namedSites(text('promo/play/listing.md'))).toEqual([]);
   });
 

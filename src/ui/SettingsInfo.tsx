@@ -187,7 +187,7 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
 
   return (
     <SettingsFrame onClose={onClose} links={
-      <nav className="project-links" aria-label="sudokUI">
+      <>
         <a href={`${langRoot(t.lang)}learn/`} target="_blank" rel="noreferrer">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14" /></svg>
           {t('Guides and tools')}
@@ -216,7 +216,7 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.1 6.5 7.1 1-5.1 5 .9 7-6-3.3-6 3.3.9-7-5.1-5 7.1-1Z" /></svg>
           {t('Star on GitHub')}
         </a>
-      </nav>
+      </>
     }>
       <Group section="appearance" title={t('Appearance')}>
         <Presets winter={christmas} />

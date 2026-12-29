@@ -235,17 +235,17 @@ describe('You', () => {
     expect(you().text).toContain('No finished games yet. Your solves by level, best times and the daily streak will show here.');
   });
 
-  it('beside HoDoKu’s score the invitation says how far there is to a rating, and when there is one already', () => {
+  it('the invitation distinguishes saved puzzles from qualifying solves', () => {
     openYou();
     useSettings.setState({ ratingShown: 'hodoku' });
-    expect(you().text).toContain('after 10 different puzzles');
-    expect(you().text).not.toContain('So far');
+    expect(you().text).toContain('after 10 qualifying solves');
+    expect(you().text).not.toContain('Puzzles in rating history');
     useRatingHistory.setState({ lines: finished(3) });
-    expect(you().text).toContain('after 10 different puzzles');
-    expect(you().text).toContain('So far: 3 of 10.');
+    expect(you().text).toContain('after 10 qualifying solves');
+    expect(you().text).toContain('Puzzles in rating history · 3');
     useRatingHistory.setState({ lines: finished(10) });
-    expect(you().text).toContain('Turn on Personal rating for a rating and a title from the puzzles you have finished.');
-    expect(you().text).not.toContain('after 10');
+    expect(you().text).toContain('Puzzles in rating history · 10');
+    expect(you().text).toContain('after 10 qualifying solves');
   });
 
   it('with the original HoDoKu defaults there is no title, no number and no best five, and all else is there', () => {

@@ -451,8 +451,8 @@ describe('a daily and a door', () => {
 
   it('a door’s line says assisted, and shares the door alone when untimed', () => {
     const played = { date: '2026-12-05', level: 'Hard' as const, score: 1200, seconds: 600, assisted: true };
-    expect(doorLine(t, { year: 2026, door: 5 }, played, undefined, undefined)).toContain(' · assisted · ');
-    const untimed = doorLine(t, { year: 2026, door: 5 }, { ...played, untimed: true }, undefined, undefined);
+    expect(doorLine(t, { year: 2026, door: 5, open: true }, played, undefined, undefined)).toContain(' · assisted · ');
+    const untimed = doorLine(t, { year: 2026, door: 5, open: true }, { ...played, untimed: true }, undefined, undefined);
     expect(untimed).not.toMatch(/10:00|vs=/);
     expect(untimed).toContain('I opened door 5 of the sudokUI advent calendar · Hard (HoDoKu 1200)');
   });

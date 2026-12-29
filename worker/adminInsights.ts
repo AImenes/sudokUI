@@ -152,7 +152,7 @@ function panel(m: Metric, weeks: Comparison) {
 }
 
 /** Native radios work by touch and arrow keys, with no dashboard script. */
-export function weekOverview(days: DayRow[]): string {
+export function weekOverview(days: DayRow[], navigation = ''): string {
   const weeks = compareWeeks(days);
   if (!weeks) return '';
   const choices = weeks.metrics.map((m, i) => `<input type="radio" name="metric" id="metric-${m.id}" aria-controls="panel-${m.id}"${i === 0 ? ' checked' : ''}>
@@ -166,6 +166,7 @@ export function weekOverview(days: DayRow[]): string {
     ${choices}
     ${weeks.metrics.map(m => panel(m, weeks)).join('\n')}
     </fieldset>
+    ${navigation}
   </section>`;
 }
 

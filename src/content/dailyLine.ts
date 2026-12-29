@@ -12,6 +12,7 @@ import type { PublicStats } from './dailies';
 import { clockOf } from './share';
 import { SITE } from './home';
 import { adventPath } from './advent';
+import { ADVENT_URLS } from './staticRoutes';
 
 /** the typical time as it is said: in whole minutes, all its rounding keeps (dailies.ts, coarseMedian) */
 const minutesOf = (t: Translator, seconds: number) => t.num(Math.round(seconds / 60));
@@ -78,11 +79,12 @@ export function dailyLine(t: Translator, no: number, played: PlayedDaily, stats:
  * the door's count (from ten times, with the rounded typical time) once that very
  * time is among the door's. The link
  * is the door's address, with the time to beat; a solve the solution was
- * handed over for shares the door alone.
+ * handed over for shares the door alone. Outside its season a friend can
+ * still visit the calendar, but cannot start the door or take a challenge.
  */
 export function doorLine(
   t: Translator,
-  door: { year: number; door: number },
+  door: { year: number; door: number; open: boolean },
   played: PlayedDaily,
   stats: PublicStats | undefined,
   submitted: number | undefined
@@ -94,7 +96,7 @@ export function doorLine(
     score: played.score,
     time: clockOf(played.seconds),
     standing: standing ?? '',
-    link: SITE + adventPath(t.lang, door.year, door.door, played.untimed ? undefined : played.seconds)
+    link: SITE + (door.open ? adventPath(t.lang, door.year, door.door, played.untimed ? undefined : played.seconds) : ADVENT_URLS[t.lang])
   };
   if (played.untimed) return t('I opened door {door} of the sudokUI advent calendar · {level} (HoDoKu {score}) · {link}', vars);
   if (played.assisted) return t('I opened door {door} of the sudokUI advent calendar in {time} · {level} (HoDoKu {score}) · assisted · {link}', vars);

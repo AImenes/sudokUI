@@ -103,6 +103,20 @@ export function moreRowsOf(answer: unknown, columns: string[]): MoreRow[] {
   });
 }
 
+/** For overview cards a failed reply must never look like zero events.
+ * The Analytics query returns a data array even for an empty period. */
+export function reportRows(answer: unknown, columns: string[]): MoreRow[] | null {
+  const data = (answer as { data?: unknown })?.data;
+  if (!Array.isArray(data)) return null;
+  const rows = moreRowsOf(answer, columns);
+  if (rows.length !== data.length) return null;
+  for (const { n } of data) {
+    if (typeof n !== 'number' && (typeof n !== 'string' || !n.trim())) return null;
+    if (!Number.isFinite(Number(n)) || Number(n) < 0) return null;
+  }
+  return rows;
+}
+
 /** begun, solved, and of the solves the ones that said whether help was used, and that it was */
 export interface Plays {
   begun: number;
