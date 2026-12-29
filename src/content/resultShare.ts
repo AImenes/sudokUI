@@ -36,8 +36,8 @@ export interface ResultShareIn {
   untimed: boolean;
   /** a daily's or a door's result as kept (gameStore.ts, recordDaily); absent for any other game */
   kept?: PlayedDaily;
-  /** the door, for a game that is one, with its date */
-  door?: { year: number; door: number; date: string };
+  /** the door, for a game that is one, with its date and whether a friend can open it */
+  door?: { year: number; door: number; date: string; open: boolean };
   /** the day's or the door's statistics, and the time sent for it */
   stats?: PublicStats;
   submitted?: number;

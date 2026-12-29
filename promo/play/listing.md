@@ -1,180 +1,256 @@
-# sudokUI on Google Play: the store listing
+# sudokUI on Google Play
 
-The words to paste into Play Console, **Grow users > Store presence > Main store listing** (and its translations), for the app `app.sudokui`. Drawn on 8 December 2026 from the drafts in [docs/play-store-plan.md](../../docs/play-store-plan.md) ("The store listing"), checked against the app as it is today and brought up to date (below, "What changed since the plan's drafts"). The pictures are in this folder too: [README.md](README.md).
+These draft fields describe the 2.2.3 web release for the Android app `app.sudokui`. Use the text inside each block in **Grow users → Store presence → Main store listing**. See [the graphics inventory](README.md) and [the Play Console checklist](console-answers.md) before submitting.
 
-Each count is in characters, as Play counts them, measured from the text below (a bullet, an accented letter and a typographic apostrophe are one each). Play's limits: app name 30, short description 80, full description 4,000. Recount after any edit.
+English (United States) is the default. Add Norwegian Bokmål as `no-NO`, Spanish as `es-ES`, German as `de-DE` and French as `fr-FR`. The Spanish copy can also serve `es-419` and `es-US` if those listings are enabled. Only English, Norwegian and Spanish have localized graphics in this folder.
 
-**Languages.** English (en-US) is the default, in American spelling (practice, colors, center), though the app itself spells the British way. Add Norwegian as `no-NO` and the Spanish text as `es-ES`, and the same Spanish again for `es-419` and `es-US`, so Latin America does not fall back to English (the plan's advice). In Play Console: Store listing > Manage translations > Add your own translations.
+Character counts include spaces and line breaks within a field. The limits used here are 30 for the name, 80 for the short description, 4,000 for the full description and 500 per language for release notes. Recheck the fields in Play Console when submitting.
 
-**The rules these follow** (Play's metadata policy, as the plan read it; read Google's page once yourself): no "free", "no ads", "best", "#1", price, emoji or capitals-only in the app name; no price, ranking or other promotion on any picture; no ranking, award, testimonial or "download now" text anywhere; no keyword lists; no other app named (the plan's default, so HoDoKu is not credited here: the app does that itself); every claim true of the app you can install. "Free, offline, no ads, no sign-up" closes the full description as a plain statement, as the plan suggests; it is in no name and on no picture.
+Use the year-round descriptions below. If a new calendar is published, the optional December line goes after the daily puzzle bullet from December 1 through 31 only. Its total includes the extra line break.
 
-## English (en-US), the default
+## English (en-US)
 
-**App name** (26 of 30):
+**App name** (26 of 30)
 
 ```text
 sudokUI: Sudoku with Hints
 ```
 
-Alternative (30 of 30): `sudokUI: Sudoku Solver & Hints`
+Alternative (30 of 30) `sudokUI: Sudoku Solver & Hints`
 
-**Short description** (79 of 80):
+**Short description** (79 of 80)
 
 ```text
 Stuck? See the technique drawn on your own grid and learn to spot it next time.
 ```
 
-**Full description** (2,055 of 4,000):
+**Full description** (1,649 of 4,000)
 
 ```text
-When you are stuck, sudokUI shows you the next step the way a strong solver sees it. It names the technique, draws it on your own grid, cell by cell and link by link, and explains in plain words why it works. Walk through it one step at a time if you like. Next time, you spot it yourself.
+Looking for your next move? Tap Hint and sudokUI names the next technique. Look for it yourself or tap Show me to see it drawn on your grid. Follow the reasoning one step at a time, then make the move yourself.
 
-WHAT YOU CAN DO
-• Get hints that teach: 77 solving techniques, from singles and pairs to X-Wings, chains, ALS and Exocets, each drawn on your board. A hint names the technique first and draws it only when you ask.
-• Practice 61 named techniques: pick one and get a puzzle that needs it, opened at the move.
-• Play seven levels, from Beginner to Nightmare. Every puzzle has a difficulty score, so you know what it will ask of you.
-• Solve the daily sudoku, the same puzzle for everyone, and compare your time with the day's other times if you choose to send it.
-• Use corner and center pencil marks, colors, undo and, when you want them, automatic candidates. A dot on a number key tells you all nine are placed.
-• Rate any sudoku you type in, paste or scan from a photo, and solve it step by step with every step named and explained.
-• Share a puzzle or a position as a link that opens it, or a picture of the board with the hint drawn on it.
-• Read a plain-words guide to 80 techniques, with worked examples and a glossary, in English, Norwegian or Spanish.
+Play at your pace
+• Choose from five difficulty levels. For a gentler start, try Beginner. For the toughest puzzles, try Nightmare.
+• Solve the same daily sudoku as everyone else. Send your time after an unassisted solve if you want to take part in the daily results.
+• Add pencil marks in the corners or center of a cell, use colors and undo moves. Turn on automatic candidates whenever you want.
+• Type in a puzzle, paste it or scan a photo. Tap the score above the board to compare three difficulty ratings.
+• Share a puzzle, your position with its notes or an image of a hint.
 
-HOW IT WORKS
-sudokUI runs on your phone. Puzzles are made, rated and solved on the device, so after its first start it plays offline, on a plane or on the bus. There is no account, no advertising and nothing to buy. Your games and statistics stay on the device.
+Learn by playing
+• Practice 62 techniques on real puzzles, from singles to X-Wings and chains. By default, you start right where you can use the technique you picked.
+• Explore 82 techniques in the guide, with worked examples and a glossary.
+• Track your progress on this device and save a copy to take to another one.
 
-While online, the app sends two short anonymous lines per game, one when you share and one when Import shows a pasted puzzle's rating, with no ID of any kind, so its author can see how much it is played. You can switch that off in Settings. The privacy page lists exactly what leaves the device: https://sudokui.app/privacy/
+Play in English, Norwegian, Spanish, German or French. The app is free and open source, with no ads or account. Once the app is ready for offline play, you can solve puzzles without a connection.
 
-The same app runs in any browser at sudokui.app, and its source code is public.
-
-Free, offline, no ads, no sign-up.
+By default, when you’re online, the app reports when you start or finish a game, share something or view the rating of a pasted puzzle in Import. These messages contain no player ID. Turn off these counts in Settings under Data and Privacy. Submitting a daily time also sends the completed grid. Learn more at https://sudokui.app/privacy/
 ```
 
-**December only, while the advent calendar runs.** In 2026, leave it out: production cannot come before the 14-day test ends, and the calendar's last door opens on 24 December. From 1 December 2027, put it after the daily's line and take it out in January; the description is then 2,171:
+**Optional December line** (1,714 of 4,000 with this line)
 
 ```text
-• In December, an advent calendar: a door a day from 1 to 24 December, each a little harder, the same for everyone.
+• Open a new Advent puzzle every day from December 1 through 24.
 ```
 
 ## Norwegian (no-NO)
 
-**App name** (24 of 30):
+**App name** (24 of 30)
 
 ```text
 sudokUI: Sudoku med hint
 ```
 
-Alternative (28 of 30): `sudokUI: Lær sudokuteknikker`
+Alternative (28 of 30) `sudokUI: Lær sudokuteknikker`
 
-**Short description** (78 of 80):
+**Short description** (78 of 80)
 
 ```text
 Står du fast? Se teknikken tegnet på ditt eget brett, og lær å finne den selv.
 ```
 
-**Full description** (2,193 of 4,000):
+**Full description** (1,754 of 4,000)
 
 ```text
-Når du står fast, viser sudokUI deg neste steg slik en sterk løser ser det. Appen navngir teknikken, tegner den på ditt eget brett, rute for rute og lenke for lenke, og forklarer med enkle ord hvorfor den virker. Vil du, går du gjennom den steg for steg. Neste gang ser du den selv.
+Leter du etter neste trekk? Trykk på Hint, så får du navnet på neste teknikk. Let etter mønsteret selv, eller trykk på Vis meg for å se det tegnet på brettet ditt. Følg forklaringen steg for steg og gjør trekket selv.
 
-DETTE KAN DU GJØRE
-• Få hint som lærer deg noe: 77 løsningsteknikker, fra singler og par til X-Wing, kjeder, ALS og Exocet, hver av dem tegnet på brettet ditt. Et hint sier først hvilken teknikk det er, og tegner den bare når du ber om det.
-• Øv på 61 navngitte teknikker: velg én, og få en oppgave som trenger den, åpnet ved trekket.
-• Spill på sju nivåer, fra Nybegynner til Mareritt. Hver oppgave har en tallfestet vanskelighetsgrad, så du vet hva den krever.
-• Løs dagens sudoku, den samme oppgaven for alle, og sammenlign tiden din med dagens andre tider hvis du velger å sende den inn.
-• Bruk notater i hjørnet og i midten, farger, angre og, når du vil, automatiske kandidater. En prikk på en talltast viser at alle ni er plassert.
-• Vurder enhver sudoku du skriver inn, limer inn eller skanner fra et bilde, og løs den steg for steg, med hvert steg navngitt og forklart.
-• Del en oppgave eller en stilling som en lenke som åpner den, eller et bilde av brettet med hintet tegnet på.
-• Les en veiledning med enkle ord til 80 teknikker, med gjennomgåtte eksempler og en ordliste, på norsk, engelsk eller spansk.
+Spill i ditt eget tempo
+• Velg blant fem vanskelighetsnivåer. Prøv Nybegynner for en rolig start eller Mareritt for de vanskeligste oppgavene.
+• Løs dagens sudoku, den samme for alle. Løser du den uten hjelp, kan du sende inn tiden din og bidra til dagens resultater.
+• Skriv notater i hjørnene eller midt i ruta, bruk farger og angre trekk. Slå på automatiske kandidater når du vil.
+• Skriv inn en oppgave, lim den inn eller skann et bilde. Trykk på tallet over brettet for å sammenligne tre vurderinger av vanskelighetsgraden.
+• Del en oppgave, stillingen din med notater eller et bilde av et hint.
 
-SLIK VIRKER DEN
-sudokUI kjører på telefonen din. Oppgavene lages, vurderes og løses på enheten, så etter første oppstart virker appen uten nett, på flyet eller på bussen. Den har ingen konto, ingen reklame og ingenting å kjøpe. Spillene og statistikken din blir på enheten.
+Lær mens du spiller
+• Øv på 62 teknikker i ekte oppgaver, fra singler til X-Wing og kjeder. Som standard starter du akkurat der du kan bruke teknikken du har valgt.
+• Utforsk 82 teknikker i veiledningen, med gjennomgåtte eksempler og en ordliste.
+• Følg framgangen din på enheten og lagre en kopi som du kan ta med til en annen enhet.
 
-Når du er på nett, sender appen to korte, anonyme linjer per spill, én når du deler noe og én når Importer viser vanskelighetsgraden til en oppgave du har limt inn, uten noen form for ID, slik at den som har laget den, kan se hvor mye den brukes. Du kan slå det av i innstillingene. Personvernsiden lister opp nøyaktig hva som forlater enheten: https://sudokui.app/nb/privacy/
+Spill på norsk, engelsk, spansk, tysk eller fransk. Appen er gratis, har åpen kildekode og krever ingen konto. Du slipper reklame. Du kan spille uten nett så snart appen gir beskjed om at den er klar for det.
 
-Den samme appen kjører i alle nettlesere på sudokui.app, og kildekoden er åpen.
-
-Gratis, virker uten nett, ingen reklame, ingen innlogging.
+Når du er på nett, melder appen som standard fra når du starter eller fullfører et spill, deler noe eller ser vanskelighetsgraden til en oppgave du har limt inn i Importer. Meldingene har ingen spiller-ID. Du kan slå av tellingen under Innstillinger → Data og personvern. Sender du inn tiden din for dagens sudoku, følger det løste brettet med. Les mer på https://sudokui.app/nb/privacy/
 ```
 
-**December only, while the advent calendar runs.** In 2026, leave it out, as in English. From 1 December 2027, put it after the daily's line and take it out in January; the description is then 2,321:
+**Optional December line** (1,823 of 4,000 with this line)
 
 ```text
-• I desember: en julekalender med én luke hver dag fra 1. til 24. desember, litt vanskeligere for hver dag, den samme for alle.
+• Åpne en ny luke i julekalenderen hver dag fra 1. til 24. desember.
 ```
 
-## Spanish (es-ES; the same text for es-419 and es-US)
+## Spanish (es-ES)
 
-**App name** (26 of 30):
+**App name** (26 of 30)
 
 ```text
 sudokUI: Sudoku con pistas
 ```
 
-Alternative (23 of 30): `sudokUI: Aprende sudoku`
+Alternative (23 of 30) `sudokUI: Aprende sudoku`
 
-**Short description** (74 of 80):
-
-```text
-¿Te atascas? Ve la técnica dibujada en tu tablero y aprende a encontrarla.
-```
-
-**Full description** (2,334 of 4,000):
+**Short description** (67 of 80)
 
 ```text
-Cuando te atascas, sudokUI te muestra el siguiente paso tal como lo ve un buen resolvedor. Nombra la técnica, la dibuja en tu propio tablero, casilla a casilla y enlace a enlace, y explica con palabras sencillas por qué funciona. Si quieres, la recorres paso a paso. La próxima vez, la ves tú.
-
-QUÉ PUEDES HACER
-• Pistas que enseñan: 77 técnicas de resolución, de los únicos y los pares al X-Wing, las cadenas, los ALS y el Exocet, cada una dibujada en tu tablero. Una pista dice primero qué técnica es y solo la dibuja cuando lo pides.
-• Practica 61 técnicas con nombre propio: elige una y recibe un sudoku que la necesita, abierto en la jugada.
-• Juega en siete niveles, de Principiante a Pesadilla. Cada sudoku muestra su dificultad en cifras, para que sepas lo que te va a pedir.
-• Resuelve el sudoku del día, el mismo para todos, y compara tu tiempo con los demás tiempos del día si decides enviarlo.
-• Usa anotaciones en la esquina y en el centro, colores, deshacer y, cuando quieras, candidatos automáticos. Un punto en una tecla numérica te avisa de que ya están colocados los nueve.
-• Calcula la dificultad de cualquier sudoku que escribas, pegues o escanees de una foto, y resuélvelo paso a paso, con cada paso nombrado y explicado.
-• Comparte un sudoku o una posición como un enlace que lo abre, o una imagen del tablero con la pista dibujada.
-• Lee una guía con palabras sencillas de 80 técnicas, con ejemplos resueltos y un glosario, en español, inglés o noruego.
-
-CÓMO FUNCIONA
-sudokUI funciona en tu teléfono. Los sudokus se crean, se evalúan y se resuelven en el dispositivo, así que, después del primer inicio, funciona sin conexión, en el avión o en el autobús. No tiene cuenta, ni publicidad, ni nada que comprar. Tus partidas y tus estadísticas se quedan en el dispositivo.
-
-Mientras estás en línea, la app envía dos líneas cortas y anónimas por partida, una cuando compartes algo y otra cuando Importar muestra la dificultad de un sudoku que has pegado, sin ningún tipo de identificador, para que su autor pueda ver cuánto se juega. Puedes desactivarlo en Ajustes. La página de privacidad enumera exactamente lo que sale del dispositivo: https://sudokui.app/es/privacy/
-
-La misma app funciona en cualquier navegador en sudokui.app, y su código fuente es público.
-
-Gratis, sin conexión, sin anuncios, sin registro.
+¿Te atascas? Mira la técnica en tu tablero y aprende a reconocerla.
 ```
 
-**December only, while the advent calendar runs.** In 2026, leave it out, as in English. From 1 December 2027, put it after the daily's line and take it out in January; the description is then 2,475:
+**Full description** (1,838 of 4,000)
 
 ```text
-• En diciembre, un calendario de adviento: una casilla cada día del 1 al 24 de diciembre, cada una un poco más difícil, la misma para todos.
+¿Buscas la siguiente jugada? Pulsa Pista y sudokUI te dirá qué técnica puedes usar. Busca el patrón por tu cuenta o pulsa Muéstramelo para verlo dibujado en tu tablero. Sigue la explicación paso a paso y haz la jugada.
+
+Juega a tu ritmo
+• Elige entre cinco niveles de dificultad. Prueba Principiante para empezar con calma o Pesadilla si buscas los sudokus más difíciles.
+• Resuelve el sudoku del día, el mismo para todos. Si lo resuelves sin ayuda, puedes enviar tu tiempo para que se incluya en los resultados del día.
+• Toma notas en las esquinas o en el centro de las casillas, usa colores y deshaz jugadas. Activa los candidatos automáticos cuando quieras.
+• Escribe un sudoku, pégalo o escanea una foto. Pulsa la cifra que aparece encima del tablero para comparar tres formas de medir la dificultad.
+• Comparte un sudoku, tu posición con las notas o una imagen de una pista.
+
+Aprende mientras juegas
+• Practica 62 técnicas con sudokus reales, desde los únicos hasta el X-Wing y las cadenas. Por defecto, empiezas justo donde puedes aplicar la técnica elegida.
+• Explora las 82 técnicas de la guía, con ejemplos resueltos y un glosario.
+• Consulta tu progreso en este dispositivo y guarda una copia para llevarlo a otro.
+
+Juega en español, inglés, noruego, alemán o francés. La app es gratuita y de código abierto, sin anuncios ni registro. Cuando la app te avise de que está lista, podrás jugar sin conexión.
+
+Por defecto, cuando hay conexión, la app avisa cuando empiezas o terminas una partida, compartes algo o consultas la dificultad de un sudoku que has pegado en Importar. Estos mensajes no incluyen ningún identificador de jugador. Puedes desactivar estos recuentos en Ajustes → Datos y privacidad. Al enviar tu tiempo del sudoku del día, también envías el tablero resuelto. Más información en https://sudokui.app/es/privacy/
 ```
 
-## Release notes for the first test release
+**Optional December line** (1,919 of 4,000 with this line)
 
-Play Console asks for "Release notes" with each release, at most 500 characters per language, in this form (paste it whole; Play reads the tags):
+```text
+• Abre una casilla del calendario de adviento cada día del 1 al 24 de diciembre.
+```
+
+## German (de-DE)
+
+**App name** (29 of 30)
+
+```text
+sudokUI: Sudoku mit Hinweisen
+```
+
+**Short description** (79 of 80)
+
+```text
+Lass dir den nächsten Schritt im Sudoku zeigen und lerne, ihn selbst zu finden.
+```
+
+**Full description** (1,972 of 4,000)
+
+```text
+Wie findest du den nächsten Zug? Tippe auf „Hinweis“ und sudokUI nennt dir eine passende Technik. Suche selbst nach dem Muster oder tippe auf „Zeig mir“, um es direkt im Gitter zu sehen. Folge der Erklärung Schritt für Schritt und mach den Zug selbst.
+
+Spiel in deinem Tempo
+• Wähle eine von fünf Schwierigkeitsstufen. Mit „Anfänger“ steigst du ganz leicht ein, mit „Albtraum“ bekommst du die schwierigsten Rätsel.
+• Löse das Sudoku des Tages. Alle spielen dasselbe Rätsel. Wenn du es ohne Hilfe löst, kannst du deine Zeit zum Tagesergebnis beitragen.
+• Mach Notizen in den Ecken oder in der Mitte der Zellen, setze Farben ein und nimm Züge zurück. Die automatischen Kandidaten kannst du jederzeit einschalten.
+• Tippe ein Sudoku ein, füge es ein oder scanne ein Foto. Tippe auf die Zahl über dem Gitter, um drei Bewertungen der Schwierigkeit zu vergleichen.
+• Teile ein Rätsel, deinen Spielstand mit Notizen oder ein Bild mit einem Hinweis.
+
+Lerne beim Spielen
+• Übe 62 Techniken an echten Sudokus, von Singles bis zu X-Wings und Ketten. Standardmäßig beginnst du genau an der Stelle, an der du die gewählte Technik anwenden kannst.
+• Entdecke 82 Techniken im Leitfaden mit Lösungsbeispielen und Glossar.
+• Verfolge deine Fortschritte auf diesem Gerät und speichere eine Kopie, um sie auf ein anderes Gerät zu übertragen.
+
+Spiele auf Deutsch, Englisch, Norwegisch, Spanisch oder Französisch. sudokUI ist kostenlos und quelloffen, ohne Werbung und ohne Konto. Sobald die App meldet, dass sie bereit ist, kannst du auch offline spielen.
+
+Standardmäßig meldet die App online, wenn du eine Partie beginnst oder beendest, etwas teilst oder unter „Importieren“ die Bewertung eines eingefügten Sudokus ansiehst. Diese Meldungen enthalten keine Spieler-ID. Unter „Einstellungen“ → „Daten und Datenschutz“ kannst du die Zählung abschalten. Wenn du deine Zeit für das Sudoku des Tages sendest, wird auch das gelöste Gitter übermittelt. Mehr dazu auf https://sudokui.app/de/privacy/
+```
+
+**Optional December line** (2,046 of 4,000 with this line)
+
+```text
+• Öffne vom 1. bis 24. Dezember jeden Tag ein Türchen im Adventskalender.
+```
+
+## French (fr-FR)
+
+**App name** (29 of 30)
+
+```text
+sudokUI : Sudoku avec indices
+```
+
+**Short description** (70 of 80)
+
+```text
+Repérez la prochaine étape grâce à un indice dessiné sur votre grille.
+```
+
+**Full description** (2,107 of 4,000)
+
+```text
+Comment trouver le prochain coup ? Touchez « Indice » et sudokUI vous donne le nom d’une technique à utiliser. Cherchez vous-même le motif ou touchez « Montrer » pour le voir tracé sur votre grille. Suivez le raisonnement pas à pas, puis jouez le coup vous-même.
+
+Jouez à votre rythme
+• Choisissez parmi cinq niveaux de difficulté. Essayez Débutant pour commencer en douceur ou Cauchemar pour les grilles les plus difficiles.
+• Résolvez la grille du jour, la même pour tout le monde. Si vous la terminez sans aide, vous pouvez envoyer votre temps pour contribuer aux résultats du jour.
+• Prenez des notes dans les coins ou au centre des cases, utilisez des couleurs et annulez des coups. Activez les candidats automatiques quand vous le souhaitez.
+• Saisissez une grille, collez-la ou scannez une photo. Touchez le nombre au-dessus de la grille pour comparer trois évaluations de sa difficulté.
+• Partagez une grille, votre position avec vos notes ou une image montrant un indice.
+
+Apprenez en jouant
+• Entraînez-vous à utiliser 62 techniques sur de vraies grilles, des singletons aux X-Wings et aux chaînes. Par défaut, vous commencez précisément à l’étape où vous pouvez appliquer la technique choisie.
+• Découvrez 82 techniques dans le guide, avec des exemples détaillés et un glossaire.
+• Suivez vos progrès sur cet appareil et enregistrez une copie pour les transférer vers un autre appareil.
+
+Jouez en français, en anglais, en norvégien, en espagnol ou en allemand. L’application est gratuite, sans publicité et sans compte. Son code source est ouvert. Dès que l’application vous indique qu’elle est prête, vous pouvez jouer hors ligne.
+
+Par défaut, en ligne, l’application signale les débuts et fins de partie, les partages et l’affichage de la difficulté d’une grille collée dans « Importer ». Ces messages ne contiennent aucun identifiant de joueur. Vous pouvez désactiver ces comptages dans « Paramètres » → « Données et confidentialité ». Si vous envoyez votre temps pour la grille du jour, la grille résolue est également transmise. Pour en savoir plus, consultez https://sudokui.app/fr/privacy/
+```
+
+**Optional December line** (2,187 of 4,000 with this line)
+
+```text
+• Du 1er au 24 décembre, ouvrez chaque jour une porte du calendrier de l’Avent.
+```
+
+## Release notes for the first closed test
+
+Keep the tags for the languages enabled in Play Console. Use the Spanish text again inside the corresponding tags for any additional Spanish locales.
 
 ```text
 <en-US>
-This is the first test of sudokUI on Google Play. It is the same app as sudokui.app: hints that draw the technique on your own grid, practice for 61 techniques, the daily puzzle and Learn, in English, Norwegian and Spanish. Please play a few games, and if anything looks wrong, write to feedback@sudokui.app or use "Send feedback" in the app.
+Welcome to the first Google Play test of sudokUI. Try a daily puzzle or practice one of 62 techniques. Tap Hint, then Show me to see a move on your grid. If something looks wrong, use Send feedback in Settings or email feedback@sudokui.app.
 </en-US>
 <no-NO>
-Dette er den første testen av sudokUI på Google Play. Det er den samme appen som sudokui.app: hint som tegner teknikken på ditt eget brett, øving på 61 teknikker, dagens oppgave og Lær, på norsk, engelsk og spansk. Spill gjerne noen runder, og ser noe feil ut, skriv til feedback@sudokui.app eller bruk «Send tilbakemelding» i appen.
+Velkommen til den første testen av sudokUI på Google Play. Prøv dagens sudoku eller øv på en av 62 teknikker. Trykk på Hint og deretter Vis meg for å se et trekk på brettet. Ser noe feil ut, kan du velge Send tilbakemelding i Innstillinger eller skrive til feedback@sudokui.app.
 </no-NO>
 <es-ES>
-Esta es la primera prueba de sudokUI en Google Play. Es la misma app que sudokui.app: pistas que dibujan la técnica en tu propio tablero, práctica de 61 técnicas, el sudoku del día y Aprender, en español, inglés y noruego. Juega unas partidas y, si algo parece incorrecto, escribe a feedback@sudokui.app o usa «Enviar comentarios» en la app.
+Te damos la bienvenida a la primera prueba de sudokUI en Google Play. Prueba el sudoku del día o practica una de las 62 técnicas. Pulsa Pista y después Muéstramelo para ver una jugada en tu tablero. Si algo falla, pulsa Enviar comentarios en Ajustes o escribe a feedback@sudokui.app.
 </es-ES>
+<de-DE>
+Willkommen beim ersten Test von sudokUI auf Google Play. Probiere das Sudoku des Tages aus oder übe eine der 62 Techniken. Tippe auf „Hinweis“ und dann auf „Zeig mir“, um einen Zug im Gitter zu sehen. Wenn etwas nicht stimmt, wähle „Feedback senden“ in den Einstellungen oder schreib an feedback@sudokui.app.
+</de-DE>
+<fr-FR>
+Bienvenue au premier test de sudokUI sur Google Play. Essayez la grille du jour ou entraînez-vous à l’une des 62 techniques. Touchez « Indice », puis « Montrer » pour voir un coup sur votre grille. En cas de problème, choisissez « Envoyer des commentaires » dans les paramètres ou écrivez à feedback@sudokui.app.
+</fr-FR>
 ```
 
-Counts: en-US 342, no-NO 333, es-ES 341 of 500. Add `es-419` and `es-US` with the Spanish text if those translations are added to the listing.
+Characters per language are en-US 240, no-NO 278, es-ES 283, de-DE 308, fr-FR 312.
 
-## What changed since the plan's drafts
+## Before uploading
 
-Checked line by line against the app on 8 December 2026 (commit 5c87174):
-
-- **Kept, still true:** 77 techniques in the hints (src/content/home.ts and public/llms.txt say 77), practice for 61 (`PRACTICE_TECHS`, src/engine/ratings.ts), seven levels from Beginner to Nightmare (`PICKS`), typing in, pasting and scanning a puzzle, the solver's named steps, the daily's times, corner and center marks, colors, auto candidates, three languages, the privacy lines.
-- **Added:** that a hint can be walked through a step at a time ("Walk through it"), and that it names the technique before it draws it ("Show me"); that practice opens the puzzle at the move (Settings' fast-forward, on by default); the dot on a number key once all nine of that digit are placed; the picture of the board with the hint drawn on it ("Share this hint"); Learn as a guide to 80 techniques (`TECHS`; worked examples for 65 of them, so "worked examples", not "one for each") with a glossary; the share line among what is sent; and, on 9 December 2026, the line a rating shown in Import sends ("one when Import shows a pasted puzzle's rating"), so the list of what is sent stays whole.
-- **Changed:** "it plays offline" became "after its first start it plays offline": the app from Play is the website opened by the phone's browser, and its very first open needs the network (the plan's Risks).
-- **Left out on purpose:** the advent calendar, except the December-only line above (the owner: "do not lead with it"); the glossary's previews in Learn, which a phone does not show (they are on a computer's screen); HoDoKu, by the no-competitor rule (the app itself credits it; phone-5-daily.png shows the app's own "HoDoKu rating" line, so it is not among the screenshots to upload, README.md).
-- **Not claimed:** that the app from Play and Chrome share games and settings. The privacy page says so (its section "The app from Google Play"), since a Trusted Web Activity keeps its storage in the browser, and the plan asks for it to be seen on the first test build; once it has been, a line can say so here too.
-
-When a number changes in the app (a technique added to the hints or to practice), change it here and on Play in the same week.
+- Match the counts to [the catalogue and practice list](../../src/engine/ratings.ts). The five levels include two narrower choices. Beginner draws easier Easy puzzles and Nightmare draws the hardest Extreme puzzles. The guide includes techniques that have no practice puzzles.
+- The [app](../../src/ui/Dialogs.tsx) compares three puzzle ratings. A personal rating is a separate, optional feature. Avoid promising an exact number of hint techniques or a worked example for every entry.
+- Check the [privacy wording](../../src/content/privacy.ts) against the actual build. The switch controls app counts. Submitting a daily result is a separate choice.
+- Check the first Play installation on an Android device, including offline use after the initial online load. See the [Android instructions](../../android/README.md) for Digital Asset Links and the [tester invitation](testers.md) for opt-in steps.

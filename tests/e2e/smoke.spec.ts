@@ -3712,14 +3712,14 @@ test.describe('a first visit', () => {
     await expect(won.getByRole('button', { name: 'Today’s daily' })).toHaveCount(0);
   });
 
-  test('"ready to play offline" waits while a dialog is open, and the toast says it once it is closed', async ({ page }) => {
+  test('"You can open sudokUI offline" waits while a dialog is open, and the toast says it once it is closed', async ({ page }) => {
     // on a 320 px phone the update bar it once stood in covered the win screen's buttons
     await page.setViewportSize({ width: 320, height: 640 });
     // whether the line was ever on the page while a dialog was
     await page.addInitScript(() => {
       (window as any).__lineOverDialog = false;
       new MutationObserver(() => {
-        if (document.querySelector('.toast')?.textContent?.includes('ready to play offline') && document.querySelector('[role=dialog]')) (window as any).__lineOverDialog = true;
+        if (document.querySelector('.toast')?.textContent?.includes('open sudokUI offline') && document.querySelector('[role=dialog]')) (window as any).__lineOverDialog = true;
       }).observe(document, { subtree: true, childList: true, characterData: true });
     });
     await page.clock.install({ time: new Date('2026-10-15T12:00:00') });
@@ -3736,7 +3736,7 @@ test.describe('a first visit', () => {
     await expect(settings).toHaveCount(0);
     // the toast says it, in the live region that is always there, and never as a bar that takes a touch
     const toast = page.locator('.toast');
-    await expect(toast).toHaveText('sudokUI is ready to play offline.');
+    await expect(toast).toHaveText('You can open sudokUI offline.');
     await expect(toast).toHaveAttribute('aria-live', 'polite');
     await expect(toast).toHaveCSS('pointer-events', 'none');
     await expect(page.locator('.update-bar')).toHaveCount(0);

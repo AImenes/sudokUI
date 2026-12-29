@@ -494,11 +494,38 @@ test.describe('the advent calendar', () => {
     await expect.poll(() => saved(page)).toMatchObject({ door: 1, entries: 5 });
     await expect.poll(() => path(page)).toBe('/advent/2026/1');
     await page.getByRole('button', { name: 'Resume game' }).click();
+    // A friend cannot open this saved door. Neither a puzzle nor a position
+    // should offer an unusable link, even though the game stays playable here.
+    await page.evaluate(() => {
+      (window as any).__shared = [];
+      Object.defineProperty(navigator, 'share', { configurable: true, value: undefined });
+      navigator.clipboard.writeText = async (text: string) => void (window as any).__shared.push(text);
+    });
+    const menu = page.locator('.menu-row button', { hasText: 'Share' });
+    await menu.click();
+    const share = page.getByRole('dialog', { name: 'Share this puzzle' });
+    await expect(share.getByRole('radio', { name: 'Link' })).toBeDisabled();
+    await expect(share.getByText('The advent calendar is closed until November')).toBeVisible();
+    await expect(share.getByRole('radio', { name: 'Text' })).toBeChecked();
+    await expect(share.getByRole('radio', { name: 'Picture' })).toBeEnabled();
+    await share.getByRole('radio', { name: 'My position' }).check();
+    await expect(share.getByRole('button', { name: 'Copy link' })).toHaveCount(0);
+    await expect(share.getByRole('button', { name: 'Copy text' })).toBeEnabled();
+    await page.keyboard.press('Escape');
     // the game in progress is finished, and its time is past counting
     await fill(page, door(1).puzzle, Infinity, 5);
     const win = page.getByRole('dialog', { name: 'Puzzle solved' });
     await expect(win).toBeVisible();
     await expect(win.getByText('This door is closed for new times')).toBeVisible();
+    // Both ways to send the result lead to the calendar without a time to beat.
+    await expect(win.getByRole('button', { name: 'Challenge a friend' })).toHaveCount(0);
+    await win.getByRole('button', { name: 'Share', exact: true }).click();
+    const line = /^I opened door 1 of the sudokUI advent calendar in \d+:\d\d · .* · https:\/\/sudokui\.app\/advent\/$/;
+    await expect.poll(() => page.evaluate(() => (window as any).__shared[0])).toMatch(line);
+    await win.getByRole('button', { name: 'Admire the grid' }).click();
+    await menu.click();
+    await share.getByRole('button', { name: 'Your result in door 1' }).click();
+    await expect.poll(() => page.evaluate(() => (window as any).__shared[1])).toMatch(line);
   });
 
   test('a door is played in the Christmas look by default, whatever theme is chosen, and the choice comes back with the next game', async ({ page }) => {
@@ -733,7 +760,7 @@ test.describe('a first visit in December', () => {
     expect(await firstGame(page)).toMatchObject({ puzzle: EASY, door: null });
   });
 
-  test('on a laptop the door’s toast keeps off the board, and "ready to play offline" waits until it has gone, then is the toast', async ({ page }) => {
+  test('on a laptop the door’s toast keeps off the board, and "You can open sudokUI offline" waits until it has gone, then is the toast', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await firstVisit(page, '2026-12-05');
     await expect(toast(page)).toContainText('Door 5 of the advent calendar. Everyone gets this same board');
@@ -741,7 +768,7 @@ test.describe('a first visit in December', () => {
     const line = (await toast(page).boundingBox())!;
     expect(line.y, 'the toast starts below the board').toBeGreaterThanOrEqual(board.y + board.height);
     // the door's line goes first; then the toast says the app is ready offline (the service worker is in by then)
-    await expect(toast(page)).toHaveText('sudokUI is ready to play offline.', { timeout: 10_000 });
+    await expect(toast(page)).toHaveText('You can open sudokUI offline.', { timeout: 10_000 });
     await expect(page.locator('.update-bar')).toHaveCount(0);
   });
 

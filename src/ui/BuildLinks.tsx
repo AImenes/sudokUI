@@ -1,7 +1,7 @@
 import React from 'react';
 import { useT } from '../content/i18n';
 
-const REPO = 'https://github.com/AImenes/sudokUI';
+export const REPO = 'https://github.com/AImenes/sudokUI';
 
 // A build can go live before its tag exists. The version opens the
 // published tags and the short hash opens this exact source revision.

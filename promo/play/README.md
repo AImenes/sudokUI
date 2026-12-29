@@ -1,10 +1,10 @@
 # sudokUI on Google Play: the listing's pictures and words
 
-Everything to upload and paste for sudokUI's store listing on Google Play (package `app.sudokui`, developer name Gnist Tools), in English, Norwegian and Spanish. The plan behind it is [docs/play-store-plan.md](../../docs/play-store-plan.md); the Android app itself is in [android/](../../android/).
+The draft listing for Google Play (package `app.sudokui`, developer name Gnist Tools) has text in English, Norwegian, Spanish, German and French. The current screenshot sets cover English, Norwegian and Spanish. See [the Play Store plan](../../docs/play-store-plan.md) and [the Android project](../../android/).
 
 | File | What it is |
 |---|---|
-| [listing.md](listing.md) | The app name, short description and full description in each language, with their character counts, and the release notes for the first test release |
+| [listing.md](listing.md) | The app name, short description and full description in five languages, with character counts and first closed test notes |
 | [console-answers.md](console-answers.md) | What to answer in Play Console: store settings, privacy policy, app access, ads, content rating, target audience, Data safety and the other declarations |
 | [testers.md](testers.md) | The message asking friends to be testers, in Norwegian and English: they join the testers' group on Google Groups, and the opt-in link follows there once the first build has passed review |
 | `en/`, `nb/`, `es/` | The screenshots and the feature graphic, one folder per language (below) |
@@ -26,12 +26,12 @@ Each language folder holds the same seven files. The app runs in a phone viewpor
 
 All are PNG with no transparency (24-bit RGB), checked as they are written. Play's rules for these, as the plan read them: phone screenshots 2 to 8, PNG or JPEG, each side 320 to 3,840 pixels, 16:9 or 9:16; the feature graphic exactly 1024 × 500, JPEG or 24-bit PNG.
 
-**Upload** in Play Console, Grow users > Store presence > Main store listing > Graphics, for each language: the feature graphic, then the phone screenshots **1, 2, 3, 4 and 6** in that order, which is the order Play shows them in. Leave `phone-5-daily.png` out (below). The icon once, for all languages. Tablet screenshots and a video are optional; the plan skips them at first.
+In Play Console, go to **Grow users → Store presence → Main store listing → Graphics**. For each available language, upload the feature graphic and phone screenshots **1, 2, 3, 4 and 6** in that order. Leave out `phone-5-daily.png` for the reasons below. Upload the icon once for all languages. The plan leaves optional tablet screenshots and video for later.
 
 **Why `phone-5-daily.png` is not uploaded** (it is still made, to use if you choose):
 
 - Its win screen shows the app's own "HoDoKu rating" line, the credit the app gives the rating's source, and the plan's rule is that the listing names no other app, HoDoKu included.
-- It says nobody has sent in a time for that daily yet, because the local server the pictures are taken from keeps no times; on the one picture meant to sell the daily, that makes the app look unused. On sudokui.app the same line gives the day's count and median. No times were made up to fill it.
+- The local screenshot server stores no times, so the daily results look empty. On sudokui.app the same line gives the day’s count and, after ten submissions, a rounded typical time.
 
 Five screenshots are plenty (Play takes 2 to 8).
 

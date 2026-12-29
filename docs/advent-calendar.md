@@ -168,7 +168,11 @@ Worker still refuses a time for a door whose day has not come anywhere
   friend shares it; the Share dialog gives the door's address as the
   puzzle link, a picture whose line names the door ("sudokui.app · Advent
   door 5 · Easy · HoDoKu 258"), and, once the door is solved on the
-  device, "Your result in door 5". A door's line is counted as a `door`
+  device, "Your result in door 5". Once the calendar closes, the player
+  can still share that result. The button says Share and the link leads
+  to the calendar page in the player's language. A friend cannot start
+  the door then, so the Share dialog offers text and pictures and explains
+  why Link is unavailable. A door's line is counted as a `door`
   share, with its door, 1 to 24, in the seventh blob, as a door's play
   line has it; a puzzle link, a position link or a picture shared from a
   door game says its door too (`DOOR_SHARES`, worker/telemetry.ts; the

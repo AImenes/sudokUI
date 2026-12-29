@@ -254,12 +254,12 @@ test.describe('without a service worker', () => {
     await open(page, { ratingShown: 'hodoku', countPlaysAsked: true }, finished(NINE));
     const won = await solveIt(page);
     const offer = won.locator('.rating-offer');
-    await expect(offer).toContainText('See your own title?');
+    await expect(offer).toContainText('Turn on Personal rating?');
     await expect(offer).toContainText('HoDoKu stays on the board.');
     await expect(won).not.toContainText('Your first title');
-    for (const name of ['Show my title', 'No thanks']) expect(await offer.getByRole('button', { name }).evaluate((el) => (el as HTMLElement).offsetHeight)).toBeGreaterThanOrEqual(44);
+    for (const name of ['Turn it on', 'No thanks']) expect(await offer.getByRole('button', { name }).evaluate((el) => (el as HTMLElement).offsetHeight)).toBeGreaterThanOrEqual(44);
     expect(await won.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
-    await offer.getByRole('button', { name: 'Show my title' }).click();
+    await offer.getByRole('button', { name: 'Turn it on' }).click();
     await expect(won).toContainText('Your sudokUI rating · It counts as 1730 for your rating. Your rating is here: about 1500.');
     // the title stands in one place, and the focus does not fall out of the screen
     await expect(won.getByText('Your first title: Knight', { exact: true }).first()).toBeVisible();
@@ -275,12 +275,31 @@ test.describe('without a service worker', () => {
     await expect(await settings(page)).toBeChecked();
   });
 
+  test('a tenth saved puzzle with no credit leaves nine qualifying solves', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-25T10:00:00') });
+    // One open cell is worth 10 points. Check uses all 10.
+    const puzzle = '.' + gridToString(solve(parseGrid(WORKED)!)!).slice(1);
+    await withPast(page, { settings: { ratingShown: 'hodoku', countPlaysAsked: true, confirmAssist: false }, lines: finished(NINE) });
+    await page.goto(`/#p=${puzzle}`);
+    await gameOnBoard(page, puzzle);
+    await page.getByRole('button', { name: 'Check', exact: true }).first().click();
+    const won = await solveIt(page);
+    const offer = won.locator('.rating-offer');
+    await expect(offer).toContainText('after 10 qualifying solves');
+    await offer.getByRole('button', { name: 'Turn it on' }).click();
+    await expect(won).toContainText('It does not count for your rating');
+    await expect(won.locator('.new-title')).toHaveCount(0);
+    await offer.getByRole('button', { name: '9 of 10 puzzles' }).click();
+    await expect(you(page).locator('.own-rating-value')).toHaveText('9 of 10');
+    expect(await kept(page)).toBe(10);
+  });
+
   test('turned off again while the win screen is open, the offer says where to turn it on, and is not left working', async ({ page }) => {
     await page.clock.install({ time: new Date('2026-12-25T10:00:00') });
     await open(page, { ratingShown: 'hodoku', countPlaysAsked: true }, finished(NINE));
     const won = await solveIt(page);
     const offer = won.locator('.rating-offer');
-    await offer.getByRole('button', { name: 'Show my title' }).click();
+    await offer.getByRole('button', { name: 'Turn it on' }).click();
     await offer.getByRole('button', { name: 'See the nine titles' }).click();
     await you(page).locator('.pref-back').first().click();
     await you(page).getByRole('button', { name: 'What is shown' }).click();

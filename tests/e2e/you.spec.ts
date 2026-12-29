@@ -389,7 +389,7 @@ test('a first visit to You explains calibration and opens the personal page dire
   await open(page, { settings: {} });
   const dialog = await openYou(page);
   const discover = dialog.locator('.you-discover');
-  await expect(discover).toContainText(`after ${TOLD_FROM} different puzzles`);
+  await expect(discover).toContainText(`after ${TOLD_FROM} qualifying solves`);
   await discover.click();
   await expect(dialog.locator('.you-rating-link')).toHaveCount(0);
   await dialog.getByRole('button', { name: 'sudokUI (preview)' }).click();
@@ -512,7 +512,7 @@ test('with the original HoDoKu defaults there is no number and no title, the res
   await expect(dialog.locator('.you-figures')).toHaveText('Solved36Unassisted29Daily streak2 days');
   await expect.poll(() => rows(page)).toEqual(['Records by level', 'Daily puzzles3 solved', 'S collection3 of 250', 'Your techniques2']);
   await expect(dialog).not.toContainText(/Knight|about 1550/);
-  await expect(row(page, 'ratings')).toContainText('Turn on Personal rating for a rating and a title from the puzzles you have finished. HoDoKu stays on the board.');
+  await expect(row(page, 'ratings')).toContainText('Your rating and first title come after 10 qualifying solves. HoDoKu stays on the board.');
   await row(page, 'options').click();
   const title = dialog.getByRole('switch', { name: 'Show my title in the top bar' });
   await expect(title).toBeDisabled();

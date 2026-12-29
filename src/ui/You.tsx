@@ -246,12 +246,8 @@ function Home({ progress, you, go }: { progress: Progress; you: YourRating | nul
           <SplitS />
           <span>
             <strong>{t('Discover your rating')}</strong>
-            <small>
-              {softHyphens(kept < TOLD_FROM
-                ? t('Turn on Personal rating for a rating of your own and one of nine titles, after {n} different puzzles. HoDoKu stays on the board.', { n: TOLD_FROM })
-                : t('Turn on Personal rating for a rating and a title from the puzzles you have finished. HoDoKu stays on the board.'))}
-              {kept > 0 && kept < TOLD_FROM && ` ${t('So far: {n} of {total}.', { n: kept, total: TOLD_FROM })}`}
-            </small>
+            <small>{softHyphens(t('Turn on Personal rating to track your progress. Your rating and first title come after {n} qualifying solves. HoDoKu stays on the board.', { n: TOLD_FROM }))}</small>
+            {kept > 0 && <small>{softHyphens(t('Puzzles in rating history'))} · {t.num(kept)}</small>}
           </span>
           <Next />
         </button>

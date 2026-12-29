@@ -19,7 +19,7 @@ import type { Lang } from '../src/state/settings';
 import { HOME_LANGS, SITE, homePath } from '../src/content/home';
 import { DATASET } from './adminModel';
 import { change, dayInWords, num, youtubeSince } from './adminInsights';
-import { moreRowsOf, type MoreEnv, type MoreRow } from './adminMore';
+import { reportRows, type MoreEnv, type MoreRow } from './adminMore';
 import { cue, esc, type Block } from './adminHtml';
 import { VIDEOS, videoTag, type Video } from './telemetry';
 
@@ -172,7 +172,7 @@ export async function youtubeFor(env: MoreEnv, now: Date, doFetch: typeof fetch,
       body: youtubeQuery()
     });
     if (!res.ok) return null;
-    return youtubeOf(now, moreRowsOf(JSON.parse(await res.text()), YOUTUBE_COLUMNS));
+    return youtubeOf(now, reportRows(JSON.parse(await res.text()), YOUTUBE_COLUMNS));
   } catch {
     return null;
   }

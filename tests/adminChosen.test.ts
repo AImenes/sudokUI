@@ -158,6 +158,10 @@ describe('the block', () => {
     const from = (answer: () => Response) => choicesFor(env, NOW, (async () => answer()) as typeof fetch, 'https://api.example/sql');
     expect(await from(() => new Response('no', { status: 500 }))).toBeNull();
     expect(await from(() => new Response('<html>'))).toBeNull();
+    for (const body of [{}, { data: null }, { data: [{}] }, { data: [{ ...LONG[0], n: 'unknown' }] }]) {
+      expect(await from(() => Response.json(body))).toBeNull();
+    }
+    expect(await from(() => Response.json({ data: [] }))).toEqual(choicesOf(NOW, []));
     expect(
       await from(() => {
         throw new TypeError('offline');

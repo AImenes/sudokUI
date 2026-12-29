@@ -388,6 +388,31 @@ function twoAtATime(s: Series) {
     (rest.length ? `<details class="rest"><summary>${esc(s.name)} two at a time: ${rest.map(g => esc(g.label === 'All pairs' ? 'all pairs' : g.label)).join(', ')}</summary>${table(rest)}</details>` : '');
 }
 
+// The same-level row of the table as an interval plot on a fixed
+// 0–100 scale. An empty interval means no estimate, never zero error.
+// For claims about differences, use the paired leads in twoAtATime.
+function sameLevelPlot(s: Series): string {
+  const r = s.within;
+  if (r.boards < BOARDS_FROM) return '';
+  const line = RATINGS.map((name, i) => {
+    const { value, range } = r.ratings[i].share;
+    const interval = range
+      ? `<i style="left:${share(range[0])}%;right:${share(1 - range[1])}%"></i>`
+      : '';
+    return `<div><b>${esc(name)}</b>
+      <span class="scale" aria-hidden="true">${interval}<i class="dot" style="left:${share(value)}%"></i></span>
+      <strong>${share(value)}%</strong>
+      <small>${range ? range.map(x => Math.round(100 * x) + '%').join('–') : 'No range'}</small></div>`;
+  }).join('');
+  return `<article class="intervals report-card no-text">
+      <h4>${esc(s.name)} · Same level</h4>
+      <p>${count(r.pairs)} pairs from ${count(r.boards)} puzzles. Dots show how often each rating predicted the longer solve. A tie earns half. Lines show the 95% range when available.</p>
+      ${line}
+      <div class="axis" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
+      <p>For a direct comparison, read the paired differences below.</p>
+    </article>`;
+}
+
 function coverage(s: Series) {
   if (!s.closed) return `<p class="meta"><strong>${esc(s.name)}</strong> · No closed puzzles yet.</p>`;
   const head = `<p class="meta"><strong>${esc(s.name)}</strong> · ${s.from} to ${s.to} · ${s.eligible} of ${s.closed} puzzles eligible · ${count(s.solves)} times on those puzzles</p>`;
@@ -400,7 +425,7 @@ function coverage(s: Series) {
   ].filter(Boolean);
   const thin = notes.length ? `<p class="meta">${notes.map(esc).join(' · ')}</p>` : '';
   if (s.eligible < BOARDS_FROM) return head + thin;
-  return head + thin + `<div class="wide rating-pairs"><table aria-label="${esc(s.name)} rating comparison"><thead><tr><th>Levels</th><th>Pairs</th>${RATINGS.map(r => `<th>${r}</th>`).join('')}</tr></thead>
+  return head + thin + sameLevelPlot(s) + `<div class="wide rating-pairs"><table aria-label="${esc(s.name)} rating comparison"><thead><tr><th>Levels</th><th>Pairs</th>${RATINGS.map(r => `<th>${r}</th>`).join('')}</tr></thead>
     <tbody>${resultRow('Same', s.within)}${resultRow('All', s.all)}${s.byLevel.map(r => resultRow(r.level, r.result)).join('')}</tbody></table></div>` + twoAtATime(s);
 }
 

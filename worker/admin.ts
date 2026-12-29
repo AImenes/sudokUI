@@ -123,14 +123,15 @@ import {
   type MoreBlocks,
   type MoreMetrics
 } from './adminMore';
-import { choicesFor, chosenBlock, chosenQuery, CHOSEN_COLUMNS } from './adminChosen';
+import { choicesFor, chosenBlock, chosenQuery, CHOSEN_COLUMNS, type Choices } from './adminChosen';
 import { STYLE, about, block, columnsOf, contents, cue, keepDates, refBlock, section, tile, tiles, type Block } from './adminHtml';
 import { readTime, soFarOf, todayOf, todaySection, type SoFar } from './adminToday';
 import { readingOf, towardOf, towardSection, verdictLine } from './adminGoal';
 import { renderCheck, runChecks, runDatabaseChecks, type DatabaseCheck, type QueryCheck } from './adminCheck';
 import { allTimeBlock, allTimeOf, daysToKeep, gameDaysQuery, loadGameDays, readGameDays, storeGameDays, writeGameDays, type AllTimeState, type GameDay } from './gameDays';
 import { pageText, pageTextBlock } from './adminText';
-import { YOUTUBE_COLUMNS, youtubeBlock, youtubeFor, youtubeQuery } from './adminYoutube';
+import { shortcuts, preferences, videoSummary } from './adminHighlights';
+import { YOUTUBE_COLUMNS, youtubeBlock, youtubeFor, youtubeQuery, type Youtube } from './adminYoutube';
 import { weekOverview, platformActivity, levelFocus, practiceActivity, releaseActivity, sourceComparison } from './adminInsights';
 import { version as BUILD } from '../package.json';
 
@@ -572,11 +573,11 @@ export interface AdminExtras {
   breakdowns?: Pick<MoreMetrics, 'levels' | 'newLevels' | 'practice' | 'times' | 'versions'>;
   landingDays?: Block;
   /** the visits from YouTube, by video (adminYoutube.ts) */
-  youtube?: Block;
+  youtube?: Youtube | null;
   dailySent?: Block | null;
   comparison?: Block;
   /** games by the rating shown and by how the puzzle was chosen (adminChosen.ts) */
-  chosen?: Block;
+  chosen?: Choices | null;
   /** the all-time numbers, from the days kept in the database, under Today so far (gameDays.ts, allTimeBlock), as HTML */
   allTime?: string;
 }
@@ -724,6 +725,8 @@ export function renderAdmin(m: Metrics, extras: AdminExtras = {}): string {
   );
   const christmas = extras.christmas ? section('christmas', extras.christmas.html) : '';
   const christmasFirst = !!extras.christmas?.inSeason;
+  const lastDay = m.days[m.days.length - 2].day;
+  const youtube = extras.youtube === undefined ? undefined : youtubeBlock(extras.youtube);
   const sources = section(
     'sources',
     [
@@ -740,7 +743,10 @@ export function renderAdmin(m: Metrics, extras: AdminExtras = {}): string {
         about: LANDING_NOTES,
         aboutTitle: 'How landings are counted'
       }, 'Home and share pages by source, including the share of total landings.'),
-      extras.youtube ? block(extras.youtube) : '',
+      youtube ? `<div id="youtube">${block({
+        ...youtube,
+        body: (extras.youtube ? videoSummary(extras.youtube, lastDay) : '') + youtube.body
+      })}</div>` : '',
       more ? block(more.countries) : ''
     ]
       .filter(Boolean)
@@ -750,6 +756,10 @@ export function renderAdmin(m: Metrics, extras: AdminExtras = {}): string {
     'play',
     [
       '    <h2>What they play</h2>',
+      extras.chosen ? preferences(extras.chosen, m.today.day, !!extras.comparison) : '',
+      extras.chosen === undefined ? '' : extras.chosen === null
+        ? `<div id="preferences"><div id="picks">${block(chosenBlock(null, new Date(m.readAt)))}</div></div>`
+        : refBlock(chosenBlock(extras.chosen, new Date(m.readAt)), 'Full counts for both weeks and 28 days, including finishes with and without help.'),
       extras.breakdowns ? levelFocus(extras.breakdowns) : '',
       practiceActivity(m.days),
       more ? refBlock(more.practice, 'First moves, full grids solved and help used by board difficulty.') : '',
@@ -761,8 +771,7 @@ export function renderAdmin(m: Metrics, extras: AdminExtras = {}): string {
         aboutTitle: 'What a kind and a language are'
       }),
       block(ratingChecksBlock(m.today, w)),
-      extras.comparison ? block(extras.comparison) : '',
-      extras.chosen ? refBlock(extras.chosen, 'Games begun by the rating shown and the personal rating, and new games by how the puzzle was chosen.') : '',
+      extras.comparison ? `<div id="rating-evidence">${block(extras.comparison)}</div>` : '' ,
       ...(more ? [block(more.help), block(more.levels), block(more.times)] : [])
     ]
       .filter(Boolean)
@@ -792,7 +801,7 @@ export function renderAdmin(m: Metrics, extras: AdminExtras = {}): string {
       .join('\n')
   );
   const order: [string, string, string][] = [
-    ['overview', 'Overview', weekOverview(m.days)],
+    ['overview', 'Overview', weekOverview(m.days, shortcuts(extras.chosen, extras.youtube, lastDay))],
     ['today', 'Today', today],
     ['goal', 'Goal', goal],
     ['week', 'Week', week],
@@ -1358,7 +1367,6 @@ export async function handleAdmin(request: Request, env: AdminEnv, options: Admi
     youtubeFor(env, now, doFetch, sqlApi(env.ADMIN_ACCOUNT_ID)),
     choicesFor(env, now, doFetch, sqlApi(env.ADMIN_ACCOUNT_ID))
   ]);
-  const chosen = chosenBlock(choices, now);
   const [sent, comparison] = await Promise.all([dailySent(env.DB, now), ratingInsights(env.DB, now)]);
   const metrics = metricsOf(rows, now);
   // the games of every day kept in the database, the closed days still missing kept now, and all time (gameDays.ts): one query more, and the database
@@ -1377,10 +1385,10 @@ export async function handleAdmin(request: Request, env: AdminEnv, options: Admi
     more,
     breakdowns: moreMetrics,
     landingDays: landingDaysBlock(byWord),
-    youtube: youtubeBlock(byVideo),
+    youtube: byVideo,
     dailySent: dailySentBlock(rows, sent),
     comparison: comparison === undefined ? undefined : ratingBlock(comparison),
-    chosen,
+    chosen: choices,
     allTime
   });
   return request.method === 'HEAD' ? page('', 200) : page(html);

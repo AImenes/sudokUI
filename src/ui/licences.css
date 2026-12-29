@@ -1,0 +1,50 @@
+.licences {
+  -webkit-user-select: text;
+  user-select: text;
+  line-height: 1.5;
+}
+.licence-source {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 16px;
+}
+.licences a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+.licence-source a {
+  padding-block: 10px;
+  font-size: 14px;
+}
+.licences h5 {
+  margin: 24px 0 6px;
+  font-size: 17px;
+}
+.licences p {
+  margin: 4px 0 14px;
+  color: var(--muted);
+}
+.licences details { border-block-start: 1px solid var(--rule); }
+.licences summary {
+  padding-block: 11px;
+  min-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.licences summary::marker { color: var(--muted); }
+/* Leave the disclosure control within reach throughout a long document. */
+.licences details[open] summary {
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 10px;
+}
+.licences pre {
+  font: inherit;
+  font-size: 14px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  margin: 0 0 18px;
+}

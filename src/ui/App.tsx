@@ -162,7 +162,7 @@ function proofText(p: Proof, t: Translator): string {
  *  saved again (and what a win brought to the records, which the win
  *  screen says a closed page would lose), and a file that could not load
  *  is told of with that in mind, Later first. Only a question that needs
- *  an answer stands here: the first visit's "ready to play offline", which needs
+ *  an answer stands here: the first visit's "You can open sudokUI offline", which needs
  *  none, is said by the toast (App, `offlineUp`), which lets every touch
  *  through to the keys under it. Until 1.2.1 it stood here, and a tap on
  *  a number key under it was lost */
@@ -1276,7 +1276,7 @@ export default function App() {
     return () => clearTimeout(id);
   }, [gameToast, noticeId, away, clearNotice]);
 
-  // a first visit's "ready to play offline" (the service worker's, main.tsx)
+  // a first visit's "You can open sudokUI offline" (the service worker's, main.tsx)
   // is said once by the toast, as any notice is: it lets every touch through
   // and stands clear of the keys. Play comes first: it waits while a notice
   // of the game is up (in December the door's, which a first visit opens
@@ -1300,7 +1300,7 @@ export default function App() {
     return () => clearTimeout(id);
   }, [warningUp, saveWarning]);
   const offlineUp = useAppStatus((s) => s.offlineReady && !s.updateReady) && !warningUp && !gameToast && !away && !dialogUp && !loadingUp;
-  const offlineLine = t('sudokUI is ready to play offline.');
+  const offlineLine = t('You can open sudokUI offline.');
   const toast = gameToast || (loadingUp ? t('Loading…') : warningUp ? saveWarning : offlineUp ? offlineLine : '');
   useEffect(() => {
     if (!offlineUp) return;

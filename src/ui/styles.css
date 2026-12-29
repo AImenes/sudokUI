@@ -3308,7 +3308,8 @@ button.busy {
   cursor: pointer;
 }
 
-.share-half input:disabled {
+.share-half input:disabled,
+.share-way input:disabled {
   cursor: default;
 }
 
@@ -3351,8 +3352,9 @@ button.busy {
   background: var(--panel);
 }
 
-/* a solved board has no position to share: the half is there, and cannot be chosen */
-.share-half input:disabled + .share-half-face {
+/* A solved board has no position to share. A closed door has no playable link. */
+.share-half input:disabled + .share-half-face,
+.share-way input:disabled + .own-tile {
   opacity: 0.45;
 }
 
@@ -3532,7 +3534,7 @@ button.busy {
 
 @media (hover: hover) {
   .share-half input:not(:checked):not(:disabled):hover + .share-half-face,
-  .share-way input:not(:checked):hover + .own-tile {
+  .share-way input:not(:checked):not(:disabled):hover + .own-tile {
     border-color: var(--accent);
   }
 }

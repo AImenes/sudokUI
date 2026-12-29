@@ -1669,3 +1669,29 @@ puzzle and no identifier. From version 2.2.3.
   Nothing is set against a country or a language.
 - **The privacy page** has the two lists in five languages, and says that
   of the personal rating only whether it is on is counted.
+
+
+## Reading the 2.2.4 dashboard
+
+The four links under the weekly chart use the last seven whole UTC days.
+The first two count starts that report a display setting, including hidden
+difficulty. The third counts only new puzzles with a known way of choosing
+one. YouTube counts visits. A missing reply gives a dash. Zero means we have
+coverage and no matching events.
+
+Follow the first three links to the 28-day cards. Each shows how many replies
+contribute and how many are unknown. Bars and percentages need 50 reported
+starts for that card. A player can start many games with the same settings.
+The YouTube card separates recognised video tags from all other YouTube visits.
+A first partial week is labelled. These events cannot be linked to solves.
+
+From the rating card, **Compare puzzle ratings with solve times** goes to the Daily
+and Advent results. The plotted dots repeat the same-level row for the three
+ratings. The line gives the approximate 95% range, when there is one. Read
+the paired differences below it to compare ratings. Unequal times and ties
+in the ratings follow the same rules as in the table. The tables remain in
+the text export, where repeated graphics are omitted.
+
+Use `npx vite-node scripts/admin-preview.ts /tmp/sudokui-insights.html` with
+a fresh filename for an offline example. It uses synthetic data. The changes
+add no events, database queries, network requests or identifiers.

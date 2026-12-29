@@ -81,8 +81,9 @@ display, **Discover your rating** opens Ratings inside You. Turn on
 rating on sudokUI's scale. A link to Your rating appears under the puzzle
 rating choice, and the rating card replaces the invitation on the first
 page. Puzzles are kept for the rating while it is off, so the invitation
-says how many there are so far, and from the tenth that a rating and a title
-are ready. Turning off Personal rating or Show my progress hides both.
+shows the number of saved puzzles. The rating and title need ten qualifying
+solves. A saved puzzle can have no credit left after help. Turning off
+Personal rating or Show my progress hides both.
 Eligible puzzles still count. A backup preview still describes all the
 records the file would bring in, even with progress hidden.
 
@@ -149,23 +150,24 @@ since those players had their rating with it.)
 
 ## The one offer to HoDoKu players
 
-A player who shows HoDoKu's score has a title and a rating too, but would
-never hear of them. The win screen therefore offers them **once**: "See your
-own title?", with *Show my title* and *No thanks* (the owner's decision,
-28 December 2026; `RatingOffer` in `src/ui/YourRating.tsx`, `useOffersRating`
-in `src/state/ratingHistory.ts`). It comes when all of this holds:
+The win screen asks players who use HoDoKu **once** whether they want to
+turn on Personal rating. `RatingOffer` in `src/ui/YourRating.tsx` and
+`useOffersRating` in `src/state/ratingHistory.ts` show the offer when all
+of these conditions hold.
 
 - HoDoKu's score is shown, and the player's own rating is not.
 - Personal rating and Show my progress have not been turned off.
-- Ten puzzles are kept, so there is a number to show at once.
+- At least ten puzzles are saved. The app checks which ones qualify only
+  when the player turns on Personal rating.
 - It has not been offered before (`personalOffered`), whatever the answer was.
 - The win screen asks nothing else: not the line on counting plays, nor the
   invitation to Android testers. The offer then waits for the next win. After
   a practice puzzle it does not come either.
 
-*Show my title* turns the rating on there and then, and the screen's own
-lines tell what the puzzle counted as and the title. *No thanks* says where
-to find it later. Closing the screen without an answer counts as asked. The
+*Turn it on* starts the calculation. If fewer than ten puzzles qualify,
+the link shows the count and opens Your rating. Otherwise the win screen
+shows the title. *No thanks* says where to find it later. Closing the
+screen without an answer counts as asked. The
 puzzle's own rating stays HoDoKu's. Nothing about the offer or the answer is
 sent as such.
 

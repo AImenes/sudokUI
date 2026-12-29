@@ -188,6 +188,9 @@ GitHub helps other solvers find it.
 
 ## Credits and licence
 
+Open **Settings → Licences & source** to read the licences offline. On official
+builds the links there open the matching source revision and its ZIP on GitHub.
+
 Thank you to **Bernhard Hobiger** for [HoDoKu](https://hodoku.sourceforge.net/),
 its techniques and its scoring system. [yoki123/hodoku](https://github.com/yoki123/hodoku)
 brought the source to GitHub and [PseudoFish/Hodoku](https://github.com/PseudoFish/Hodoku)

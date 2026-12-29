@@ -6,7 +6,7 @@ import { sampleRun } from '../tests/adminSample';
 
 const out = process.argv[2];
 if (!out?.endsWith('.html')) throw new Error('Provide a new .html filename outside dist and public.');
-const { status, html } = await sampleRun(new Date('2026-12-20T15:25:00Z'), { release: version, comparison: true });
+const { status, html } = await sampleRun(new Date('2027-02-25T15:25:00Z'), { release: version, comparison: true });
 if (status !== 200) throw new Error(`Sample dashboard returned ${status}`);
 writeFileSync(out, html
   .replace('<title>sudokUI admin</title>', '<title>sudokUI insights · Sample data</title>')

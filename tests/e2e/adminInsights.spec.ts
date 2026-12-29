@@ -16,6 +16,9 @@ for (const [width, height, colorScheme] of [[320,568,'dark'],[390,844,'light'],[
   test.describe(`private report at ${width}px`, () => {
     test.use({ viewport: {width, height}, colorScheme, javaScriptEnabled: false, hasTouch: width < 1000 });
     test('comparisons, navigation, tables and manual export work offline without script', async ({ page }) => {
+      // Open every large reference table and check jump targets at each size.
+      // A full pass with Playwright traces can take over 30s on a busy runner.
+      test.slow();
       const requests: string[] = [];
       page.on('request', r => requests.push(r.url()));
       await page.context().setOffline(true);
@@ -41,7 +44,25 @@ for (const [width, height, colorScheme] of [[320,568,'dark'],[390,844,'light'],[
       await expect(page.locator('#page-text')).toHaveValue(/New and imported puzzles only/);
       await expect(page.locator('#page-text')).toHaveValue(/Coverage by puzzle level/);
       await page.locator('.tools > summary').click();
+      await expect(page.locator('.jump-strip a')).toHaveCount(4);
+      for (const target of ['youtube', 'picks', 'preferences', 'rating-evidence']) {
+        const link = page.locator('.jump-strip a, .rating-link').and(page.locator(`[href="#${target}"]`)).first();
+        if (width < 1000) await link.tap();
+        else await link.click();
+        const box = (await page.locator('#' + target).boundingBox())!;
+        const nav = (await page.locator('.toc').boundingBox())!;
+        expect(box.y).toBeGreaterThanOrEqual(nav.y + nav.height - 1);
+        expect(box.y).toBeLessThan(height / 2);
+      }
+      for (const id of ['preferences', 'picks']) await expect(page.locator('#' + id)).toContainText('Last 28 whole UTC days');
+      await expect(page.locator('#preferences .measure')).toHaveCount(4);
+      await expect(page.locator('#picks li').first()).toContainText('By level');
+      await expect(page.locator('#youtube .video-summary')).toContainText('recognised video tag');
+      const chart = page.locator('.intervals').first();
+      await expect(chart.locator('.scale .dot')).toHaveCount(3);
       const comparison = page.locator('.rating-pairs').first();
+      const values = await chart.locator('strong').allTextContents();
+      for (const value of values) await expect(comparison.locator('tbody tr').first()).toContainText(value);
       await expect(comparison).toBeVisible();
       for (const name of ['sudokUI', 'SE', 'HoDoKu']) await expect(comparison.locator('th').filter({ hasText: name })).toHaveCount(1);
       await expect(comparison).toContainText(/\d+\.\d%/);
@@ -60,7 +81,7 @@ for (const [width, height, colorScheme] of [[320,568,'dark'],[390,844,'light'],[
       await expect(page.locator('.levels-table:visible')).toHaveCount(2);
       await expect(page.locator('.rating-coverage tbody tr:visible')).toHaveCount(5);
       for (const summary of await page.locator('details.ref > summary').all()) await summary.click();
-      const overflow = await page.evaluate(() => [document.documentElement, ...document.querySelectorAll('section, .comparison, .toc, .tiles > div, .focus-table, .rating-pairs, .rating-twos, .ref')]
+      const overflow = await page.evaluate(() => [document.documentElement, ...document.querySelectorAll('section, .comparison, .jump-strip, .jump-strip a, .report-card, .intervals > div, .toc, .tiles > div, .focus-table, .rating-pairs, .rating-twos, .ref')]
         .filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.id || el.className || el.tagName));
       expect(overflow).toEqual([]);
       expect(requests).toEqual([]);
