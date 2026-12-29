@@ -2708,26 +2708,28 @@ test.describe('the daily', () => {
   test('a finished daily sends its time when asked, hears how it compares, and shares the day', async ({ page }) => {
     test.setTimeout(60_000);
     await page.addInitScript(keepClipboard);
-    // the API takes results for recent days only, so today's daily it is;
-    // and a solve must take at least a floor of real seconds, which the
-    // app's clock is pushed past instead of waited for
+    // The API takes recent results only. Use today's date and pin the
+    // browser's wall clock. Advancing all running timers before the final
+    // digit could leave the solve below the server's minimum in Chromium.
     const today = localDateKey();
     const daily = dailies.find((d) => d.date === today)!;
     expect(daily, `a published daily for ${today}`).toBeTruthy();
-    await page.clock.install();
+    const noon = new Date(today + 'T12:00:00').getTime();
+    await page.clock.setFixedTime(noon);
     await page.goto(`/daily/${today}`);
     await expect(page.locator('svg.board')).toBeVisible();
     await expect(page.locator('.toast, [role=status]').filter({ hasText: `Daily puzzle for ${dayName(today, 'en-GB')}` })).toBeVisible();
     const solution = gridToString(solve(parseGrid(daily.puzzle)!)!);
     const empties = [...daily.puzzle].map((ch, i) => (ch === '.' ? i : -1)).filter((i) => i >= 0);
     for (const cell of empties) {
-      if (cell === empties[empties.length - 1]) await page.clock.fastForward(45_000);
+      if (cell === empties[empties.length - 1]) await page.clock.setFixedTime(noon + 45_000);
       const c = await cellBox(page, cell);
       await page.mouse.click(c.x, c.y);
       await page.keyboard.press(`Digit${solution[cell]}`);
     }
     const dialog = page.getByRole('dialog', { name: 'Puzzle solved' });
     await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText('0:45');
     await expect(dialog).toContainText(/Solved unassisted by \d+ so far(?:, typical time about \d+ min)?|Nobody has sent in a time for this daily yet/);
     await dialog.getByRole('button', { name: /^Send my time$/ }).click();
     // in among the day's: the screen says so and the count, never where the time stands
@@ -2783,12 +2785,17 @@ test.describe('the daily', () => {
     const first = dailies.find((d) => d.date === yesterday)!;
     const next = dailies.find((d) => d.date === today)!;
     expect(first && next, `published dailies for ${yesterday} and ${today}`).toBeTruthy();
-    /** solves the daily on the board, past the server's floor of real seconds */
+    // A separate 45 seconds for each solve, also across the second navigation.
+    let wallTime = new Date(today + 'T12:00:00').getTime();
+    await page.clock.setFixedTime(wallTime);
     const solveDaily = async (daily: Daily) => {
       const solution = gridToString(solve(parseGrid(daily.puzzle)!)!);
       const empties = [...daily.puzzle].map((ch, i) => (ch === '.' ? i : -1)).filter((i) => i >= 0);
       for (const cell of empties) {
-        if (cell === empties[empties.length - 1]) await page.clock.fastForward(45_000);
+        if (cell === empties[empties.length - 1]) {
+          wallTime += 45_000;
+          await page.clock.setFixedTime(wallTime);
+        }
         const c = await cellBox(page, cell);
         await page.mouse.click(c.x, c.y);
         await page.keyboard.press(`Digit${solution[cell]}`);
@@ -2802,7 +2809,6 @@ test.describe('the daily', () => {
     page.on('request', (r) => {
       if (r.method() === 'POST' && r.url().includes('/api/daily/')) results.push(new URL(r.url()).pathname);
     });
-    await page.clock.install();
     // the first daily: nothing goes until the player taps Send
     await page.goto(`/daily/${yesterday}`);
     await expect(page.locator('svg.board')).toBeVisible();
@@ -2810,6 +2816,7 @@ test.describe('the daily', () => {
     await solveDaily(first);
     const dialog = page.getByRole('dialog', { name: 'Puzzle solved' });
     await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText('0:45');
     const auto = dialog.getByRole('switch', { name: /Send my daily times automatically/ });
     await expect(auto).toHaveCount(0);
     expect(results).toEqual([]);
@@ -2827,6 +2834,7 @@ test.describe('the daily', () => {
     await solveDaily(next);
     const second = page.getByRole('dialog', { name: 'Puzzle solved' });
     await expect(second).toBeVisible();
+    await expect(second).toContainText('0:45');
     await expect(second).toContainText('Your time is in');
     await expect(second).not.toContainText(/fastest|faster than|\d+%/i);
     await expect(second.getByRole('button', { name: /^Send my time$/ })).toHaveCount(0);
