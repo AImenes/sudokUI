@@ -145,6 +145,12 @@ export function RatingPreferences({ inYou = false, children }: { inYou?: boolean
       <RatingChoice note={inYou ? 'you-rating-choice-note' : 'rating-choice-note'} />
       <HeaderSample hidden={s.hideRating || secret} />
       <Toggle
+        label={t('Dotted line under the rating')}
+        hint={t('Without the line, you can still tap the number to compare ratings.')}
+        value={s.scoreLine}
+        onChange={(v) => s.set({ scoreLine: v })}
+      />
+      <Toggle
         label={t('Show rating gauge')}
         hint={own ? t('The gauge uses the HoDoKu scale.') : t('Appears after the rating when there is room')}
         disabled={own}

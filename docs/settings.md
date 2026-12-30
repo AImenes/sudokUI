@@ -16,7 +16,7 @@ here.
 | --- | --- |
 | Appearance | Presets, theme, button style, board and app typefaces, logo, seasonal door theme, Nutella, celebrations |
 | Playing | Timer, scrolling over the board, tracking two sets of cells and their colours |
-| Ratings | Puzzle rating, gauge, hidden difficulty, progress, personal rating and title shortcut |
+| Ratings | Puzzle rating, dotted line under the number, gauge, hidden difficulty, progress, personal rating and title shortcut |
 | Highlights | Row, column and box, matching digits, pencil mark frames, cells with two candidates, digit tints and conflicts |
 | Pencil marks | Corner mark layout, where candidates go, whether to keep them when Auto is turned off |
 | Hints and Steps | Technique order, uniqueness and confirmation before a first assist |
@@ -94,8 +94,11 @@ choice as here. SE is for reference only. The choice sets the number in
 the header, the browser tab and the win screen, and the scale of the dial
 in New. Import always shows HoDoKu and adds sudokUI when selected.
 Levels, records, links, pictures, S puzzles and dailies stay HoDoKu’s.
-The gauge switch is available only with HoDoKu. The
-whole design is in [sudokui-rating-app.md](sudokui-rating-app.md).
+The gauge switch is available only with HoDoKu.
+**Dotted line under the rating** (`scoreLine`, on by default) is the line that
+says the number can be tapped. Off, only the line goes: the number is the same
+button, as large as before, and on a phone it dims while it is pressed. The
+example header in Settings shows both. The whole design is in [sudokui-rating-app.md](sudokui-rating-app.md).
 
 **Ratings → Personal rating** shows a rating of the player's own, with its
 titles. It always uses sudokUI’s scale and works with either puzzle rating.

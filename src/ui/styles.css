@@ -686,11 +686,16 @@ button {
   transform: rotate(45deg);
 }
 .hint-panel .mini-i { font-size: 12px; }
-.topbar .score-btn strong {
+/* the dotted line says that the number can be tapped. Settings, Ratings
+   can take it off (scoreLine), here, in the key's own help and in the
+   example header. The number is the same button without it */
+.topbar .score-btn strong,
+.pref-header-sample strong {
   text-decoration: underline dotted;
   text-underline-offset: 3px;
   text-decoration-color: var(--muted);
 }
+:root[data-plain-score] :is(.score-btn, .pref-header-sample) strong { text-decoration: none; }
 
 .practice-badge {
   font-size: 13px;
@@ -7597,6 +7602,8 @@ kbd {
   }
   .score-btn, .score-btn:hover { background: none; }
   .topbar .score-btn:active strong { text-decoration-color: currentColor; }
+  /* a press shows on the number itself where there is no line to darken */
+  :root[data-plain-score] .topbar .score-btn:active strong { opacity: 0.6; }
   .copy-meta .score-btn strong {
     text-decoration: underline dotted var(--muted);
     text-underline-offset: 3px;

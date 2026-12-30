@@ -286,6 +286,8 @@ const ui: Dictionary = {
   "Match theme": "Wie das Design",
   "Charcoal": "Anthrazit",
   "About themes": "Über die Designs",
+  "Dotted line under the rating": "Gepunktete Linie unter der Bewertung",
+  "Without the line, you can still tap the number to compare ratings.": "Auch ohne die Linie kannst du auf die Zahl tippen und die Bewertungen vergleichen.",
   "Show rating gauge": "Bewertungsanzeige einblenden",
   "Appears after the rating when there is room": "Erscheint bei genügend Platz hinter der Bewertung",
   "New": "Neu",
