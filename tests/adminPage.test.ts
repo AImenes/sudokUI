@@ -202,6 +202,8 @@ const sentences = (text: string) => text.split(/(?<=[.!?;:])\s+(?=[A-Z"(/])/).fi
 const PLAY_COLUMNS = ['In Play app', 'Play app', 'German', 'French'];
 const asNow = (text: string) =>
   text
+    // the country table leaves practice out, and says so (version 2.2.5)
+    .replace(/(with the most games begun and landings, of \d+ in all\.)/, '$1 Practice is left out.')
     // YouTube's own word and its videos' tags, and the word gone from the social sites' row (version 2.2.3)
     .replace('discord, social, chat, mail,', 'discord, youtube, social, chat, mail,')
     .replace(

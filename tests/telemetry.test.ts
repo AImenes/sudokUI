@@ -2680,6 +2680,11 @@ describe("the admin page's daily times sent", () => {
     expect(sent).toEqual([{ day, n: 2, unassisted: 2 }]);
     const html = dailySentTable([row('2026-12-05', 'completed', 'daily', 2)], sent);
     expect(html).toContain('<tr><td>2026-12-05</td><td>2</td><td>2</td><td>2</td><td>100%</td></tr>');
+    // the page's oldest day has its times too: until 2.2.5 they were read a day short of its solves, and its row always said 0 sent
+    const days = metricsOf([], new Date('2027-01-04T12:00:00Z')).days;
+    expect(days[0].day).toBe('2026-12-05');
+    expect(await dailySent(db as never, new Date('2027-01-04T12:00:00Z'))).toEqual(sent);
+    expect(await dailySent(db as never, new Date('2027-01-05T12:00:00Z'))).toEqual([]);
   });
 });
 

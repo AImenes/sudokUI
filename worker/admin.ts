@@ -870,7 +870,8 @@ export interface SentDay {
 }
 
 /**
- * The daily times sent per UTC day, the last DAYS_SHOWN days; undefined
+ * The daily times sent per UTC day, today and the DAYS_SHOWN before it, the
+ * days the solves beside them are read for (metricsOf); undefined
  * with no database, null when it fails. The dailies' only: the doors of the
  * advent calendar keep their times on the same table under numbers from
  * ADVENT_BASE up (worker/daily.ts), and the Christmas section counts those
@@ -878,7 +879,7 @@ export interface SentDay {
  */
 export async function dailySent(db: D1Like | undefined, now: Date): Promise<SentDay[] | null | undefined> {
   if (!db) return undefined;
-  const since = Math.floor(now.getTime() / 86400000) * 86400 - (DAYS_SHOWN - 1) * 86400;
+  const since = Math.floor(now.getTime() / 86400000) * 86400 - DAYS_SHOWN * 86400;
   try {
     const out = await db
       .prepare(
