@@ -1848,6 +1848,33 @@ describe('the dashboard', () => {
     expect(html).toContain('<tr><td>Rating comparison, closed Daily and Advent puzzles</td><td>Failed</td><td>—</td><td>The read failed.</td></tr>');
   });
 
+  it("the daily times' table ends with the page's oldest day, its times beside its solves, not with the rest of the day before that the query's window still holds", async () => {
+    const daysAgo = (n: number) => new Date(Date.parse(NOW().toISOString().slice(0, 10)) - n * 86400000).toISOString().slice(0, 10);
+    const oldest = metricsOf([], NOW()).days[0].day;
+    expect(oldest).toBe(daysAgo(30));
+    // 31 times 24 hours back from noon: half of the day before the page's oldest is in the answer
+    const rows = [row(daysAgo(31), 'completed', 'tab', { kind: 'daily', n: 5 }), row(oldest, 'completed', 'tab', { kind: 'daily', n: 10 })];
+    const at = (day: string) => Date.parse(day) / 1000;
+    const stored = [{ day: at(daysAgo(31)), n: 8, unassisted: 4 }, { day: at(oldest), n: 8, unassisted: 4 }];
+    const db = {
+      prepare: (sql: string) => {
+        let from = 0;
+        const st = {
+          bind: (...args: unknown[]) => ((from = Number(args[0])), st),
+          all: async () => ({ results: sql.includes('SUM(unassisted) AS unassisted FROM daily_result') ? stored.filter((s) => s.day >= from) : [] })
+        };
+        return st;
+      },
+      batch: async () => []
+    };
+    const fetch = (async (_url: unknown, init?: RequestInit) => json({ data: init?.body === adminQuery() ? rows : [] })) as typeof globalThis.fetch;
+    const html = await (await handleAdmin(new Request(`${SITE}${ADMIN_PATH}`, { headers: access }), { ...secrets, DB: db as never }, { fetch, now: NOW, accessKeys }))!.text();
+    const from = html.indexOf('<th>Daily solves</th>');
+    expect(from).toBeGreaterThan(-1);
+    const body = html.slice(html.indexOf('<tbody>', from) + 7, html.indexOf('</tbody>', from)).trim();
+    expect(body).toBe(`<tr><td>${oldest}</td><td>10</td><td>8</td><td>4</td><td>80%</td></tr>`);
+  });
+
   it('ends with the Christmas section: in October, the calendar to come, at zero, with no query of its own', async () => {
     const { calls, fetch } = api(() => json({ meta: [], data: ROWS, rows: ROWS.length }));
     const html = await (await handleAdmin(new Request(`${SITE}${ADMIN_PATH}`, { headers: access }), secrets, { fetch, now: NOW, accessKeys }))!.text();
@@ -2680,6 +2707,11 @@ describe("the admin page's daily times sent", () => {
     expect(sent).toEqual([{ day, n: 2, unassisted: 2 }]);
     const html = dailySentTable([row('2026-12-05', 'completed', 'daily', 2)], sent);
     expect(html).toContain('<tr><td>2026-12-05</td><td>2</td><td>2</td><td>2</td><td>100%</td></tr>');
+    // the page's oldest day has its times too: until 2.2.5 they were read a day short of its solves, and its row always said 0 sent
+    const days = metricsOf([], new Date('2027-01-04T12:00:00Z')).days;
+    expect(days[0].day).toBe('2026-12-05');
+    expect(await dailySent(db as never, new Date('2027-01-04T12:00:00Z'))).toEqual(sent);
+    expect(await dailySent(db as never, new Date('2027-01-05T12:00:00Z'))).toEqual([]);
   });
 });
 

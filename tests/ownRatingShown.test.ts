@@ -280,6 +280,14 @@ describe('the setting', () => {
     expect((merge!(older, DEFAULTS) as typeof DEFAULTS).ratingShown).toBe('hodoku');
   });
 
+  it('keeps the dotted line under the number until the player takes it off, also for a player who saved settings before the switch was there', () => {
+    expect(DEFAULTS.scoreLine).toBe(true);
+    const { merge } = useSettings.persist.getOptions();
+    const { scoreLine: _, ...older } = DEFAULTS;
+    expect((merge!(older, DEFAULTS) as typeof DEFAULTS).scoreLine).toBe(true);
+    expect((merge!({ ...older, scoreLine: false }, DEFAULTS) as typeof DEFAULTS).scoreLine).toBe(false);
+  });
+
   it('the sample of the top bar follows it, without HoDoKu’s gauge beside the other number', () => {
     const sample = () => createElement(HeaderSample, { hidden: false });
     const plain = drawn(sample, WORKED, { showGauge: true });

@@ -69,7 +69,7 @@ line.
 | Your techniques | Each technique used, on one's own and from a hint |
 | Back up and restore | Save a copy, Send a copy, Bring in a copy, and what is in the file |
 | Bring in a copy | What a file would bring, before anything changes. Then the way to take it out again |
-| Ratings | The same controls as Settings, Ratings: whose number is shown, the gauge, hidden difficulty, progress, the personal rating and the title. Opened from What is shown, or from *Discover your rating* |
+| Ratings | The same controls as Settings, Ratings: whose number is shown, the dotted line under it, the gauge, hidden difficulty, progress, the personal rating and the title. Opened from What is shown, or from *Discover your rating* |
 | What is shown | Progress and title switches, a link to Ratings when progress is visible, and what hiding keeps |
 
 Back up and restore stands at the foot of the first page. What is shown is

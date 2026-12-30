@@ -7,7 +7,7 @@
  * started for a player who has not asked, and nothing is told while the difficulty
  * is hidden.
  */
-import { test, expect, Page } from '@playwright/test';
+import { test, expect, type Locator, Page } from '@playwright/test';
 import { parseGrid, gridToString } from '../../src/engine/board';
 import { solve } from '../../src/engine/bruteForce';
 import { answer } from '../../src/sudokuiRating';
@@ -290,6 +290,52 @@ test.describe('the dotted rating on a phone', () => {
       await expect(button(page).locator('.rating-word')).toBeVisible();
       await expect(button(page).locator('.mini-i')).toBeVisible();
       await expect(button(page)).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    });
+  }
+});
+
+// The owner's asking of 30 December 2026: the line can go, the button stays.
+test.describe('the line under the number', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+  for (const ratingShown of ['hodoku', 'sudokui']) {
+    test(`${ratingShown}: taken off in Settings it is gone from the bar, the help and the example, and the number opens the three ratings from the same place`, async ({ page }) => {
+      await open(page, WORKED, { ratingShown });
+      const dots = (what: Locator) => expect(what).toHaveCSS('text-decoration-line', 'underline');
+      const none = (what: Locator) => expect(what).toHaveCSS('text-decoration-line', 'none');
+      // (ours is worked out first: an ellipsis stands there until it is)
+      await expect(number(page)).toHaveText(ratingShown === 'hodoku' ? '862' : '1730');
+      await dots(number(page));
+      const before = (await button(page).boundingBox())!;
+
+      await page.locator('.topbar .gear').click();
+      await page.locator('[data-section=ratings]').click();
+      const line = page.getByRole('switch', { name: /^Dotted line under the rating/ });
+      const example = page.locator('.pref-header-sample strong');
+      await expect(line).toBeChecked();
+      await dots(example);
+      await line.click();
+      await expect(line).not.toBeChecked();
+      await none(example);
+      await page.locator('.pref-done').click();
+      await none(number(page));
+      expect(await button(page).boundingBox()).toEqual(before);
+      await page.touchscreen.tap(before.x + before.width / 2, before.y + before.height - 3);
+      await expect(page.locator('.puzzle-ratings')).toBeVisible();
+      await page.locator('.puzzle-ratings .close-btn').tap();
+
+      // kept over a reload, on a wide screen too, where the arrow and the box stay
+      await page.reload();
+      await none(number(page));
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await none(number(page));
+      await expect(button(page).locator('.mini-i')).toBeVisible();
+      await expect(button(page)).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      await button(page).click();
+      await expect(page.locator('.puzzle-ratings')).toBeVisible();
+      await page.locator('.puzzle-ratings .close-btn').click();
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.getByRole('button', { name: 'How to play, modes and shortcuts', exact: true }).click();
+      await none(page.locator('.copy-meta .score-btn strong').first());
     });
   }
 });

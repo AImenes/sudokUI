@@ -1101,7 +1101,9 @@ versions and hours among the closed tables at the end):
 - **Practice by level**, 30 days. Which technique was practised is not
   sent, only the puzzle's level.
 - **Countries**, 30 days: the fifteen with the most games begun and
-  landings.
+  landings. Practice is left out from version 2.2.5 on, as at the top of the
+  page: it is seldom solved to the end, so a country where people practise
+  read as one that gives up.
 - **App versions**, 7 days, by installed app or browser tab: how fast an
   update reaches the devices that play.
 - **When games begin**, 14 days: by hour of the day and by weekday, UTC.

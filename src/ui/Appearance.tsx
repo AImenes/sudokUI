@@ -23,7 +23,7 @@ function SampleMark({ mark, theme }: { mark: Mark, theme: ThemeChoice }) {
 }
 
 export function useAppearance(winter: boolean, shown: Theme) {
-  const { mark, buttonStyle, font, appFont } = useSettings();
+  const { mark, buttonStyle, font, appFont, scoreLine } = useSettings();
   // The star follows the green theme when the player chose Match theme.
   // A specific year-round logo always wins, including on an Advent door.
   const active = markFor(mark, shown);
@@ -33,12 +33,13 @@ export function useAppearance(winter: boolean, shown: Theme) {
     root.dataset.font = font;
     root.dataset.appFont = appFont;
     root.dataset.buttons = buttonStyle;
+    root.toggleAttribute('data-plain-score', !scoreLine);
     root.classList.toggle('custom-mark', !!image);
     if (image) root.style.setProperty('--app-mark', `url("${image}")`);
     else root.style.removeProperty('--app-mark');
     const tab = document.querySelector<HTMLLinkElement>('link[rel="icon"][type="image/svg+xml"]');
     if (tab) tab.href = image || '/icon.svg';
-  }, [image, font, appFont, buttonStyle]);
+  }, [image, font, appFont, buttonStyle, scoreLine]);
 }
 
 const marks = ['adaptive', 'charcoal', 'ivory', 'graph', 'terminal', 'press', 'draft', 'winter'] as const;

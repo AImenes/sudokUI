@@ -65,9 +65,12 @@ export const timesQuery = () =>
 /** the columns of timesQuery's answer the page reads */
 export const TIME_COLUMNS = ['day', 'band', 'bucket'];
 
-/** landings, starts and solves per country */
+/** landings, starts and solves per country, practice apart as in Begun and
+ *  Completed (admin.ts). A practice counts at its first move and is seldom
+ *  solved to the end: with it, a country where people practise read as one
+ *  that gives up (until 2.2.5) */
 export const countriesQuery = () =>
-  [`SELECT blob4 AS country, index1 AS event, ${N}`, `FROM ${DATASET}`, `WHERE timestamp > NOW() - INTERVAL '${MORE_DAYS}' DAY`, 'GROUP BY country, event FORMAT JSON'].join(' ');
+  [`SELECT blob4 AS country, index1 AS event, ${N}`, `FROM ${DATASET}`, `WHERE timestamp > NOW() - INTERVAL '${MORE_DAYS}' DAY AND blob5 != 'practice'`, 'GROUP BY country, event FORMAT JSON'].join(' ');
 
 /** starts and solves per version of the app and where it ran */
 export const versionsQuery = () =>
@@ -428,7 +431,7 @@ export function moreBlocks(m: MoreMetrics): MoreBlocks {
           ['Country', 'Landings', 'Begun', 'Solved', 'Completion'],
           m.countries.length ? m.countries.map((c) => tr([c.country || 'Unknown', c.landings, c.begun, c.solved, share(c.solved, c.begun)])) : [tr(['None yet', 0, 0, 0, '—'])]
         ),
-        note: `The ${TOP_COUNTRIES} with the most games begun and landings, of ${num(m.countryCount)} in all. The country is the one the connection came from, as Cloudflare reports it (two letters; XX is unknown, T1 is Tor).`
+        note: `The ${TOP_COUNTRIES} with the most games begun and landings, of ${num(m.countryCount)} in all. Practice is left out. The country is the one the connection came from, as Cloudflare reports it (two letters; XX is unknown, T1 is Tor).`
       }
     : down(`Countries, last ${MORE_DAYS} days`);
 

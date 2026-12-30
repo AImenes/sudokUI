@@ -286,6 +286,8 @@ const ui: Dictionary = {
   "Match theme": "Según el tema",
   "Charcoal": "Carbón",
   "About themes": "Acerca de los temas",
+  "Dotted line under the rating": "Línea de puntos bajo la dificultad",
+  "Without the line, you can still tap the number to compare ratings.": "Sin la línea, aún puedes tocar la cifra para comparar las dificultades.",
   "Show rating gauge": "Mostrar el indicador de dificultad",
   "Appears after the rating when there is room": "Aparece tras la dificultad si hay espacio",
   "New": "Nuevo",

@@ -290,6 +290,8 @@ const ui: Dictionary = {
   "Match theme": "Følg temaet",
   "Charcoal": "Kull",
   "About themes": "Om temaer",
+  "Dotted line under the rating": "Prikket linje under vanskelighetsgraden",
+  "Without the line, you can still tap the number to compare ratings.": "Uten linjen kan du fortsatt trykke på tallet for å sammenligne vanskelighetsgradene.",
   "Show rating gauge": "Vis måler for vanskelighetsgrad",
   "Appears after the rating when there is room": "Vises etter vanskelighetsgraden når det er plass",
   "New": "Ny",

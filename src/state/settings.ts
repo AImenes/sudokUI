@@ -209,6 +209,10 @@ interface Settings extends ThemeState, Appearance {
    *  season, or the device's light or dark (shownTheme gives the look) */
   theme: ThemeChoice;
   showGauge: boolean;
+  /** the dotted line under the number beside the level, which says that it
+   *  can be tapped. Off (the owner, 30 December 2026: a cleaner bar), the
+   *  number opens the three ratings as before */
+  scoreLine: boolean;
   /**
    * whose number stands beside the level, in the tab and on the win screen
    * (the owner, 24 December 2026): HoDoKu's, the default, or sudokUI's own,
@@ -384,6 +388,7 @@ export const useSettings = create<Settings>()(
       themeAutoYear: null,
       themeSeason: null,
       showGauge: false,
+      scoreLine: true,
       ratingShown: 'hodoku',
       personalRating: true,
       personalOffered: false,
