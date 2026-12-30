@@ -54,6 +54,8 @@ describe("the dashboard's further tables", () => {
     expect(TIME_COLUMNS).toEqual(['day', 'band', 'bucket']);
     for (const out of ['practice', 'shared', HELPED, 'blob8 AS help']) expect(timesQuery()).not.toContain(out);
     expect(countriesQuery()).toContain('blob4 AS country');
+    // begun and solved mean what they mean at the top of the page: practice, seldom solved to the end, is apart
+    expect(countriesQuery()).toContain("AND blob5 != 'practice' GROUP BY");
     expect(versionsQuery()).toContain("INTERVAL '7' DAY");
     expect(hoursQuery()).toContain("INTERVAL '1' HOUR");
     expect(hoursQuery()).toContain(`INTERVAL '${HOUR_DAYS}' DAY`);
