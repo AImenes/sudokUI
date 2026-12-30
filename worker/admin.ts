@@ -1387,7 +1387,8 @@ export async function handleAdmin(request: Request, env: AdminEnv, options: Admi
     breakdowns: moreMetrics,
     landingDays: landingDaysBlock(byWord),
     youtube: byVideo,
-    dailySent: dailySentBlock(rows, sent),
+    // the page's own days: the query's window also holds the rest of the day before them, whose times are not read
+    dailySent: dailySentBlock(rows.filter((r) => r.day >= metrics.days[0].day), sent),
     comparison: comparison === undefined ? undefined : ratingBlock(comparison),
     chosen: choices,
     allTime

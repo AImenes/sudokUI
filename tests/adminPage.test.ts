@@ -283,7 +283,12 @@ describe('the page keeps everything it had', () => {
       const renamed: Record<string, string> = { 'New players': 'First-day starts', 'Returning players': 'Later-day starts' };
       for (const [label, value] of old.tiles) expect(tiles, label).toContain(`${renamed[label] ?? label}: ${value}`);
       const rows = new Set(now.rows);
-      for (const row of old.rows) expect(rows, row).toContain(rowNow(row));
+      // one row went on purpose (version 2.2.5): the daily times' table ended with part of the day before the page's oldest, whose times are not read, so it always said 0 sent
+      const partDay = new Date(Date.parse(at.slice(0, 10)) - 31 * 86400000).toISOString().slice(0, 10);
+      const gone = old.rows.filter((r) => r.startsWith(`${partDay} | `));
+      expect(gone).toEqual([`${partDay} | 4 | 0 | 0 | 0%`]);
+      for (const row of old.rows) if (row !== gone[0]) expect(rows, row).toContain(rowNow(row));
+      expect(rows).not.toContain(gone[0]);
       // the levels' rows lost their two times, and only those
       const changed = old.rows.filter((r) => LEVEL_TIMES.test(r));
       expect(changed.length).toBe(6);
